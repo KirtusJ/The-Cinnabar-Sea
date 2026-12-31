@@ -149,15 +149,25 @@ fn opening(g,i) {
         doubleEntry(g,i,j,d)
     }
 }
+fn imprint(g) {
+    # The opening and each of the 200 closes are separate views.
+    n=season(g)*120 b=g[10]
+    paste(b,n,g[2])
+    for j in 0 .. 15 {
+        r=g[1][j]
+        b[n+57+j]=r[CITY] b[n+72+j]=r[DUTY] b[n+87+j]=r[HOST] b[n+102+j]=r[FAME]
+    }
+    b[n+117]=g[0][AUTH] b[n+118]=first(g)
+}
 fn court(book,player,seed) {
-    g=list(10)
+    g=list(11) g[10]=bytes(24120)
     g[0]=bytes(2048) g[1]=list(15) g[2]=bytes(57) g[3]=bytes(57) g[4]=bytes(675)
     g[5]=list(57) g[6]=book[0] g[7]=book[1] g[8]=bytes(57) g[9]=points()
     set4(g[0],YSEED,seed) g[0][PERSON]=player g[0][SEALS]=2 g[0][AUTH]=72
     for p in 0 .. 57 {g[2][p]=house(p)}
     roads(g)
     for i in 0 .. 15 {opening(g,i)}
-    line(g,1,vec3(player,0,0))
+    line(g,1,vec3(player,0,0)) imprint(g)
     return g
 }
 fn catalog(src,n,fields) {

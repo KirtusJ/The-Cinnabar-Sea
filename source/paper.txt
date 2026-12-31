@@ -244,10 +244,11 @@ fn layer(ctx,b) {
 fn initialize(pack) {
     ctx=openPack(pack)
     ctx[MAPKEY]=bytes(520) ctx[MAPPIC]=bytes(AREA) ctx[MAPIDS]=bytes(2400)
-    ctx[HITS]=bytes(2400) ctx[TOAST]="" ctx[STORE]=arr(4,0)
+    ctx[67]=bytes(AREA) ctx[HITS]=bytes(2400) ctx[TOAST]="" ctx[STORE]=arr(4,0)
     ctx[PILL]=684 ctx[G]=court(ctx[10],0,684)
     ctx[8][0]=1327 ctx[8][1]=6 ctx[8][2]=-46
     ctx[READY]=1
+    ctx[70]=court(ctx[10],0,1)
     wallpaper(ctx)
     return ctx
 }

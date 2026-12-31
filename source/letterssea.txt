@@ -1,4 +1,4 @@
-use ledger
+use oaths
 # The code and the preview live next to each other. An empty granary transfers
 # the cost of a promise to public peace. No event needs a particular dynasty.
 fn exchange(c) {
@@ -30,6 +30,7 @@ fn apply(r,c) {
     else {moveBy(r,VAULT,18) settle(r,RICE,-14)}
 }
 fn note(g,i,id,k) {
+    if id>=57 {return envoy(g,i,id,k)}
     if id<=4 {return g[6][i][13+(id-1)*4+k]}
     if id<=52 {return g[7][id-5][1+k]}
     if id==53 {
@@ -77,8 +78,10 @@ fn preference(r,c) {
 fn answer(g,i,opt) {
     r=g[1][i] id=r[INBOX]
     if not id {return 0}
+    if id==57 or id==58 {return grantAnswer(g,i,opt)}
     c=note(g,i,id,2+opt)[0]
     apply(r,c)
+    if id>=59 {outcomes(g,i,id,opt)}
     if c=='N' {r[LASTSAIL]=season(g) r[SIGHT]=lo(r[SIGHT]+1,2+age(g)*2)}
     if id==1 {r[PATH]=2+opt r[RETURN]=season(g)+6+roll(g,i,54)%4}
     if id==2 or id==3 {r[PATH]=4}
@@ -114,10 +117,14 @@ fn nextLetter(g,i) {
     if y>=1 and not r[TAGS+1] {return 1}
     if r[PATH]>=2 and r[PATH]<4 and y>=r[RETURN] {return r[PATH]}
     if r[REIGN]>=r[HEALTH] {return 53}
+    delivery=validOffer(g,i)
+    if delivery {return delivery}
     if y>=105 and y>=105+i and not r[TAGS+4] {return 4}
     if y%50>=3 and not r[TAGS+5+age(g)*2] {return 5+age(g)*2}
     if y%50>=27 and not r[TAGS+6+age(g)*2] {return 6+age(g)*2}
     if y<4 or y-r[WITNESS]<4 {return 0}
+    k=fosterage(g,i)
+    if k {return k}
     if r[PEACE]<38 {
         id=unseen(r,45,4)
         if id {return id}

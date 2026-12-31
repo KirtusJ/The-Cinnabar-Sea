@@ -27,11 +27,12 @@ fn passage(g,e) {
     if c==21 {return join("The last account is closed. ",a," leads the chronicles.")}
     if c==22 {return join("The age of ",epoch(i)," begins. New ideas and routes are open.")}
     if c==23 {return join("Flood water reached ",locale(g,j),". The markets shut early.")}
+    if c==24 {return join(title(g,j)," declined the embassy from ",a,".")}
     return "The river runs."
 }
 fn significant(g,e) {
     i=us(g) c=e[1]
-    return c==6 or c==14 or c==21 or c==22 or get2(e,2)==i or get2(e,4)==i and (c==9 or c==10 or c==13 or c==15 or c==17 or c==18)
+    return c==6 or c==14 or c==21 or c==22 or get2(e,2)==i or get2(e,4)==i and (c==9 or c==10 or c==13 or c==15 or c==16 or c==17 or c==18 or c==24 or c==12)
 }
 fn news(g) {
     for k in 0 .. lo(12,g[0][ROWS]) {
@@ -146,6 +147,7 @@ fn modalWindow(ctx,b,s) {
 fn bookPage(ctx) {
     g=ctx[G] start=ctx[PAGE]*15
     modalWindow(ctx,rect(305,81,830,735),"The court chronicle")
+    button(ctx,rect(839,101,165,34),740,"Historical atlas")
     for k in 0 .. 15 {
         j=start+k
         if j>=g[0][ROWS] {break}

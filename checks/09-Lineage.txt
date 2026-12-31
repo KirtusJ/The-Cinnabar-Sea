@@ -1,0 +1,8 @@
+Couriers now offer a pact or charter to a player, with refusal and changed relations. A foster child can come home years later, including after a host's fall. The atlas stores a starting state and every winter independently, with colors by house or subjection. The gallery of guards, cities and ships uses a separate rotating stage. A full-angle examination caught a low center for the buildings and vessel. Adjusted the scale and lift. A special fixture found succession could invalidate an offer on the same turn. Changed the order of delivery and corrected receipts for declined pacts. A new Linux build and updated cohorts will check these changes.
+
+Pin input
+[[1,1,2,2,2,2,3,3,2,4,4,2,4,4,2,2,2,2,3,4,2,3,4,2,3,3,2,4,5,2,3,4,2,3,4,1,2,3,1,0,0,1],14,[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":1,"a2":[0,0,0,0,0,0,2,2,0,2,2,1,1,0]}
+Impact input
+[[0,4,8,11,13,15,17,21,23,25,27,28,29,30,30],14,[1,2,3,4,5,6,7,8,3,5,6,4,9,9,10,6,9,7,8,9,11,9,11,9,11,10,12,12,13,13],30,[1,1,1,1,1,1,0,0,1,0,0,0,0,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":8,"a4":[4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,0,0,1,0,0,0,0,1],"a5":[6,7,9,10,11,12,8,13,0,0,0,0,0,0]}

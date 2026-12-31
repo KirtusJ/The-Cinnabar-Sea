@@ -1,6 +1,6 @@
 use council
 # An offline save is a fixed-length collection of application fields.
-const SHEET=5120
+const SHEET=32768
 fn fold(b) {
     sum=721
     for j in 16 .. SHEET {sum=(sum*31+b[j])&0xffffffff}
@@ -8,13 +8,13 @@ fn fold(b) {
 }
 fn bind(g) {
     b=bytes(SHEET)
-    paste(b,0,"SEA684.B")
+    paste(b,0,"SEA684.C")
     paste(b,16,g[0])
     for i in 0 .. 15 {paste(b,2064+128*i,g[1][i])}
     paste(b,3984,g[2])
     paste(b,4041,g[3])
     paste(b,4098,g[4])
-    paste(b,4773,g[8])
+    paste(b,4773,g[8]) paste(b,4830,g[10])
     set4(b,8,fold(b))
     return b
 }
@@ -28,19 +28,30 @@ fn intact(g) {
         if alive(g,i) and g[2][r[CITY]]!=i {return 0}
         if (r[DUTY]==0)!=(crown(g)==i) {return 0}
         if r[TARGET]!=NONE and (r[TARGET]>56 or r[FROM]>56 or r[CLAIM]>14) {return 0}
-        if r[PEACE]>100 or r[LOYAL]>100 or r[INBOX]>56 or r[SIGHT]>8 {return 0}
+        if r[PEACE]>100 or r[LOYAL]>100 or r[INBOX]>62 or r[SENDER]>14 or r[FRIEND]>14 or r[SIGHT]>8 {return 0}
         if r[NAME]!=NONE and r[NAME]>=37 {return 0}
         for j in 0 .. 15 {if accord(g,i,j)!=accord(g,j,i) or regard(g,i,j)!=regard(g,j,i) {return 0}}
     }
     return 1
 }
+fn validHistory(g) {
+    h=g[10]
+    for y in 0 .. season(g)+1 {
+        n=y*120
+        if h[n+118]>14 or h[n+117]>100 {return 0}
+        for p in 0 .. 57 {if h[n+p]>14 {return 0}}
+        for i in 0 .. 15 {if h[n+57+i]>=57 or h[n+72+i]>4 {return 0}}
+    }
+    return 1
+}
 fn unbind(book,b) {
-    if len(b)!=SHEET or b[0:8]!="SEA684.B" or fold(b)!=get4(b,8) {return 0}
+    if len(b)!=SHEET or b[0:8]!="SEA684.C" or fold(b)!=get4(b,8) {return 0}
     g=court(book,0,1)
     paste(g[0],0,b[16:2064])
     for i in 0 .. 15 {paste(g[1][i],0,b[2064+i*128:2192+i*128])}
     paste(g[2],0,b[3984:4041]) paste(g[3],0,b[4041:4098])
-    paste(g[4],0,b[4098:4773]) paste(g[8],0,b[4773:4830])
+    paste(g[4],0,b[4098:4773]) paste(g[8],0,b[4773:4830]) paste(g[10],0,b[4830:28950])
+    if not validHistory(g) {return 0}
     if not intact(g) {return 0}
     return g
 }

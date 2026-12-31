@@ -29,7 +29,8 @@
 27 0 - SDL_SetWindowMinimumSize *window 720 450
 30 24 ledger SDL_RWFromFile buf &input
 31 24 ledger SDL_RWFromFile buf &output
-32 5120 - SDL_RWread *ledger buf 5120 1
-33 5120 - SDL_RWwrite *ledger buf 5120 1
+32 32768 - SDL_RWread *ledger buf 32768 1
+33 32768 - SDL_RWwrite *ledger buf 32768 1
 34 0 - SDL_RWclose *ledger
 35 0 - SDL_RWsize *ledger
+

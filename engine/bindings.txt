@@ -96,7 +96,9 @@ fn main(map,os) {
     at = 0
     while at < len(map) {
         end = find(map,10,at)
-        if end > at and map[at] != '#' { thunk(map[at:end],win) }
+        last = end
+        if last > at and map[last-1] == 13 { last -= 1 }
+        if last > at and map[at] != '#' { thunk(map[at:last],win) }
         at = end+1
     }
     put("jmp refuse\n")

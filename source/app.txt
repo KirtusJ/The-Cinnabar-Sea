@@ -46,9 +46,10 @@ fn hoverMouse(ctx,x,y,d) {
 fn dispatch(ctx,d,e) {
     ty=get4(e,0)
     if ty==256 or ty==512 and e[12]==14 {
-        if not ctx[STAGE] or ctx[MODAL]==62 or season(ctx[G])==200 {return 0}
-        if ctx[MODAL]==60 {fileSave(ctx[G],0) return 0}
-        action(ctx,38) return 1
+        if not ctx[STAGE] {return 0}
+        if ctx[MODAL]==ATLAS {dateAction(ctx,4)}
+        if ctx[MODAL]!=62 or ctx[WHERE]!=38 {bindChoice(ctx,38)}
+        return 1
     }
     if ty==512 {
         if e[12]==13 {d[1]=0 ctx[SPEED]=0}
@@ -88,6 +89,19 @@ fn events(ctx,d) {
     return 1
 }
 fn advanceTime(ctx,d) {
+    if ctx[MODAL]==ATLAS and ctx[CRUISE] {
+        if counter()-d[11]>d[9]/5 {
+            if ctx[CLOSED]<season(ctx[G]) {ctx[CLOSED]+=1 ctx[READY]=1} else {ctx[CRUISE]=0}
+            d[11]=counter()
+        }
+    }
+    if ctx[MODAL]==STUDIO and ctx[SPIN] {
+        now=counter()
+        if now-d[10]>=d[9]/36 {
+            ctx[TURN]=(ctx[TURN]+lo(112,(now-d[10])*800/d[9]))&8191
+            d[10]=now ctx[READY]=1
+        }
+    }
     if not ctx[SPEED] or ctx[MODAL] {return 1}
     gap=2100
     if ctx[SPEED]==2 {gap=930}
@@ -132,6 +146,10 @@ fn selfTest(ctx,d) {
     if ctx[STAGE]!=1 or ctx[MODAL]!=60 {stop("No spring decision")}
     repaint(ctx)
     if not checkScreen(ctx[0]) {stop("Letter display mismatch")}
+    sendTest(27,0,0) events(ctx,d)
+    if ctx[MODAL]!=7 {stop("Could not interrupt a letter")}
+    sendTest(27,0,0) events(ctx,d)
+    if ctx[MODAL]!=60 {stop("Lost a pending letter")}
     sendTest(49,0,0) events(ctx,d)
     if ctx[MODAL] {stop("Decision did not resolve")}
     sendTest(13,0,0) events(ctx,d)
@@ -142,6 +160,12 @@ fn selfTest(ctx,d) {
     answer(z,0,0)
     loaded(ctx,z) repaint(ctx)
     if not checkScreen(ctx[0]) {stop("Campaign display mismatch")}
+    sendTest(121,0,0) events(ctx,d)
+    if ctx[MODAL]!=ATLAS or ctx[CLOSED]!=1 {stop("Atlas did not find the first winter")}
+    sendTest(1073741904,0,0) events(ctx,d)
+    if ctx[CLOSED]!=0 {stop("Atlas did not rewind")}
+    sendTest(27,0,0) events(ctx,d)
+    if ctx[MODAL] or season(ctx[G])!=1 {stop("Atlas modified the live court")}
     put("PASS Linux SDL2 mouse and key queue, 3 x 1440x900 frame readback, pending decision on disk, annual account\n")
     return 0
 }

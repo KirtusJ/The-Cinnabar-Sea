@@ -136,13 +136,18 @@ fn years(g) {
             if alive(g,i) {ambitions(g,i)}
             g[1][i][TARGET]=NONE
         }
-        line(g,21,vec3(first(g),0,0))
+        line(g,21,vec3(first(g),0,0)) imprint(g)
         return 1
     }
     if season(g)%50==0 {
         for i in 0 .. 15 {grant(g[1][i],g[6][i][6+age(g)][0])}
         line(g,22,vec3(age(g),0,0))
     }
-    for i in 0 .. 15 {if alive(g,i) {ambitions(g,i) mail(g,i)}}
+    # Read the player's mail after the court changes hands. An
+    # imperial succession can withdraw a patent in the same winter.
+    for i in 0 .. 15 {if alive(g,i) {ambitions(g,i)}}
+    for i in 0 .. 15 {if i!=us(g) and alive(g,i) {mail(g,i)}}
+    if us(g)<15 and alive(g,us(g)) {mail(g,us(g))}
+    imprint(g)
     return 1
 }

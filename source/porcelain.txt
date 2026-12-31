@@ -5,6 +5,7 @@ fn letterhead(ctx) {
     stampArt(ctx,at(51,43),30,LIGHT)
     label(ctx,pen(100,12,5),"The Cinnabar Sea",BONE)
     label(ctx,pen(102,58,0),"THE SWEETWATER BASIN      /      FIFTEEN COURTS      /      684 - 883",WARM)
+    button(ctx,rect(591,25,96,36),18,"Gallery")
     button(ctx,rect(696,25,91,36),6,"Almanac")
     button(ctx,rect(795,25,110,36),5,"Load game")
     button(ctx,rect(913,25,90,36),7,"Settings")

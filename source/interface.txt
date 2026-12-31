@@ -1,4 +1,4 @@
-use dispatch,folio,ships
+use dispatch,folio,ships,showcase,earlier
 # Dispatch user input against the same rectangular targets we draw.
 # 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
 # 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
@@ -29,7 +29,8 @@ fn loaded(ctx,z) {
     if season(z)==200 {popup(ctx,61)}
 }
 fn views(ctx,which) {
-    if which==5 {storage(ctx)}
+    if which==STUDIO {museum(ctx)}
+    else if which==5 {storage(ctx)}
     else if which==6 {how(ctx)}
     else if which==7 {gameMenu(ctx)}
     else if which==12 {bookPage(ctx)}
@@ -41,12 +42,19 @@ fn views(ctx,which) {
     else if which==62 {ask(ctx)}
 }
 fn repaint(ctx) {
+    if ctx[MODAL]==ATLAS {renderPast(ctx) return 0}
+    if ctx[MODAL]==STUDIO and ctx[66] {
+        paste(ctx[0],0,ctx[67]) ctx[NHITS]=0 museum(ctx) ctx[READY]=0
+        return 0
+    }
+    ctx[66]=0
     resetFrame(ctx)
     if ctx[STAGE] {playing(ctx)} else {newGame(ctx)}
     if ctx[STAR] and ctx[STAGE] and ctx[TAB]==3 {seaStory(ctx)}
     readout(ctx)
     if ctx[MODAL] {
         ctx[NHITS]=0 veil(ctx)
+        if ctx[MODAL]==STUDIO {ctx[66]=1 paste(ctx[67],0,ctx[0][0:AREA])}
         views(ctx,ctx[MODAL])
     }
     ctx[READY]=0
@@ -106,7 +114,9 @@ fn jump(ctx,id) {
         ctx[PICK]=g[1][us(g)][CITY] ctx[TAB]=0
         overview(ctx)
     }
-    if id==18 {ctx[OFFSET]=(ctx[OFFSET]+512)&8191}
+    if id==18 {
+        if ctx[STAGE] {selectSpecimen(ctx,us(g))} else {selectSpecimen(ctx,chosen(ctx))}
+    }
     if id==23 {ctx[PICK]=g[1][us(g)][CITY] ctx[TAB]=2}
     if id==25 or id==26 {chooseLand(ctx,(ctx[PICK]+57+2*id-51)%57)}
     if id==27 {centerAt(ctx,ctx[PICK])}
@@ -166,9 +176,11 @@ fn bindChoice(ctx,id) {
 }
 fn action(ctx,id) {
     g=ctx[G] ctx[READY]=1
+    if ctx[MODAL]==ATLAS {return dateAction(ctx,id)}
+    if id==740 {archiveView(ctx) return 0}
     if ctx[MODAL]==60 {
         if id==600 or id==601 {
-            answer(g,us(g),id-600) ctx[TOAST]=news(g) popup(ctx,0)
+            answer(g,us(g),id-600) ctx[TOAST]=passage(g,entry(g,0)) popup(ctx,0)
         }
         return 0
     }
@@ -177,7 +189,7 @@ fn action(ctx,id) {
         chooseLand(ctx,home((chosen(ctx)+15+2*id-5)%15))
         if not visible(ctx,ctx[PICK]) {overview(ctx)}
     } else if id==4 {
-        if ctx[MODAL]==62 {bindChoice(ctx,39)} else {popup(ctx,0)}
+        if ctx[MODAL]==62 {bindChoice(ctx,39)} else if ctx[STAGE] and pending(g) {popup(ctx,60)} else {popup(ctx,0)}
     } else if id==5 or id==6 or id==7 or id==12 or id==13 or id==19 {ctx[TOAST]="" popup(ctx,id)}
     else if id>=14 and id<=16 {
         ctx[OWNER]=us(g)
@@ -195,7 +207,8 @@ fn action(ctx,id) {
     else if id>=501 and id<=515 {
         chooseLand(ctx,g[1][id-501][CITY]) ctx[TAB]=2 popup(ctx,0)
         if not visible(ctx,ctx[PICK]) {overview(ctx)}
-    } else if id>=700 and id<=707 {focusHarbor(ctx,id-700)}
+    } else if id>=720 and id<=730 {dial(ctx,id)}
+    else if id>=700 and id<=707 {focusHarbor(ctx,id-700)}
     else if id>=650 and id<=653 {ctx[PAGE]=id-650}
     else if id>=35 and id<=40 or id>=621 and id<=633 {bindChoice(ctx,id)}
     else {jump(ctx,id)}
@@ -204,7 +217,7 @@ fn action(ctx,id) {
 fn mapArea(x,y) {return x>=0 and x<1026 and y>=126 and y<814}
 fn tap(ctx,x,y) {
     id=hit(ctx,x,y)
-    if id {action(ctx,id) return id}
+    if id {if id==745 {ctx[MOUSEX]=x} action(ctx,id) return id}
     if mapArea(x,y) and not ctx[MODAL] {
         p=mapPick(ctx,x,y)
         if p>=0 {action(ctx,101+p) return 101+p}
@@ -222,10 +235,24 @@ fn commandKey(ctx,k) {
     if k==1073741892 {ctx[QUICK]=37 return 0}
     if ctx[MODAL]==60 {
         if k==49 or k==50 {action(ctx,600+k-49)}
+        if k==27 {popup(ctx,7)}
+        if k=='s' {ctx[TOAST]="" popup(ctx,5)}
         return 0
+    }
+    if ctx[MODAL]==ATLAS {
+        if k==1073741904 {dateAction(ctx,742)}
+        if k==1073741903 {dateAction(ctx,743)}
+        if k==32 {dateAction(ctx,744)}
+    }
+    if ctx[MODAL]==STUDIO {
+        if k==1073741904 {dial(ctx,728)}
+        if k==1073741903 {dial(ctx,729)}
+        if k==32 {dial(ctx,730)}
     }
     if k==27 {if ctx[MODAL] {action(ctx,4)} else {action(ctx,7)} return 0}
     if ctx[MODAL] {return 0}
+    if k==103 {action(ctx,18)}
+    if k==121 and ctx[STAGE] {action(ctx,740)}
     if k==13 {
         if ctx[STAGE] {action(ctx,31)} else {action(ctx,1)}
     }

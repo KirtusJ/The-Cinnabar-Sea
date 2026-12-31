@@ -1,0 +1,126 @@
+use ledger
+# Offers arrive by boat. A change in title, capacity or military facts can
+# invalidate a courier's instructions between writing and presentation.
+const REQUEST=115
+const SENDER=116
+const EXPIRY=117
+const REBUFF=118
+const FRIEND=119
+const FOSTER=120
+const FAIR=121
+const PROTEGE=122
+const WAGER=123
+fn draft(g,k,i,j) {
+    z=g[1][j]
+    z[REQUEST]=k z[SENDER]=i z[EXPIRY]=season(g)+3
+}
+fn officeFor(j) {
+    if biome(j)==2 or j==5 {return 2}
+    return 1
+}
+fn signPact(g,i,j) {
+    doubleEntry(g,i,j,(225<<8)+15)
+    warm(g,i,j,7)
+    for k in 0 .. 2 {
+        r=g[1][i]
+        if k {r=g[1][j]}
+        moveBy(r,SWORN,1) moveBy(r,FAME,4)
+    }
+    if i==us(g) or j==us(g) {line(g,13,vec3(i,j,0))}
+}
+fn sealCharter(g,i,j) {
+    z=g[1][j]
+    z[DUTY]=officeFor(j) z[LOYAL]=74
+    sway(g,-7) line(g,16,vec3(i,j,z[DUTY]))
+}
+fn validOffer(g,i) {
+    r=g[1][i] j=r[SENDER] k=r[REQUEST]
+    if not k or j>=15 or season(g)>r[EXPIRY] or not alive(g,j) or i==j {return 0}
+    z=g[1][j]
+    if k==57 {
+        if truce(g,i,j) or accord(g,i,j) or allyCount(g,i)>=3 or allyCount(g,j)>=3 {return 0}
+        if r[TARGET]!=NONE and r[CLAIM]==j or z[TARGET]!=NONE and z[CLAIM]==i {return 0}
+        return 57
+    }
+    if k==58 and crown(g)==j and r[DUTY]==4 and g[0][AUTH]>=50 {return 58}
+    return 0
+}
+fn grantAnswer(g,i,opt) {
+    r=g[1][i] j=r[SENDER] k=r[INBOX]
+    if not opt {
+        if k==57 {signPact(g,j,i)} else {sealCharter(g,j,i)}
+    } else {
+        warm(g,i,j,-12)
+        line(g,24,vec3(j,i,k))
+    }
+    r[REQUEST]=0 r[INBOX]=0 r[REBUFF]=season(g)+6
+    return 1
+}
+fn envoy(g,i,id,k) {
+    r=g[1][i] j=r[SENDER]
+    if id==57 {
+        if not k {return "The Two Brass Cups"}
+        if k==1 {return join(prince(g,j)," of ",title(g,j)," sends two nesting cups and a note. \"Drink from the small one. I have already drunk from the other. For fifteen years our guards can do the same at either watch fire.\" Their host numbers ",decimal(g[1][j][HOST]),".")}
+        if k==2 {return "R Drink to the pact"}
+        return "V Return both cups"
+    }
+    if id==58 {
+        if not k {return "A Silk Patent"}
+        if k==1 {return join("The courier bows and stretches out a length of silk. The loom has worked your name into the border. ",title(g,j)," offers a patent of service. The last hand on the document must be yours.")}
+        if k==2 {return "R Put a paw to the silk"}
+        return "V Fold the patent away"
+    }
+    if id==59 {
+        if not k {return "A Room Above the Shop"}
+        if k==1 {return join("A master printer in ",title(g,r[FRIEND])," has written to ask for an apprentice. You have a cousin who can cut a passable letter. She can also draw a lock gate from memory, down to the last rivet.")}
+        if k==2 {return "R Pay for her crossing"}
+        return "S Set her to copying orders"
+    }
+    if id==60 {
+        if not k {return "The Book Arrives Wet"}
+        if k==1 {return join("The apprentice has come back from ",title(g,r[FRIEND])," with a book about rivers. Across two whole pages the imperial lock opens like a flower. In the corner are the names of the boatmen who let her in.")}
+        if k==2 {return "T License the plates"}
+        return "C Cut out the names"}
+    if id==61 {
+        if not k {return "A Copy for the Widows"}
+        if k==1 {return "Your cousin has copied every marching order twice. One copy goes west by post. The other she pins outside the hall, so the families of the dead can claim what they are owed. The old quartermaster has stopped coming to supper."}
+        if k==2 {return "F Pay claims in kind"}
+        return "G Clear the wall"}
+    if not k {return "A Gate in Exile"}
+    if k==1 {return join("The last boat from fallen ",title(g,r[FRIEND])," brings the apprentice home with her master's press. The type is still set for a coronation. There is room to change one name.")}
+    if k==2 {return "R Print the old name"}
+    return "V Sell the metal"
+}
+fn outcomes(g,i,k,opt) {
+    r=g[1][i] j=r[FRIEND]
+    if k==59 {
+        r[FOSTER]=1+opt r[FAIR]=season(g)+8
+        if not opt {warm(g,i,j,12)}
+    }
+    if k>=60 and k<=62 {
+        r[FOSTER]=3
+        if k==60 and not opt {sway(g,-8)}
+        if k==60 and opt {warm(g,i,j,15)}
+        if k==61 and not opt {calm(r,7)}
+        if k==61 and opt {calm(r,-8)}
+        if k==62 and not opt {grant(r,'R') r[PROTEGE]=5}
+        if k==62 and opt {grant(r,'T') r[PROTEGE]=1}
+    }
+}
+fn fosterage(g,i) {
+    r=g[1][i]
+    if season(g)<24+i or r[FOSTER]==3 {return 0}
+    if r[FOSTER]==2 and season(g)>=r[FAIR] {return 61}
+    if r[FOSTER]==1 and season(g)>=r[FAIR] {
+        if alive(g,r[FRIEND]) {return 60}
+        return 62
+    }
+    if not r[FOSTER] and season(g)<=164 {
+        j=foe(g,i)
+        if not alive(g,j) {
+            for n in 0 .. 15 {if alive(g,n) and n!=i {j=n break}}
+        }
+        if alive(g,j) {r[FRIEND]=j return 59}
+    }
+    return 0
+}

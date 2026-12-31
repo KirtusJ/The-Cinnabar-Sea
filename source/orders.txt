@@ -79,6 +79,9 @@ fn treatyLaw(g,i,a,p) {
     j=g[2][p] r=g[1][i] z=g[1][j]
     if i==j {return "Select a foreign district"}
     if a==INVASION {return warLaw(g,i,p)}
+    if j==us(g) and (a==PACT or a==WOO) {
+        if validOffer(g,j) or z[REBUFF]>season(g) or season(g)>=198 {return "Not receiving offers"}
+    }
     if a==GIFTS and regard(g,i,j)>=100 {return "Already at 100 regard"}
     if a==REVOKE and not accord(g,i,j) {return "No alliance"}
     if a==PACT {
@@ -140,16 +143,6 @@ fn permits(g,i,a,p) {
     if r[RICE]<riceCost(a) {return "Insufficient rice"}
     return ""
 }
-fn signPact(g,i,j) {
-    doubleEntry(g,i,j,(225<<8)+15)
-    warm(g,i,j,7)
-    for k in 0 .. 2 {
-        r=g[1][i]
-        if k {r=g[1][j]}
-        moveBy(r,SWORN,1) moveBy(r,FAME,4)
-    }
-    if i==us(g) or j==us(g) {line(g,13,vec3(i,j,0))}
-}
 fn unionVote(g,i,j) {
     r=g[1][i] z=g[1][j] n=z[SIZE]
     for p in 0 .. 57 {if g[2][p]==j {annex(g,i,p)}}
@@ -164,7 +157,7 @@ fn policy(g,i,a,p) {
         warm(g,i,j,21+3*skill(r,'R')) moveBy(z,VAULT,5)
         if i==crown(g) {esteem(z,10)}
         if j==crown(g) {esteem(r,7)}
-    } else if a==PACT {signPact(g,i,j)}
+    } else if a==PACT {if j==us(g) {draft(g,57,i,j)} else {signPact(g,i,j)}}
     else if a==REVOKE {doubleEntry(g,i,j,225<<8) warm(g,i,j,-30)}
     else if a==INVASION {
         r[FROM]=departure(g,i,p) r[TARGET]=p r[DUE]=season(g)+2 r[CLAIM]=j
@@ -172,9 +165,7 @@ fn policy(g,i,a,p) {
         warm(g,i,j,-30)
         line(g,15,vec3(i,j,p))
     } else if a==WOO {
-        z[DUTY]=1 z[LOYAL]=74
-        if biome(j)==2 or j==5 {z[DUTY]=2}
-        sway(g,-7) line(g,16,vec3(i,j,z[DUTY]))
+        if j==us(g) {draft(g,58,i,j)} else {sealCharter(g,i,j)}
     } else if a==LIBERATE {releaseBond(g,j)}
     else if a==UNION {unionVote(g,i,j)}
     else if a==SCHEME {
