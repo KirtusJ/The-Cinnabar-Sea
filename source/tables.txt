@@ -1,0 +1,5 @@
+use base
+fn main(d) {
+    if d[0:4]!="HG01" {stop("Heliograph asset pack required")}
+    return d[4:2052]
+}

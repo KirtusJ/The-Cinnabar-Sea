@@ -1,0 +1,7 @@
+# A rule for the table
+
+There are 57 districts. The first belongs to the crown. Four for each other house. A strong center stands inside a ring of estates guarding the choke points. Central export or fiscal concessions can make a small neighboring house rich enough to pull away. To the west a chain of mountains separates the maritime houses from the plateau. At the eastern end of the river, ports and shipyards own the alternatives.
+
+Time runs while the player watches, with a pause at consequential decisions and a single-account step. An account is a year. State orders take seals. Grain pays for marches, coin for works and diplomacy. Renown opens integrations at court. A frontier march trades a smaller tribute for real military support. A vassal is bound to the center. A tributary pays an agreed levy while retaining foreign policy. A merely polite court has no legal relation. The map legend must tell these apart without opening the manual.
+
+For a test campaign, insist on a chain from a letter to a choice to a family that remembers. Observe a foreign AI making the same class of choices. Show the origin and destination of an invasion, the cost of a political action, the national ideas in order and the next three public ambitions. Test a country with no coast, the single district empire and a sea kingdom. Account for both centuries, including extinction and the loss of the capital.

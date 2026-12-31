@@ -1,0 +1,129 @@
+use coast
+# Wavefront exchange for the Blender planetary workshop
+fn decm(a) {
+    u=mag(a) sig=""
+    if a<0 {sig="-"}
+    return join(sig,decimal(u/1000),".",decimal(1000+u%1000)[1:4])
+}
+fn vtx(g,p) {
+    put("v ",decm(p[0])," ",decm(p[1])," ",decm(p[2]),"\n")
+    g[2]+=1
+    return g[2]
+}
+fn mat(g,k) {
+    if g[3]!=k {put("usemtl M",decimal(k+1000)[1:4],"\n") g[3]=k}
+}
+fn quad(a,b,c,d) { put("f ",decimal(a)," ",decimal(b)," ",decimal(c)," ",decimal(d),"\n") }
+fn tri(a,b,c) {put("f ",decimal(a)," ",decimal(b)," ",decimal(c),"\n")}
+fn globe(g) {
+    put("o W00\n")
+    n=128
+    for i in 0 .. 65 {
+        for j in 0 .. n {vtx(g,sphere(g[0],j*64,i*64-2048,12000))}
+    }
+    for i in 0 .. 64 {
+        for j in 0 .. n {
+            id=i*n+j+1 k=i*n+(j+1)%n+1
+            m=60
+            if i<6 or i>=59 {m=61}
+            else if i%4==0 and j%8<3 {m=69}
+            mat(g,m)
+            if i==0 {tri(id,id+n,k+n)}
+            else if i==63 {tri(id,id+n,k)}
+            else {quad(id,id+n,k+n,k)}
+        }
+    }
+}
+fn coord(i,j) {
+    return vec3(i*20-1400+noise(i,j,103)%13-6,j*20-860+noise(i,j,104)%13-6,0)
+}
+fn loc(g,i,j) {
+    pt=coord(i,j)
+    return fieldAt(g,pt[0]+10,pt[1]+10)
+}
+fn stripe(g,a,b,w) {
+    x=a[0] y=a[1] u=b[0] v=b[1]
+    dx=v-y dy=x-u
+    d=hi(1,root(d2(dx,dy)))
+    dx=dx*w/d dy=dy*w/d
+    t=g[0]
+    r=12000+height(t,x,y)+13
+    s=12000+height(t,u,v)+13
+    j=vtx(g,sphere(t,x+dx,y+dy,r))
+    vtx(g,sphere(t,x-dx,y-dy,r))
+    vtx(g,sphere(t,u-dx,v-dy,s))
+    vtx(g,sphere(t,u+dx,v+dy,s))
+    quad(j,j+1,j+2,j+3)
+}
+fn edge(g,ab,p,q) {
+    if p==q {return 0}
+    a=ab[0] b=ab[1]
+    if hi(p,q)<=0 {return 0}
+    if lo(p,q)<=0 {
+        mat(g,62)
+        x=vtx(g,site(g[0],a,0))
+        vtx(g,site(g[0],b,0))
+        vtx(g,sphere(g[0],b[0],b[1],11935))
+        vtx(g,sphere(g[0],a[0],a[1],11935))
+        quad(x,x+1,x+2,x+3)
+        mat(g,63) stripe(g,a,b,2)
+    } else if house(p-1)!=house(q-1) {
+        mat(g,64) stripe(g,a,b,3)
+    } else {mat(g,65) stripe(g,a,b,1)}
+    return 0
+}
+fn clay(g) {
+    put("o W01\n") g[3]=-1
+    base=g[2]+1
+    n=141 cells=bytes(n*87)
+    for j in 0 .. 87 {
+        for i in 0 .. n {
+            p=coord(i,j)
+            k=loc(g,i,j)
+            cells[j*n+i]=hi(0,k)
+            vtx(g,site(g[0],p,0))
+        }
+    }
+    for j in 1 .. 86 {
+        for i in 1 .. 140 {
+            z=j*n+i k=cells[z]
+            if k>0 {
+                id=base+z
+                mat(g,99+k)
+                quad(id,id+n,id+n+1,id+1)
+            }
+            if cells[z-1]!=k {edge(g,vec3(coord(i,j),coord(i,j+1),0),k,cells[z-1])}
+            if cells[z-n]!=k {edge(g,vec3(coord(i,j),coord(i+1,j),0),k,cells[z-n])}
+        }
+    }
+}
+fn stream(g,points_,w) {
+    mat(g,66)
+    l=split(points_,32)
+    a=vec3(number(l[0]),number(l[1]),0)
+    for i in 1 .. len(l)/2 {
+        b=vec3(number(l[2*i]),number(l[2*i+1]),0)
+        n=1+root(d2(a[0]-b[0],a[1]-b[1]))/13
+        p=a
+        for j in 1 .. n+1 {
+            u=vec3(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,0)
+            stripe(g,p,u,w) p=u
+        }
+        a=b
+    }
+}
+fn waters(g) {
+    put("o W02\n") g[3]=-1
+    stream(g,"-464 315 -438 245 -403 211 -420 180 -350 112 -325 54 -243 30 -193 52 -99 22",5)
+    stream(g,"-225 -457 -198 -401 -221 -310 -190 -287 -190 -232 -150 -177 -160 -65 -98 -42",5)
+    stream(g,"-136 42 -79 10 -10 30 13 20 32 -16 95 -42 156 7 216 -11 312 44 410 33 456 64 519 31 656 52 705 19 842 43 984 61",7)
+    stream(g,"455 64 503 126 586 99 689 139 774 131 857 194",4)
+    stream(g,"660 47 708 -28 792 -39 854 -106",4)
+    stream(g,"112 435 176 340 161 239 193 198 223 165 245 77 278 28",4)
+}
+fn main(t) {
+    g=list(4) g[0]=t g[1]=points() g[2]=0 g[3]=-1
+    put("mtllib earth.mtl\n")
+    globe(g) clay(g) waters(g)
+    return 0
+}

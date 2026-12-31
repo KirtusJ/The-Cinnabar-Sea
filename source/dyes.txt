@@ -1,0 +1,26 @@
+use land
+fn earthInk(i) {
+    if i==60 {return 0x246274}
+    if i==61 {return 0xc7e7d7}
+    if i==62 {return 0x945639}
+    if i==63 {return 0xffda82}
+    if i==64 {return 0x472728}
+    if i==65 {return 0xffdda4}
+    if i==66 {return 0x66d7cd}
+    if i<100 {return 0x296979}
+    return crownink(house(i-100))
+}
+fn pigment(x) {
+    v=(x&255)*(x&255)*10000/65025
+    if v>=10000 {return "1.0"}
+    return join("0.",decimal(10000+v)[1:5])
+}
+fn main() {
+    for i in 60 .. 157 {
+        m=earthInk(i)
+        if i<70 or i>=100 {
+            put("newmtl M",decimal(i+1000)[1:4],"\nKd ",pigment(m>>16)," ",pigment(m>>8)," ",pigment(m),"\n\n")
+        }
+    }
+    return 0
+}

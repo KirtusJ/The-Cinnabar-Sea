@@ -1,0 +1,69 @@
+use land
+# The displacements are angles, not screen pixels. Composite shore basins.
+fn lens(x,y,a,b) {
+    if mag(x)>a*2 or mag(y)>b*2 {return -300}
+    return (10000-d2(x*100/a,y*100/b))*lo(a,b)/20000
+}
+fn bays(x,y) {
+    h=lens(x-60,y,810,482)
+    h=hi(h,lens(x+374,y-262,533,352))
+    h=hi(h,lens(x+824,y-388,289,164))
+    h=hi(h,lens(x+935,y-55,186,229))
+    h=hi(h,lens(x+680,y+32,287,409))
+    h=hi(h,lens(x+75,y-472,528,222))
+    h=hi(h,lens(x-535,y-363,354,181))
+    h=hi(h,lens(x-691,y-94,241,268))
+    h=hi(h,lens(x-415,y+322,230,261))
+    h=hi(h,lens(x+436,y+321,266,288))
+    h=hi(h,lens(x+265,y+492,232,134))
+    h=hi(h,lens(x+679,y+371,147,156))
+    h=hi(h,lens(x+1100,y+195,111,79))
+    h=hi(h,lens(x-1070,y+216,120,77))
+    h=hi(h,lens(x-990,y+378,92,90))
+    h=hi(h,lens(x-1190,y+49,79,95))
+    h=lo(h,-lens(x+121,y-27,69,117))
+    h=lo(h,-lens(x-180,y+467,105,151))
+    h=lo(h,-lens(x-735,y-578,153,116))
+    return h
+}
+# Subduction spine bows east at the old breach. The highest north country
+# sits across the divide. There are saddles, so ridges do not form fences.
+fn summit(t,x,y) {
+    r=x+601-qsin(t,y*9)/137-qsin(t,y*31)/515
+    belt=hi(0,205-mag(r))
+    g=500+qcos(t,y*25)/64+qsin(t,y*7)/83
+    s=belt*g/178
+    ridge=hi(0,135-mag(y-488-qsin(t,x*10)/196))
+    s=hi(s,ridge*(389+qcos(t,x*29)/53)/115)
+    s=hi(s,hi(0,185-root(d2(x-128,y-521)))*3)
+    s=hi(s,hi(0,106-root(d2(x+708,y+342)))*6)
+    s=hi(s,hi(0,116-root(d2(x-493,y+449)))*3)
+    return hi(0,s)
+}
+fn fieldAt(g,x,y) {
+    t=g[0]
+    land=bays(x+qsin(t,y*21+x*6)/490+qcos(t,y*64-x*44)/1092,y+qcos(t,x*18-y*7)/534+qsin(t,x*52+y*58)/1111)
+    best=99999999 id=0
+    xx=x+qcos(t,y*41+x*22)/1052
+    yy=y+qsin(t,x*36-y*23)/1104
+    for j in 0 .. 57 {
+        p=g[1][j]
+        d=d2(xx-p[0],yy-p[1])
+        if j==0 {d=d*2}
+        if d<best {best=d id=j}
+    }
+    reach=68
+    if id==0 {reach=42}
+    a=hi(land,reach-root(best))+(noise(x,y,1)%21)-10
+    if a<0 {return hi(-500,a)}
+    return 1+id
+}
+fn height(t,x,y) {
+    h=summit(t,x,y)
+    h=h*(57+noise(x/22,y/22,5)%58)/100
+    if mag(x)<200 and mag(y)<125 {h=h/3}
+    return 122+noise(x,y,3)%45+h+qcos(t,x*15-y*31)/683
+}
+fn site(t,pt,k) {
+    return sphere(t,pt[0],pt[1],12000+height(t,pt[0],pt[1])+k)
+}

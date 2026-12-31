@@ -1,0 +1,75 @@
+use base
+# Longitude / latitude in 1/8192 of a turn. Each line identifies one house.
+data LOCS =
+"0 15\n"
+"-280 12 -430 107 -397 -94 -190 125\n"
+"0 304 -170 357 136 407 54 192\n"
+"-37 -278 -218 -217 64 -426 100 -189\n"
+"273 30 184 110 306 -90 407 130\n"
+"-775 441 -1008 466 -574 541 -591 321\n"
+"-601 50 -646 227 -604 -120 -775 109\n"
+"-952 -72 -1072 132 -873 245 -1119 -220\n"
+"-654 -420 -790 -295 -504 -312 -751 -571\n"
+"-305 -520 -464 -614 -374 -396 -175 -650\n"
+"-95 612 -334 515 120 650 327 547\n"
+"606 415 453 328 811 526 766 296\n"
+"696 45 510 -26 875 124 708 -133\n"
+"1090 -216 1214 -61 965 -383 1117 -513\n"
+"445 -410 295 -294 577 -556 685 -340"
+fn house(p) {return (p+3)/4}
+fn home(i) {return hi(0,i*4-3)}
+fn points() {
+    a=split(LOCS,10) p=list(57)
+    n=0
+    for i in 0 .. 15 {
+        b=split(a[i],32)
+        for k in 0 .. len(b)/2 { p[n]=vec3(number(b[k*2]),number(b[k*2+1]),0) n+=1 }
+    }
+    return p
+}
+fn d2(x,y) {return x*x+y*y}
+fn landrole(i) {
+    if not i {return 0}
+    if i==2 or i==5 or i==10 {return 2}
+    if i==7 or i==13 {return 3}
+    if i==8 or i==14 {return 4}
+    return 1
+}
+fn lawName(r) {
+    if r==0 {return "Empire"}
+    if r==1 {return "Vassal"}
+    if r==2 {return "March"}
+    if r==3 {return "Tributary"}
+    return "Independent"
+}
+fn biome(i) {
+    # 0 wet rice 1 wooded hills 2 peaks 3 sea 4 ash 5 steppe
+    if i==2 or i==10 {return 2}
+    if i==7 or i==13 or i==14 {return 3}
+    if i==1 or i==9 or i==11 {return 1}
+    if i==5 {return 5}
+    if i==6 or i==8 {return 4}
+    return 0
+}
+fn waterHouse(i) {return i==4 or i==7 or i==11 or i>=12}
+fn road(p,q) {
+    if p==q {return 0}
+    return (d2(p[0]-q[0],p[1]-q[1])<82000)
+}
+fn crownink(i) {
+    if i==0 {return 0xab2f28}
+    if i==1 {return 0x81bc84}
+    if i==2 {return 0x468893}
+    if i==3 {return 0xe0a54d}
+    if i==4 {return 0xc46243}
+    if i==5 {return 0xe7c178}
+    if i==6 {return 0x8b5d80}
+    if i==7 {return 0x399d95}
+    if i==8 {return 0xae657a}
+    if i==9 {return 0x439460}
+    if i==10 {return 0x7d91b2}
+    if i==11 {return 0x97ab5f}
+    if i==12 {return 0xcc7e91}
+    if i==13 {return 0x507abe}
+    return 0xc28048
+}

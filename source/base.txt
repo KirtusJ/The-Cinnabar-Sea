@@ -1,0 +1,65 @@
+# Cinnabar • shared integer geometry and record utilities
+fn lo(a,b) { if a<b {return a} return b }
+fn hi(a,b) { if a>b {return a} return b }
+fn lim(a,b,c) {return hi(b,lo(a,c))}
+fn mag(x) { if x<0 {return -x} return x }
+fn root(n) {
+    if n<2 {return n}
+    x=1
+    while x*x<n {x*=2}
+    loop {
+        q=(x+n/x)/2
+        if q>=x {return x}
+        x=q
+    }
+}
+fn vec3(x,y,z) {v=list(3) v[0]=x v[1]=y v[2]=z return v}
+fn arr(n,v) { a=list(n) for i in 0 .. n {a[i]=v} return a }
+fn split(s,c) {
+    start=0 end=len(s)
+    while end>0 and (s[end-1]==10 or s[end-1]==13 or s[end-1]==32) {end-=1}
+    s=s[0:end]
+    a=list(count(s,c)+1)
+    for i in 0 .. len(a) {
+        last=find(s,c,start)
+        hi_=last
+        if hi_>start and s[hi_-1]==13 {hi_-=1}
+        a[i]=s[start:hi_]
+        start=last+1
+    }
+    return a
+}
+fn wordAt(s,i) {
+    a=0
+    for j in 0 .. i {a=find(s,32,a)+1 if a>=len(s) {return ""}}
+    return s[a:find(s,32,a)]
+}
+fn after(s,i) {
+    a=0
+    for j in 0 .. i {a=find(s,32,a)+1 if a>=len(s) {return ""}}
+    return s[a:len(s)]
+}
+fn sinQ(t,a) {return signed(get2(t,(a&1023)*2),16)}
+fn cosQ(t,a) {return sinQ(t,a+256)}
+fn sphere(t,x,y,r) {
+    # 1/8 angle-table step, with linear interpolation
+    cx=qcos(t,y)*r/16384
+    return vec3(qsin(t,x)*cx/16384,qsin(t,y)*r/16384,-qcos(t,x)*cx/16384)
+}
+fn qsin(t,a) {
+    i=(a&8191)/8
+    return (sinQ(t,i)*(8-(a&7))+sinQ(t,i+1)*(a&7))/8
+}
+fn qcos(t,a) {return qsin(t,a+2048)}
+fn readPart(buf,pos) {
+    p=pos[0]
+    n=get4(buf,p) pos[0]=p+n+4
+    return buf[p+4:p+4+n]
+}
+fn writePart(d) {a=bytes(4) set4(a,0,len(d)) put(a,d)}
+fn two(i) {if i<10 {return join("0",decimal(i))} return decimal(i)}
+fn noise(x,y,s) {
+    a=wmul(x+1831,1512397)^wmul(y+8141,2522343)^wmul(s+91,468123)
+    a=wmul(a^(a>>16),2246822507)
+    return (a^(a>>13))&65535
+}

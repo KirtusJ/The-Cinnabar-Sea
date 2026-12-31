@@ -1,0 +1,8 @@
+Design, before simulation. 57 districts across 15 playable houses. Years 684-883 in four 50-year material ages. 7 vassals, 3 marches, 2 tributaries and 2 independent polities stand around the one-district empire. Trade and navigation afford a path around its control. See design/World.md and design/Almanac.md. Linux 6.1 guest live, SDL2 present. Geographic links, realm differentiation, camera readability and outcomes require construction and trials. No claim of superiority over other games.
+
+Pin input
+[[1,1,2,0,1,2,0,1,2,0,0,2,0,0,2,0,0,2,0,0,2,0,0,2,0,0,2,0,0,2,0,0,2,0,0,1,0,0,1,0,0,1],14,[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":1,"a2":[0,2,2,0,0,0,0,0,0,0,0,0,0,0]}
+Impact input
+[[0,4,8,11,13,15,17,21,23,25,27,28,29,30,30],14,[1,2,3,4,5,6,7,8,3,5,6,4,9,9,10,6,9,7,8,9,11,9,11,9,11,10,12,12,13,13],30,[1,0,0,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":13,"a4":[4294967295,0,0,1,2,1,1,1,1,2,3,2,3,3],"a5":[1,2,5,6,7,8,3,9,11,4,10,12,13,0]}
