@@ -4,7 +4,7 @@ fn service(ctx) {
     id=ctx[QUICK] ctx[QUICK]=0
     if id==38 {return 0}
     if id==37 {
-        if host(7,26,"")&1 {host(7,25,"")} else {host(7,24,"")}
+        theatre(ctx)
         ctx[READY]=1
     }
     if id>=620 and id<=623 {
@@ -36,7 +36,7 @@ fn hoverMouse(ctx,x,y,d) {
         dx=x-d[3] dy=y-d[4]
         if d[2] or mag(dx)+mag(dy)>5 {
             d[2]=1 d[3]=x d[4]=y
-            rotateMap(ctx,-dx*2740/ctx[8][0],-dy*2740/ctx[8][0])
+            rotateMap(ctx,-dx*4096/ctx[8][0],-dy*4096/ctx[8][0])
             return 0
         }
     }
@@ -75,7 +75,7 @@ fn dispatch(ctx,d,e) {
         if get4(e,24)==1 {n=-n}
         if ctx[MODAL]==CASES {if n>0 {action(ctx,761)} else {action(ctx,762)}}
         else if ctx[MODAL]==12 {if n>0 {action(ctx,32)} else {action(ctx,33)}}
-        else if d[6]<1026 {zoom(ctx,lim(n,-3,3),d[6],d[7])}
+        else if d[6]<1506 {zoom(ctx,lim(n,-3,3),d[6],d[7])}
     }
     return service(ctx)
 }
@@ -115,7 +115,7 @@ fn advanceTime(ctx,d) {
     return 1
 }
 fn inputRecord() {
-    d=arr(12,0) d[0]=bytes(64) d[6]=514 d[7]=450 d[8]=counter() d[9]=hz()
+    d=arr(12,0) d[0]=bytes(64) d[6]=753 d[7]=560 d[8]=counter() d[9]=hz()
     return d
 }
 fn tick(ctx,d) {
@@ -123,7 +123,7 @@ fn tick(ctx,d) {
     if ctx[READY] {
         repaint(ctx)
         if not flip(ctx[0]) {return -1}
-    } else {delay(12)}
+    } else {delay(2)}
     return 1
 }
 fn sendTest(k,x,y) {
@@ -142,7 +142,7 @@ fn selfTest(ctx,d) {
     repaint(ctx)
     if not checkScreen(ctx[0]) {stop("Title display mismatch")}
     events(ctx,d)
-    sendTest(0,1233,804)
+    sendTest(0,1713,804)
     events(ctx,d)
     if ctx[STAGE]!=1 or ctx[MODAL]!=60 {stop("No spring decision")}
     repaint(ctx)
@@ -167,7 +167,7 @@ fn selfTest(ctx,d) {
     if ctx[CLOSED]!=0 {stop("Atlas did not rewind")}
     sendTest(27,0,0) events(ctx,d)
     if ctx[MODAL] or season(ctx[G])!=1 {stop("Atlas modified the live court")}
-    put("PASS Linux SDL2 mouse and key queue, 3 x 1440x900 frame readback, pending decision on disk, annual account\n")
+    put("PASS Linux SDL2 mouse and key queue, 3 x 1920x1080 frame readback, pending decision on disk, annual account\n")
     for year in 1 .. 200 {
         if pending(ctx[G]) {action(ctx,600+(year%2))}
         if not stepYear(ctx) {stop("Calendar stopped")}

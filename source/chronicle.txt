@@ -62,8 +62,8 @@ fn alertText(ctx) {
 }
 fn lettersBar(ctx) {
     g=ctx[G] r=g[1][us(g)]
-    tone(ctx,rect(0,814,1026,86),0x162f34,0x08161d)
-    slab(ctx,rect(0,814,1026,1),WARM)
+    tone(ctx,rect(0,814,1506,86),0x162f34,0x08161d)
+    slab(ctx,rect(0,814,1506,1),WARM)
     s=ctx[TOAST] col=JADE cap="ORDER"
     if len(s)==0 {s=news(g) col=WARM cap="NEWS"}
     if threats(g,us(g)) {
@@ -98,8 +98,8 @@ fn budget(ctx,x,v) {
 }
 fn stats(ctx) {
     g=ctx[G] i=us(g) r=g[1][i]
-    tone(ctx,rect(0,0,1027,86),0x1e393a,0x0a1b22)
-    slab(ctx,rect(0,84,1028,2),COPPER)
+    tone(ctx,rect(0,0,1507,86),0x1e393a,0x0a1b22)
+    slab(ctx,rect(0,84,1508,2),COPPER)
     stampArt(ctx,at(47,42),29,LIGHT)
     register(ctx,rect(12,9,231,70),17)
     label(ctx,pen(92,11,4),yearText(g),BONE)
@@ -121,21 +121,18 @@ fn readout(ctx) {
     p-=1 i=g[2][p]
     s=join(locale(g,p),"   /   ",title(g,i),"   /   ",lawName(status(g,i)))
     w=extent(ctx,s,1)+37
-    x=lim(ctx[MOUSEX]+18,8,1018-w)
-    y=lim(ctx[MOUSEY]+17,129,767)
+    x=lim(ctx[MOUSEX]+18,8,1498-w)
+    y=lim(ctx[MOUSEY]+17,129,947)
     pane(ctx,rect(x,y,w,36),INK,COPPER)
     label(ctx,pen(x+17,y+10,1),s,PAPER)
     return 0
 }
 fn playing(ctx) {
-    printWorld(ctx) stats(ctx) keyline(ctx) zoomPad(ctx)
-    lettersBar(ctx) inspector(ctx)
+    printWorld(ctx) zoomPad(ctx) start_=ctx[NHITS] stats(ctx) keyline(ctx)
+    shift(ctx,0,180) lettersBar(ctx) shift(ctx,480,0) inspector(ctx) shift(ctx,0,0) holdChrome(ctx,start_)
 }
 fn veil(ctx) {
-    p=ctx[0]
-    for j in 0 .. 648000 {
-        set8(p,j*8,((get8(p,j*8)&0x00fcfcfc00fcfcfc)>>2)+0x0006111500061115)
-    }
+    if host(5,"helio_wash",ctx[0][0:AREA])!=1 {stop("Could not shade frame")}
 }
 fn modalWindow(ctx,b,s) {
     layer(ctx,b)

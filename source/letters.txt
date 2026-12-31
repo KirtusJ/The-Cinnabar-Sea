@@ -1,4 +1,4 @@
-# The Cinnabar Sea | label compositor for 1440 x 900 XRGB
+# The Cinnabar Sea | label compositor for 1920 x 1080 XRGB
 #
 # index     face           em px   cap   baseline   max height   line step
 #   0       Lato Bold        14     10      11          14           18
@@ -83,7 +83,7 @@ fn ftPaint(ctx,src,r,ink) {
             v=(v&16711935)|((v>>24)&65280)
             set4(dst,out-4,v)
         }
-        out+=5760-count*4
+        out+=7680-count*4
         src+=stride-count
         rows-=1
     }
@@ -94,25 +94,26 @@ fn ftStamp(ctx,rec,pos,ink) {
     w=a[rec+8] h=a[rec+9]
     x=((pos&16777215)>>6)+signed(a[rec+6],8)
     y=(pos>>24)+signed(a[rec+7],8)
-    if x>=1440 or y>=900 {return 0}
+    if x>=1920 or y>=1080 {return 0}
     src=get4(a,rec)+((pos>>4)&3)*w*h
     stride=w
     if x<0 {src-=x w+=x x=0}
     if y<0 {src-=y*stride h+=y y=0}
-    if x+w>1440 {w=1440-x}
-    if y+h>900 {h=900-y}
+    if x+w>1920 {w=1920-x}
+    if y+h>1080 {h=1080-y}
     if w<=0 or h<=0 {return 0}
-    rect=(y*5760+x*4)|(w<<24)|(h<<32)|(stride<<40)
+    rect=(y*7680+x*4)|(w<<24)|(h<<32)|(stride<<40)
     return ftPaint(ctx,src,rect,ink)
 }
 
 fn label(ctx,pos,text,ink) {
+    pos+=ctx[72]+(ctx[73]<<16)
     a=ctx[1] base=16+(pos>>32)*19968 prev=base+19760
-    if ((pos>>16)&65535)>=900 {return 0}
+    if ((pos>>16)&65535)>=1080 {return 0}
     x=(pos&65535)*64+ftInset(a,base,text)
     y=((pos>>16)&65535)<<24
     for i in 0 .. len(text) {
-        if x>1536*64 {break}
+        if x>1920*64 {break}
         k=ftIndex(text[i])
         x+=signed(get2(a,prev+16+k*2),16)
         prev=base+k*208

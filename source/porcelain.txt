@@ -1,14 +1,14 @@
 use surface
 fn letterhead(ctx) {
-    tone(ctx,rect(0,0,1028,87),0x182f34,0x0a1c23)
-    slab(ctx,rect(0,84,1028,2),COPPER)
+    tone(ctx,rect(0,0,1508,87),0x182f34,0x0a1c23)
+    slab(ctx,rect(0,84,1508,2),COPPER)
     stampArt(ctx,at(51,43),30,LIGHT)
     label(ctx,pen(100,12,5),"The Cinnabar Sea",BONE)
     label(ctx,pen(102,58,0),"THE SWEETWATER BASIN      /      FIFTEEN COURTS      /      684 - 883",WARM)
-    button(ctx,rect(591,25,96,36),18,"Gallery")
-    button(ctx,rect(696,25,91,36),6,"Almanac")
-    button(ctx,rect(795,25,110,36),5,"Load game")
-    button(ctx,rect(913,25,90,36),7,"Settings")
+    button(ctx,rect(1071,25,96,36),18,"Gallery")
+    button(ctx,rect(1176,25,91,36),6,"Almanac")
+    button(ctx,rect(1275,25,110,36),5,"Load game")
+    button(ctx,rect(1393,25,90,36),7,"Settings")
 }
 fn category(ctx,x,i,txt) {
     c=flagInk(8,i)
@@ -20,8 +20,8 @@ fn category(ctx,x,i,txt) {
     label(ctx,pen(x+17,100,1),txt,BONE)
 }
 fn keyline(ctx) {
-    slab(ctx,rect(0,86,1028,40),0x10252a)
-    slab(ctx,rect(0,125,1028,1),EDGE)
+    slab(ctx,rect(0,86,1508,40),0x10252a)
+    slab(ctx,rect(0,125,1508,1),EDGE)
     if not ctx[MODE] {
         category(ctx,37,0,"Imperial seat") category(ctx,195,1,"Vassal")
         category(ctx,306,2,"March") category(ctx,414,3,"Tributary")
@@ -29,12 +29,12 @@ fn keyline(ctx) {
     } else if ctx[MODE]==1 {label(ctx,pen(31,99,1),"House colors   /   Each district wears its current owner's livery.",PAPER)}
     else if ctx[MODE]==2 {label(ctx,pen(31,99,1),"Terrain   /   Rice lowlands, woodlands, ice, coasts, ash and dry grass",PAPER)}
     else {label(ctx,pen(31,99,1),"Treaties   /   Green for you, jade for allies, red for rivals, gold for truces.",PAPER)}
-    button(ctx,rect(805,92,200,28),8,join("Map     /     ",wordAt("Allegiance Houses Terrain Treaties",ctx[MODE]),"   >"))
+    button(ctx,rect(1285,92,200,28),8,join("Map     /     ",wordAt("Allegiance Houses Terrain Treaties",ctx[MODE]),"   >"))
 }
 fn zoomPad(ctx) {
-    button(ctx,rect(18,686,39,35),9,"+")
-    button(ctx,rect(18,725,39,35),10,"-")
-    button(ctx,rect(18,764,39,35),11,"All")
+    button(ctx,rect(18,866,39,35),9,"+")
+    button(ctx,rect(18,905,39,35),10,"-")
+    button(ctx,rect(18,944,39,35),11,"All")
 }
 fn fact(g,i) {
     d=status(g,i)
@@ -45,10 +45,10 @@ fn fact(g,i) {
     return "Calls Yun a parent in letters only. No obligations, no vassal ties, no levies."
 }
 fn courtFrame(ctx) {
-    tone(ctx,rect(1026,0,414,900),0x1d393a,0x081721)
-    slab(ctx,rect(1026,0,3,900),WARM)
-    edgeBox(ctx,rect(1035,9,396,882),0x736443)
-    edgeBox(ctx,rect(1038,12,390,876),0x465043)
+    tone(ctx,rect(1026,0,414,1080),0x1d393a,0x081721)
+    slab(ctx,rect(1026,0,3,1080),WARM)
+    edgeBox(ctx,rect(1035,9,396,1062),0x736443)
+    edgeBox(ctx,rect(1038,12,390,1056),0x465043)
 }
 fn printHero(ctx) {
     g=ctx[G] i=chosen(ctx) a=g[6][i]
@@ -85,10 +85,11 @@ fn printHero(ctx) {
 }
 fn newGame(ctx) {
     printWorld(ctx)
-    letterhead(ctx) keyline(ctx) zoomPad(ctx)
-    tone(ctx,rect(0,815,1026,85),0x0d232a,0x09171c)
-    slab(ctx,rect(0,815,1026,2),COPPER)
-    mid(ctx,pen(513,832,3),"The spring register bears two sovereign seals.",LIGHT)
-    mid(ctx,pen(513,862,1),"Select a banner or district.  Drag to turn the globe.  Scroll to zoom.",HAZE)
-    printHero(ctx)
+    zoomPad(ctx) start_=ctx[NHITS] letterhead(ctx) keyline(ctx)
+    shift(ctx,0,180)
+    tone(ctx,rect(0,815,1506,85),0x0d232a,0x09171c)
+    slab(ctx,rect(0,815,1506,2),COPPER)
+    mid(ctx,pen(753,832,3),"The spring register bears two sovereign seals.",LIGHT)
+    mid(ctx,pen(753,862,1),"Select a banner or district.  Drag to pan.  Scroll to zoom.",HAZE)
+    shift(ctx,480,0) printHero(ctx) shift(ctx,0,0) holdChrome(ctx,start_)
 }

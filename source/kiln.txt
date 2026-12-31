@@ -11,6 +11,7 @@ fn milli(s) {
 fn offset(id) {
     if id<60 {return vec3((id%15-7)*2600,id/15*2900,0)}
     if id<83 {return vec3(((id-60)%8-4)*3200,(id-60)/8*3200,0)}
+    if id>=86 {i=id-86 return vec3((i%5-2)*3000,i/5*2900,0)}
     return vec3(0,0,0)
 }
 fn addFace(g,a,b,c) {
@@ -25,7 +26,7 @@ fn readLine(g,s) {
     if len(s)<3 {return 0}
     if s[0]=='o' and s[1]==32 {
         id=number(s[3:len(s)])
-        if s[2]=='C' {id+=60} else if s[2]=='W' {id+=83} else if s[2]!='P' {stop("Unknown workshop")}
+        if s[2]=='C' {id+=60} else if s[2]=='W' {id+=83} else if s[2]=='R' {id+=86} else if s[2]!='P' {stop("Unknown workshop")}
         g[3]=id g[7]=offset(id)
     } else if s[0]=='v' and s[1]==32 {
         g[5]+=1
@@ -81,8 +82,8 @@ fn submit(g,id,m) {
     if id==85 or id==84 and m<100 {sided=2}
     b=bytes(12+t*(27+sided*6))
     set4(b,0,t*3) set4(b,4,t*sided) set4(b,8,15500)
-    if id<83 {set4(b,8,3300)}
-    cfg=arr(4,0) cfg[1]=t cfg[2]=sided cfg[3]=id>=83
+    if id<83 or id>=86 {set4(b,8,3300)}
+    cfg=arr(4,0) cfg[1]=t cfg[2]=sided cfg[3]=id>=83 and id<86
     for j in 0 .. t {
         cfg[0]=j feed(g,b,i,cfg)
         i=get4(g[1],i)
@@ -93,13 +94,13 @@ fn submit(g,id,m) {
 fn main(obj) {
     n=count(obj,10)+5
     g=list(8)
-    g[0]=bytes(n*6) g[1]=bytes(n*32) g[2]=bytes(86*160*8)
+    g[0]=bytes(n*6) g[1]=bytes(n*32) g[2]=bytes(106*160*8)
     g[3]=0 g[4]=0 g[5]=0 g[6]=0 g[7]=vec3(0,0,0)
     p=0
     while p<len(obj) {
         end=find(obj,10,p)
         readLine(g,obj[p:end]) p=end+1
     }
-    for id in 0 .. 86 {for m in 0 .. 160 {submit(g,id,m)}}
+    for id in 0 .. 106 {for m in 0 .. 160 {submit(g,id,m)}}
     return 0
 }

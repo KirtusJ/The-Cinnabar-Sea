@@ -6,11 +6,30 @@ fn delay(n) {b=bytes(4) set4(b,0,n) host(7,10,b)}
 fn room() {
     b=bytes(16) w=1280
     if host(7,23,b)==0 {
-        w=lim(lo(get4(b,8)-52,(get4(b,12)-78)*8/5),720,1440)
+        w=lim(lo(get4(b,8)-52,(get4(b,12)-78)*16/9),640,1920)
     }
     size=bytes(8)
-    set4(size,0,w) set4(size,4,w*5/8)
+    set4(size,0,w) set4(size,4,w*9/16)
     return size
+}
+# Some window managers leave a desktop-sized SDL window at its
+# previous origin. Use the display that actually contains our window.
+fn theatre(ctx) {
+    if ctx[81] {
+        host(7,43,"")
+        host(7,41,ctx[83]) host(7,40,ctx[82])
+        ctx[81]=0
+    } else {
+        b=bytes(16) set4(b,0,host(7,36,""))
+        if host(7,37,b)!=0 or not get4(b,8) or not get4(b,12) {return 0}
+        ctx[82]=bytes(8) ctx[83]=bytes(8)
+        host(7,38,ctx[82]) host(7,39,ctx[83])
+        host(7,42,"")
+        host(7,40,b[0:8]) host(7,41,b[8:16])
+        host(7,40,b[0:8])
+        ctx[81]=1
+    }
+    return 1
 }
 fn display(test) {
     # Present the already rendered surface without requesting a GL context.
@@ -27,7 +46,7 @@ fn display(test) {
 }
 fn gone() {host(7,11,"") host(7,12,"") host(7,13,"") host(7,14,"")}
 fn present(f) {
-    if host(7,6,f[0:5184000])!=0 or host(7,7,"")!=0 or host(7,8,"")!=0 {return 0}
+    if host(7,6,f[0:8294400])!=0 or host(7,7,"")!=0 or host(7,8,"")!=0 {return 0}
     return 1
 }
 fn flip(f) {
@@ -36,10 +55,10 @@ fn flip(f) {
     return 1
 }
 fn checkScreen(f) {
-    b=bytes(5184000)
+    b=bytes(8294400)
     if not present(f) or host(7,16,b)!=0 {return 0}
     host(7,9,"")
-    for i in 0 .. 1296000 {if (get4(b,i*4)&0xffffff)!=(get4(f,i*4)&0xffffff) {return 0}}
+    for i in 0 .. 2073600 {if (get4(b,i*4)&0xffffff)!=(get4(f,i*4)&0xffffff) {return 0}}
     return 1
 }
 fn filePath(slot) {
@@ -52,13 +71,15 @@ fn fileSave(g,slot) {
     if not intact(g) {return 0}
     b=bind(g)
     if not host(7,31,filePath(slot)) {return 0}
-    ok=host(7,33,b)==1
+    ok=host(7,45,b)==1
     return host(7,34,"")==0 and ok
 }
 fn fileRead(book,slot) {
     b=bytes(SHEET)
     if not host(7,30,filePath(slot)) {return 0}
-    ok=host(7,35,"")==SHEET and host(7,32,b)==1
+    size=host(7,35,"")
+    ok=size==SHEET and host(7,44,b)==1
+    if size==32768 {b=bytes(32768) ok=host(7,32,b)==1}
     host(7,34,"")
     if not ok {return 0}
     return unbind(book,b)

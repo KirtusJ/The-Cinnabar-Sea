@@ -26,8 +26,12 @@ fn districtInk(ctx,p) {
     return 70+i
 }
 fn indexMark(ctx,x,y) {
-    if x<0 or x>=1026 or y<0 or y>=900 {return -1}
-    return ctx[ROAD][(y*1440+x)*4+3]-1
+    if x<0 or x>=1506 or y<0 or y>=1080 or kind(ctx[RELIEF])!=2 {return -1}
+    v=ctx[8] z=GLASS*65536/v[0]
+    u=1536+sar((x-753+v[1]*v[0]/GLASS)*z+z/2,16)
+    b=1536+sar((y-560+v[2]*v[0]/GLASS)*z+z/2,16)
+    if u<0 or b<0 or u>=PAPERW or b>=PAPERW {return -1}
+    return ctx[RELIEF][(b*PAPERW+u)*4+3]-1
 }
 fn mapPick(ctx,x,y) {
     p=indexMark(ctx,x,y)
@@ -47,20 +51,20 @@ fn projection(ctx,p) {
 }
 fn visible(ctx,p) {
     a=ctx[7][p]
-    return a[2]<32600 and a[0]>1 and a[0]<1020 and a[1]>67 and a[1]<836
+    return a[2]<32600 and a[0]>1 and a[0]<1500 and a[1]>67 and a[1]<1050
 }
 fn shadow(ctx,p,w) {
-    # Contact tone follows scattered models, including the relief highs.
     x=xp(p) y=yp(p)
-    h=hi(2,w/3)
+    h=hi(2,w/4)
     for j in 0 .. h*2+1 {
         v=j+y-h
-        if v<0 or v>=900 {continue}
+        if v<126 or v>=994 {continue}
         u=root(h*h-(j-h)*(j-h))*w/h
-        for k in hi(0,x-u) .. lo(1440,x+u) {
-            n=(v*1440+k)*4
-            set4(ctx[0],n,tint(get4(ctx[0],n)&0xffffff,0x141c2d,82))
-        }
+        left=hi(0,x-u) right_=lo(1506,x+u)
+        if right_<=left {continue}
+        n=(v*W+(left+right_)/2)*4
+        n=tint(get4(ctx[0],n)&0xffffff,0x141c2d,97)
+        runInk(ctx[0],(v*W+left)*4,right_-left,n)
     }
 }
 fn landscape(ctx) {
@@ -90,7 +94,7 @@ fn landscape(ctx) {
     }
 }
 fn overlaps(ctx,b) {
-    if xp(b)<67 and yp(b)+tall(b)>679 {return 1}
+    if xp(b)<67 and yp(b)+tall(b)>859 {return 1}
     for i in 0 .. ctx[NHITS] {
         q=get8(ctx[HITS],i*12)
         if tall(q)!=26 and tall(q)!=20 {continue}
@@ -101,10 +105,10 @@ fn overlaps(ctx,b) {
     return 0
 }
 fn relocate(ctx,x,y,w) {
-    if x-w/2<66 and y>660 {x=68+w/2}
+    if x-w/2<66 and y>840 {x=68+w/2}
     for j in 0 .. 7 {
         h=y+((j+1)/2)*(1-j%2*2)*30
-        if h<142 or h>796 or overlaps(ctx,rect(x-w/2,h-13,w,26)) {continue}
+        if h<142 or h>975 or overlaps(ctx,rect(x-w/2,h-13,w,26)) {continue}
         return at(x,h)
     }
     return 0
@@ -112,8 +116,8 @@ fn relocate(ctx,x,y,w) {
 fn banner(ctx,p,id,t) {
     x=xp(p) y=yp(p)
     width=extent(ctx,t,3)+31
-    x=lim(x,width/2+8,1017-width/2)
-    if y<140 or y>800 {return 0}
+    x=lim(x,width/2+8,1497-width/2)
+    if y<140 or y>980 {return 0}
     p=relocate(ctx,x,y,width)
     if not p {return 0}
     x=xp(p) y=yp(p)
@@ -157,7 +161,7 @@ fn village(ctx,i) {
     q=xy(ctx[8],rise(ctx,m,54))
     magnify=458
     if i==chosen(ctx) {magnify=534}
-    if q[2]<32700 and q[0]>0 and q[0]<1014 and q[1]>45 and q[1]<850 {
+    if q[2]<32700 and q[0]>0 and q[0]<1494 and q[1]>45 and q[1]<1030 {
         shadow(ctx,at(q[0],q[1]),ctx[8][0]*magnify/41000)
         w=ctx[8][0]*magnify/31000
         register(ctx,rect(q[0]-w,q[1]-3*w,w*2,3*w+6),201+i)
@@ -182,9 +186,9 @@ fn localFlag(ctx,k) {
     if g[1][g[2][k]][CITY]==k {return 0}
     gem(ctx,p,5,0x2c2520) gem(ctx,p,3,BONE)
     register(ctx,rect(x-6,y-6,13,13),101+k)
-    if ctx[8][0]>=2190 {
+    if ctx[8][0]>=2780 {
         text=locale(g,k) w=extent(ctx,text,0)+12
-        if y>=120 and y<=784 and x-w/2>=4 and x+w/2<1018 {
+        if y>=129 and y<=964 and x-w/2>=4 and x+w/2<1498 {
             b=rect(x-w/2,y+8,w,20)
             if overlaps(ctx,b) {return 0}
             pane(ctx,b,INK,EDGE)
@@ -210,8 +214,8 @@ fn realmTag(ctx,i) {
     g=ctx[G] k=g[1][i][CITY]
     if not alive(g,i) or not visible(ctx,k) {return 0}
     p=projection(ctx,k) y=yp(p)+21
-    if y>=790 {y=yp(p)-58}
-    if i==10 and ctx[8][0]<1600 {y=yp(p)+24}
+    if y>=970 {y=yp(p)-58}
+    if i==10 and ctx[8][0]<1980 {y=yp(p)+24}
     banner(ctx,at(xp(p)-7,y),i,upper(title(g,i)))
     return 0
 }
@@ -224,26 +228,9 @@ fn islands(ctx) {
         if q[2]>32600 {continue}
         if j<r[SIGHT] {
             plant(ctx,vec3(p[0]-125,p[1]-90,0),75+us(g)*100,579)
-            position(ctx[3],q,410)
-            turn(ctx,0,-688)
-            glaze(ctx,60+(j*7+4)%15,us(g))
+            plant(ctx,p,60+(j*7+4)%15+us(g)*100,460)
         }
     }
-}
-fn mapKey(ctx) {
-    # A complete list of inputs used to place or dye geometry.
-    # Unrelated court and pointer operations reuse this depth-tested layer.
-    b=bytes(520) v=ctx[8] g=ctx[G]
-    for j in 0 .. 3 {set4(b,j*4,v[j])}
-    b[12]=chosen(ctx) b[13]=ctx[STAGE] b[14]=season(g) b[15]=us(g)
-    paste(b,16,g[2]) paste(b,73,g[3]) paste(b,130,ctx[9])
-    for j in 0 .. 15 {
-        n=189+j*12 r=g[1][j]
-        b[n]=r[CITY] b[n+1]=r[TARGET] b[n+2]=r[FROM] b[n+3]=r[VOYAGE]
-        b[n+4]=r[SIGHT] b[n+5]=r[SIZE] b[n+6]=r[DUTY]
-    }
-    b[400]=ctx[MODE]
-    return b
 }
 fn topography(ctx) {
     g=ctx[G]
@@ -255,25 +242,24 @@ fn topography(ctx) {
 fn printWorld(ctx) {
     g=ctx[G]
     for p in 0 .. 57 {ctx[9][p]=districtInk(ctx,p)}
-    key=mapKey(ctx)
-    if key==ctx[MAPKEY] {
-        paste(ctx[0],0,ctx[MAPPIC])
-        paste(ctx[HITS],0,ctx[MAPIDS]) ctx[NHITS]=ctx[MAPNUM]
-    } else {
-        topography(ctx)
-        paste(ctx[MAPKEY],0,key)
-        paste(ctx[MAPPIC],0,ctx[0][0:AREA])
-        paste(ctx[MAPIDS],0,ctx[HITS]) ctx[MAPNUM]=ctx[NHITS]
-    }
+    if ctx[16]!=64 {ctx[91]=1}
+    topography(ctx)
     for p in 0 .. 57 {localFlag(ctx,p)}
     for i in 0 .. 15 {if i!=chosen(ctx) {realmTag(ctx,i)}}
-    realmTag(ctx,chosen(ctx))
+    realmTag(ctx,chosen(ctx)) ctx[91]=0
 }
 fn portrait(ctx,i,p,size) {
-    # Model cast into an inset by a long-focus camera.
-    c=ctx[3] g=ctx[G]
-    set4(c,8,3210)
-    position(c,vec3((xp(p)-720)*3,(450-yp(p))*3-1000*size/1024,9630),size)
-    turn(ctx,200+ctx[OFFSET],84)
-    glaze(ctx,i+age(g)*15,i)
+    # Dedicated depth target, held while the identity and lens are unchanged.
+    c=ctx[3] g=ctx[G] id=i+age(g)*15
+    key=ctx[OFFSET]*1000000+size*100+id+1
+    if ctx[84]!=key {
+        ctx[84]=key
+        saved=ctx[0] ctx[0]=bytes(272*272*8)
+        set4(c,0,272) set4(c,4,272) set4(c,8,3210)
+        position(c,vec3(0,-1000*size/1024,9630),size)
+        turn(ctx,200+ctx[OFFSET],84) glaze(ctx,id,i)
+        ctx[85]=ctx[0][0:272*272*4]
+        ctx[0]=saved set4(c,0,W) set4(c,4,H)
+    }
+    lensPart(ctx,ctx[85],rect(xp(p)+ctx[72],yp(p)+ctx[73],136,136),vec3(272,65536,rect(0,0,W,H)))
 }

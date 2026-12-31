@@ -2,10 +2,10 @@
 0 0 - SDL_Init 32
 1 8 window SDL_CreateWindow &title 0x2fff0000 0x2fff0000 +0 +4 0x2024
 2 0 renderer SDL_CreateRenderer *window -1 1
-3 0 - SDL_RenderSetLogicalSize *renderer 1440 900
-4 0 texture SDL_CreateTexture *renderer 0x16161804 1 1440 900
+3 0 - SDL_RenderSetLogicalSize *renderer 1920 1080
+4 0 texture SDL_CreateTexture *renderer 0x16161804 1 1920 1080
 5 64 - SDL_PollEvent buf
-6 5184000 - SDL_UpdateTexture *texture 0 buf 5760
+6 8294400 - SDL_UpdateTexture *texture 0 buf 7680
 7 0 - SDL_RenderClear *renderer
 8 0 - SDL_RenderCopy *renderer *texture 0 0
 9 0 - SDL_RenderPresent *renderer
@@ -15,8 +15,8 @@
 13 0 - SDL_DestroyWindow *window
 14 0 - SDL_Quit
 15 64 - SDL_PushEvent buf
-16 5184000 - SDL_RenderReadPixels *renderer 0 0x16161804 buf 5760
-17 0 window SDL_CreateWindow &title 0x2fff0000 0x2fff0000 1440 900 8
+16 8294400 - SDL_RenderReadPixels *renderer 0 0x16161804 buf 7680
+17 0 window SDL_CreateWindow &title 0x2fff0000 0x2fff0000 1920 1080 8
 18 0 - SDL_GetPerformanceFrequency
 19 0 - SDL_GetPerformanceCounter
 20 16384 icon SDL_CreateRGBSurfaceWithFormatFrom buf 64 64 32 256 0x16362004
@@ -26,7 +26,7 @@
 24 0 - SDL_SetWindowFullscreen *window 0x1001
 25 0 - SDL_SetWindowFullscreen *window 0
 26 0 - SDL_GetWindowFlags *window
-27 0 - SDL_SetWindowMinimumSize *window 720 450
+27 0 - SDL_SetWindowMinimumSize *window 720 405
 28 0 - SDL_SetHint &acceleration &disabled
 30 24 ledger SDL_RWFromFile buf &input
 31 24 ledger SDL_RWFromFile buf &output
@@ -34,3 +34,13 @@
 33 32768 - SDL_RWwrite *ledger buf 32768 1
 34 0 - SDL_RWclose *ledger
 35 0 - SDL_RWsize *ledger
+36 0 - SDL_GetWindowDisplayIndex *window
+37 16 - SDL_GetDisplayBounds +0 buf
+38 8 - SDL_GetWindowPosition *window buf buf4
+39 8 - SDL_GetWindowSize *window buf buf4
+40 8 - SDL_SetWindowPosition *window +0 +4
+41 8 - SDL_SetWindowSize *window +0 +4
+42 0 - SDL_SetWindowBordered *window 0
+43 0 - SDL_SetWindowBordered *window 1
+44 40960 - SDL_RWread *ledger buf 40960 1
+45 40960 - SDL_RWwrite *ledger buf 40960 1

@@ -1,0 +1,153 @@
+# Heliograph extension. Sample an off-axis sub-frustum of a previous
+# depth pass, at a requested focal length. Also accepts cropped miniatures
+# with zero in unoccupied pixels. Q16 increments, pixel pitches.
+fn helio_lens(f: write u32[n], n, src: read u32[m], m, c: read u32[k], k) -> u64
+    if k < 8 -> bad
+    row = c[2]
+    y = 0
+  link rows
+    tmp = c[1]
+    if y >= tmp -> good
+    if y >= 4096 -> bad
+    line = c[7]
+    line *= y
+    tmp = c[5]
+    line += tmp
+    line >>= 16
+    tmp = c[6]
+    line *= tmp
+    sx = c[4]
+    x = c[0]
+    if x > 4096 -> bad
+    step = c[7]
+  link columns
+    if x == 0 -> advance
+    a = sx >> 16
+    a += line
+    if a >= m -> bad
+    pixel: u32 = src[a]
+    if pixel == 0 -> clear
+    if row >= n -> bad
+    f[row] = pixel
+  link clear
+    row += 1
+    sx += step
+    x -= 1
+    -> columns
+  link advance
+    tmp = c[3]
+    row += tmp
+    tmp = c[0]
+    row -= tmp
+    y += 1
+    -> rows
+  link good
+    return 1
+  link bad
+    return 0
+
+fn helio_wash(f: write u32[n], n) -> u64
+    j = 0
+  link pixels
+    if j >= n -> good
+    pixel: u32 = f[j]
+    pixel &= 16579836
+    pixel >>= 2
+    pixel += 397589
+    f[j] = pixel
+    j += 1
+    -> pixels
+  link good
+    return 1
+
+# Four opaque samples per trip across the projection plane. The linear
+# sample position includes the row base, in 48.16 fixed point.
+fn helio_plane(f: write u32[n], n, src: read u32[m], m, c: read u32[k], k) -> u64
+    if k < 8 -> bad
+    row = c[2]
+    y = 0
+  link rows
+    tmp = c[1]
+    if y >= tmp -> good
+    if y >= 4096 -> bad
+    line = c[7]
+    line *= y
+    tmp = c[5]
+    line += tmp
+    line >>= 16
+    tmp = c[6]
+    line *= tmp
+    sx = c[4]
+    x = c[0]
+    if x > 4096 -> bad
+    step = c[7]
+    line <<= 16
+    sx += line
+  link pairs
+    if x < 4 -> columns
+    a = sx >> 16
+    if a >= m -> bad
+    pixel: u32 = src[a]
+    if row >= n -> bad
+    f[row] = pixel
+    sx += step
+    row += 1
+    a = sx >> 16
+    if a >= m -> bad
+    pixel = src[a]
+    if row >= n -> bad
+    f[row] = pixel
+    sx += step
+    row += 1
+    a = sx >> 16
+    if a >= m -> bad
+    pixel = src[a]
+    if row >= n -> bad
+    f[row] = pixel
+    sx += step
+    row += 1
+    a = sx >> 16
+    if a >= m -> bad
+    pixel = src[a]
+    if row >= n -> bad
+    f[row] = pixel
+    sx += step
+    row += 1
+    x -= 4
+    -> pairs
+  link columns
+    if x == 0 -> advance
+    a = sx >> 16
+    if a >= m -> bad
+    pixel: u32 = src[a]
+    if row >= n -> bad
+    f[row] = pixel
+    row += 1
+    sx += step
+    x -= 1
+    -> columns
+  link advance
+    tmp = c[3]
+    row += tmp
+    tmp = c[0]
+    row -= tmp
+    y += 1
+    -> rows
+  link good
+    return 1
+  link bad
+    return 0
+
+# Fill empty samples with the surrounding indigo enamel.
+fn helio_night(f: write u32[n], n) -> u64
+    j = 0
+  link pixels
+    if j >= n -> good
+    pixel: u32 = f[j]
+    if pixel != 0 -> step
+    f[j] = 795935
+  link step
+    j += 1
+    -> pixels
+  link good
+    return 1

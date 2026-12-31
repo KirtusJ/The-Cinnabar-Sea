@@ -19,7 +19,7 @@ fn loadYear(ctx) {
 }
 fn yearLegend(ctx) {
     g=ctx[G] y=ctx[CLOSED]
-    tone(ctx,rect(0,0,1026,95),0x1d3638,INK)
+    tone(ctx,rect(0,0,1506,95),0x1d3638,INK)
     stampArt(ctx,at(49,47),30,LIGHT)
     label(ctx,pen(101,16,4),"The historical atlas",BONE)
     s=join("Winter ",decimal(y+683))
@@ -28,7 +28,7 @@ fn yearLegend(ctx) {
     button(ctx,rect(578,26,135,39),746,wordAt("Allegiance Houses",ctx[MODE]))
     button(ctx,rect(727,26,113,39),747,"Rewind")
     button(ctx,rect(855,26,142,39),4,"Leave atlas")
-    slab(ctx,rect(0,94,1026,2),COPPER)
+    slab(ctx,rect(0,94,1506,2),COPPER)
 }
 fn colorStack(ctx,y,x) {
     h=ctx[G][10] a=h[y*120:y*120+57]
@@ -42,8 +42,8 @@ fn colorStack(ctx,y,x) {
 }
 fn dateRibbon(ctx) {
     t=ctx[CLOSED] last=season(ctx[G])
-    tone(ctx,rect(0,702,1026,198),0x0c1b20,0x152e35)
-    slab(ctx,rect(0,702,1026,2),WARM)
+    tone(ctx,rect(0,702,1506,198),0x0c1b20,0x152e35)
+    slab(ctx,rect(0,702,1506,2),WARM)
     x=110
     for j in 0 .. last+1 {colorStack(ctx,j,x+4*j)}
     for j in 0 .. 5 {
@@ -92,13 +92,13 @@ fn renderPast(ctx) {
     printWorld(ctx)
     ctx[G]=real
     ctx[NHITS]=0
-    yearLegend(ctx) dateRibbon(ctx) atlasTable(ctx)
+    yearLegend(ctx) shift(ctx,0,180) dateRibbon(ctx) shift(ctx,480,0) atlasTable(ctx) shift(ctx,0,0)
     ctx[READY]=0
 }
 fn archiveView(ctx) {
-    ctx[INVENTORY]=vec3(ctx[8][0],ctx[8][1],ctx[8][2])
+    ctx[INVENTORY]=ctx[8] ctx[8]=arr(5,0)
     ctx[SCROLL]=ctx[MODE]
-    ctx[8][0]=1096 ctx[8][1]=0 ctx[8][2]=98
+    ctx[8][0]=1420 ctx[8][3]=6 ctx[8][4]=-46
     ctx[MODE]=1 ctx[CRUISE]=0
     ctx[MODAL]=ATLAS ctx[CLOSED]=season(ctx[G])
     ctx[SPEED]=0 ctx[HOVER]=0 ctx[READY]=1
@@ -106,7 +106,7 @@ fn archiveView(ctx) {
 fn dateAction(ctx,id) {
     ctx[READY]=1
     if id==4 {
-        for j in 0 .. 3 {ctx[8][j]=ctx[INVENTORY][j]}
+        ctx[8]=ctx[INVENTORY]
         ctx[MODE]=ctx[SCROLL] ctx[MODAL]=0 ctx[CRUISE]=0
         return 0
     }

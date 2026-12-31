@@ -102,14 +102,20 @@ fn runInk(f,j,n,c) {
     }
     return 0
 }
+fn shift(ctx,x,y) {ctx[72]=x ctx[73]=y}
 fn slab(ctx,b,c) {
+    b+=at(ctx[72],ctx[73])
     x=xp(b) y=yp(b) w=wide(b) h=tall(b)
     x1=hi(0,x) y1=hi(0,y)
-    w=lo(1440,x+w)-x1 h=lo(900,y+h)-y1
+    w=lo(1920,x+w)-x1 h=lo(1080,y+h)-y1
+    if ctx[91] {
+        w=lo(w,1506-x1) h=lo(h,994-y1)
+        if y1<126 {h-=126-y1 y1=126}
+    }
     if w<=0 or h<=0 {return 0}
     f=ctx[0] j=(y1*W+x1)*4
     runInk(f,j,w,c)
-    for r in 1 .. h {paste(f,j+5760*r,f[j:j+w*4])}
+    for r in 1 .. h {paste(f,j+7680*r,f[j:j+w*4])}
     return 0
 }
 fn tone(ctx,b,a,c) {
@@ -122,7 +128,9 @@ fn edgeBox(ctx,b,c) {
     slab(ctx,rect(x,y,1,h),c) slab(ctx,rect(x+w-1,y,1,h),c)
 }
 fn dot(ctx,x,y,c) {
-    if x>=0 and x<1440 and y>=0 and y<900 {set4(ctx[0],(x+y*1440)*4,c)}
+    x+=ctx[72] y+=ctx[73]
+    if ctx[91] and (x>=1506 or y<126 or y>=994) {return 0}
+    if x>=0 and x<1920 and y>=0 and y<1080 {set4(ctx[0],(x+y*1920)*4,c)}
 }
 fn stroke(ctx,a,b,c) {
     x=xp(a) y=yp(a) dx=xp(b)-x dy=yp(b)-y
@@ -156,6 +164,7 @@ fn rail(ctx,x,y,w) {
     gem(ctx,at(x+w/2,y),5,INK) gem(ctx,at(x+w/2,y),3,WARM)
 }
 fn register(ctx,b,id) {
+    b+=at(ctx[72],ctx[73])
     n=ctx[NHITS]*12
     if n>=len(ctx[HITS]) {stop("Too many hotspots")}
     set8(ctx[HITS],n,b) set4(ctx[HITS],n+8,id)
@@ -168,7 +177,7 @@ fn hit(ctx,x,y) {
         p=get8(b,k)
         if x>=xp(p) and x<xp(p)+wide(p) and y>=yp(p) and y<yp(p)+tall(p) {
             id=get4(b,k+8)
-            if id>=101 and id<=215 and (x<0 or x>=1026 or y<126 or y>=814) {continue}
+            if id>=101 and id<=215 and (x<0 or x>=1506 or y<126 or y>=994) {continue}
             return id
         }
     }
@@ -216,20 +225,20 @@ const DISH=56
 const DATE=57
 const READYMAP=58
 fn wallpaper(ctx) {
-    tone(ctx,rect(0,0,1440,900),0x112e37,0x07151f)
+    tone(ctx,rect(0,0,1920,1080),0x112e37,0x07151f)
     for i in 0 .. 1140 {
-        x=noise(i,21,11)%1024 y=noise(i,7,9)%900
+        x=noise(i,21,11)%1506 y=noise(i,7,9)%1080
         dot(ctx,x,y,tint(0x132a34,0xebe6b1,noise(i,2,9)%113))
         if i%103==0 {
             stroke(ctx,at(x-2,y),at(x+2,y),COPPER)
             stroke(ctx,at(x,y-4),at(x,y+4),COPPER)
         }
     }
-    for i in 0 .. 10 {ring(ctx,at(520,450),425+i*20,0x264042)}
-    ctx[PLATE]=join(ctx[0])
+    for i in 0 .. 10 {ring(ctx,at(753,560),425+i*20,0x264042)}
+    ctx[PLATE]=join(ctx[0][0:AREA])
 }
 fn resetFrame(ctx) {
-    paste(ctx[0],0,ctx[PLATE]) ctx[NHITS]=0
+    shift(ctx,0,0) ctx[NHITS]=0
     ctx[HELP]=""
 }
 fn layer(ctx,b) {
@@ -246,7 +255,7 @@ fn initialize(pack) {
     ctx[MAPKEY]=bytes(520) ctx[MAPPIC]=bytes(AREA) ctx[MAPIDS]=bytes(2400)
     ctx[67]=bytes(AREA) ctx[HITS]=bytes(2400) ctx[TOAST]="" ctx[STORE]=arr(4,0)
     ctx[PILL]=684 ctx[G]=court(ctx[10],0,684)
-    ctx[8][0]=1327 ctx[8][1]=6 ctx[8][2]=-46
+    ctx[8][0]=1584 ctx[8][1]=0 ctx[8][2]=66
     ctx[READY]=1
     ctx[70]=court(ctx[10],0,1)
     wallpaper(ctx)

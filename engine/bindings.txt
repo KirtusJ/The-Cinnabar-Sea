@@ -21,6 +21,7 @@ fn imports(name,syms) {
 }
 fn value(r,v) {
     if v == "buf" { put("mov ",r,",r13\n") }
+    else if v == "buf4" { put("lea ",r,",[r13+4]\n") }
     else if v[0] == '&' { put("lea ",r,",[rip+hg_",v[1:len(v)],"]\n") }
     else if v[0] == '*' { put("mov ",r,",[rip+hg_",v[1:len(v)],"]\n") }
     else if v[0] == '+' { put("mov eax,[r13+",v[1:len(v)],"]\nmov ",r,",rax\n") }

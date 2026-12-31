@@ -15,7 +15,7 @@ fn focusHarbor(ctx,j) {
     ctx[STAR]=j+1
     p=anchorage(j)
     v=ctx[8]
-    v[0]=2840 v[1]=p[0] v[2]=-p[1]
+    v[0]=2840 v[1]=0 v[2]=0 v[3]=p[0]&8191 v[4]=-p[1]
     ctx[TOAST]="Click All or press Home to return to the basin."
     ctx[READY]=1
 }
@@ -34,8 +34,8 @@ fn seaStory(ctx) {
     s=join("The pilots will open this passage in the age of ",epoch(j/2),".")
     if j/2<=age(g) {s="The route is open. Send a junk to chart the next reach in order. A complete chart brings a harbor and a page of sailing directions."}
     if j<r[SIGHT] {s=report(j)}
-    layer(ctx,rect(240,625,603,167))
+    shift(ctx,240,170) layer(ctx,rect(240,625,603,167))
     label(ctx,pen(267,648,0),join("PILOT BOOK   /   ",upper(shore(j))),WARM)
     para(ctx,rect(267,678,550,1),s,BONE)
-    button(ctx,rect(674,638,144,31),11,"Return to basin")
+    button(ctx,rect(674,638,144,31),11,"Return to basin") shift(ctx,0,0)
 }

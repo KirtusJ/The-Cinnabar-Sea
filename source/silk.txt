@@ -1,7 +1,7 @@
 use coast
-const W=1440
-const H=900
-const AREA=5184000
+const W=1920
+const H=1080
+const AREA=8294400
 fn modelPart(buf,at,models) {
     id=buf[at[0]] k=buf[at[0]+1] at[0]+=2
     mesh=readPart(buf,at)
@@ -16,13 +16,14 @@ fn studio(ctx,buf,t) {
     set4(c,0,W) set4(c,4,H)
     at=arr(1,0)
     ctx[4]=readPart(buf,at)
-    ctx[5]=arr(86,0)
+    ctx[5]=arr(106,0)
     while at[0]<len(buf) {modelPart(buf,at,ctx[5])}
     ctx[6]=points()
     ctx[7]=list(57)
     for p in 0 .. 57 {ctx[7][p]=vec3(0,0,0)}
     ctx[36]=bytes(57*65536) ctx[37]=bytes(57) ctx[44]=bytes(AREA)
-    ctx[8]=vec3(1510,25,0)
+    ctx[8]=arr(5,0) ctx[8][0]=1740 ctx[8][3]=6 ctx[8][4]=-46
+    calibrate(ctx)
     ctx[9]=bytes(57)
     for p in 0 .. 57 {ctx[9][p]=70+house(p)}
 }
@@ -57,41 +58,124 @@ fn glaze(ctx,id,dye) {
         part=part[2]
     }
 }
+# All ground and figure geometry comes from the Blender catalog.
+# A perspective projection once at f=4096 covers the entire visible globe.
+# A lens change keeps the eye, alters the principal point and focal length.
+# v holds focal length, source-space scroll X/Y, yaw and tilt.
+const RELIEF=74
+const PAINT=75
+const PROJECTOR=76
+const STAMPS=77
+const CASTER=78
+const CENTERS=79
+const FLAT=80
+const PAPERW=3072
+const GLASS=4096
 fn rise(ctx,p,k) {
     t=ctx[2] v=ctx[8] a=site(t,p,k)
-    x=sar(a[0]*qcos(t,v[1])+a[2]*qsin(t,v[1]),14)
-    z=sar(a[2]*qcos(t,v[1])-a[0]*qsin(t,v[1]),14)
-    return vec3(x-206*24700/v[0],sar(a[1]*qcos(t,v[2])-z*qsin(t,v[2]),14),
-    36700+sar(z*qcos(t,v[2])+a[1]*qsin(t,v[2]),14))
+    x=sar(a[0]*qcos(t,v[3])+a[2]*qsin(t,v[3]),14)
+    z=sar(a[2]*qcos(t,v[3])-a[0]*qsin(t,v[3]),14)
+    return vec3(x,sar(a[1]*qcos(t,v[4])-z*qsin(t,v[4]),14),
+    36700+sar(z*qcos(t,v[4])+a[1]*qsin(t,v[4]),14))
 }
 fn xy(v,p) {
-    return vec3(720+v[0]*p[0]/p[2],450-v[0]*p[1]/p[2],p[2])
+    return vec3(753+v[0]*p[0]/p[2]-v[1]*v[0]/GLASS,560-v[0]*p[1]/p[2]-v[2]*v[0]/GLASS,p[2])
+}
+fn calibrate(ctx) {
+    ctx[PROJECTOR]=bytes(32) ctx[PAINT]=bytes(65)
+    ctx[STAMPS]=arr(16*110,0) ctx[CENTERS]=list(57)
+    ctx[CASTER]=bytes(288*288*8) ctx[FLAT]=bytes(288*288*8)
+}
+fn reproject(ctx) {
+    v=ctx[8] key=ctx[PAINT]
+    if key[0:57]==ctx[9] and get4(key,57)==v[3] and get4(key,61)==v[4]+2048 {return 0}
+    paste(key,0,ctx[9]) set4(key,57,v[3]) set4(key,61,v[4]+2048)
+    frame=ctx[0] c=ctx[3]
+    ctx[0]=bytes(PAPERW*PAPERW*8)
+    set4(c,0,PAPERW) set4(c,4,PAPERW) set4(c,8,GLASS)
+    position(c,vec3(0,0,36700),1024)
+    turn(ctx,v[3],v[4])
+    glaze(ctx,83,0) glaze(ctx,84,0) glaze(ctx,85,0)
+    ctx[RELIEF]=ctx[0][0:PAPERW*PAPERW*4]
+    host(5,"helio_night",ctx[RELIEF])
+    ctx[0]=frame set4(c,0,W) set4(c,4,H)
+    for p in 0 .. 57 {ctx[CENTERS][p]=rise(ctx,ctx[6][p],5)}
+    return 1
+}
+fn lensPart(ctx,img,a,b) {
+    # a = destination centre, with source anchor packed into upper half.
+    # b = source pitch, step and clip rectangle in framebuffer coordinates.
+    c=ctx[PROJECTOR] stride=b[0] step=b[1] box=b[2]
+    x=hi(xp(box),xp(a)-wide(a)*65536/step)
+    y=hi(yp(box),yp(a)-tall(a)*65536/step)
+    u=wide(a)*65536+(x-xp(a))*step+step/2
+    v=tall(a)*65536+(y-yp(a))*step+step/2
+    w=lo(xp(box)+wide(box)-x,(stride*65536-u+step-1)/step)
+    h=lo(yp(box)+tall(box)-y,(len(img)/4/stride*65536-v+step-1)/step)
+    if w<=0 or h<=0 {return 0}
+    set4(c,0,w) set4(c,4,h) set4(c,8,y*W+x) set4(c,12,W)
+    set4(c,16,u) set4(c,20,v) set4(c,24,stride) set4(c,28,step)
+    kernel="helio_lens"
+    if stride==PAPERW {kernel="helio_plane"}
+    if host(5,kernel,ctx[0],img,c)!=1 {stop("Lens lost its plate")}
+    return 1
 }
 fn earth(ctx) {
     v=ctx[8]
-    set4(ctx[3],8,v[0])
-    position(ctx[3],vec3(-206*24700/v[0],0,36700),1024)
-    turn(ctx,v[1],v[2])
-    glaze(ctx,83,0) glaze(ctx,84,0) glaze(ctx,85,0)
-    paste(ctx[44],0,ctx[0][0:AREA])
-    for i in 0 .. 57 {q=xy(v,rise(ctx,ctx[6][i],5)) for j in 0 .. 3 {ctx[7][i][j]=q[j]}}
+    reproject(ctx)
+    # Source-space displacement stays in the signed range even at full pan.
+    x=753-v[1]*v[0]/GLASS y=560-v[2]*v[0]/GLASS
+    step=GLASS*65536/v[0]
+    box=rect(0,126,1506,868)
+    if ctx[16]==64 {box=rect(0,96,1506,786)}
+    # Clear only uncovered padding for off-centre or distant views.
+    margin=1536*v[0]/GLASS-2
+    if x>margin {slab(ctx,rect(0,yp(box),x-margin,tall(box)),0x0c251f)}
+    if x+margin<1506 {slab(ctx,rect(x+margin,yp(box),1506-x-margin,tall(box)),0x0c251f)}
+    if y-margin>yp(box) {slab(ctx,rect(0,yp(box),1506,y-margin-yp(box)),0x0c251f)}
+    if y+margin<tall(box)+yp(box) {slab(ctx,rect(0,y+margin,1506,tall(box)+yp(box)-y-margin),0x0c251f)}
+    lensPart(ctx,ctx[RELIEF],rect(x,y,1536,1536),vec3(PAPERW,step,box))
+    for p in 0 .. 57 {ctx[7][p]=xy(v,ctx[CENTERS][p])}
+}
+fn castFigure(ctx,id,dye) {
+    # Independent model space gives the overhead sprites a consistent angle.
+    # Reuse only identical figures. The studio and portraits stay articulated.
+    if id>=76 and id<83 {dye=0}
+    n=id*16+dye
+    if kind(ctx[STAMPS][n])==2 {return ctx[STAMPS][n]}
+    c=ctx[3] saved=ctx[0]
+    ctx[0]=ctx[CASTER] paste(ctx[0],0,ctx[FLAT])
+    set4(c,0,288) set4(c,4,288) set4(c,8,2700)
+    position(c,vec3(0,-760,26600),1024)
+    yaw=293 pitch=-616
+    if id>=60 and id<=82 {yaw=-405 pitch=-825}
+    turn(ctx,yaw,pitch)
+    glaze(ctx,id,dye)
+    b=join(ctx[0][0:288*288*4])
+    ctx[0]=saved set4(c,0,W) set4(c,4,H)
+    ctx[STAMPS][n]=b
+    return b
+}
+fn impression(ctx,costume,q,size) {
+    if size<=0 {return 0}
+    b=castFigure(ctx,costume%128,costume/128)
+    return lensPart(ctx,b,rect(xp(q),yp(q),144,221),vec3(288,67108864/size,rect(0,0,W,H)))
 }
 fn plant(ctx,p,id,s) {
     a=rise(ctx,p,66+summit(ctx[2],p[0],p[1])/6)
     v=ctx[8]
     if a[2]>33700 {return 0}
     q=xy(v,a)
-    if q[0]<-110 or q[0]>1160 or q[1]<-90 or q[1]>980 {return 0}
-    position(ctx[3],a,s)
-    turn(ctx,signed((v[1]-p[0])&8191,13)/2,-788+(v[2]+p[1])/3)
-    glaze(ctx,id%100,id/100)
+    if q[0]<-217 or q[0]>1720 or q[1]<60 or q[1]>1330 {return 0}
+    size=v[0]*s*26600/(a[2]*2700)
+    lensPart(ctx,castFigure(ctx,id%100,id/100),rect(q[0],q[1],144,221),vec3(288,67108864/size,rect(0,126,1506,868)))
     return 0
 }
 fn badge(ctx,id,x,y) {
     c=ctx[3]
     # Independent studio lens, with the miniature in front of the world
     set4(c,8,3210)
-    position(c,vec3((x-720)*3,(450-y)*3-925,9630),1000)
+    position(c,vec3((x-960)*3,(540-y)*3-925,9630),1000)
     turn(ctx,282,171)
     glaze(ctx,id,id%15)
 }
