@@ -9,3 +9,5 @@
 *.hb binary
 engine/* linguist-vendored
 catalog/*.txt linguist-generated
+packaging/debian/* text eol=lf
+packaging/debian/*.png binary

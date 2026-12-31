@@ -8,5 +8,7 @@
 *.hn
 *.hb
 *.tar.gz
+*.deb
+*.deb.sha256
 build/
 tmp/

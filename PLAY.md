@@ -2,10 +2,11 @@
 
 A field guide for one player. Change the world seed in Settings before choosing a court. Seed 684 is a good place to start.
 
-| Platform | After extraction |
+| Platform | How to start |
 | --- | --- |
 | Windows x64 | Open `The Cinnabar Sea.exe` from a writable folder. |
-| Linux x86-64 | Run `./Cinnabar` from a writable folder with SDL2 installed. |
+| Debian amd64 package | After installation, choose **The Cinnabar Sea** in the games menu or run `the-cinnabar-sea` as your normal user. |
+| Linux x86-64 portable | Run `./Cinnabar` from a writable folder with SDL2 installed. |
 | Tailorbird OS | From the `Play` folder, run `.\Play.ps1` in PowerShell with QEMU x86-64 and UEFI available. Find **Cinnabar** in the bird menu. |
 
 ## The first two winters
@@ -188,13 +189,16 @@ Press **S** to open the strongbox. You have three manual slots, `Cinnabar-1.sav`
 | Platform | Where to find the ledgers |
 | --- | --- |
 | Windows | Beside `The Cinnabar Sea.exe`, even if you launch it from a shortcut. |
-| Linux | In the working directory where you ran `./Cinnabar`. |
+| Debian package | `~/.local/share/the-cinnabar-sea/` by default. An absolute `XDG_DATA_HOME` moves the folder to `$XDG_DATA_HOME/the-cinnabar-sea/`. |
+| Linux portable | In the working directory where you ran `./Cinnabar`. |
 | Tailorbird OS | Under `/notes` in the guest. Shut down the VM before copying `Play/Cinnabar-World.img` to back up the entire world. |
 
 Back up your saves before upgrading. Keep a separate folder for each player. There is no automatic transfer between platforms.
+
+Moving from the portable Linux build to the Debian package? Launch the installed game once to create its save folder, then close both copies. Copy the desired `Cinnabar-*.sav` files into the new folder without overwriting occupied slots. Removing the Debian package leaves your ledgers in place.
 
 The decade ledger `Cinnabar-0.sav` updates every tenth account before the final winter. Make a manual save before quitting, including after the verdict if you want to keep your last atlas. Each file holds one 56 KiB account, the same in 684 and 883. The three manual slots and one automatic slot together take 224 KiB of file data. Browsing district deeds reads the existing atlas. It writes nothing to disk. Earlier 32 and 40 KiB accounts can be imported. New records initialize on import. An expedition whose starting district or target has changed hands stands down. An older version cannot read the new format. Save into a new slot to keep a copy for the old game.
 
 Press **F11** for a borderless view on Windows or Linux, or to maximize the Tailorbird window. The picture is 1920 × 1080. Other aspect ratios have margins so the seals and lower controls remain visible. The application needs no network. It has no audio.
 
-On Linux, `./Cinnabar --self-test` uses `cinnabar-selftest.sav` in the working directory. On Windows, `--self-test` uses `Cinnabar-check.sav` beside the executable. Both tests leave the four campaign files alone.
+On Linux, run `the-cinnabar-sea --self-test` for the Debian package or `./Cinnabar --self-test` for the portable build. Each writes `cinnabar-selftest.sav` in its own save folder. On Windows, `--self-test` uses `Cinnabar-check.sav` beside the executable. These tests leave the four campaign files alone.

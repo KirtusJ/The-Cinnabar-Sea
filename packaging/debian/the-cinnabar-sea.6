@@ -1,0 +1,28 @@
+.TH THE-CINNABAR-SEA 6 "December 2026" "Courts of Smoke 1.3.0" "Games"
+.SH NAME
+the-cinnabar-sea \- lead a court through two hundred winters
+.SH SYNOPSIS
+.B the-cinnabar-sea
+.RI [ \-\-self\-test ]
+.SH DESCRIPTION
+Choose a banner and press Enter to begin a single-player campaign.
+Press Space to run or pause, Enter to close a year, F11 to toggle
+full screen and S to save or load.
+Save before quitting.
+.SH OPTIONS
+.TP
+.B \-\-self\-test
+Run the automated campaign and rendering checks.
+This overwrites only the diagnostic ledger cinnabar-selftest.sav.
+.SH FILES
+The launcher keeps Cinnabar-0.sav (automatic) and Cinnabar-1.sav
+through Cinnabar-3.sav (manual) under
+.I $XDG_DATA_HOME/the-cinnabar-sea
+or, if XDG_DATA_HOME is unset, empty or relative,
+.IR $HOME/.local/share/the-cinnabar-sea .
+.PP
+See
+.I /usr/share/doc/the-cinnabar-sea/PLAY.md.gz
+for the field guide.
+The portable version uses its working directory.
+Copy existing ledgers only into unused slots with the game closed.

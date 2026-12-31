@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=The Cinnabar Sea
+GenericName=Grand Strategy Game
+Comment=Lead one of fifteen courts through two hundred winters
+Exec=/usr/bin/the-cinnabar-sea
+Icon=the-cinnabar-sea
+Terminal=false
+Categories=Game;StrategyGame;
+Keywords=Courts of Smoke;campaign;strategy;pandas;

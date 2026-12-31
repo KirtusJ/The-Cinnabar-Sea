@@ -1,0 +1,18 @@
+#!/bin/sh
+# The portable game keeps ledgers in its working directory.
+set -eu
+umask 077
+case ${XDG_DATA_HOME:-} in
+    /*) data=$XDG_DATA_HOME ;;
+    *)  case ${HOME:-} in
+            /*) data=$HOME/.local/share ;;
+            *)  echo 'The Cinnabar Sea needs an absolute HOME or XDG_DATA_HOME.' >&2
+                exit 1 ;;
+        esac ;;
+esac
+saves=$data/the-cinnabar-sea
+if ! mkdir -p -- "$saves" || ! cd "$saves" || [ ! -w . ] || [ ! -x . ]; then
+    printf 'The Cinnabar Sea cannot save in %s\n' "$saves" >&2
+    exit 1
+fi
+exec /usr/lib/the-cinnabar-sea/Cinnabar "$@"
