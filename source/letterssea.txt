@@ -4,15 +4,15 @@ use oaths,halls,messengers
 fn exchange(c) {
     if c=='T' {return "+28 silver   -6 peace"}
     if c=='F' {return "+32 rice   -12 silver"}
-    if c=='S' {return "+16 host   -18 rice"}
+    if c=='S' {return "+16 regulars   -18 rice"}
     if c=='C' {return "+10 peace   -15 silver"}
     if c=='R' {return "+9 fame   -9 silver"}
     if c=='N' {return "+1 voyage   -16 silver"}
     if c=='G' {return "+20 rice   -6 fame"}
-    if c=='H' {return "+12 host   -6 peace"}
+    if c=='H' {return "+12 regulars   -6 peace"}
     if c=='P' {return "+7 peace   -8 rice"}
     if c=='V' {return "+15 silver   -7 fame"}
-    if c=='L' {return "+10 fame   -10 host"}
+    if c=='L' {return "+10 fame   -10 regulars"}
     return "+18 silver   -14 rice"
 }
 fn apply(r,c) {

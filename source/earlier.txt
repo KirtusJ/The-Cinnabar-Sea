@@ -64,7 +64,7 @@ fn atlasTable(ctx) {
     courtFrame(ctx)
     label(ctx,pen(1059,36,4),"The roll of houses",WARM)
     label(ctx,pen(1061,93,0),"HOUSE",HAZE)
-    right(ctx,pen(1237,93,0),"LAND",HAZE) right(ctx,pen(1317,93,0),"HOST",HAZE) right(ctx,pen(1400,93,0),"FAME",HAZE)
+    right(ctx,pen(1237,93,0),"LAND",HAZE) right(ctx,pen(1317,93,0),"TROOPS",HAZE) right(ctx,pen(1400,93,0),"FAME",HAZE)
     for i in 0 .. 15 {
         y=133+i*39 r=h[1][i]
         if i==us(h) {pane(ctx,rect(1052,y-8,357,35),STILL,EDGE)}
@@ -73,7 +73,8 @@ fn atlasTable(ctx) {
         if r[DUTY]==0 {label(ctx,pen(1142,y,1),"*",WARM)}
         if alive(h,i) {
             right(ctx,pen(1237,y,1),decimal(r[SIZE]),BONE)
-            right(ctx,pen(1317,y,1),decimal(r[HOST]),HAZE)
+            troops=decimal(r[HOST]) if r[HOST]==255 {troops="255+"}
+            right(ctx,pen(1317,y,1),troops,HAZE)
             right(ctx,pen(1400,y,1),decimal(r[FAME]),WARM)
         } else {right(ctx,pen(1400,y,0),"Exile",EDGE)}
     }

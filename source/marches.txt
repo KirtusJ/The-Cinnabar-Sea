@@ -9,12 +9,12 @@ fn departure(g,i,p) {
     seat_=barracks(g,i) if g[2][seat_]==i and bridge(g,seat_,p)==1 {return seat_}
     for a in 0 .. len(g[5][p]) {
         q=g[5][p][a]
-        if g[2][q]==i {return q}
+        if g[2][q]==i and hasRoad(g,i,seat_,q) {return q}
     }
     if p==home(house(p)) and waterHouse(house(p)) and g[1][i][SIGHT]>=2 {
         if g[2][seat_]==i and bridge(g,seat_,p)==2 {return seat_}
         for j in 0 .. 15 {
-            if waterHouse(j) and g[2][home(j)]==i {return home(j)}
+            if waterHouse(j) and g[2][home(j)]==i and hasRoad(g,i,seat_,home(j)) {return home(j)}
         }
     }
     return NONE
@@ -28,8 +28,8 @@ fn support(g,j,attacker) {
     for i in 0 .. 15 {
         if i==attacker or not alive(g,i) or i==j {continue}
         r=g[1][i]
-        if status(g,j)==0 and r[DUTY]==2 {n+=lo(10,r[HOST]/6)}
-        else if accord(g,i,j) and not accord(g,i,attacker) {n+=lo(11,r[HOST]/6)}
+        if status(g,j)==0 and r[DUTY]==2 {n+=lo(10,freeSupport(g,i)/6)}
+        else if accord(g,i,j) and not accord(g,i,attacker) {n+=lo(11,freeSupport(g,i)/6)}
         else if bonds(g,j) and r[DUTY]==0 and g[0][AUTH]>=55 {n+=7}
     }
     return n
@@ -39,7 +39,7 @@ fn arsenal(r) {
 }
 fn breakwall(g,i,p) {
     r=g[1][i]
-    s=arsenal(r)+skill(r,'W')*9+age(g)*3
+    s=forcePower(g,i)+skill(r,'W')*9+age(g)*3
     if r[WARD] {s+=3}
     gate_=marchGate(g,i,p)
     if gate_!=NONE and bridge(g,gate_,p)==2 {s-=12-3*skill(r,'N')}
@@ -47,7 +47,7 @@ fn breakwall(g,i,p) {
 }
 fn rawDefense(g,i,p) {
     j=g[2][p] r=g[1][j]
-    s=arsenal(r)*79/100+skill(r,'D')*8+support(g,j,i)
+    s=forcePower(g,j)*79/100+skill(r,'D')*8+support(g,j,i)
     if r[WARD] {s+=14}
     if g[3][p]&TOWER and g[8][p]<=season(g) {s+=13+age(g)}
     if p==r[CITY] {s+=8}
@@ -60,6 +60,7 @@ fn defense(g,i,p) {return hi(rawDefense(g,i,p),7)}
 # Hypothetical signals use the exact attack and defense rules, including
 # the minimum watch. Calculate both formations without issuing an order.
 fn formationWith(g,i,p,signals) {
+    if activeArmy(g,i)==3 {return 0}
     return scaleFiles(g,i,formation(g,i,p,signals))
 }
 fn beforeSignal(g,i,p,signal) {
@@ -74,8 +75,10 @@ fn beforeSignal(g,i,p,signal) {
 fn threats(g,i) {
     n=0
     for j in 0 .. 15 {
-        r=g[1][j]
-        if r[TARGET]!=NONE and g[2][r[TARGET]]==i {n+=1}
+        for k in 0 .. 3 {
+            u=army(g,j,k)
+            if u[TARGET]!=NONE and g[2][u[TARGET]]==i {n+=1}
+        }
     }
     return n
 }
@@ -113,6 +116,13 @@ fn annex(g,i,p) {
         for q in 0 .. 57 {if g[2][q]==j {z[CITY]=q break}}
         calm(z,-5)
     }
+    checkPatrons(g,j)
+    for r_ in 0 .. 15 {
+        for k in 0 .. 3 {
+            u=army(g,r_,k)
+            if u[TARGET]==p {u[TARGET]=NONE line(g,8,vec3(r_,j,p))}
+        }
+    }
 }
 fn battleReport(g,i,p,f) {
     line(g,10-(f[0]>f[1]),vec3(i,g[2][p],p))
@@ -132,7 +142,7 @@ fn warTable(g,i,p) {
     j=g[2][p] a=g[1][i] b=g[1][j]
     f=attackFactors(g,i,p) d=defenseFactors(g,i,p)
     q=bytes(40)
-    set2(q,0,512+arsenal(a)) set2(q,2,512+arsenal(b)*79/100)
+    set2(q,0,512+forcePower(g,i)) set2(q,2,512+forcePower(g,j)*79/100)
     set2(q,4,512+skill(a,'W')*9+allyCount(g,i)*3)
     set2(q,6,512+skill(b,'D')*8+support(g,j,i))
     for k in 0 .. 3 {set2(q,8+k*4,512+f[k]) set2(q,10+k*4,512+d[k])}
@@ -141,7 +151,9 @@ fn warTable(g,i,p) {
     for k in 0 .. 6 {x-=weight(q,k*2) y-=weight(q,k*2+1)}
     set2(q,24,512+x) set2(q,26,512+y)
     for k in 0 .. 3 {q[28+k]=fileCount(g,i,k) q[31+k]=fileCount(g,j,k)}
-    q[34]=1
+    q[34]=1 q[35]=activeArmy(g,i) q[36]=activeArmy(g,j)
+    q[37]=homeSeat(g,i,activeArmy(g,i))
+    if activeArmy(g,j)!=3 {q[38]=homeSeat(g,j,activeArmy(g,j))}
     return q
 }
 fn keepTable(g,i,p) {
@@ -152,37 +164,45 @@ fn rollSheet(g,i,n) {
     offset_=2600+i*80+n*20
     return g[12][offset_:offset_+20]
 }
+# Store actual command identities for both courts. A throw is neither
+# unique to an officer nor a reliable way to infer who took a loss.
+fn rollOfficers(g,i,n) {return g[12][6700+i*4+n]}
 fn keepRoll(g,i,page) {
+    pos=6700+i*4
+    for n in 0 .. 3 {g[12][pos+3-n]=g[12][pos+2-n]}
+    g[12][pos]=activeArmy(g,page[0])+4*activeArmy(g,page[1])
     for n in 0 .. 3 {paste(rollSheet(g,i,3-n),0,rollSheet(g,i,2-n))}
     paste(rollSheet(g,i,0),0,page)
 }
 fn fieldRecord(g,i,j,rates) {
     b=bytes(20)
     b[0]=i b[1]=j
-    b[2]=g[1][i][HOST] b[3]=g[1][j][HOST]
+    b[2]=fieldUnit(g,i)[HOST] b[3]=fieldUnit(g,j)[HOST]
     b[4]=fed(g,i) b[5]=fed(g,j)
     b[6]=tired(g,i) b[7]=tired(g,j)
     b[8]=quality(g,i) b[9]=quality(g,j)
-    b[10]=roll(g,i,621)%31 b[11]=roll(g,j,i+662)%31
+    b[10]=roll(g,i,621+activeArmy(g,i)*1009)%31 b[11]=roll(g,j,i+662+activeArmy(g,j)*1021)%31
     set2(b,12,rates[0]+256) set2(b,14,rates[1]+256)
-    b[16]=g[1][i][FROM] b[17]=season(g)
+    b[16]=fieldUnit(g,i)[FROM] b[17]=season(g)
     b[18]=posture(g,i) b[19]=posture(g,j)
     keepRoll(g,i,b) keepRoll(g,j,b)
     if us(g)==i or us(g)==j {keepTable(g,i,rates[2])}
 }
 fn resolve(g,i) {
-    a=g[1][i] p=a[TARGET]
-    if p==NONE or season(g)<a[DUE] {return 0}
-    a[TARGET]=NONE
+    a=g[1][i] u=fieldUnit(g,i) p=u[TARGET]
+    if p==NONE or season(g)<u[DUE] {return 0}
+    u[TARGET]=NONE
     j=g[2][p] b=g[1][j]
-    if a[HOST]==0 or j==i or j!=a[CLAIM] or g[2][a[FROM]]!=i or accord(g,i,j) or bound(g,i,j) or truce(g,i,j) {
+    if u[HOST]==0 or j==i or j!=u[CLAIM] or g[2][u[FROM]]!=i or accord(g,i,j) or bound(g,i,j) or truce(g,i,j) {
         line(g,8,vec3(i,j,p)) return 0
     }
-    atk=breakwall(g,i,p)+roll(g,i,621)%31
-    def=defense(g,i,p)+roll(g,j,i+662)%31
+    old=selectArmy(g,j,guardFor(g,j,p))
+    atk=breakwall(g,i,p)+roll(g,i,621+activeArmy(g,i)*1009)%31
+    def=defense(g,i,p)+roll(g,j,i+662+activeArmy(g,j)*1021)%31
     win=atk>def
     fieldRecord(g,i,j,vec3(atk,def,p))
     fieldLoss(g,i,p,win)
+    selectArmy(g,j,old)
     a[WARLAST]=season(g)+1 b[WARLAST]=season(g)+1
     doubleEntry(g,i,j,(450<<8)+season(g)+6)
     warm(g,i,j,-40)
@@ -225,8 +245,8 @@ fn houseIncome(g,i) {
     grown=lo(dikes,2)*3+hi(0,dikes-2)
     rot=hi(0,r[RICE]-80)/21
     fees=hi(0,r[VAULT]-105)/23
-    cash=base+skill(r,'T')*2+sold+allyCount(g,i)-r[HOST]/24-def-fees-age(g)/2
-    rice=base+4+skill(r,'F')*3+grown-r[HOST]/8-rot-def-age(g)/2
+    cash=base+skill(r,'T')*2+sold+allyCount(g,i)-payStrength(g,i)/24-def-fees-age(g)/2
+    rice=base+4+skill(r,'F')*3+grown-rationStrength(g,i)/8-rot-def-age(g)/2
     storm=wind(g,i)
     if storm==2 {rice-=hi(7,21-dikes*4) cash-=8}
     if storm==1 {rice-=7 cash-=3}
@@ -266,6 +286,13 @@ fn tally(g,i) {
     r[INCOME]=lim(100+cut[0],0,255) r[STORES]=lim(100+cut[1],0,255)
     if r[HOST]>55+r[SIZE]*7+skill(r,'S')*8 {moveBy(r,HOST,-3)}
     if r[RICE]==0 {moveBy(r,HOST,-7)}
+    for k in 1 .. 3 {
+        a=army(g,i,k)
+        if not a[HOST] {continue}
+        if not r[VAULT] or not r[RICE] {moveBy(a,HOST,-4)}
+        if k==1 and agentTrust(g,i)<25 {moveBy(a,HOST,-2)}
+        if not a[HOST] {a[TARGET]=NONE}
+    }
     if r[HOST]<14+r[SIZE]*3 {moveBy(r,HOST,2)}
     spend=0
     if r[PEACE]>78 {spend=1}
@@ -274,7 +301,7 @@ fn tally(g,i) {
         if i==us(g) {line(g,23,vec3(i,r[CITY],0))}
     }
     if r[SIZE]>8 {spend+=(r[SIZE]-5)/5}
-    if r[SIZE]>=10 and r[HOST]<5*r[SIZE] {spend+=4}
+    if r[SIZE]>=10 and totalHost(g,i)<5*r[SIZE] {spend+=4}
     if r[SIZE]>6 and roll(g,i,712)%3==0 {spend+=1+(r[SIZE]-6)/4}
     if r[VAULT]==0 or r[RICE]==0 {spend+=3}
     if roll(g,i,733)%7==0 {spend+=3}

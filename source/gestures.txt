@@ -1,0 +1,48 @@
+use interface,follow
+# Press ownership is fixed before release. Changing the view, modal or
+# target cancels the click. Only gestures begun on land can drag the map.
+fn releaseMouse(ctx,x,y,d) {
+    if d[1] and not d[2] and mag(x-d[3])+mag(y-d[4])<=5 {
+        if ctx[READY] {repaint(ctx)}
+        if d[12]==hit(ctx,x,y) and d[13]==ctx[MODAL] {tap(ctx,x,y)}
+    }
+    d[1]=0 d[2]=0
+}
+fn hoverMouse(ctx,x,y,d) {
+    if d[1] and d[5] {
+        dx=x-d[3] dy=y-d[4]
+        if d[2] or mag(dx)+mag(dy)>5 {
+            d[2]=1 d[3]=x d[4]=y
+            rotateMap(ctx,-dx*4096/ctx[8][0],-dy*4096/ctx[8][0])
+            return 0
+        }
+    }
+    track(ctx,x,y)
+    return 0
+}
+fn pointerEvent(ctx,d,e) {
+    ty=get4(e,0)
+    if ty>=1024 and ty<=1026 {
+        x=signed(get4(e,20),32) y=signed(get4(e,24),32)
+        b=ctx[98]
+        x=(x-get4(b,0))*W/hi(1,get4(b,8))
+        y=(y-get4(b,4))*H/hi(1,get4(b,12))
+        d[6]=x d[7]=y
+        if ty==1025 and e[16]==1 {
+            if ctx[READY] {repaint(ctx)}
+            d[12]=hit(ctx,x,y) d[13]=ctx[MODAL]
+            d[1]=1 d[2]=0 d[3]=x d[4]=y
+            d[5]=not ctx[MODAL] and mapArea(x,y) and hit(ctx,x,y)!=9 and hit(ctx,x,y)!=10 and hit(ctx,x,y)!=11
+        }
+        if ty==1025 and e[16]==3 {d[1]=0 commandKey(ctx,27)}
+        if ty==1024 {hoverMouse(ctx,x,y,d)}
+        if ty==1026 and e[16]==1 {releaseMouse(ctx,x,y,d)}
+    }
+    if ty==1027 {
+        n=signed(get4(e,20),32)
+        if get4(e,24)==1 {n=-n}
+        if ctx[MODAL]==CASES {if n>0 {action(ctx,761)} else {action(ctx,762)}}
+        else if ctx[MODAL]==12 {if n>0 {action(ctx,32)} else {action(ctx,33)}}
+        else if mapArea(d[6],d[7]) {wheelTarget(ctx,lim(n,-3,3),d[6],d[7])}
+    }
+}

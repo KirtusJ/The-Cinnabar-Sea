@@ -220,9 +220,15 @@ fn topography(ctx) {
     earth(ctx)
     landscape(ctx) sea(ctx) islands(ctx)
     if ctx[16]!=64 and (ctx[MODE]==4 or ctx[95]) {roadLine(ctx)}
-    for i in 0 .. 15 {if alive(g,i) and g[1][i][TARGET]!=NONE {advanceLine(ctx,g[1][i][FROM],g[1][i][TARGET])}}
+    for i in 0 .. 15 {
+        if not alive(g,i) {continue}
+        for k in 0 .. 1+2*(ctx[16]!=64) {
+            u=army(g,i,k)
+            if u[TARGET]!=NONE {advanceLine(ctx,u[FROM],u[TARGET])}
+        }
+    }
     for i in 0 .. 15 {if alive(g,i) {village(ctx,i)}}
-    for i in 0 .. 15 {if alive(g,i) {armyFigure(ctx,i)}}
+    for i in 0 .. 15 {if alive(g,i) {deployed(ctx,i)}}
     onRoad(ctx)
 }
 fn printWorld(ctx) {
@@ -243,7 +249,8 @@ fn printWorld(ctx) {
 fn portrait(ctx,i,p,size) {
     # Dedicated depth target, held while the identity and lens are unchanged.
     c=ctx[3] g=ctx[G] id=i+age(g)*15
-    key=ctx[OFFSET]*1000000+size*100+id+1
+    if activeArmy(g,i)==1 {id=86+i}
+    key=ctx[OFFSET]*1000000+size*128+id+1
     if ctx[84]!=key {
         ctx[84]=key
         saved=ctx[0] ctx[0]=bytes(272*272*8)

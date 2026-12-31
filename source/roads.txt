@@ -17,7 +17,9 @@ fn residentPanel(ctx) {
     g=ctx[G] i=localHouse(ctx) a=g[13][i]
     bg=0x153031
     if ctx[HOVER]==1080+i {bg=0x25504a}
-    pane(ctx,rect(1053,897,361,151),bg,0x766444)
+    rail(ctx,1058,882,350)
+    circle(ctx,at(1107,971),48,bg)
+    ring(ctx,at(1107,971),48,0x796846)
     register(ctx,rect(1053,897,361,151),1080+i)
     impression(ctx,86+i+128*i,at(1587,1030),540)
     label(ctx,pen(1160,916,0),upper(allegianceName(cargoGuild(g,i))),WARM)
@@ -67,7 +69,7 @@ fn deskRoute(ctx,k) {
     para(ctx,rect(x,536,674,1),purpose,BONE)
     para(ctx,rect(x,588,677,0),cargoRouteText(g,i),WARM)
     n=transit(g,k)
-    label(ctx,pen(x,637,1),join(contractName(cargoLaw(g,k)),"     /     ",plus(n[0])," silver     ",plus(n[1])," rice     ",plus(n[2])," host"),JADE)
+    label(ctx,pen(x,637,1),join(contractName(cargoLaw(g,k)),"     /     ",plus(n[0])," silver     ",plus(n[1])," rice     ",plus(n[2])," regulars"),JADE)
     para(ctx,rect(x,675,676,0),join(guildRule(cargoGuild(g,k)),"   ",cargoEffect(k)),HAZE)
     if ctx[STAGE] and us(g)==k {
         reason=escortRule(g,k)

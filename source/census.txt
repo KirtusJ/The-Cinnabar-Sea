@@ -30,7 +30,7 @@ fn validate(g,owner,dead) {
             if r[PATH]>=2 and r[PATH]<4 and season(g)>r[RETURN] {fail(g,"Missing follow-up")}
             if r[TAGS+4] and season(g)<105+i {fail(g,"Early late letter")}
         } else {
-            if r[DUTY]!=4 or r[TARGET]!=NONE or r[INBOX] or r[VOYAGE] {fail(g,"Active exile")}
+            if r[DUTY]!=4 or marching(g,i) or r[INBOX] or r[VOYAGE] {fail(g,"Active exile")}
             if not dead[i] and allyCount(g,i) {fail(g,"Pact in exile")}
             dead[i]=1
         }
@@ -45,7 +45,7 @@ fn historyCheck(g,frozen) {
     for i in 0 .. 15 {
         r=g[1][i]
         if h[n+57+i]!=r[CITY] or h[n+72+i]!=r[DUTY] {fail(g,"Historic charter or capital")}
-        if h[n+87+i]!=r[HOST] or h[n+102+i]!=r[FAME] {fail(g,"Historic host or fame")}
+        if h[n+87+i]!=lo(255,totalHost(g,i)) or h[n+102+i]!=r[FAME] {fail(g,"Historic host or fame")}
     }
     if h[n+117]!=g[0][AUTH] or h[n+118]!=first(g) {fail(g,"Historic authority or leader")}
 }
@@ -104,7 +104,7 @@ fn yearSample(g,s,t) {
             s[22]+=1 s[23]+=r[PEACE] s[24]+=r[RICE]==0 s[25]+=r[PEACE]<22
             s[26]+=r[VAULT]==0
         }
-        war+=r[TARGET]!=NONE
+        war+=marching(g,i)
     }
     s[27]+=war==0
     if season(g)%50==0 {s[28]+=t[6]>0}
@@ -118,7 +118,7 @@ fn lastSeat(g,f) {
         s[4]+=r[SIZE] s[5]+=r[QDONE]==3 s[6]+=r[WON] s[7]+=r[SAIL]
         s[8]+=r[BUILT] s[9]+=legacy(g,i)
         if alive(g,i) {
-            s[10]+=r[VAULT] s[11]+=r[RICE] s[12]+=r[HOST] s[13]+=r[PEACE]
+            s[10]+=r[VAULT] s[11]+=r[RICE] s[12]+=totalHost(g,i) s[13]+=r[PEACE]
             s[14]+=r[VAULT]==250 s[15]+=r[RICE]==250
         }
     }
@@ -213,7 +213,7 @@ fn checkpoint(b,g,s,events) {
 fn verifySave(b,g) {
     page=bind(g) fresh=unbind(b,page)
     if kind(fresh)!=3 or bind(fresh)!=page {fail(g,"Save round trip")}
-    if len(g[12])!=4096 or fresh[12]!=g[12] or page[32768:36864]!=g[12] {fail(g,"Saved companies and carriers")}
+    if len(g[12])!=8192 or fresh[12]!=g[12] or page[32768:40960]!=g[12] {fail(g,"Saved companies and carriers")}
     if len(page)!=SHEET or fresh[10]!=g[10] or page[4830:28950]!=g[10] {fail(g,"Saved history")}
     if len(g[11])!=3800 or fresh[11]!=g[11] or page[28950:32750]!=g[11] {fail(g,"Saved correspondence")}
     return fresh

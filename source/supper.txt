@@ -1,0 +1,549 @@
+use chronicle
+# The selector lasts only through order(). Escape before choosing is free.
+fn feastAction(ctx,id) {
+    g=ctx[G] i=us(g)
+    if ctx[MODAL]!=70 or id<1200 or id>1202 {return 0}
+    b=tableRoll(g,i) b[3]=id-1199
+    ok=order(g,i,FEED,ctx[PICK])
+    b[3]=0
+    popup(ctx,0)
+    if ok {ctx[TOAST]=supperLine(g,i,b[1]-1,supperTicket(g,i,b))}
+    return ok
+}
+data COURSES =
+"Lotus root in vinegar|Raft cakes|Dumplings under ash|The ninth pot|Eels in red oil|A duck in the punch bowl|Pears from the kiln|The tide bowl|The salt crane|Three green oranges|The door soup|Supper on a hook|A silk pudding|The pilot's dozen|Pepper cakes"
+data TABLE_TALES =
+"Jiawen taps the lid of the pickle jar. Someone in the gallery taps back. A second jar comes down on a rope. The cooks have been keeping the crunchy ends for themselves.|"
+"Mian unrolls a mat along the bench, marks its length with her thumb and takes away two cushions. The raft crews have come straight from work. They eat standing up.|"
+"Renshu pulls little clay boots from the ashes. A dumpling tumbles from each toe. One of the boots is big enough for three. A cub stands up to claim it.|"
+"Sui spoons out eight kinds of rice. The ninth pot is still covered. She has put a bean in it, and whoever finds the bean gets to name the next crop.|"
+"Rongsi draws an eel from the broth as long as her arm. One of the musicians holds up a flute for comparison. The pot goes round to settle a wager.|"
+"Ulu lets her wooden duck loose in the punch bowl. Everyone has agreed that the duck will pick the first guest. It circles the ladle until the cook is red in the face.|"
+"Seki whistles into a baked pear. Each time a tooth breaks on the little clay jaw at his belt he loses a note. The pit crew sings the missing ones.|"
+"Nim cracks a clay fish over her bowl. The head goes to the cook and the tail under her hat. The hall goes very quiet when she takes her hat off to bow.|"
+"Oto sets a bird carved from salt beside the soup. The steam takes its beak first. A small heir catches the drops on a spoon and asks whose share that was.|"
+"Amei plays one note into an orange and slices it into six crescents. The children have been practicing all afternoon. One of them has finally made a noise.|"
+"Tavi and two porters carry a pot of lentils through the doorway on the door itself. The cook puts it back on its hinges before anyone can ask for more.|"
+"Semu lowers a whole basket of buns from the rafters. The children know the pulley song and refuse to sing the last verse until their share is settled.|"
+"Peni hears a crackle in the pudding. She calls for silence and holds a gourd to the crust. The verdict comes after a second, considerably larger spoonful.|"
+"Omai shakes his wooden whale above a dozen sweet rolls. The first peg out has his own name on it. He asks for a witness and gives the whale another shake.|"
+"Lunu ties a strip of cloth around the kitchen bell. The nursery is asleep below us. Every time a pepper cake comes apart, the whole table tries to sneeze in silence."
+data SECOND_HELPINGS=
+"The cooks pad the stove with felt. Jiawen taps the pickle jar. The gallery falls silent and someone behind the screen starts to giggle.|"
+"Mian has measured the quay. One long mat would do, she says, provided we all breathe in together when the tide turns.|"
+"The children have brought their own clay boots. Renshu puts them in pairs beside the fire and fills the smallest first.|"
+"This time every bowl has a bean. Sui sends for a hoe and fifteen sturdy hats. The guests look down at their silk cuffs.|"
+"The flautist has borrowed a longer instrument. Rongsi studies it and quietly asks the cooks whether two eels could be tied together under water.|"
+"The cook offers Ulu a duck of his own. It has lead in its tail. She sets it afloat and watches it make a determined turn towards the kitchen.|"
+"Seki is down to a single note. At the first whistle, the whole pit crew stamp their feet in time. A pear bounces off the table.|"
+"Nim bows. A dozen little clay tails rattle in the rafters. The children have hung them up there on fishing line.|"
+"Oto gives each heir a pinch of salt and a drop of water. He waits while they argue over who owns the wet patch.|"
+"An orange pipes up in the gallery. Amei plays the tune back. Soon the whole hall smells of peel and the orchestra has given up.|"
+"Tavi sets the soup outside. Everyone has to go through the door to get some. Her cousins have put a toll on the way back in.|"
+"The children sing the pulley song backwards. Semu hauls the basket up. A cub in the rafters leans out and bows.|"
+"Peni breaks the crust with the edge of a coin. The children have laid a little wager on which way the crack will run.|"
+"Omai asks the youngest pilot to draw a peg. She tips the whale upside down and reads the names of everyone who owes her money.|"
+"Lunu has brought pepper cakes for the night nurses. The kitchen bell is wrapped in a quilt. From under the floor comes a very small sneeze."
+fn feastTale(g,i) {
+    old=oldPlate(g,i)
+    if not old {return split(TABLE_TALES,124)[i]}
+    s=split(SECOND_HELPINGS,124)[i]
+    if old==1 {return join("The courtyard fills before dusk. ",s)}
+    if old==2 {return join("The sentries bring back the baskets. ",s)}
+    p=tableRoll(g,i)[2]
+    if p==i {return join("Eni has brought her bird again. ",s)}
+    return join("A parcel arrives from ",title(g,p),". ",s)
+}
+# An open pavilion. The stage runs in the same local coordinates as the
+# names and choices below. Figures have a shared perspective depth target.
+fn saucer(ctx,b,c) {
+    h=tall(b) w=wide(b)
+    for j in 0 .. h*2+1 {
+        u=root(w*w*(h*h-(j-h)*(j-h)))/h
+        slab(ctx,rect(xp(b)-u,yp(b)+j-h,u*2+1,1),c)
+    }
+}
+fn lamp(ctx,x,y,r) {
+    stroke(ctx,at(x,38),at(x,y-r),0x301d1a)
+    stroke(ctx,at(x+1,38),at(x+1,y-r),0xd39a53)
+    h=r*5/4
+    for j in 0 .. 7 {
+        a=r-j*r/13 b=h-j*h/12
+        saucer(ctx,rect(x,y,a,b),tint(0xac241d,0xffc757,j*40))
+    }
+    for k in 0 .. 6 {
+        n=(k-3)*h/4
+        u=root(h*h-n*n)*r/h
+        slab(ctx,rect(x-u,y+n,2*u,1),0xc7542e)
+    }
+    for j in 0 .. 2 {
+        q=y-h+j*h*2-3
+        slab(ctx,rect(x-r/2,q,r,6),0x4f2420)
+        slab(ctx,rect(x-r/2,q+1,r,2),0xe6bc66)
+    }
+    slab(ctx,rect(x-2,y+h+4,5,18),0xad2724)
+    gem(ctx,at(x,y+h+13),4,0xffc76e)
+    for j in 0 .. 4 {slab(ctx,rect(x-4+2*j,y+h+18,2,14+j%2*4),tint(0xc43420,0xff9137,j*53))}
+}
+fn feastHills(ctx,n,c) {
+    for x in 0 .. 1080 {
+        p=x*2+n*486
+        v=sinQ(ctx[2],p*2)/841+sinQ(ctx[2],p*5)/1340+sinQ(ctx[2],p*13)/3440
+        y=138+n*31+v
+        slab(ctx,rect(180+x,y,1,237-y),c)
+    }
+}
+fn nightGarden(ctx) {
+    tone(ctx,rect(180,37,1080,201),0x162135,0xefa967)
+    for i in 0 .. 112 {
+        x=183+noise(11,5,i)%1068 y=46+noise(2,19,i)%68
+        gem(ctx,at(x,y),1+(i%16==0),0xf5c496)
+    }
+    for i in 0 .. 5 {circle(ctx,at(849,115),67-4*i,tint(0xad7865,0xffe696,i*48))}
+    circle(ctx,at(849,115),50,0xffedbb)
+    for i in 0 .. 31 {
+        x=181+noise(i,33,1)%938 y=99+noise(i,51,1)%92
+        slab(ctx,rect(x,y,24+noise(i,4,1)%109,2+i%2),0xd6a47a)
+    }
+    feastHills(ctx,0,0x945659) feastHills(ctx,1,0x633d4e) feastHills(ctx,2,0x32283c)
+    tone(ctx,rect(180,237,1080,152),0x613438,0x1b1420)
+    for i in 0 .. 170 {
+        x=182+noise(1,3,i)%1040 y=239+noise(11,i,7)%47
+        slab(ctx,rect(x,y,2+noise(i,5,17)%30,1+i%2),tint(0x512f42,0xffce81,noise(i,3,7)%195))
+    }
+    # Red gallery and carved wooden rails.
+    for n in 0 .. 42 {
+        x=184+n*26
+        slab(ctx,rect(x,240,9,53),0x281420)
+        slab(ctx,rect(x+1,241,3,50),0x97382a)
+    }
+    for n in 0 .. 2 {
+        y=234+n*42
+        slab(ctx,rect(180,y,1080,12),0x32131c)
+        slab(ctx,rect(180,y+1,1080,5),0x9c3c29)
+        slab(ctx,rect(180,y,1080,1),LIGHT)
+    }
+    for n in 0 .. 2 {
+        x=195+1024*n
+        slab(ctx,rect(x,37,26,351),0x40141e)
+        slab(ctx,rect(x+5,37,14,351),0x952721)
+        slab(ctx,rect(x+7,37,3,351),0xe57f3b)
+        for j in 0 .. 3 {
+            y=45+j*105
+            pane(ctx,rect(x-3,y,32,11),0x814526,0xf7b865)
+        }
+        lamp(ctx,265+n*910,131,30)
+        lamp(ctx,321+n*798,92,16)
+    }
+}
+fn dinnerCast(ctx,model,x,yaw) {
+    c=ctx[3]
+    position(c,vec3((x-540)*5,-792,12800),624)
+    turn(ctx,yaw,17)
+    glaze(ctx,model%128,model/128)
+}
+fn diningParty(ctx,i,j) {
+    g=ctx[G] c=ctx[3] save=ctx[0] view=join(c[0:44])
+    ctx[0]=bytes(1080*354*8)
+    set4(c,0,1080) set4(c,4,354) set4(c,8,2560)
+    dinnerCast(ctx,86+i+128*i,263,-625)
+    dinnerCast(ctx,i+age(g)*15+i*128,540,120)
+    if j!=i {dinnerCast(ctx,86+j+j*128,817,625)}
+    else {dinnerCast(ctx,103+128*2,817,625)}
+    actors=ctx[0][0:1080*354*4]
+    ctx[0]=save paste(c,0,view)
+    lensPart(ctx,actors,rect(180+ctx[72],37+ctx[73],0,0),vec3(1080,65536,rect(0,0,W,325+ctx[73])))
+}
+fn steam(ctx,x,y) {
+    for j in 0 .. 3 {
+        for n in 0 .. 27 {
+            v=sinQ(ctx[2],n*33+j*233)/5250
+            p=at(x+j*9+v,y-n-j*3)
+            a=((yp(p)+ctx[73])*W+xp(p)+ctx[72])*4
+            b=get4(ctx[0],a)
+            slab(ctx,rect(xp(p),yp(p),2,1),tint(b,0xffebce,138-n*4))
+        }
+    }
+}
+fn cup(ctx,x,y,t) {
+    r=10+6*t
+    saucer(ctx,rect(x,y+3,r+5,5),0x27141b)
+    for k in 0 .. r {
+        a=lo(76,k*11)
+        slab(ctx,rect(x-r+k/3,y-r+k,2*r-2*(k/3),1),tint(0xfef0be,0x123f54,a))
+    }
+    saucer(ctx,rect(x,y-r,r,5+t),0x42807e)
+    saucer(ctx,rect(x,y-r,r-2,4),0xa03b16)
+    if t {saucer(ctx,rect(x,y-r-2,r-2,9),0xffecbf)}
+}
+fn dumpling(ctx,x,y) {
+    saucer(ctx,rect(x,y-3,14,10),0xb86132)
+    saucer(ctx,rect(x,y-7,14,11),0xffdd8e)
+    saucer(ctx,rect(x,y-9,12,8),0xfff1c1)
+    for n in 0 .. 5 {
+        stroke(ctx,at(x,y-13),at(x+8-n*4,y-9+(n-2)*(n-2)/2),0xdfa667)
+    }
+}
+fn basket(ctx,x,y) {
+    saucer(ctx,rect(x,y+4,58,17),0x281821)
+    saucer(ctx,rect(x,y,55,17),0x9e4221)
+    slab(ctx,rect(x-55,y-23,110,23),0xc7652e)
+    for k in 0 .. 15 {slab(ctx,rect(x-51+7*k,y-25,5,25),0xdf8a40)}
+    for k in 0 .. 4 {saucer(ctx,rect(x,y-6-k*6,55,16),tint(0xc4662d,0xffcf73,65+k*61))}
+    saucer(ctx,rect(x,y-25,49,13),0x79301a)
+    for j in 0 .. 3 {dumpling(ctx,x-28+j*28,y-27)}
+    for j in 0 .. 2 {dumpling(ctx,x-15+j*30,y-17)}
+    steam(ctx,x-10,y-48)
+}
+fn fruit(ctx,x,y) {
+    saucer(ctx,rect(x,y+4,44,12),0x2b1721)
+    saucer(ctx,rect(x,y,44,12),0xefe6aa)
+    saucer(ctx,rect(x,y,40,9),0x286257)
+    for j in 0 .. 5 {
+        u=x-26+j*13 v=y-5-(j%2)*8
+        circle(ctx,at(u,v),10,0xae371b)
+        circle(ctx,at(u-1,v-2),8,0xf78222)
+        circle(ctx,at(u-4,v-5),3,0xffcc58)
+        saucer(ctx,rect(u+4,v-11,5,2),0x7ba956)
+    }
+}
+# A dish to match each kitchen. Patterns on lotus slices, a carved
+# salt crane, tea pears and even Ulu's duck all sit in the same light.
+fn stoneBird(ctx,x,y,duck) {
+    a=0xfffbe1 b=0xe5d3ad c=0xafa48f
+    if duck {a=0xffbd58 b=0xea812f c=0x9d4927}
+    saucer(ctx,rect(x,y,26,11),c)
+    saucer(ctx,rect(x,y-3,25,10),a)
+    for n in 0 .. 10 {
+        u=x+8+n*2 v=y-6-n
+        saucer(ctx,rect(u,v,12-n,7-n/2),b)
+        saucer(ctx,rect(u,v-2,10-n,5-n/2),a)
+    }
+    h=29-duck*15
+    for n in 0 .. h {
+        u=x-19-sinQ(ctx[2],n*512/h)/2560
+        saucer(ctx,rect(u,y-n,7,4),b)
+        saucer(ctx,rect(u-1,y-n,5,4),a)
+    }
+    saucer(ctx,rect(x-21,y-h,10,8),a)
+    saucer(ctx,rect(x-33,y-h+3,9,2),0xeb9426)
+    circle(ctx,at(x-24,y-h-1),2,0x422322)
+    if not duck {saucer(ctx,rect(x-21,y-h-7,6,3),0xb32920)}
+}
+fn gingerFish(ctx,x,y,longer) {
+    for n in 0 .. 19 {
+        u=x+29+n v=y+2
+        slab(ctx,rect(u,v-4-n/2,1,8+n),0xf07e36)
+        if n%3==0 {stroke(ctx,at(u,v),at(u,v-4-n/2),0xb45624)}
+    }
+    saucer(ctx,rect(x,y,37,12),0xdb5f24)
+    saucer(ctx,rect(x,y-3,37,11),0xffbd59)
+    saucer(ctx,rect(x,y-5,36,8),0xf07927)
+    for n in 0 .. 5 {
+        stroke(ctx,at(x-12+n*8,y),at(x-6+n*8,y-9),0xffcf6e)
+        stroke(ctx,at(x-12+n*8,y+1),at(x-6+n*8,y-8),0xffce71)
+    }
+    circle(ctx,at(x-27,y-5),5,0xffeabe)
+    circle(ctx,at(x-27,y-5),3,0x341b20)
+    if longer {saucer(ctx,rect(x+12,y+6,28,3),0xac3221)}
+}
+fn platedRoot(ctx,x,y) {
+    saucer(ctx,rect(x,y+2,15,13),0xcd7933)
+    saucer(ctx,rect(x,y,15,13),0xffeaaa)
+    for j in 0 .. 6 {
+        u=sinQ(ctx[2],j*171)/1700 v=sinQ(ctx[2],j*171+256)/1990
+        circle(ctx,at(x+u,y+v),3,0xa3471f)
+    }
+    circle(ctx,at(x,y),2,0xedd09e)
+}
+fn pear(ctx,x,y,green) {
+    a=0xffc451 b=0xde6523
+    if green {a=0xcbd944 b=0x919e31}
+    circle(ctx,at(x,y-3),14,b)
+    circle(ctx,at(x-1,y-6),12,a)
+    if not green {circle(ctx,at(x,y-16),8,a)}
+    circle(ctx,at(x-5,y-10),4,0xffedaf)
+    stroke(ctx,at(x,y-16),at(x+4,y-25),0x502816)
+    saucer(ctx,rect(x+6,y-21,7,3),0x80b342)
+}
+fn signature(ctx,i) {
+    saucer(ctx,rect(720,354,72,20),0x211725)
+    saucer(ctx,rect(720,350,69,20),0xf4ca6a)
+    saucer(ctx,rect(720,349,65,18),0x286461)
+    saucer(ctx,rect(720,348,58,14),0xc44523)
+    if i==0 {
+        for j in 0 .. 5 {platedRoot(ctx,679+j*20,342+j%2*6)}
+    } else if i==4 or i==7 {gingerFish(ctx,717,345,i==4)}
+    else if i==8 or i==5 {stoneBird(ctx,725,339,i==5)}
+    else if i==6 or i==9 {for j in 0 .. 3 {pear(ctx,690+j*30,348-j%2*9,i==9)}}
+    else if i==1 or i==14 or i==12 {
+        for j in 0 .. 4 {
+            x=684+j*24 y=347-(j%2)*8
+            saucer(ctx,rect(x,y,17,10),0x893819)
+            saucer(ctx,rect(x,y-4,16,10),0xe2852f)
+            saucer(ctx,rect(x,y-8,16,10),0xffd465)
+            for k in 0 .. 4 {gem(ctx,at(x-8+k*5,y-6-(j+k)%3*3),2,0xc84628)}
+        }
+    } else if i==3 or i==10 {
+        for j in 0 .. 40 {
+            x=674+noise(1,2,j)%93 y=340+noise(3,1,j)%14
+            c=0xffde79 if j%3==1 {c=0x8fa441}
+            saucer(ctx,rect(x,y,5,3),c)
+        }
+        steam(ctx,710,332)
+    } else {
+        for j in 0 .. 4 {dumpling(ctx,678+28*j,347)}
+        for j in 0 .. 3 {dumpling(ctx,692+28*j,355)}
+    }
+}
+fn highTable(ctx,host) {
+    saucer(ctx,rect(720,328,491,64),0x421821)
+    saucer(ctx,rect(720,316,491,66),0xb1622b)
+    saucer(ctx,rect(720,312,491,66),0xf9c073)
+    saucer(ctx,rect(720,310,491,66),0x692125)
+    saucer(ctx,rect(720,310,476,61),0xb74a2c)
+    saucer(ctx,rect(720,310,472,59),0x892526)
+    for i in 0 .. 3 {
+        x=441+i*279
+        saucer(ctx,rect(x,299,84,17),0x541c1a)
+        saucer(ctx,rect(x,295,82,16),0xe6a248)
+        saucer(ctx,rect(x,295,79,14),0x341625)
+        cup(ctx,x+19,296,0) cup(ctx,x-17,296,1)
+        for k in 0 .. 2 {
+            stroke(ctx,at(x-22,302+k*3),at(x+34,298+k*4),0xfac574)
+        }
+    }
+    fruit(ctx,334,313) fruit(ctx,1106,313)
+    basket(ctx,570,338) basket(ctx,870,338) signature(ctx,host)
+}
+fn supperKey(ctx,i,j) {return 1+i*16+j+256*age(ctx[G])}
+fn banquetArt(ctx,i,j) {
+    key=supperKey(ctx,i,j)
+    if ctx[120]!=key {
+        nightGarden(ctx) diningParty(ctx,i,j) highTable(ctx,i)
+        ctx[120]=key
+        if kind(ctx[121])!=2 {ctx[121]=bytes(1080*356*4)}
+        for y in 0 .. 356 {
+            a=((37+y+ctx[73])*W+180+ctx[72])*4
+            paste(ctx[121],4320*y,ctx[0][a:a+4320])
+        }
+    } else {
+        for y in 0 .. 356 {
+            a=((37+y+ctx[73])*W+180+ctx[72])*4
+            paste(ctx[0],a,ctx[121][4320*y:4320*y+4320])
+        }
+    }
+}
+# A letter about a meal previews the pavilion. Reading the letter is
+# never itself an order. The first and last pixels of the header belong
+# to the scroll's own border, independent of the high table's proportions.
+fn mentionsFeast(i,id) {
+    if i==8 and (id==1 or id==2) {return 1}
+    if id==31 {return 1}
+    if id==66 and (i==1 or i==4) {return 1}
+    return id==68 and (i==2 or i==13)
+}
+fn terraceGuests(ctx,i,j) {
+    frame=ctx[0] c=ctx[3] view=join(c[0:44])
+    ctx[0]=bytes(1004*234*8)
+    set4(c,0,1004) set4(c,4,234) set4(c,8,2400)
+    scenic(ctx,60+i+i*128,rect(502,192,333,-192),-276)
+    scenic(ctx,86+i+128*i,rect(274,253,532,17),-759)
+    if j==i {scenic(ctx,103+128*2,rect(727,253,532,17),755)}
+    else {scenic(ctx,86+j+128*j,rect(727,253,532,17),755)}
+    actors=ctx[0][0:1004*234*4]
+    ctx[0]=frame paste(c,0,view)
+    x=218+ctx[72] y=15+ctx[73]
+    lensPart(ctx,actors,rect(x,y,0,0),vec3(1004,65536,rect(x,y,1004,175)))
+}
+fn terrace(ctx,id) {
+    pane(ctx,rect(283,182,874,55),0x723225,0x341b1c)
+    tone(ctx,rect(286,183,868,35),0xecad5c,0xbd642f)
+    for n in 0 .. 27 {
+        x=294+n*32
+        slab(ctx,rect(x,184,2,32),0xba6636)
+        gem(ctx,at(x+9,227),5,0xf3bb70)
+        gem(ctx,at(x+9,227),3,0x8b3e23)
+    }
+    for n in 0 .. 2 {
+        x=307+n*775
+        pane(ctx,rect(x,237,46,12),0x5f2c25,0x321a19)
+        fruit(ctx,369+n*702,207)
+        cup(ctx,465+n*460,207,1)
+        cup(ctx,508+n*459,210,0)
+    }
+    if id==2 {for n in 0 .. 5 {cup(ctx,600+n*60,201,0)}}
+    else {
+        basket(ctx,614,203) basket(ctx,826,203)
+        cup(ctx,720,201,0)
+    }
+}
+fn dinnerLetter(ctx,i,id) {
+    if not mentionsFeast(i,id) {return 0}
+    g=ctx[G] j=silkGuest(g,i)
+    if id<63 and crown(g)!=i {j=crown(g)}
+    key=supperKey(ctx,i,j)+1024*id+131072*season(g)
+    if ctx[122]!=key {
+        riverside(ctx,season(g)*9+i*47+id)
+        terraceGuests(ctx,i,j)
+        terrace(ctx,id)
+        ctx[122]=key
+        if kind(ctx[123])!=2 {ctx[123]=bytes(1004*234*4)}
+        for y in 0 .. 234 {
+            a=((15+y+ctx[73])*W+218+ctx[72])*4
+            paste(ctx[123],4016*y,ctx[0][a:a+4016])
+        }
+    } else {
+        for y in 0 .. 234 {
+            a=((15+y+ctx[73])*W+218+ctx[72])*4
+            paste(ctx[0],a,ctx[123][4016*y:4016*y+4016])
+        }
+    }
+    edgeBox(ctx,rect(218,15,1004,234),COPPER)
+    return 1
+}
+fn honorGuest(g,i,j,k) {
+    if k==0 {return join("Serve ",g[13][i][2])}
+    if k==1 {
+        m=dinnerArmy(g,i)
+        if not army(g,i,m)[HOST] {return "Call volunteers"}
+        if m==1 {return "Feed the levy"}
+        if m==2 {return "Feed the watch"}
+        return "Feed the guard"
+    }
+    if i==j {return "Toast Eni"}
+    return join("Toast ",title(g,j))
+}
+fn feastPitch(g,i,j,k) {
+    if k==0 {
+        if supperRefusal(g,i) {return join("Hear ",g[13][i][2],"'s terms over tea.")}
+        if g[1][i][PEACE]<44 {return "Seat the hungry at the high table."}
+        name=g[13][i][1]
+        if name[0:4]=="The " {name=name[4:len(name)]}
+        return join("Seat the ",name," in the courtyard.")
+    }
+    if k==1 {
+        m=dinnerArmy(g,i) p=mealAddress(g,i,m)
+        if not army(g,i,m)[HOST] {return "Call neighbors to guard the gates."}
+        if m==2 and army(g,i,m)[TARGET]!=NONE {return join("Take hot rice to the watch at ",locale(g,p),".")}
+        if army(g,i,m)[TARGET]!=NONE {return join("Post the watch. Send rice to ",locale(g,p),".")}
+        return join("Post the watch. Feed the ranks at ",locale(g,p),".")
+    }
+    if j==i {return "Invite the couriers of Swiftwing Post."}
+    if siegeBy(g,i,j) or siegeBy(g,j,i) {return join("Meet ",g[13][j][2]," under safe conduct.")}
+    if accord(g,i,j) {return join("Drink with ",g[13][j][2]," to the alliance.")}
+    return join("Ask ",g[13][j][2]," to take a serving home.")
+}
+fn supperFame(g,i) {r=g[1][i] return lo(250-r[FAME],skill(r,'R')*2)}
+fn feastEffect(g,i,j,k) {
+    r=g[1][i] old=supperGift(g,i,k,j)
+    if k==0 {
+        a=lim(100-agentTrust(g,i)-8*(old==3),0,14)
+        n=lim(100-r[PEACE]-4*(old==2),0,7)
+        if not a and not n {return "Trust and peace full"}
+        if not a {return join(decimal(n)," peace")}
+        if not n {return join(decimal(a)," trust")}
+        return join(decimal(a)," trust and ",decimal(n)," peace")
+    }
+    if k==1 {
+        if not totalHost(g,i) {return "Post sentries"}
+        previous=selectArmy(g,i,dinnerArmy(g,i))
+        a=lo(16,100-fed(g,i)) n=lo(18,tired(g,i))
+        selectArmy(g,i,previous)
+        if not a and not n {return "Full stores and rested"}
+        if not a {return join(decimal(n)," less fatigue")}
+        if not n {return join(decimal(a)," supply")}
+        return join(decimal(a)," supply and ",decimal(n)," less fatigue")
+    }
+    a=lim(250-r[FAME]-supperFame(g,i),0,6)
+    if i==j {n=lim(100-r[PEACE]-4*(old==2),0,6) s=" peace"}
+    else {n=lo(100-regard(g,i,j),16) s=" regard"}
+    if not a and not n {return join("Fame and",s," full")}
+    if not a {return join(decimal(n),s)}
+    if not n {return join(decimal(a)," fame")}
+    return join(decimal(a)," fame and ",decimal(n),s)
+}
+fn supperMemory(g,i) {
+    b=tableRoll(g,i) old=oldPlate(g,i) r=g[1][i]
+    if old==1 {
+        t=join("Give another guest the seat and ",g[13][i][2]," will pay for the wine.")
+        if r[VAULT]>=250 {return t}
+        return join(t," You keep ",decimal(lo(7,250-r[VAULT]))," silver.")
+    }
+    if old==2 {
+        t="Give another guest the seat and the watch opens the gates for dancing."
+        if r[PEACE]>=100 {return t}
+        return join(t," Gain ",decimal(lo(4,100-r[PEACE]))," peace.")
+    }
+    if old==3 {
+        if b[2]==i {t="Eni will lend her tent to another guest."}
+        else {t=join("Make room for someone else and ",title(g,b[2])," will send a gift to the carriers.")}
+        if agentTrust(g,i)>=100 {return t}
+        return join(t," Gain ",decimal(lo(8,100-agentTrust(g,i)))," trust.")
+    }
+    if season(g)==199 {return "This is our last feast. Leave a place for the clerk who will close the books."}
+    if season(g)>195 {return "Tonight's guest owes you a kindness. Seat someone else before the last account."}
+    return "Tonight's guest owes you a kindness. Seat someone else within four years to collect."
+}
+fn supperDetail(g,i,k) {
+    if k==1 {
+        y=lo(883,stamp(g)+hi(2,g[1][i][WARD])-1)
+        m=dinnerArmy(g,i)
+        if not army(g,i,m)[HOST] {return join("The neighbors volunteer to stand watch through ",decimal(y),".")}
+        if army(g,i,2)[TARGET]!=NONE {return join(bannerName(g,i,m)," take supper. Gate defenses hold through ",decimal(y),".")}
+        return join(bannerName(g,i,m)," take supper. The watch stays at its post through ",decimal(y),".")
+    }
+    if season(g)==199 or oldPlate(g,i) {return supperMemory(g,i)}
+    if k==0 {return join(g[13][i][2]," will pay for the next guest's wine. Save up to 7 silver within four years.")}
+    if k==2 {return "A gift to the carriers at the next guest's feast. Gain up to 8 trust within four years."}
+    return supperMemory(g,i)
+}
+fn seatDish(ctx,i,j,k) {
+    x=222+k*337 y=638
+    g=ctx[G] b=rect(x,y,322,143)
+    over=ctx[HOVER]==1200+k
+    c=0x86291d
+    if k {slab(ctx,rect(x-8,y+10,1,119),0xc09257)}
+    if over {
+        c=0x3d211f
+        tone(ctx,rect(x+3,y,316,141),0xffedc2,0xf7d99f)
+        accentLine(ctx,at(x+13,y+139),296,0xa43c24)
+    }
+    register(ctx,b,1200+k)
+    circle(ctx,at(x+28,y+29),14,0x963721)
+    mid(ctx,pen(x+28,y+21,1),decimal(k+1),BONE)
+    label(ctx,pen(x+53,y+15,3),honorGuest(g,i,j,k),c)
+    next=para(ctx,rect(x+19,y+54,282,1),feastPitch(g,i,j,k),0x311e22)
+    hair(ctx,at(x+19,y+103),53,0xad6430)
+    label(ctx,pen(x+19,y+112,0),upper(feastEffect(g,i,j,k)),0x6b3025)
+    if over {
+        x=441+k*279
+        saucer(ctx,rect(x+47,296,16,6),0xdca252)
+        dumpling(ctx,x+47,293)
+        steam(ctx,x+37,274)
+        saucer(ctx,rect(x+45,281,5,2),0x82b548)
+    }
+    return next
+}
+fn supperPage(ctx) {
+    g=ctx[G] i=us(g) j=silkGuest(g,i)
+    layer(ctx,rect(166,23,1108,853))
+    banquetArt(ctx,i,j)
+    tone(ctx,rect(180,390,1080,472),0xffebbf,0xe8c78e)
+    slab(ctx,rect(180,388,1080,3),0xe2a24f)
+    edgeBox(ctx,rect(190,402,1060,450),0xbf894f)
+    stampArt(ctx,at(1182,459),34,0xfce0a8)
+    label(ctx,pen(224,424,1),join("THE HIGH TABLE    /    ",upper(locale(g,g[1][i][CITY])),"    /    ",yearText(g)),0x8e2a21)
+    label(ctx,pen(222,459,5),split(COURSES,124)[i],0x301e25)
+    para(ctx,rect(225,524,990,2),feastTale(g,i),0x311e22)
+    label(ctx,pen(224,605,0),"WHO GETS THE FIRST BOWL?",0x752b1d)
+    q=supperFame(g,i)
+    detail=join(decimal(riceCost(FEED))," RICE    /    ONE SEAL")
+    if q {detail=join(detail,"    /    ",decimal(q)," EXTRA FAME")}
+    right(ctx,pen(1218,605,0),detail,0x752b1d)
+    for k in 0 .. 3 {seatDish(ctx,i,j,k)}
+    s=supperDetail(g,i,ctx[HOVER]-1200)
+    f=1 if extent(ctx,s,1)>838 {f=0}
+    label(ctx,pen(225,812-f*2,f),s,0x612b22)
+    bannerLink(ctx,rect(1087,798,133,39),4,"Leave")
+}

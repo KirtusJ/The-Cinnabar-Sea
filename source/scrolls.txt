@@ -169,11 +169,19 @@ fn letterOption(ctx,id,k) {
     g=ctx[G] i=us(g) x=266+465*k
     a=note(g,i,id,k+2)
     on=ctx[HOVER]==600+k
-    hot(ctx,rect(x,603,446,109),600+k,0)
-    slab(ctx,rect(x,603,4,109),COPPER)
-    label(ctx,pen(x+21,621,3),two(k+1),WARM)
-    label(ctx,pen(x+65,621,2),after(a,1),BONE)
+    register(ctx,rect(x,603,446,109),600+k)
+    if k {slab(ctx,rect(x-11,611,1,90),0xb18b55)}
+    ink=0x743022
+    if on {
+        tone(ctx,rect(x+1,604,443,106),0xffeac3,0xf1d099)
+        ink=0x942515
+    }
+    circle(ctx,at(x+32,639),16,ink)
+    mid(ctx,pen(x+32,631,1),decimal(k+1),BONE)
+    label(ctx,pen(x+60,626,2),after(a,1),ink)
     s=terms(g,i,id,k)
     size=1 if extent(ctx,s,1)>399 {size=0}
-    label(ctx,pen(x+23,672,size),s,JADE)
+    label(ctx,pen(x+18,670,size),s,0x204741)
+    if on {accentLine(ctx,at(x+14,709),417,ink)}
+    else {hair(ctx,at(x+17,708),67,0x924129)}
 }

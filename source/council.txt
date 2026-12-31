@@ -9,22 +9,55 @@ fn construct(g,i,a) {
     }
     return 0
 }
+fn bordering(g,i,p) {
+    for n in 0 .. len(g[5][p]) {if g[2][g[5][p][n]]==i {return 1}}
+    return wharf(p) and g[1][i][SIGHT]>=2 and holdsPort(g,i)
+}
+fn raceScore(g,i,p) {
+    m=activeArmy(g,i)
+    n=breakwall(g,i,p)-defense(g,i,p)
+    if freeSupport(g,i)==fieldUnit(g,i)[HOST] {n-=18}
+    if m and marchContact(g,i,departure(g,i,p))==1 {n+=11}
+    if tired(g,i)>40 or fed(g,i)<30 {n-=20}
+    return n
+}
 fn rivalBid(g,i) {
-    r=g[1][i] best=-100 bestP=NONE
+    r=g[1][i] best=-100 bestP=NONE bestArmy=0
+    if season(g)>=199 or r[PEACE]<32 or threats(g,i) {return 0}
+    # If the army of the court is away, prefer a short raid with a
+    # second banner. Keep a reserve unless the court is gambling.
     for p in 0 .. 57 {
         j=g[2][p]
-        if j==i or bound(g,i,j) or accord(g,i,j)>0 or truce(g,i,j) {continue}
-        if departure(g,i,p)==NONE {continue}
-        b=g[1][j]
-        score=breakwall(g,i,p)-defense(g,i,p)
-        if foe(g,i)==j {score+=21}
-        if house(p)==i {score+=25}
-        if p==0 {score+=13}
-        if b[SIZE]>7 {score+=7}
-        score+=roll(g,i,50+p)%19-regard(g,i,j)/3
-        if score>best {best=score bestP=p}
+        if j==i or bound(g,i,j) or accord(g,i,j)>0 or truce(g,i,j) or siegeBy(g,i,j) {continue}
+        if not bordering(g,i,p) {continue}
+        selectArmy(g,j,guardFor(g,j,p))
+        base=21*(foe(g,i)==j)+25*(house(p)==i)+13*(p==0)+7*(g[1][j][SIZE]>7)
+        base+=roll(g,i,50+p)%19-regard(g,i,j)/3
+        for m in 0 .. 3 {
+            selectArmy(g,i,m)
+            if len(warLaw(g,i,p)) {continue}
+            score=base+raceScore(g,i,p)
+            if score>best {best=score bestP=p bestArmy=m}
+        }
+        selectArmy(g,i,0) selectArmy(g,j,0)
     }
-    if bestP!=NONE and best>=lo(13,r[SIZE])*2-7*(r[INTENT]==1) {return order(g,i,INVASION,bestP)}
+    if bestP==NONE or best<lo(13,r[SIZE])*2-7*(r[INTENT]==1) {return 0}
+    selectArmy(g,i,bestArmy)
+    sent=order(g,i,INVASION,bestP)
+    selectArmy(g,i,0)
+    return sent
+}
+fn reserveLevy(g,i) {
+    first_=1+(sponsor(g,i,2) and army(g,i,2)[HOST]<20)
+    for n in 0 .. 2 {
+        k=1+(first_-1+n)%2
+        u=army(g,i,k)
+        if u[TARGET]!=NONE or u[HOST]>=35 or not sponsor(g,i,k) {continue}
+        selectArmy(g,i,k)
+        yes=order(g,i,MUSTER,0)
+        selectArmy(g,i,0)
+        if yes {return 1}
+    }
     return 0
 }
 fn bargain(g,i,w) {
@@ -32,7 +65,7 @@ fn bargain(g,i,w) {
     if allyCount(g,i)>=3 {return 0}
     for j in 0 .. 15 {
         if j==i or not alive(g,j) or accord(g,i,j) or truce(g,i,j) or allyCount(g,j)>=3 {continue}
-        n=regard(g,i,j)/2+g[1][j][HOST]/8+roll(g,i,w+j)%27
+        n=regard(g,i,j)/2+totalHost(g,j)/8+roll(g,i,w+j)%27
         if foe(g,i)==j or foe(g,j)==i {n-=38}
         if n>best {best=n b=j}
     }
@@ -80,6 +113,7 @@ fn deliberate(g,i,k) {
     u=roll(g,i,296+k)
     if threats(g,i) and not k {
         if r[WARD]==0 and order(g,i,DEFEND,0) {return 1}
+        if (marching(g,i) or r[HOST]>42) and reserveLevy(g,i) {return 1}
         if order(g,i,MUSTER,0) {return 1}
     }
     if r[PEACE]<44 and order(g,i,HOSPICE,0) {return 1}
@@ -90,25 +124,31 @@ fn deliberate(g,i,k) {
     if r[VAULT]<17 and r[RICE]>69 {return order(g,i,SELL,0)}
     if r[VAULT]<12 and r[PEACE]>60 and w<38 {return order(g,i,LEVY,0)}
     if r[DUTY]!=0 and r[DUTY]!=4 and r[LOYAL]<42 and w<30+12*(r[INTENT]==1) and order(g,i,LEAVE,0) {return 1}
+    # A one-district palace cannot finance an endless cycle of levies.
+    # Establish a granary, look beyond the passes, then save for a union.
+    if r[DUTY]==0 and r[SIZE]<3 and r[RICE]<65 and r[VAULT]>=34 and construct(g,i,PADDY) {return 1}
+    if r[DUTY]==0 and r[HOST]>=42 and r[RICE]>=29 and r[VAULT]>=31 and w<22 and rivalBid(g,i) {return 1}
     if r[DUTY]==0 and r[HOST]<51 and order(g,i,MUSTER,0) {return 1}
-    if r[DUTY]==0 and r[HOST]>=47 and r[PEACE]>56 and r[VAULT]<99 and w<63 {return 0}
+    if r[DUTY]==0 and r[HOST]>=47 and r[PEACE]>56 and r[VAULT]<78 and w<57 {return 0}
+    if marching(g,i) and w<76 and r[VAULT]>=29 and r[RICE]>=34 and freeSupport(g,i)>=30 and rivalBid(g,i) {return 1}
     if r[HOST]<32 and order(g,i,MUSTER,0) {return 1}
     if r[DUTY]==0 and w<45 and courtship(g,i,u) {return 1}
     if w>=81 and r[QDONE]<3 and ideaPlan(g,i) {return 1}
-    if w<16+9*(r[INTENT]==1)+3*skill(r,'W') and r[TARGET]==NONE and r[HOST]>=33 and r[VAULT]>=22 and r[RICE]>=19 {
+    if w<16+9*(r[INTENT]==1)+3*skill(r,'W')+33*marching(g,i) and freeSupport(g,i)>=20 and r[VAULT]>=22 and r[RICE]>=19 {
         if rivalBid(g,i) {return 1}
     }
     if r[DUTY]==4 and w==15 and r[SIZE]<=4 and r[HOST]<royal(g)[HOST] and g[0][AUTH]>=46 and order(g,i,SUBMIT,0) {return 1}
     if w>=17 and w<27+5*(r[INTENT]==3) and bargain(g,i,u) {return 1}
     if w>=27 and w<37+7*(r[INTENT]==4) and order(g,i,CHART,0) {return 1}
     if w>=37 and w<51 and construct(g,i,TRADE+(u%2)) {return 1}
+    if w>=45 and w<73 and r[HOST]>=43 and r[VAULT]>=41 and r[RICE]>=48 and reserveLevy(g,i) {return 1}
     if w>=51 and w<73 and r[HOST]<65+15*(r[INTENT]==1)+lo(6,r[SIZE])*3 and order(g,i,MUSTER,0) {return 1}
     if w>=73 and w<78 and construct(g,i,WALL) {return 1}
     if w==78 and r[DUTY]!=0 and r[VAULT]>50 {
         rival=foe(g,i)
         if alive(g,rival) and order(g,i,SCHEME,g[1][rival][CITY]) {return 1}
     }
-    if w>=79 and w<87 and r[RICE]>=80 and order(g,i,FEED,0) {return 1}
+    if w>=79 and w<87 and r[RICE]>=80-25*(marching(g,i) or agentTrust(g,i)<35) and order(g,i,FEED,0) {return 1}
     if r[PEACE]<64 and order(g,i,HOSPICE,0) {return 1}
     if r[VAULT]>155 and u%4==0 {return order(g,i,CHART,0)}
     return 0
@@ -133,14 +173,19 @@ fn years(g) {
     g[0][WINTER]=1
     for k in 0 .. 15 {
         i=(k+a)%15
-        if alive(g,i) {resolve(g,i)}
+        if alive(g,i) {
+            for m in 0 .. 3 {
+                if army(g,i,m)[TARGET]!=NONE {selectArmy(g,i,m) resolve(g,i)}
+            }
+            selectArmy(g,i,0)
+        }
     }
     g[0][WINTER]=0
     routeYear(g) standingYear(g)
     if season(g)==200 {
         for i in 0 .. 15 {
             if alive(g,i) {ambitions(g,i)}
-            g[1][i][TARGET]=NONE
+            for k in 0 .. 3 {u=army(g,i,k) u[TARGET]=NONE}
         }
         line(g,21,vec3(first(g),0,0)) imprint(g)
         return 1

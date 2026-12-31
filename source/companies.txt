@@ -1,7 +1,8 @@
 use ledger
 # The register in the barracks. Each named company keeps its garrison,
 # doctrine, distribution of files and the four most recent winter returns.
-# The nation's HOST remains the sole headcount.
+# The field roll belongs to the selected sponsor. The four winter returns
+# belong to the court and record both actual formations.
 const CO_POST=3
 const CO_SEAT=4
 const CO_DRILL=5
@@ -14,8 +15,7 @@ const CO_TALLY=11
 const CO_BOOK=16
 
 fn company(g,i) {
-    n=1024+64*i
-    return g[12][n:n+64]
+    return staff(g,i,activeArmy(g,i))
 }
 fn companyTitle(i) {
     return split("Clean Palm Guard|Peach Pit Rafters|The Silent Buckles|Cooks of Nine Bins|Seventh Lock Swimmers|Double Brand Riders|Six Furnace Guard|The Rope Pairs|Veils of White Bowl|Bough Ferry Company|Watch of the Spoon|Red Tie Yardmen|The White Cords|Diving Whale Crews|The Saffron Hoods",124)[i]
@@ -47,7 +47,7 @@ fn drillHint(i) {
 # Start with shares in steps of five. Every branch gets at least fifteen.
 # Distribute the fractional files by rounding the two internal boundaries.
 fn fileCount(g,i,k) {
-    b=company(g,i) n=g[1][i][HOST]
+    b=company(g,i) n=fieldUnit(g,i)[HOST]
     if k==0 {return (n*b[0]+50)/100}
     if k==2 {return n-(n*(100-b[2])+50)/100}
     return (n*(100-b[2])+50)/100-(n*b[0]+50)/100
@@ -55,8 +55,8 @@ fn fileCount(g,i,k) {
 fn companyShare(g,i,k) {return company(g,i)[k]}
 fn posture(g,i) {return company(g,i)[CO_POST]}
 fn tired(g,i) {return company(g,i)[CO_TIRE]}
-fn campReady(g,i) {return season(g)<200 and alive(g,i) and g[1][i][HOST] and company(g,i)[CO_CAMP]!=season(g)+1 and g[1][i][TARGET]==NONE}
-fn postReady(g,i) {return season(g)<200 and alive(g,i) and g[1][i][HOST] and company(g,i)[CO_SIGNAL]!=season(g)+1}
+fn campReady(g,i) {return season(g)<200 and alive(g,i) and fieldUnit(g,i)[HOST] and company(g,i)[CO_CAMP]!=season(g)+1 and fieldUnit(g,i)[TARGET]==NONE}
+fn postReady(g,i) {return season(g)<200 and alive(g,i) and fieldUnit(g,i)[HOST] and company(g,i)[CO_SIGNAL]!=season(g)+1}
 fn barracks(g,i) {
     p=company(g,i)[CO_SEAT]
     if p<57 and g[2][p]==i {return p}
@@ -65,7 +65,7 @@ fn barracks(g,i) {
 # A new recruit knows the common drill and brings half a bag of grain.
 # Displaying a preview never settles the account or changes a decision.
 fn adjustedRoll(g,i,slot,entry_) {
-    b=company(g,i) head=g[1][i][HOST] v=b[slot]
+    b=company(g,i) head=fieldUnit(g,i)[HOST] v=b[slot]
     if head<=b[CO_ROLL] or v<=entry_ {return v}
     return entry_+(v-entry_)*b[CO_ROLL]/head
 }
@@ -75,7 +75,7 @@ fn settleRoll(g,i) {
     b=company(g,i)
     b[CO_DRILL]=quality(g,i)
     b[CO_RICE]=fed(g,i)
-    b[CO_ROLL]=g[1][i][HOST]
+    b[CO_ROLL]=fieldUnit(g,i)[HOST]
 }
 fn fileChange(b,k,v) {b[k]=lim(b[k]+v,0,100)}
 fn setupCompanies(g) {
@@ -88,7 +88,7 @@ fn setupCompanies(g) {
         b[CO_SEAT]=g[1][i][CITY]
         b[CO_DRILL]=47+roll(g,i,4431)%11+5*(status(g,i)==2 or not status(g,i))
         b[CO_RICE]=71+roll(g,i,4432)%13
-        b[CO_ROLL]=g[1][i][HOST]
+        b[CO_ROLL]=fieldUnit(g,i)[HOST]
     }
 }
 fn validCompanies(g) {
@@ -160,13 +160,13 @@ fn fieldRule(g,i,p,k) {
     if k<0 or k>8 or p<0 or p>56 {return "No such field order"}
     r=g[1][i]
     if r[INBOX] {return "Read the dispatch first"}
-    if not r[HOST] {return "Muster a company first"}
+    if not fieldUnit(g,i)[HOST] {return "Muster a company first"}
     if k<3 {
-        if k==posture(g,i) {return "Already in this posture"}
+        if k==posture(g,i) and (i!=us(g) or personalSignal(g,i)) {return "Already in this posture"}
         if not postReady(g,i) {return "A signal has gone out this year"}
         return ""
     }
-    if r[TARGET]!=NONE {return "Camp orders must wait for the return"}
+    if fieldUnit(g,i)[TARGET]!=NONE {return "Camp orders must wait for the return"}
     if not campReady(g,i) {return "Camp order already issued this year"}
     if k<6 {
         if companyShare(g,i,k-3)>=60 {return "This branch is at its 60% limit"}
@@ -215,7 +215,7 @@ fn fieldOrder(g,i,p,k) {
 # Initial approach is selected by departure. Once dispatched, use the
 # actual road named on the invasion order, even if a new route opens.
 fn marchGate(g,i,p) {
-    a=g[1][i]
+    a=fieldUnit(g,i)
     if a[TARGET]==p or g[0][WINTER] and a[DUE]==season(g) and a[CLAIM]==g[2][p] {return a[FROM]}
     return departure(g,i,p)
 }
@@ -286,6 +286,7 @@ fn onDuty(g,i) {
     return (quality(g,i)-52)/6+(fed(g,i)-72)/6-tired(g,i)/6
 }
 fn posting(g,i,p,x) {
+    if activeArmy(g,i)==3 {return 0}
     q=p
     if x {q=marchGate(g,i,p)}
     v=marchContact(g,i,q)
@@ -294,19 +295,23 @@ fn posting(g,i,p,x) {
         result-=2
         if companyShare(g,i,1)>=40 {result+=3}
     }
-    if not x and g[1][i][TARGET]!=NONE {result=-lo(25,g[1][i][HOST]/4)}
+    if not x and fieldUnit(g,i)[TARGET]!=NONE {result=-lo(25,fieldUnit(g,i)[HOST]/4)}
+    if activeArmy(g,i)==1 {return result+houseDrill(g,i,p,x)}
+    if activeArmy(g,i)==2 {return result+7*(not x and p==homeSeat(g,i,2))+3*(not x and (g[3][p]&TOWER)!=0)-4*x}
     return result+companyGift(g,i,p,x)
 }
 fn scaleFiles(g,i,v) {
     if v<=0 {return v}
-    return v*lo(g[1][i][HOST],24)/24
+    return v*lo(fieldUnit(g,i)[HOST],24)/24
 }
 fn attackFactors(g,i,p) {
     sig=9+posture(g,i)+3*posture(g,g[2][p])
     return vec3(scaleFiles(g,i,onDuty(g,i)),scaleFiles(g,i,formation(g,i,p,sig)),scaleFiles(g,i,posting(g,i,p,1)))
 }
 fn defenseFactors(g,i,p) {
-    j=g[2][p] sig=posture(g,j)+3*posture(g,i)
+    j=g[2][p]
+    if activeArmy(g,j)==3 {return vec3(0,0,0)}
+    sig=posture(g,j)+3*posture(g,i)
     return vec3(scaleFiles(g,j,onDuty(g,j)),scaleFiles(g,j,formation(g,j,p,sig)),scaleFiles(g,j,posting(g,j,p,0)))
 }
 fn lineAttack(g,i,p) {
@@ -323,7 +328,7 @@ fn losses(g,i,j,outcome) {
     return trialLoss(g,i,posture(g,i)+3*posture(g,j),outcome)
 }
 fn trialLoss(g,i,signal,outcome) {
-    n=g[1][i][HOST] own=signal%3
+    n=fieldUnit(g,i)[HOST] own=signal%3
     loss=0
     if outcome==0 {loss=12+n/5}
     if outcome==1 {loss=8+n/7}
@@ -339,8 +344,7 @@ fn trialLoss(g,i,signal,outcome) {
 }
 fn keepField(g,i,j,report) {
     p=report[0] result=report[1] drop=report[2]%256
-    settleRoll(g,i)
-    b=company(g,i)
+    b=staff(g,i,0)
     for n in 0 .. 3 {
         x=CO_BOOK+(2-n)*8
         set8(b,x+8,get8(b,x))
@@ -350,8 +354,12 @@ fn keepField(g,i,j,report) {
     b[n]=season(g) b[n+1]=j b[n+2]=p b[n+3]=result
     b[n+4]=drop b[n+5]=report[2]/256
     b[n+6]=posture(g,i) b[n+7]=posture(g,j)
-    moveBy(g[1][i],HOST,-drop)
-    b[CO_ROLL]=g[1][i][HOST]
+    if activeArmy(g,i)==3 {return 0}
+    settleRoll(g,i) b=company(g,i)
+    if not activeArmy(g,i) {g[12][RECENT+i]=season(g)}
+    if activeArmy(g,i) {b[CO_BOOK]=season(g) b[CO_TALLY]=1}
+    moveBy(fieldUnit(g,i),HOST,-drop)
+    b[CO_ROLL]=fieldUnit(g,i)[HOST]
     fileChange(b,CO_TIRE,29+6*(not (result%2)))
     fileChange(b,CO_RICE,-13-6*(result<2))
     fileChange(b,CO_DRILL,2+4*(result%2))
@@ -364,7 +372,7 @@ fn fieldLoss(g,i,p,win) {
     keepField(g,j,i,vec3(p,3-win,y+x*256))
 }
 fn fieldReport(g,i,n) {
-    b=company(g,i)
+    b=staff(g,i,0)
     if n<0 or n>=b[CO_TALLY] {return ""}
     a=CO_BOOK+n*8
     return join(decimal(683+b[a]),"  ",split("Stopped at|Took|Lost|Held",124)[b[a+3]]," ",locale(g,b[a+2])," / ",title(g,b[a+1])," / ",
@@ -373,12 +381,16 @@ fn fieldReport(g,i,n) {
 fn lastField(g,i) {return fieldReport(g,i,0)}
 fn lockOrders(g,i,p) {
     settleRoll(g,i)
-    b=company(g,i) u=g[1][i][FROM]
+    b=company(g,i) u=fieldUnit(g,i)[FROM]
     if u>=57 {return 0}
     sea=bridge(g,u,p)==2
     fileChange(b,CO_RICE,-7-4*sea)
     fileChange(b,CO_TIRE,4+4*sea+3*(marchContact(g,i,u)<0))
-    if i!=us(g) {chooseSignal(g,i,p,i)}
+    if postReady(g,i) {
+        foe_=g[2][p] old=selectArmy(g,foe_,guardFor(g,foe_,p))
+        chooseSignal(g,i,p,i)
+        selectArmy(g,foe_,old)
+    }
     return 1
 }
 # The rice tax and silver pay for all standing troops are counted in the
@@ -387,7 +399,7 @@ fn lockOrders(g,i,p) {
 fn rationFlow(g,i) {
     r=g[1][i] q=barracks(g,i) c=r[CITY]
     gain=6
-    if r[RICE]<hi(12,r[HOST]/4) {gain-=15}
+    if r[RICE]<hi(12,totalHost(g,i)/4) {gain-=15}
     if not r[RICE] {gain-=9}
     if cargoState(g,i) {gain-=9}
     if c==q {gain+=3}
@@ -396,15 +408,15 @@ fn rationFlow(g,i) {
         if g[3][q]&IRRIGATE {gain+=5}
         if g[3][q]&BAZAAR {gain+=3}
     }
-    if r[TARGET]!=NONE {gain-=13}
+    if fieldUnit(g,i)[TARGET]!=NONE {gain-=13}
     return gain
 }
 fn fieldSupply(g,i) {
     r=g[1][i] q=barracks(g,i)
     if not hasRoad(g,i,r[CITY],q) {return "Cut off from the capital"}
-    if r[RICE]<hi(12,r[HOST]/4) {return "Low national rice stores"}
+    if r[RICE]<hi(12,totalHost(g,i)/4) {return "Low national rice stores"}
     if cargoState(g,i) {return "Caravans disrupted"}
-    if r[TARGET]!=NONE {return "Living on march rations"}
+    if fieldUnit(g,i)[TARGET]!=NONE {return "Living on march rations"}
     if g[8][q]>season(g) {return "Captured depots closed"}
     if g[3][q]&IRRIGATE {return "Paddies supply the depot"}
     if g[3][q]&BAZAAR {return "Market feeds the depot"}
@@ -416,8 +428,9 @@ fn settleField(g,i) {
     b[CO_SEAT]=barracks(g,i)
     settleRoll(g,i)
     fought=b[CO_TALLY] and b[CO_BOOK]==season(g)
+    if not activeArmy(g,i) {fought=fought and g[12][RECENT+i]==season(g)}
     fileChange(b,CO_RICE,rationFlow(g,i)+6*escortedLast(g,i))
-    if r[TARGET]!=NONE {
+    if fieldUnit(g,i)[TARGET]!=NONE {
         fileChange(b,CO_TIRE,7+3*(b[CO_RICE]<40))
     } else if not fought {
         fileChange(b,CO_TIRE,-8-6*(b[CO_RICE]>=50))
@@ -431,59 +444,106 @@ fn settleField(g,i) {
 }
 # The council values the matching files and natural cover. A commander
 # sometimes chooses a familiar formation over an ideal counter.
+# The officer supplies a free default. Once the player has sent a
+# specific signal on this march, keep it until they send another.
+fn personalSignal(g,i) {
+    a=fieldUnit(g,i)
+    if not postReady(g,i) {return 1}
+    if a[TARGET]==NONE {return 0}
+    start=a[DUE]-2-(bridge(g,a[FROM],a[TARGET])==2)
+    return company(g,i)[CO_SIGNAL]>start
+}
 fn chooseSignal(g,i,p,attacker) {
     if not postReady(g,i) {return 0}
+    if i==us(g) and personalSignal(g,i) {return 0}
     x=i==attacker other=attacker
     if x {other=g[2][p]}
     best=-100 order_=posture(g,i)
     for k in 0 .. 3 {
         score=formation(g,i,p,k+3*posture(g,other)+9*x)
-        score+=roll(g,i,4812+k)%7+(posture(g,i)==k)
-        if x and (g[1][i][HOST]<55 or tired(g,i)>20 or g[1][i][PEACE]<50) {score+=3-3*k}
+        if i==us(g) {
+            score-=formation(g,other,p,posture(g,other)+3*k+9*(not x))
+            score=score*3+(posture(g,i)==k)
+        } else {score+=roll(g,i,4812+k)%7+(posture(g,i)==k)}
+        if x and (fieldUnit(g,i)[HOST]<55 or tired(g,i)>20 or g[1][i][PEACE]<50) {score+=3-3*k}
         if x and g[1][i][INTENT]==1 and k==2 {score+=2}
         if score>best {best=score order_=k}
     }
+    if i==us(g) {
+        b=company(g,i) b[CO_POST]=order_
+        return 1
+    }
     return fieldOrder(g,i,p,order_)
 }
-fn rallyAgainst(g,i) {
-    danger=NONE best=-1000
-    for j in 0 .. 15 {
-        r=g[1][j] p=r[TARGET]
-        if p==NONE or g[2][p]!=i {continue}
-        value=70*(p==g[1][i][CITY])+r[HOST]-30*(r[DUE]-season(g))
-        if value>best {danger=j best=value}
-    }
-    return danger
-}
-fn companyCouncil(g,i) {
-    r=g[1][i] watch=rallyAgainst(g,i) h=barracks(g,i)
-    if r[TARGET]!=NONE {
-        chooseSignal(g,i,r[TARGET],i)
+fn rallyAgainst(g,i) {return watchSender(g,i)}
+fn companyCouncil(g,i,watch) {
+    r=g[1][i] h=barracks(g,i) u=fieldUnit(g,i)
+    if u[TARGET]!=NONE {
+        j=g[2][u[TARGET]]
+        old=selectArmy(g,j,guardFor(g,j,u[TARGET]))
+        chooseSignal(g,i,u[TARGET],i)
+        selectArmy(g,j,old)
         return 0
     }
     if watch!=NONE {
-        p=g[1][watch][TARGET]
-        chooseSignal(g,i,p,watch)
+        j=watch%15 other=selectArmy(g,j,watch/15)
+        p=fieldUnit(g,j)[TARGET]
+        chooseSignal(g,i,p,j)
+        selectArmy(g,j,other)
+        if i==us(g) {return 0}
         if (tired(g,i)>45 or fed(g,i)<35) and fieldOrder(g,i,h,8) {return 1}
-        if roll(g,i,4831)%5 and fieldOrder(g,i,p,6) {return 1}
+        if fieldOrder(g,i,p,6) {return 1}
         if r[VAULT]>25 and r[RICE]>22 {return fieldOrder(g,i,h,7)}
         return 0
     }
+    if i==us(g) {return 0}
     if r[RICE]>29 and (tired(g,i)>35 or fed(g,i)<40) {return fieldOrder(g,i,h,8)}
     if r[VAULT]<48 or r[RICE]<36 {return 0}
-    die=roll(g,i,4832)%100
+    die=roll(g,i,4832+activeArmy(g,i)*81)%100
     if die<11 and quality(g,i)<78 {return fieldOrder(g,i,h,7)}
     if die<16 {
         k=groundFile(g,h,0)
         if r[INTENT]==1 or (age(g)>=2 and roll(g,i,4834)%3==0) {k=2}
         if companyShare(g,i,k)<45 {return fieldOrder(g,i,h,3+k)}
     }
-    if die>94 and h!=r[CITY] {return fieldOrder(g,i,r[CITY],6)}
+    if die>94 and h!=homeSeat(g,i,activeArmy(g,i)) {return fieldOrder(g,i,homeSeat(g,i,activeArmy(g,i)),6)}
     return 0
 }
+# Dispatch the best connected free formation to the worst danger, then
+# take it out of the pool before considering a second frontier.
+fn postGuards(g,i) {
+    used=0
+    key=threatKey(g,i,NONE)
+    if key!=NONE {
+        covered=bytes(57)
+        for turn in 0 .. 3 {
+            if key==NONE {break}
+            p=army(g,key%15,key/15)[TARGET]
+            covered[p]=1
+            m=openGuard(g,i,p,used)
+            if m!=3 {
+                used|=1<<m
+                selectArmy(g,i,m) companyCouncil(g,i,key)
+            }
+            key=NONE
+            if turn<2 and used!=7 {key=nextThreat(g,i,NONE,covered)}
+        }
+    }
+    for k in 0 .. 3 {
+        if not (used&(1<<k)) and army(g,i,k)[HOST] {selectArmy(g,i,k) companyCouncil(g,i,NONE)}
+    }
+    selectArmy(g,i,0)
+}
 fn standingYear(g) {
-    for i in 0 .. 15 {if alive(g,i) {settleField(g,i)}}
+    for i in 0 .. 15 {
+        if not alive(g,i) {continue}
+        checkPatrons(g,i) renewFort(g,i)
+        for k in 0 .. 3 {
+            if army(g,i,k)[HOST] {selectArmy(g,i,k) settleField(g,i)}
+        }
+        selectArmy(g,i,0)
+    }
     if season(g)<200 {
-        for i in 0 .. 15 {if alive(g,i) and i!=us(g) {companyCouncil(g,i)}}
+        for i in 0 .. 15 {if alive(g,i) {postGuards(g,i)}}
     }
 }

@@ -68,12 +68,13 @@ fn wayProblem(k) {
 }
 fn routeSoldiers(g,path,i,risk) {
     j=cargoBuyer(g,i)
-    for k in 0 .. 15 {
-        army=g[1][k] p=army[TARGET]
+    for row in 0 .. 45 {
+        k=row%15
+        column=army(g,k,row/15) p=column[TARGET]
         if p==NONE {continue}
         if k==i and g[2][p]==j or k==j and g[2][p]==i {return 1}
         if risk==2 and (k==i or k==j or g[2][p]==i or g[2][p]==j) {return 1}
-        if find(path,p,0)<len(path) or find(path,army[FROM],0)<len(path) {
+        if find(path,p,0)<len(path) or find(path,column[FROM],0)<len(path) {
             if (cargoGuild(g,i)==3 or cargoGuild(g,i)==4) and agentTrust(g,i)>=50 {continue}
             if not (g[3][p]&TOWER) or risk==2 {return 1}
         }
@@ -146,7 +147,7 @@ fn escortCouncil(g) {
         trouble=cargoState(g,i)
         if not trouble or trouble==2 {continue}
         need=18+43*(trouble==7)+28*(trouble==3)
-        if r[TARGET]!=NONE or r[WARD] {need+=37}
+        if marching(g,i) or r[WARD] {need+=37}
         if agentTrust(g,i)<40 {need+=13}
         if roll(g,i,1877)%100<need {escortCargo(g,i)}
     }
@@ -161,7 +162,7 @@ fn transit(g,i) {
     host=0
     if role==0 and trust>=40 and season(g)%2==0 {host=1}
     if role==1 and trust>=55 and works_&BAZAAR {silver+=1}
-    if role==2 and trust>=65 and g[1][i][TARGET]!=NONE {host=1}
+    if role==2 and trust>=65 and marching(g,i) {host=1}
     if role==3 and trust>=40 and permit!=2 {rice+=1}
     if role==4 and trust>=65 and works_&TOWER {rice+=1}
     if role==5 and trust>=60 and works_&IRRIGATE {rice+=1}
@@ -206,7 +207,7 @@ fn cargoDelivery(g,i) {
     wet=roll(g,biome(house(b[CITY])),1136)%100<18
     if i==0 and wet {moveBy(b,RICE,3)}
     if i==1 and season(g)%2==0 {moveBy(b,VAULT,2)}
-    if i==2 and b[TARGET]!=NONE {moveBy(b,HOST,1)}
+    if i==2 and marching(g,j) {moveBy(army(g,j,firstAway(g,j)),HOST,1)}
     if i==3 and b[RICE]<55 {moveBy(b,RICE,2)}
     if i==4 and b[WARD] {moveBy(b,HOST,1)}
     if i==5 {moveBy(b,RICE,1)}
@@ -218,7 +219,7 @@ fn cargoDelivery(g,i) {
     if i==11 and wet {moveBy(b,VAULT,1)}
     if i==12 and b[VOYAGE] {moveBy(b,VAULT,2)}
     if i==13 and b[VOYAGE] {moveBy(b,RICE,1)}
-    if i==14 and b[TARGET]!=NONE {moveBy(b,RICE,2)}
+    if i==14 and marching(g,j) {moveBy(b,RICE,2)}
 }
 fn cargoMood(g,i,problem) {
     r=g[1][i] trust=agentTrust(g,i)
@@ -248,11 +249,8 @@ fn roadsideNeed(g,i,k) {
     if k==0 {return hi(0,68-r[RICE])}
     if k==1 {return 75-lo(75,r[PEACE])}
     if k==2 {
-        if r[TARGET]!=NONE {return 61}
-        for j in 0 .. 15 {
-            a=g[1][j][TARGET]
-            if a!=NONE and g[2][a]==i {return 70}
-        }
+        if marching(g,i) {return 61}
+        if threatKey(g,i,NONE)!=NONE {return 70}
         if r[WARLAST] and r[WARLAST]+1>=season(g) {return 37}
         return 0
     }

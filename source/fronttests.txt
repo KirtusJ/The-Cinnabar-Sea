@@ -1,0 +1,618 @@
+use folio
+# Reproducible observer and two-front tests. The observer never issues
+# orders and never selects an army. Counts cover the 200 closed years.
+fn refuseFront(g,i,s) {
+    stop("ERROR seed ",decimal(get4(g[0],YSEED))," year ",decimal(684+season(g))," court ",decimal(i)," / ",s)
+}
+fn frontReload(g,book) {
+    page=bind(g) q=unbind(book,page)
+    if kind(q)!=3 or bind(q)!=page {refuseFront(g,us(g),"Save round trip")}
+    return q
+}
+# An independently acquired ledger entry per opponent. An in-flight claim
+# may have lost its gate, or the target may now have another owner.
+fn seenClaim(g,i,k,s) {
+    r=army(g,i,k) p=r[TARGET] j=r[CLAIM]
+    if p>=57 or r[FROM]>=57 or j>=15 or j==i {refuseFront(g,i,"Bad claim record")}
+    if r[DUE]<=season(g) or r[DUE]>200 {refuseFront(g,i,"Impossible arrival")}
+    if not bridge(g,r[FROM],p) {refuseFront(g,i,"Missing gate")}
+    for l in 0 .. k {
+        other=army(g,i,l)
+        if other[TARGET]!=NONE and (other[TARGET]==p or other[CLAIM]==j) {refuseFront(g,i,"Duplicate claim")}
+    }
+    if j!=g[2][p] or g[2][r[FROM]]!=i {s[9]+=1 refuseFront(g,i,"Uncancelled claim")}
+    if not r[HOST] or not sponsor(g,i,k) {refuseFront(g,i,"March has no troops or sponsor")}
+    s[128+57*i+p]=k+1
+    s[10+k]+=1
+    s[25+i]+=1
+    if k {s[40+i]+=1}
+    if bridge(g,r[FROM],p)==2 {s[13]+=1}
+}
+fn inspectRoster(g,i,s) {
+    if activeArmy(g,i)!=0 {refuseFront(g,i,"Leaked order selection")}
+    total=0 busy=0 staffed=0 away=0
+    for k in 0 .. 3 {
+        r=army(g,i,k)
+        if r[TARGET]!=NONE {
+            if not alive(g,i) {refuseFront(g,i,"Exile marching")}
+            busy+=1 seenClaim(g,i,k,s)
+        }
+        if r[HOST] and alive(g,i) {
+            b=staff(g,i,k)
+            if not sponsor(g,i,k) {refuseFront(g,i,"Serving after patron loss")}
+            if b[CO_SEAT]>=57 or b[CO_POST]>=3 {refuseFront(g,i,"Bad post or signal")}
+            if b[CO_DRILL]>100 or b[CO_RICE]>100 or b[CO_TIRE]>100 {refuseFront(g,i,"Unbounded readiness")}
+            staffed+=1
+            s[14+k]+=1
+            if b[CO_SEAT]!=g[1][i][CITY] {away+=1}
+            if k and b[CO_CAMP]==season(g)+1 {s[17]+=1}
+            if k and b[CO_SIGNAL]==season(g)+1 {s[18]+=1}
+        }
+        total+=r[HOST]
+    }
+    if alive(g,i) and total!=totalHost(g,i) {refuseFront(g,i,"Duplicated headcount")}
+    if alive(g,i) and g[10][season(g)*120+87+i]!=lo(total,255) {refuseFront(g,i,"Wrong headcount in atlas")}
+    if staffed>1 {s[19]+=1}
+    if staffed>2 {s[20]+=1}
+    if staffed>1 and away {s[21]+=1}
+    if busy>1 {
+        s[22]+=1 s[55+i]+=1
+        if season(g)<=50 {s[107]+=1}
+    }
+    if busy>2 {s[23]+=1}
+    return busy
+}
+# Associate each winter battle with the exact army that was on the
+# road at the preceding close. The die belongs to that formation.
+fn checkRoles(g,j,s,t) {
+    i=t[30] k=t[31]
+    if t[15+i]&(1<<k) {refuseFront(g,i,"Same army fought on two fronts in winter")}
+    t[15+i]|=1<<k
+    b=rollSheet(g,i,t[i]-1)
+    pair=rollOfficers(g,i,t[i]-1)
+    if pair!=rollOfficers(g,j,t[j]-1) or pair%4!=k {refuseFront(g,j,"Officer register disagrees with march")}
+    k=pair/4
+    if not b[3] {
+        if k!=3 or b[11]!=roll(g,j,i+662+3*1021)%31 {refuseFront(g,j,"Guard die with empty ranks")}
+        return 0
+    }
+    if k>=3 or b[11]!=roll(g,j,i+662+k*1021)%31 {refuseFront(g,j,"Unattributed defender die")}
+    for m in 0 .. 3 {
+        if m!=k and b[11]==roll(g,j,i+662+m*1021)%31 {s[101]+=1 break}
+    }
+    if t[15+j]&(1<<k) {refuseFront(g,j,"Defender reused this winter")}
+    t[15+j]|=1<<k
+    s[98+k]+=1
+}
+fn auditContact(g,x,s,t) {
+    i=get2(x,2) j=get2(x,4) p=get2(x,6)
+    k=s[128+57*i+p]-1
+    if k<0 or k>2 {refuseFront(g,i,"Battle without a march")}
+    s[70+k]+=1
+    if season(g)<=50 {s[73+k]+=1}
+    n=t[i] m=t[j] t[i]+=1 t[j]+=1
+    # Each side keeps only the four most recent sheets.
+    if n>=4 or m>=4 {s[76]+=1 return 0}
+    t[30]=i t[31]=k checkRoles(g,j,s,t)
+    b=rollSheet(g,i,n)
+    if b!=rollSheet(g,j,m) or b[0]!=i or b[1]!=j or b[17]!=season(g) {refuseFront(g,i,"Courts disagree on combat")}
+    if b[10]!=roll(g,i,621+1009*k)%31 {refuseFront(g,i,"Die belongs to another army")}
+    if get2(x,8)!=get2(b,12) or get2(x,10)!=get2(b,14) {refuseFront(g,i,"Score disagrees with chronicle")}
+    a=staff(g,i,0) d=staff(g,j,0)
+    n=CO_BOOK+8*n m=CO_BOOK+8*m
+    if a[n+2]!=p or d[m+2]!=p or a[n+3]+d[m+3]!=3 {refuseFront(g,i,"Result disagrees with chronicle")}
+    if a[n+4]!=d[m+5] or a[n+5]!=d[m+4] or a[n+4]>b[2] or a[n+5]>b[3] {refuseFront(g,i,"Casualty mismatch")}
+    if not b[3] {s[77]+=1}
+}
+fn auditBattleYear(g,s) {
+    t=bytes(32)
+    for j in 0 .. g[0][ROWS] {
+        x=entry(g,j)
+        if x[0]+1<season(g) {break}
+        if x[0]+1!=season(g) {continue}
+        if x[1]==9 or x[1]==10 {
+            s[1]+=1 s[2]+=(x[1]==9)
+            if season(g)<=50 {s[8]+=1}
+            auditContact(g,x,s,t)
+        }
+    }
+    for a in 128 .. 983 {s[a]=0}
+}
+fn auditGuard(g,i,busy,s) {
+    p=watchTarget(g,i)
+    if p>=57 or g[2][p]!=i {refuseFront(g,i,"Missing warning")}
+    k=guardFor(g,i,p)
+    s[78+k]+=1
+    if busy {s[82+k]+=1}
+    if k==3 {
+        if p==g[1][i][CITY] {s[108]+=1}
+        return 0
+    }
+    a=army(g,i,k)
+    if not a[HOST] or a[TARGET]!=NONE or not sponsor(g,i,k) {refuseFront(g,i,"Guard not available")}
+    if not hasRoad(g,i,staff(g,i,k)[CO_SEAT],p) {refuseFront(g,i,"Wrong side of the front")}
+}
+fn palaceYear(g,s) {
+    if not alive(g,0) {return 0}
+    r=g[1][0]
+    s[102]+=1
+    if r[RICE]<22 {s[103]+=1}
+    if r[VAULT]>=99 {s[104]+=1}
+    if r[SIZE]>1 {s[105]+=1}
+    if season(g)==200 {s[106]+=1}
+}
+fn checkFrontYear(g,s) {
+    palaceYear(g,s)
+    auditBattleYear(g,s)
+    inbound=bytes(15)
+    for i in 0 .. 15 {
+        for k in 0 .. 3 {
+            p=army(g,i,k)[TARGET]
+            if p<57 {inbound[g[2][p]]+=1}
+        }
+    }
+    for i in 0 .. 15 {
+        busy=inspectRoster(g,i,s)
+        if not alive(g,i) {continue}
+        s[0]+=1
+        if busy {s[3]+=1}
+        if inbound[i] {
+            auditGuard(g,i,busy,s)
+            s[4]+=1
+            if inbound[i]>1 {s[5]+=1}
+            if busy {s[6]+=1}
+        }
+        if season(g)==200 {s[7]+=1}
+    }
+}
+fn frontObserve(book,seed,s) {
+    g=court(book,15,seed)
+    openingMail(g)
+    start=s[1] parallel=s[22]
+    for y in 1 .. 201 {
+        if not years(g) or season(g)!=y {refuseFront(g,15,"Calendar")}
+        checkFrontYear(g,s)
+        if y%25==0 {g=frontReload(g,book)}
+    }
+    if years(g) {refuseFront(g,15,"Extra year")}
+    n=0
+    for i in 0 .. 15 {n+=g[1][i][WON]}
+    if n!=s[1]-start {refuseFront(g,15,"Battle count")}
+    if s[22]>parallel {s[24]+=1}
+}
+fn reportFront(s) {
+    put("Living court years ",decimal(s[0])," attacks ",decimal(s[1])," wins ",decimal(s[2])," first age ",decimal(s[8])," survivors ",decimal(s[7]),"\n")
+    put("Marching ",decimal(s[3])," threatened ",decimal(s[4])," multiple incoming ",decimal(s[5])," threatened while marching ",decimal(s[6]),"\n")
+    put("Armies in transit ",decimal(s[10])," / ",decimal(s[11])," / ",decimal(s[12])," sea ",decimal(s[13])," changed ownership ",decimal(s[9]),"\n")
+    put("Nonempty rolls ",decimal(s[14])," / ",decimal(s[15])," / ",decimal(s[16])," secondary camp orders ",decimal(s[17])," signals ",decimal(s[18]),"\n")
+    put("Two or more rolls ",decimal(s[19])," all three ",decimal(s[20])," multiple rolls with noncapital posting ",decimal(s[21]),"\n")
+    put("At least two marches ",decimal(s[22])," triple marches ",decimal(s[23])," campaigns with parallel expeditions ",decimal(s[24]),"\n")
+    put("Battles launched by slot ",decimal(s[70])," / ",decimal(s[71])," / ",decimal(s[72])," first age ",decimal(s[73])," / ",decimal(s[74])," / ",decimal(s[75])," beyond record limit ",decimal(s[76])," no guard ",decimal(s[77]),"\n")
+    put("Available defenders at warning ",decimal(s[78])," / ",decimal(s[79])," / ",decimal(s[80])," / ",decimal(s[81])," with force abroad ",decimal(s[82])," / ",decimal(s[83])," / ",decimal(s[84])," / ",decimal(s[85]),"\n")
+    put("Confirmed defenders ",decimal(s[98])," / ",decimal(s[99])," / ",decimal(s[100])," coincident dice resolved by register ",decimal(s[101]),"\n")
+    put("Empire alive ",decimal(s[102])," under 22 rice ",decimal(s[103])," over 98 silver ",decimal(s[104])," more than one district ",decimal(s[105])," survivors ",decimal(s[106]),"\n")
+    put("First age parallel ",decimal(s[107])," capital warnings with no guard ",decimal(s[108]),"\n")
+    put("Seat   /   marches in transit   /   noncourt   /   parallel court-years\n")
+    for i in 0 .. 15 {put(decimal(i),"  ",decimal(s[25+i]),"  ",decimal(s[40+i]),"  ",decimal(s[55+i]),"\n")}
+}
+# Seed 684. The Dais player has 28 regulars at White Bowl and 25
+# retainers from the Small Heirs at Sour Lake. Miro and Pel each have
+# independent roads out of Dais. Pel has two different gates.
+fn daisStart(book) {
+    g=court(book,8,684)
+    openingMail(g)
+    if pending(g) {answer(g,8,0)}
+    return g
+}
+fn firstParade(book) {
+    g=daisStart(book)
+    for i in 0 .. 15 {
+        a=army(g,i,1) b=staff(g,i,1)
+        if not a[HOST] or not sponsor(g,i,1) or a[PATRON]!=cargoOrigin(g,i) or b[CO_SEAT]!=a[PATRON] {refuseFront(g,i,"Empty charter or wrong sponsor")}
+        if army(g,i,2)[HOST] {refuseFront(g,i,"Unpaid tower troops")}
+        if g[1][i][HOST]+a[HOST]!=totalHost(g,i) {refuseFront(g,i,"Opening headcount")}
+        if bannerName(g,i,0)==bannerName(g,i,1) or commandName(g,i,0)==commandName(g,i,1) {refuseFront(g,i,"Duplicated officer")}
+        for j in 0 .. i {
+            if bannerName(g,i,1)==bannerName(g,j,1) {refuseFront(g,i,"Repeated charter")}
+        }
+    }
+    frontReload(g,book)
+}
+fn frontOrder(g,k,a,p) {
+    old=selectArmy(g,8,k)
+    if not order(g,8,a,p) {stop("Dais ",decimal(k)," expected order ",decimal(a)," into ",decimal(p)," / ",permits(g,8,a,p))}
+    selectArmy(g,8,old)
+}
+fn vetoArmy(g,k,a,p) {
+    page=bind(g)
+    old=selectArmy(g,8,k)
+    if order(g,8,a,p) {stop("Dais ",decimal(k)," accepted forbidden order ",decimal(a)," into ",decimal(p))}
+    selectArmy(g,8,old)
+    if bind(g)!=page {refuseFront(g,8,"Refused order spent funds or altered the march")}
+}
+fn signalArmy(g,k,x,expected) {
+    page=bind(g)
+    old=selectArmy(g,8,k)
+    if fieldOrder(g,8,29,x)!=expected {stop("Unexpected field order ",decimal(x)," for ",decimal(k))}
+    selectArmy(g,8,old)
+    if not expected and bind(g)!=page {refuseFront(g,8,"Rejected camp order changed state")}
+}
+fn independentCamps(book) {
+    g=daisStart(book)
+    r=g[1][8] silver=r[VAULT] rice=r[RICE]
+    a=staff(g,8,0) b=staff(g,8,1) x=a[CO_DRILL] y=b[CO_DRILL]
+    signalArmy(g,1,7,1)
+    if a[CO_DRILL]!=x or b[CO_DRILL]!=y+15 {refuseFront(g,8,"Local drill affected another unit")}
+    signalArmy(g,1,7,0) signalArmy(g,0,7,1)
+    if a[CO_DRILL]!=x+15 or b[CO_DRILL]!=y+15 {refuseFront(g,8,"Court drill charged twice")}
+    if r[VAULT]!=silver-16 or r[RICE]!=rice-10 or g[0][SEALS]!=2 {refuseFront(g,8,"Wrong price for two drills")}
+    x=a[CO_POST] y=b[CO_POST]
+    signalArmy(g,1,(y+1)%3,1) signalArmy(g,1,y,0)
+    if a[CO_POST]!=x or b[CO_POST]!=(y+1)%3 {refuseFront(g,8,"Orders leaked across postings")}
+    signalArmy(g,0,(x+1)%3,1) signalArmy(g,0,x,0)
+    frontReload(g,book)
+}
+fn twoGates(book) {
+    g=daisStart(book)
+    r=g[1][8] silver=r[VAULT] rice=r[RICE]
+    frontOrder(g,1,INVASION,34)
+    if r[TARGET]!=NONE or army(g,8,1)[TARGET]!=34 {refuseFront(g,8,"Wrong expedition selected")}
+    vetoArmy(g,0,INVASION,34)
+    vetoArmy(g,0,INVASION,35)
+    vetoArmy(g,1,INVASION,25)
+    vetoArmy(g,0,RECALL,29)
+    signalArmy(g,1,7,0)
+    if watchSender(g,9)!=8 or watchTarget(g,9)!=34 or watchHost(g,9)!=army(g,8,1)[HOST] {refuseFront(g,8,"Wrong warning to Pel")}
+    frontOrder(g,0,INVASION,25)
+    if r[TARGET]!=25 or army(g,8,1)[TARGET]!=34 or not siegeBy(g,8,7) or not siegeBy(g,8,9) {refuseFront(g,8,"One front replaced another")}
+    if g[0][SEALS] or r[VAULT]!=silver-44 or r[RICE]!=rice-38 {refuseFront(g,8,"Wrong price for two marches")}
+    vetoArmy(g,1,RECALL,29)
+    return g
+}
+fn recallTrial(book) {
+    g=frontReload(twoGates(book),book)
+    g[0][SEALS]=2 g[0][YEAR]=1
+    r=g[1][8] rice=r[RICE]
+    frontOrder(g,1,RECALL,29)
+    if r[TARGET]!=25 or army(g,8,1)[TARGET]!=NONE or not marching(g,8) or watchSender(g,9)!=NONE {refuseFront(g,8,"Recall cleared the wrong march")}
+    if g[0][SEALS]!=1 or r[RICE]!=rice+7 {refuseFront(g,8,"Wrong recall refund")}
+    vetoArmy(g,1,RECALL,29)
+    frontOrder(g,0,RECALL,29)
+    if marching(g,8) or r[RICE]!=rice+14 or g[0][SEALS] {refuseFront(g,8,"Lost recall or double refund")}
+}
+fn sponsorTrial(book) {
+    g=daisStart(book)
+    g[12][8*RT_LEN]=0
+    vetoArmy(g,1,INVASION,34)
+    g[12][8*RT_LEN]=100
+    frontOrder(g,1,INVASION,34)
+    n=g[1][8][HOST]
+    annex(g,1,31) checkPatrons(g,8)
+    if marching(g,8) or sponsor(g,8,1) or army(g,8,1)[HOST] or totalHost(g,8)!=n {refuseFront(g,8,"Lost seat still commands soldiers")}
+    vetoArmy(g,1,MUSTER,29)
+    annex(g,8,31) checkPatrons(g,8)
+    if not sponsor(g,8,1) or totalHost(g,8)!=n {refuseFront(g,8,"Retaking a seat created soldiers")}
+}
+fn towerTrial(book) {
+    g=daisStart(book)
+    r=g[1][8] r[VAULT]=200 r[RICE]=200
+    vetoArmy(g,2,MUSTER,29)
+    frontOrder(g,0,WALL,32)
+    if not sponsor(g,8,2) or homeSeat(g,8,2)!=32 or army(g,8,2)[HOST] {refuseFront(g,8,"Tower did not create an empty roll")}
+    n=totalHost(g,8)
+    frontOrder(g,2,MUSTER,32)
+    k=army(g,8,2)[HOST]
+    if not k or totalHost(g,8)!=n+k or staff(g,8,2)[CO_SEAT]!=32 {refuseFront(g,8,"Wrong tower muster")}
+    if r[VAULT]!=156 or r[RICE]!=185 or g[0][SEALS] {refuseFront(g,8,"Wrong price for wall and muster")}
+    g=frontReload(g,book)
+    annex(g,1,32) checkPatrons(g,8)
+    if totalHost(g,8)!=n or army(g,8,2)[HOST] or sponsor(g,8,2) {refuseFront(g,8,"Lost tower still commands soldiers")}
+}
+fn noNextYear(book) {
+    g=daisStart(book)
+    g[0][YEAR]=199
+    vetoArmy(g,1,INVASION,34) vetoArmy(g,0,INVASION,25)
+    g[0][YEAR]=200
+    vetoArmy(g,1,MUSTER,29) signalArmy(g,1,7,0)
+}
+# Corrupt a field and write a valid checksum. File truncation alone
+# would never reach the structural checks in the reader.
+fn badFrontSave(book,g,s) {
+    if kind(unbind(book,bind(g)))==3 {refuseFront(g,8,s)}
+}
+fn frontSaves(book) {
+    g=twoGates(book)
+    a=army(g,8,1) b=staff(g,8,1)
+    p=b[CO_SEAT] b[CO_SEAT]=57
+    badFrontSave(book,g,"Invalid barracks loaded")
+    b[CO_SEAT]=p
+    t=a[PATRON] a[PATRON]=29
+    badFrontSave(book,g,"Changed local patron loaded")
+    a[PATRON]=t
+    a[DUE]=201
+    badFrontSave(book,g,"Postgame march loaded")
+    a[DUE]=0
+    badFrontSave(book,g,"Overdue march loaded")
+    a[DUE]=2
+    a[CLAIM]=7
+    badFrontSave(book,g,"Mismatched claimant loaded")
+    a[CLAIM]=9
+    w=army(g,8,3) w[HOST]=8
+    badFrontSave(book,g,"Troops injected into district watch")
+    w[HOST]=0
+    selectArmy(g,8,1)
+    badFrontSave(book,g,"Leaked active army loaded")
+    selectArmy(g,8,0)
+    frontReload(g,book)
+}
+fn fromOldAccount(book) {
+    # The E ledger was allowed to retain a claim after another court
+    # took the target. The claim would fizzle on arrival. A modern
+    # import must drop that claim without confiscating its soldiers.
+    g=daisStart(book)
+    frontOrder(g,0,INVASION,25)
+    annex(g,1,25)
+    g[1][8][TARGET]=25
+    old=bind(g) paste(old,0,"SEA684.E") paste(old,36864,bytes(4096))
+    set4(old,8,fold(old))
+    q=unbind(book,old)
+    if kind(q)!=3 {refuseFront(g,8,"E save with stale claim rejected")}
+    if marching(q,8) or q[1][8][HOST]!=g[1][8][HOST] or not army(q,8,1)[HOST] {refuseFront(q,8,"E migration kept claim or lost troops")}
+    frontReload(q,book)
+}
+fn readyGuard(book) {
+    g=daisStart(book)
+    n=totalHost(g,8)
+    if guardFor(g,8,31)!=1 or guardFor(g,8,29)!=0 or freeSupport(g,8)!=n {refuseFront(g,8,"Wrong local guard")}
+    frontOrder(g,0,INVASION,25)
+    if guardFor(g,8,29)!=1 or freeSupport(g,8)!=army(g,8,1)[HOST] {refuseFront(g,8,"Regulars still defending on march")}
+    frontOrder(g,1,INVASION,34)
+    if guardFor(g,8,31)!=3 or freeSupport(g,8) {refuseFront(g,8,"Borrowed soldiers from abroad")}
+}
+fn playFront(g) {
+    while season(g)<3 {
+        if pending(g) {answer(g,8,0)}
+        if not years(g) {refuseFront(g,8,"Calendar held on a march")}
+    }
+}
+fn contactLedger(g,n) {
+    b=rollSheet(g,us(g),n) f=fieldNotes(g,n)
+    for side in 0 .. 2 {
+        j=28+3*side
+        if b[2+side]!=f[j]+f[j+1]+f[j+2] {refuseFront(g,us(g),"Files do not add to army strength")}
+        v=b[10+side]
+        for k in 0 .. 7 {v+=weight(f,k*2+side)}
+        if v!=get2(b,12+side*2)-256 {refuseFront(g,us(g),"Battle ledger disagrees with die and modifiers")}
+    }
+}
+fn replayFront(book) {
+    g=twoGates(book) q=frontReload(g,book)
+    playFront(g) playFront(q)
+    if bind(g)!=bind(q) {refuseFront(g,8,"Resume changed outcome")}
+    b=company(g,8)
+    if b[CO_TALLY]<2 or marching(g,8) {refuseFront(g,8,"One front vanished or never arrived")}
+    seen=0
+    for n in 0 .. b[CO_TALLY] {
+        h=rollSheet(g,8,n)
+        if h[0]!=8 {continue}
+        contactLedger(g,n)
+        if h[1]==9 {
+            if fieldNotes(g,n)[35]!=1 {refuseFront(g,8,"Pel battle attributed to regulars")}
+            seen+=1
+        }
+        if h[1]==7 {
+            if fieldNotes(g,n)[35]!=0 {refuseFront(g,8,"Miro battle attributed to Heirs")}
+            seen+=2
+        }
+    }
+    if seen!=3 {refuseFront(g,8,"Missing combat record")}
+    frontReload(g,book)
+}
+# Three armies on the road with distinct patrons, departure gates and
+# opponents. Advance dates by hand here to isolate resolution from AI.
+fn openTowerTrial(book) {
+    g=daisStart(book)
+    r=g[1][8] r[VAULT]=200 r[RICE]=200
+    frontOrder(g,0,WALL,32) frontOrder(g,2,MUSTER,32)
+    g[0][YEAR]=1 g[0][SEALS]=2
+    frontOrder(g,2,MUSTER,32)
+    if guardFor(g,8,32)!=2 {refuseFront(g,8,"Funded watch ignores its own tower")}
+    g[0][YEAR]=2 g[0][SEALS]=2
+    frontOrder(g,2,INVASION,3)
+    g[0][YEAR]=3 g[0][SEALS]=2
+    frontOrder(g,1,INVASION,34) frontOrder(g,0,INVASION,25)
+    if payStrength(g,8)!=totalHost(g,8) {refuseFront(g,8,"Armies abroad receiving home allowances")}
+    if freeSupport(g,8)!=0 {refuseFront(g,8,"Three armies abroad left phantom allies")}
+    return frontReload(g,book)
+}
+fn resolveOne(g,k) {
+    u=army(g,8,k) n=u[HOST] m=totalHost(g,8) p=u[TARGET]
+    old=selectArmy(g,8,k)
+    if not resolve(g,8) or resolve(g,8) {refuseFront(g,8,"Resolution was skipped or repeated")}
+    selectArmy(g,8,old)
+    b=staff(g,8,0) lost=b[CO_BOOK+4]
+    if not lost or totalHost(g,8)!=m-lost or u[HOST]!=n-lost {refuseFront(g,8,"Casualties charged to the wrong formation")}
+    if b[CO_BOOK+2]!=p or rollSheet(g,8,0)[2]!=n or fieldNotes(g,0)[35]!=k {refuseFront(g,8,"Wrong officer in battle report")}
+    contactLedger(g,0)
+}
+fn threeFronts(book) {
+    g=openTowerTrial(book)
+    g[0][WINTER]=1 g[0][YEAR]=4
+    resolveOne(g,2)
+    if army(g,8,1)[TARGET]!=34 or army(g,8,0)[TARGET]!=25 {refuseFront(g,8,"Tower returned with another army")}
+    g[0][YEAR]=5
+    resolveOne(g,0) resolveOne(g,1)
+    g[0][WINTER]=0
+    if marching(g,8) or staff(g,8,0)[CO_TALLY]!=3 {refuseFront(g,8,"Incomplete account of three fronts")}
+    frontReload(g,book)
+}
+fn staleFronts(book) {
+    g=twoGates(book)
+    annex(g,2,29)
+    if army(g,8,1)[TARGET]!=NONE or g[1][8][TARGET]!=25 {refuseFront(g,8,"Losing one departure changed another march")}
+    annex(g,2,25)
+    if marching(g,8) {refuseFront(g,8,"March to a new owner persisted")}
+    g=daisStart(book)
+    frontOrder(g,1,INVASION,34)
+    warm(g,8,9,100)
+    vetoArmy(g,0,PACT,34)
+    doubleEntry(g,8,9,(225<<8)+15)
+    g[0][YEAR]=2 g[0][WINTER]=1
+    selectArmy(g,8,1)
+    if resolve(g,8) or marching(g,8) {refuseFront(g,8,"Friendly attack after pact")}
+    selectArmy(g,8,0)
+    if staff(g,8,0)[CO_TALLY] {refuseFront(g,8,"Spurious battle against an ally")}
+    g=twoGates(book)
+    for p in 29 .. 33 {annex(g,1,p)}
+    if alive(g,8) or marching(g,8) or totalHost(g,8) or freeSupport(g,8) {refuseFront(g,8,"Exiled forces remain in the field")}
+    vetoArmy(g,1,MUSTER,29)
+}
+fn duplicateFrontSave(book) {
+    g=twoGates(book)
+    r=g[1][8] r[TARGET]=35 r[CLAIM]=9 r[FROM]=29
+    badFrontSave(book,g,"Accepted two marches against Pel")
+}
+fn upkeepTrial(book) {
+    g=daisStart(book)
+    a=army(g,8,1) n=a[HOST] f=houseIncome(g,8)
+    a[HOST]=n+24
+    v=houseIncome(g,8)
+    if f[0]-v[0]!=1 or f[1]-v[1]!=1 {refuseFront(g,8,"Local upkeep charged incorrectly")}
+    a[HOST]=n
+    if payStrength(g,8)!=totalHost(g,8)-n/2 {refuseFront(g,8,"Home charter failed to share upkeep")}
+    g[12][8*RT_LEN]=20
+    if payStrength(g,8)!=totalHost(g,8) {refuseFront(g,8,"Striking patron paid upkeep")}
+    g[12][8*RT_LEN]=64
+    frontOrder(g,0,WALL,32)
+    a=army(g,8,2) f=houseIncome(g,8)
+    a[HOST]=24
+    v=houseIncome(g,8)
+    if f[0]-v[0]!=1 or f[1]-v[1]!=1 {refuseFront(g,8,"Watch upkeep charged incorrectly")}
+    r=g[1][8] r[RICE]=0 r[VAULT]=0
+    vetoArmy(g,2,MUSTER,32)
+}
+fn reinforceTrial(book) {
+    g=daisStart(book)
+    frontOrder(g,1,INVASION,34)
+    a=staff(g,8,1) a[CO_RICE]=24
+    vetoArmy(g,1,MUSTER,29)
+    a[CO_RICE]=25
+    r=g[1][8] old=r[HOST] n=army(g,8,1)[HOST]
+    frontOrder(g,1,MUSTER,29)
+    if r[HOST]!=old or army(g,8,1)[HOST]<=n or army(g,8,1)[TARGET]!=34 {refuseFront(g,8,"March reinforcement sent to wrong post")}
+    if g[0][SEALS] {refuseFront(g,8,"Free march reinforcement")}
+}
+
+# Player pressure is a separate mode. It never contributes to the
+# all-AI observer numbers. Try commands on empty, busy and free rolls,
+# rotate the order of the three buttons and come back after loading.
+fn pressField(g,i,j,s) {
+    x=roll(g,i,1765+j)%11 p=roll(g,i,1655+j)%60
+    n=g[0][SEALS] r=g[1][i] m=r[VAULT] f=r[RICE]
+    can=not len(fieldRule(g,i,p,x))
+    ok=fieldOrder(g,i,p,x)
+    if ok!=can or g[0][SEALS]!=n {refuseFront(g,i,"Field hint disagrees with command")}
+    if not ok and (m!=r[VAULT] or f!=r[RICE]) {refuseFront(g,i,"Field refusal consumed supplies")}
+    if ok {s[86]+=1} else {s[87]+=1}
+}
+fn pressureTarget(g,i,start) {
+    for j in 0 .. 57 {
+        p=(start+j)%57
+        if not len(permits(g,i,INVASION,p)) {return p}
+    }
+    return start%57
+}
+fn pressArmy(g,i,j,s) {
+    x=roll(g,i,176+j)%13 r=g[1][i]
+    p=r[CITY] a=MUSTER
+    if fieldUnit(g,i)[TARGET]!=NONE and x<4 {a=RECALL}
+    else if x<4 {a=INVASION p=pressureTarget(g,i,roll(g,i,1999+j))}
+    else if x==4 {a=WALL}
+    else if x==5 {a=HOSPICE}
+    else if x==6 {a=FEED}
+    else if x==7 {a=BUY}
+    else if x==8 {a=SELL}
+    else if x==9 {a=DEFEND}
+    n=g[0][SEALS] m=r[VAULT] f=r[RICE]
+    can=not len(permits(g,i,a,p))
+    ok=order(g,i,a,p)
+    if can!=ok or g[0][SEALS]!=n-ok {refuseFront(g,i,"Military hint or seal mismatch")}
+    if not ok and (m!=r[VAULT] or f!=r[RICE]) {refuseFront(g,i,"Refusal consumed supplies")}
+    if not ok {s[89]+=1 return 0}
+    s[88]+=1
+    if a==INVASION {s[90+activeArmy(g,i)]+=1}
+    if a==RECALL {s[93]+=1}
+    if a==FEED {s[94]+=1}
+    if a==MUSTER {s[95+activeArmy(g,i)]+=1}
+}
+fn frontPressure(book,seed,s) {
+    i=(seed-1)%15 g=court(book,i,seed)
+    openingMail(g)
+    for y in 0 .. 200 {
+        if pending(g) and not answer(g,i,roll(g,i,10335)%2) {refuseFront(g,i,"Dispatch refused")}
+        if alive(g,i) {
+            for j in 0 .. 6 {
+                selectArmy(g,i,(j+roll(g,i,1145))%3)
+                pressField(g,i,j,s)
+                pressArmy(g,i,j,s)
+                selectArmy(g,i,0)
+            }
+        }
+        if y%20==0 {g=frontReload(g,book)}
+        if not years(g) {refuseFront(g,i,"Could not advance after mixing orders")}
+        checkFrontYear(g,s)
+        for n in 0 .. staff(g,i,0)[CO_TALLY] {
+            if rollSheet(g,i,n)[17]==season(g) {contactLedger(g,n)}
+        }
+    }
+    frontReload(g,book)
+}
+fn pressureReport(s) {
+    put("Field granted ",decimal(s[86])," denied ",decimal(s[87])," national granted ",decimal(s[88])," denied ",decimal(s[89]),"\n")
+    put("March orders ",decimal(s[90])," / ",decimal(s[91])," / ",decimal(s[92])," recalls ",decimal(s[93])," feasts ",decimal(s[94])," musters ",decimal(s[95])," / ",decimal(s[96])," / ",decimal(s[97]),"\n")
+}
+fn officerTrial(book) {
+    g=twoGates(book)
+    a=staff(g,8,0) b=staff(g,8,1)
+    decision=(b[CO_POST]+1)%3
+    signalArmy(g,1,decision,1)
+    g[0][YEAR]=1
+    r=g[1][8] m=r[VAULT] f=r[RICE]
+    postGuards(g,8)
+    if activeArmy(g,8)!=0 or b[CO_POST]!=decision or b[CO_SIGNAL]!=1 {refuseFront(g,8,"Captain overrode a personal signal")}
+    if r[VAULT]!=m or r[RICE]!=f or a[CO_CAMP] or b[CO_CAMP] or a[CO_SIGNAL] {refuseFront(g,8,"Delegation spent money or a manual order")}
+    signalArmy(g,0,(a[CO_POST]+1)%3,1)
+    frontReload(g,book)
+}
+fn trialFront(book) {
+    firstParade(book)
+    independentCamps(book)
+    recallTrial(book)
+    sponsorTrial(book)
+    towerTrial(book)
+    noNextYear(book)
+    reinforceTrial(book)
+    officerTrial(book)
+    frontSaves(book)
+    readyGuard(book)
+    replayFront(book)
+    threeFronts(book)
+    staleFronts(book)
+    upkeepTrial(book)
+    fromOldAccount(book)
+    duplicateFrontSave(book)
+    put("Front trials pass\n")
+}
+fn main(buf,a,b,m) {
+    book=books(buf) s=arr(1024,0)
+    if number(m) {trialFront(book)}
+    if not number(b) {return 0}
+    if number(m)==2 {
+        for seed in number(a) .. number(a)+number(b) {frontPressure(book,seed,s)}
+        pressureReport(s)
+        return 0
+    }
+    for seed in number(a) .. number(a)+number(b) {frontObserve(book,seed,s)}
+    reportFront(s)
+    return 0
+}

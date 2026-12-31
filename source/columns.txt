@@ -1,40 +1,48 @@
 use paper
 # The strategic projection and the field game share the same geographic
 # positions. At district range the individual companies fall into formation.
+fn unitId(g,i) {
+    if not activeArmy(g,i) {return 1000+i}
+    return 1105+i+activeArmy(g,i)*15
+}
 fn unitMarker(ctx,q,i,war) {
-    g=ctx[G] r=g[1][i] f=ctx[8][0]
+    g=ctx[G] r=fieldUnit(g,i) f=ctx[8][0]
     s=join(upper(title(g,i)),"  ",decimal(r[HOST]))
-    if f>=3040 {s=join(s,"   ",postureName(posture(g,i)))}
+    if activeArmy(g,i) {s=join(upper(commandName(g,i,activeArmy(g,i))),"  ",decimal(r[HOST]))}
+    else if f>=3040 {s=join(s,"   ",postureName(posture(g,i)))}
     w=extent(ctx,s,0)+28 x=xp(q)-w/2 y=yp(q)+5
     if x<4 or x+w>=1503 or y<127 or y>964 {return 0}
     # Keep the zoom pad clear and prefer the first file of a crowded column.
     if x<57 and y+26>866 {return 0}
     for at_ in 0 .. ctx[NHITS] {
         mark=get4(ctx[HITS],at_*12+8)
-        if mark>=1000 and mark<1015 {
+        if mark>=1000 and mark<1015 or mark>=1120 and mark<1150 {
             box=get8(ctx[HITS],at_*12)
-            if tall(box)==26 and wide(box)>=60 and x<xp(box)+wide(box) and x+w>xp(box) and mag(y-yp(box))<26 {return 0}
+            if tall(box)==26 and x<xp(box)+wide(box) and x+w>xp(box) and mag(y-yp(box))<26 {return 0}
         }
     }
     c=INK d=COPPER e=JADE
     if i==us(g) {c=0x12433f d=0xf5da90}
     if war {c=0x88291c d=0xeaa649}
     if fed(g,i)<35 {e=HOT}
-    if ctx[HOVER]==1000+i {c=0xa44327}
+    if ctx[TAB]==4 and i==us(g) and activeArmy(g,i)==ctx[COMMAND] {c=0x116551 d=LIGHT}
+    if ctx[HOVER]==unitId(g,i) {c=0xa44327}
     b=rect(x,y,w,26)
     pane(ctx,b,c,d)
     slab(ctx,rect(x+1,y+23,(w-2)*fed(g,i)/100,2),e)
     gem(ctx,at(x+11,y+11),5,crownink(i))
     label(ctx,pen(x+21,y+5,0),s,BONE)
-    register(ctx,b,1000+i)
+    register(ctx,b,unitId(g,i))
 }
 fn musterSpot(ctx,i) {
-    g=ctx[G] r=g[1][i] k=barracks(g,i)
+    g=ctx[G] r=fieldUnit(g,i) k=barracks(g,i)
     if ctx[16]==64 {k=r[CITY]}
     p=ctx[6][k] dx=-87
     if p[0]<-830 {dx=86}
-    if k!=r[CITY] {dx=-53}
+    if k!=g[1][i][CITY] {dx=-53}
     a=vec3(p[0]+dx,p[1]-27,0)
+    if activeArmy(g,i)==1 {a=vec3(p[0]+83,p[1]-18,0)}
+    if activeArmy(g,i)==2 {a=vec3(p[0]+23,p[1]-121,0)}
     if r[TARGET]!=NONE {
         b=ctx[6][r[FROM]] c=ctx[6][r[TARGET]]
         n=3+(bridge(g,r[FROM],r[TARGET])==2)
@@ -55,10 +63,10 @@ fn wing(ctx,i,q,size) {
     if k==1 {dx=dx*4/3 dy=2}
     if k==2 {dx=dx*2/3 dy=dy*2}
     mapSprite(ctx,unit,at(x-dx,y-dy),size*65/100)
-    if g[1][i][HOST]>=45 {mapSprite(ctx,unit,at(x+dx,y-dy),size*65/100)}
+    if fieldUnit(g,i)[HOST]>=45 {mapSprite(ctx,unit,at(x+dx,y-dy),size*65/100)}
 }
 fn armyFigure(ctx,i) {
-    g=ctx[G] r=g[1][i]
+    g=ctx[G] r=fieldUnit(g,i)
     if not r[HOST] {return 0}
     m=musterSpot(ctx,i)
     v=ctx[8] a=xy(v,rise(ctx,m,113))
@@ -68,16 +76,36 @@ fn armyFigure(ctx,i) {
     units=ctx[STAGE] and ctx[16]!=64 and ctx[MODE]!=4 and (f>=2460 or ctx[TAB]==4 or war)
     size=f*(424+44*(i==chosen(ctx)))*26600/(a[2]*2700)
     if units and f>=2680 and r[HOST]>=20 {size=size*8/10}
+    if activeArmy(g,i) {size=size*83/100}
     if ctx[MODE]==4 {size=size*3/5}
     shadow(ctx,q,size/16)
     if units and f>=2680 and r[HOST]>=20 {wing(ctx,i,q,size)}
-    mapSprite(ctx,i+age(g)*15+i*128,q,size)
+    if activeArmy(g,i)==1 {mapSprite(ctx,86+i+i*128,q,size)}
+    else {mapSprite(ctx,i+age(g)*15+i*128,q,size)}
+    if activeArmy(g,i)==2 {ring(ctx,at(xp(q),yp(q)-5),size/22,WARM)}
     if units {
-        register(ctx,rect(a[0]-w,a[1]-size/5,2*w,size/5+4),1000+i)
+        register(ctx,rect(a[0]-w,a[1]-size/5,2*w,size/5+4),unitId(g,i))
         unitMarker(ctx,q,i,war)
     } else if ctx[MODE]!=4 {
         register(ctx,rect(a[0]-w,a[1]-size/5,2*w,size/5+4),201+i)
     }
+}
+fn deployed(ctx,i) {
+    g=ctx[G]
+    armyFigure(ctx,i)
+    if not ctx[STAGE] or ctx[16]==64 or ctx[MODE]==4 {return 0}
+    for k in 1 .. 3 {
+        u=army(g,i,k)
+        if not u[HOST] {continue}
+        # At country scale only campaigns are legible. At district
+        # scale show the selected army and the troops of nearby courts.
+        if u[TARGET]==NONE {
+            if ctx[TAB]!=4 and ctx[8][0]<3880 {continue}
+            if i!=us(g) and i!=chosen(ctx) and ctx[8][0]<4250 {continue}
+        }
+        selectArmy(g,i,k) armyFigure(ctx,i)
+    }
+    selectArmy(g,i,0)
 }
 fn direction(ctx,a,b,c) {
     x=xp(a) y=yp(a) dx=xp(b)-x dy=yp(b)-y
@@ -142,6 +170,6 @@ fn onRoad(ctx) {
             j=ctx[96]-1
             if j>=15 {theAgent(ctx,j,g[1][wayfarer(g,j-15)][CITY])}
         }
-        theAgent(ctx,i,cargoOrigin(g,i))
+        if ctx[8][0]<3880 or not army(g,i,1)[HOST] {theAgent(ctx,i,cargoOrigin(g,i))}
     }
 }

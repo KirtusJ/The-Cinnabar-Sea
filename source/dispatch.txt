@@ -72,7 +72,7 @@ fn accountChange(r,z) {
             d=z[j]-r[j]
             if not d or m!=(d<0) {continue}
             if len(s) {s=join(s,"   ")}
-            s=join(s,plus(d)," ",wordAt("silver rice host peace fame voyage",n))
+            s=join(s,plus(d)," ",wordAt("silver rice regulars peace fame voyage",n))
         }
     }
     if not len(s) {s="No change in stores or standing"}
@@ -81,7 +81,10 @@ fn accountChange(r,z) {
 fn rider(g,i,id) {
     if id>=75 {return join(combatLine(g,i,id),". Figures show full rates before caps. Unpaid costs reduce peace.")}
     if id>=63 {return localRider(g,i,id)}
-    if id==57 {return "The other court pays. The pact takes one of your three alliance places."}
+    if id==57 {
+        j=g[1][i][SENDER]
+        return join(title(g,j)," fields ",decimal(totalHost(g,j))," troops in all. They pay for the pact. It takes one of your three alliance places.")
+    }
     if id==58 and officeFor(i)==1 {return "Owe 1 silver and 1 rice per year. No internal wars. The crown loses 7 authority."}
     if id==58 {return "Owe rice and defense. No internal wars. The crown loses 7 authority."}
     if id==59 {return join("Sending her earns ",decimal(lo(12,100-regard(g,i,g[1][i][FRIEND])))," regard abroad. In either case she will write again.")}
@@ -92,10 +95,34 @@ fn rider(g,i,id) {
     if id==56 {return "The town will accept either remedy. The peace shown includes its goodwill."}
     return ""
 }
+# The clerk brings only the balances touched by these two rulings.
+fn inRuling(s,t) {
+    a=0
+    while a<len(s) {
+        a=find(s,t[0],a)
+        if a+len(t)>len(s) {return 0}
+        if s[a:a+len(t)]==t {return 1}
+        a+=1
+    }
+    return 0
+}
+fn atStake(g,i,id) {
+    r=g[1][i]
+    words=join(terms(g,i,id,0)," ",terms(g,i,id,1))
+    s=""
+    if inRuling(words,"silver") {s=join(s,decimal(r[VAULT])," silver     ")}
+    if inRuling(words,"rice") {s=join(s,decimal(r[RICE])," rice     ")}
+    if inRuling(words,"regular") {s=join(s,decimal(r[HOST])," regulars     ")}
+    if inRuling(words,"peace") {s=join(s,decimal(r[PEACE])," peace     ")}
+    if inRuling(words,"fame") {s=join(s,decimal(r[FAME])," fame     ")}
+    if id>=75 and inRuling(words,"host") {s=join(s,decimal(army(g,i,postArmy(g,i,id))[HOST])," in the field")}
+    return s
+}
 fn decision(ctx) {
     g=ctx[G] i=us(g) r=g[1][i] id=r[INBOX]
     layer(ctx,rect(203,1,1034,897))
-    silkRoad(ctx) windowScene(ctx,i,id)
+    silkRoad(ctx)
+    if not dinnerLetter(ctx,i,id) {windowScene(ctx,i,id)}
     stampArt(ctx,at(1118,310),30,0xffdc99)
     label(ctx,pen(268,284,1),join(councilSummary(g,i,id),"    /    ",yearText(g),"    /    ",upper(title(g,i))),0x96392b)
     text=note(g,i,id,0)
@@ -103,9 +130,13 @@ fn decision(ctx) {
     label(ctx,pen(266,319,face),text,BIGINK)
     slab(ctx,rect(268,385,901,1),0xb19457)
     para(ctx,rect(269,406,898,2),note(g,i,id,1),0x26312c)
-    s=join(decimal(r[VAULT])," silver      ",decimal(r[RICE])," rice      ",decimal(r[HOST])," host      ",decimal(r[PEACE])," peace      ",decimal(r[FAME])," fame")
+    s=atStake(g,i,id)
     label(ctx,pen(268,558,1),s,0x67412a)
-    if id>=75 {right(ctx,pen(1170,558,1),join(decimal(quality(g,i))," drill    ",decimal(fed(g,i))," supply    ",decimal(tired(g,i))," fatigue"),0x93432b)}
+    if id>=75 {
+        old=selectArmy(g,i,postArmy(g,i,id))
+        right(ctx,pen(1170,558,1),join(decimal(quality(g,i))," drill    ",decimal(fed(g,i))," supply    ",decimal(tired(g,i))," fatigue"),0x93432b)
+        selectArmy(g,i,old)
+    }
     else if id>=63 {right(ctx,pen(1170,558,1),join(decimal(family(g,i)[0])," trust   /   ",g[13][i][1]),0x93432b)}
     letterOption(ctx,id,0) letterOption(ctx,id,1)
     s="Unpaid costs fall on public peace. This ruling takes no seal."
@@ -128,27 +159,40 @@ fn totalEntry(ctx,k,y,v) {
         right(ctx,pen(901+166*j,y,1),s,ink)
     }
 }
+# Reconciliation. The normal income already includes the army debit.
+# Separate it on the page without taking it out of the account twice.
+fn armyDebit(g,i) {
+    return vec3(0-payStrength(g,i)/24,0-rationStrength(g,i)/8,0)
+}
+fn armyLedger(ctx,g,i) {
+    label(ctx,pen(369,525,3),"Quartermaster",WARM)
+    right(ctx,pen(1067,530,1),join(decimal(totalHost(g,i))," troops in arms"),BONE)
+    s=join("You pay for ",decimal(payStrength(g,i))," troops. One silver covers 24 and one rice feeds 8. ")
+    para(ctx,rect(370,563,692,1),join(s,"At home the tower pays half for its watch. Patrons do the same for charter troops at 35 trust. Marching costs the full rate."),BONE)
+    para(ctx,rect(370,686,690,1),"Rice spoils above 80. The counting house charges fees above 105 silver. Each reserve holds 250. Shortfalls bring unrest and desertion.",HAZE)
+}
 fn cashBook(ctx) {
     g=ctx[G] i=us(g) r=g[1][i] change=net(g,i)
     m=houseIncome(g,i) t=transit(g,i)
     modalWindow(ctx,rect(333,104,774,692),join("Accounts of ",title(g,i)))
     label(ctx,pen(369,193,3),"Before the harvest",WARM)
     right(ctx,pen(900,196,0),"SILVER",WARM) right(ctx,pen(1067,196,0),"RICE",WARM)
-    for k in 0 .. 5 {
+    bill=armyDebit(g,i)
+    for k in 0 .. 6 {
         v=vec3(r[VAULT],r[RICE],0)
-        if k==1 {v=m}
+        if k==1 {v=vec3(m[0]-bill[0],m[1]-bill[1],0)}
         if k==2 {v=vec3(change[0]-m[0]-t[0],change[1]-m[1]-t[1],0)}
         if k==3 {v=t}
-        if k==4 {v=change}
-        y=233+k*36
-        label(ctx,pen(370,y,1),split("In store|Net estate and upkeep|Charters and tribute|Freight and tolls|Expected change",124)[k],BONE)
+        if k==4 {v=bill}
+        if k==5 {v=change}
+        y=225+k*30
+        label(ctx,pen(370,y,1),split("In store|Estates after fees|Charters and tribute|Freight and tolls|Standing armies|Expected change",124)[k],BONE)
         totalEntry(ctx,k,y,v)
     }
     rail(ctx,370,415,695)
-    label(ctx,pen(370,441,3),join("Forecast   /   ",wordAt("Fair Rain Flood Sun",wind(g,i))),WARM)
-    para(ctx,rect(370,478,690,1),"Neighbors in the same climate share the weather. Floods cost eight silver and six peace. Each canal saves four rice from a loss of up to twenty-one.",BONE)
-    para(ctx,rect(370,566,690,1),"Rice spoils above 80 and the counting house charges fees above 105 silver. The host consumes one rice per eight companies and one silver per twenty-four. Each reserve holds 250.",HAZE)
-    para(ctx,rect(370,663,690,1),"Shortfalls bring unrest and desertion. Below 22 peace, a conquered district can return to a surviving home court.",HAZE)
+    label(ctx,pen(370,431,3),join("Forecast   /   ",wordAt("Fair Rain Flood Sun",wind(g,i))),WARM)
+    para(ctx,rect(370,465,690,1),"Neighbors share the weather. Floods cost eight silver and six peace. Each working canal can save up to four rice.",BONE)
+    armyLedger(ctx,g,i)
 }
 fn gameMenu(ctx) {
     layer(ctx,rect(461,138,518,624))
@@ -214,9 +258,9 @@ fn how(ctx) {
         label(ctx,pen(x,255,3),"Two seals each year",WARM)
         para(ctx,rect(x,294,807,1),"The game starts paused. Answer letters and spend up to two seals at court, then End year. Space runs or pauses time. Press Enter to close one year. Time pauses for dispatches and incoming attacks. The last account is 883.",BONE)
         label(ctx,pen(x,399,3),"Move over the basin",WARM)
-        para(ctx,rect(x,440,807,1),"Drag the map, or use the arrow keys. Turn the mouse wheel or press + and - to zoom. Home restores the opening view. A opens the standing army. R shows cargo and escorts. G shows the collection. Tab cycles map colors. O turns the globe.",BONE)
+        para(ctx,rect(x,440,807,1),"Drag the map, or use the arrow keys. Turn the mouse wheel or press + and - to zoom. Home restores the opening view. A opens your armies. R shows cargo and escorts. G shows the collection. Tab cycles map colors. O turns the globe.",BONE)
         label(ctx,pen(x,552,3),"Keep a record",WARM)
-        para(ctx,rect(x,595,807,1),"Click the top figures for accounts. Press B for private letters or Y for the atlas. S opens your saves. F11 toggles full screen. Esc closes a panel or opens the menu. A dispatch needs an answer, with 1 or 2 or a click. Save in the strongbox before you leave.",BONE)
+        para(ctx,rect(x,595,807,1),"The top figures open accounts. M shows missions, B private letters and Y the atlas. S opens your saves. F11 toggles full screen. Esc closes a panel or opens the menu. A dispatch needs an answer, with 1 or 2 or a click. Save in the strongbox before you leave.",BONE)
     } else if n==1 {
         label(ctx,pen(x,253,3),"Two warrants",WARM)
         para(ctx,rect(x,290,807,1),"In 683 the comptroller died. One copy of the spring register promises the surplus to the frontier. The other sells it to the coastal fleets. Both bear the imperial paw. The throne of Yun owns little beyond the two gates that all the rice boats must pass.",BONE)
@@ -238,7 +282,7 @@ fn how(ctx) {
         label(ctx,pen(x,254,3),"Enduring rule",WARM)
         para(ctx,rect(x,293,810,1),"The leading living court wins on legacy. Score 10 per district, 42 per mission, 18 per chart, 16 per active pact, 2 per public work or battle won, plus peace and fame. Reserves count at one eighth of silver and one twelfth of rice. The seat adds its authority.",BONE)
         label(ctx,pen(x,413,3),"War in the pass",WARM)
-        para(ctx,rect(x,454,808,1),"Station at the gate before marching. Hold checks Flank, Flank catches Breach, Breach breaks Hold. Orders take two winters by land or three by sea. You can change the signal on the road. Both armies roll 0 to 30. Ties hold.",BONE)
+        para(ctx,rect(x,454,808,1),"A finds your army. Use [ and ] to switch commands. Captains pick signals unless you give one. Hold checks Flank, Flank catches Breach, Breach breaks Hold. Allow two winters by land or three by sea. Keep a guard home.",BONE)
         label(ctx,pen(x,571,3),"A house may outlive its capital",WARM)
         para(ctx,rect(x,613,808,1),"Your heir gains a new talent. Ideas and rewards endure. A defeated court relocates to a remaining district. Exiles can observe the final accounts but no longer issue orders.",BONE)
     }

@@ -43,7 +43,7 @@ fn changes(g,b) {
         v=b[7+j]-128
         if v {
             if len(s) {s=join(s,"     ")}
-            s=join(s,plus(v)," ",wordAt("silver rice host peace fame authority regard voyage",j))
+            s=join(s,plus(v)," ",wordAt("silver rice regulars peace fame authority regard voyage",j))
         }
     }
     if not len(s) {s="No change to the accounts."}

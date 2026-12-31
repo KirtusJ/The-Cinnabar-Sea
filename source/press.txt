@@ -1,6 +1,6 @@
 use silk,letters,council
 fn openPack(pack) {
-    ctx=arr(115,0)
+    ctx=arr(144,0)
     pos=arr(1,4)
     m=readPart(pack,pos)
     studio(ctx,m,readPart(pack,pos))

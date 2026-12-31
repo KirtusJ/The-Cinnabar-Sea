@@ -1,9 +1,8 @@
 use chronicle
 const WAR=66
 fn enemyAt(g,p) {
-    for j in 0 .. 15 {
-        if g[1][j][TARGET]==p {return j}
-    }
+    z=threatKey(g,g[2][p],p)
+    if z!=NONE {return z%15}
     return NONE
 }
 fn chances(a,b) {
@@ -45,19 +44,37 @@ fn warHead(ctx,i,j,p) {
     portrait(ctx,j,at(1069,170),153)
     mid(ctx,pen(371,238,2),join(title(g,i),"    /    ",postureName(posture(g,i))),LIGHT)
     mid(ctx,pen(1069,238,2),join(title(g,j),"    /    ",postureName(posture(g,j))),JADE)
-    mid(ctx,pen(371,270,0),upper(companyTitle(i)),BONE)
-    mid(ctx,pen(1069,270,0),upper(companyTitle(j)),BONE)
+    mid(ctx,pen(371,270,0),upper(unitName(g,i)),BONE)
+    mid(ctx,pen(1069,270,0),upper(unitName(g,j)),BONE)
     rail(ctx,259,302,925)
 }
+fn opposing(ctx) {
+    g=ctx[G] p=ctx[PICK] j=chosen(ctx)
+    if j!=us(g) {return j+15*guardFor(g,j,p)}
+    return threatKey(g,us(g),p)
+}
 fn warPage(ctx) {
+    g=ctx[G] p=ctx[PICK] j=chosen(ctx) i=us(g)
+    z=opposing(ctx)
+    if z==NONE {popup(ctx,0) return 0}
+    slot=0
+    if ctx[TAB]==4 {slot=ctx[COMMAND]}
+    if j==i {slot=guardFor(g,i,p)}
+    a=selectArmy(g,i,slot)
+    b=selectArmy(g,z%15,z/15)
+    drawWar(ctx)
+    selectArmy(g,z%15,b)
+    selectArmy(g,i,a)
+}
+fn drawWar(ctx) {
     g=ctx[G] p=ctx[PICK] j=chosen(ctx) i=us(g)
     if i==j {i=enemyAt(g,p)}
     if i==NONE {popup(ctx,0) return 0}
     modalWindow(ctx,rect(201,22,1038,860),join("War council    /    ",locale(g,p)))
     warHead(ctx,i,j,p) rolls(ctx,i,j,p)
     para(ctx,rect(258,681,918,1),"Both add 0 to 30. Hold checks Flank, Flank catches Breach, Breach breaks Hold. Armies can change their signal or muster again before contact. These figures use present strength.",HAZE)
-    s=permits(g,i,INVASION,p) a=g[1][i]
-    if not len(s) {s="The way is open. You can send the standing army from Field orders."}
+    s=permits(g,i,INVASION,p) a=fieldUnit(g,i)
+    if not len(s) {s="Road open. Send this formation from Field orders."}
     if a[TARGET]==p {s=join(title(g,i)," is approaching from ",locale(g,a[FROM]),". Battle due in winter ",decimal(683+a[DUE]),".")}
     para(ctx,rect(258,752,900,1),s,WARM)
     button(ctx,rect(260,802,235,45),1041|(2<<16),"Field orders")

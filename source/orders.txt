@@ -1,4 +1,4 @@
-use marches
+use marches,banquet
 const MUSTER=1
 const HOSPICE=2
 const BUY=3
@@ -64,11 +64,14 @@ fn allianceNeed(g,i,j) {
 fn warLaw(g,i,p) {
     j=g[2][p] r=g[1][i]
     if i==j {return "Select a foreign district"}
-    if r[TARGET]!=NONE {return "A host is marching"}
+    if fieldUnit(g,i)[TARGET]!=NONE {return "This army is already marching"}
+    if siegeBy(g,i,j) {return "Another army is already marching against this court"}
+    if len(marchError(g,i)) {return marchError(g,i)}
     if bound(g,i,j) {return "Release the court bond first"}
     if accord(g,i,j) {return "End the pact first"}
     if truce(g,i,j) {return join("Truce for ",decimal(truce(g,i,j))," years")}
-    if r[HOST]<24 {return "Muster at least 24 host"}
+    if fieldUnit(g,i)[HOST]<20 {return "Muster at least 20 troops"}
+    if not activeArmy(g,i) and fieldUnit(g,i)[HOST]<24 {return "Muster 24 regulars first"}
     if r[PEACE]<32 {return "Need 32 peace"}
     from=departure(g,i,p)
     if from==NONE {return "Need a road or sea route"}
@@ -87,7 +90,7 @@ fn treatyLaw(g,i,a,p) {
     if a==PACT {
         if accord(g,i,j)>0 {return "Already allied"}
         if truce(g,i,j) {return "An armistice is in force"}
-        if r[TARGET]!=NONE and r[CLAIM]==j or z[TARGET]!=NONE and z[CLAIM]==i {return "Hostile forces on the road"}
+        if siegeBy(g,i,j) or siegeBy(g,j,i) {return "Hostile forces on the road"}
         if allyCount(g,i)>=3 or allyCount(g,j)>=3 {return "Three pacts per court"}
         if regard(g,i,j)<allianceNeed(g,i,j) {return join("Need ",decimal(allianceNeed(g,i,j))," regard")}
     }
@@ -96,7 +99,7 @@ fn treatyLaw(g,i,a,p) {
         if z[DUTY]!=4 {return "Already under charter"}
         if regard(g,i,j)<70 {return "Need 70 regard"}
         if g[0][AUTH]<50 {return "Need 50 authority"}
-        if z[HOST]>r[HOST]+20 {return "Their host refuses"}
+        if totalHost(g,j)>totalHost(g,i)+20 {return "Their host refuses"}
     }
     if a==LIBERATE and (i!=crown(g) or z[DUTY]==4) {return "Select a subject of yours"}
     if a==UNION {
@@ -122,14 +125,21 @@ fn permits(g,i,a,p) {
     if r[INBOX] {return "Read the dispatch first"}
     if a<=0 or a>24 or p<0 or p>=57 {return "Unknown order"}
     if (a==SELL or a==LEVY) and r[VAULT]>=250 {return "Treasury full"}
+    if a==FEED and tableLaid(g,i) {return "Only one feast per year"}
     if a==BUY and r[RICE]>=250 {return "Granary full"}
-    if a==MUSTER and r[HOST]>=155 {return "Companies at capacity"}
+    if a==MUSTER {
+        if not sponsor(g,i,activeArmy(g,i)) {return "Recover the seat or build a tower"}
+        if activeArmy(g,i)==1 and agentTrust(g,i)<25 {return "The guild is on strike"}
+        force=fieldUnit(g,i)
+        if force[TARGET]!=NONE and (not hasRoad(g,i,r[CITY],force[FROM]) or fed(g,i)<25) {return "The march needs an open road and 25 supply"}
+        if fieldUnit(g,i)[HOST]>=charterLimit(g,i) {return "Company at capacity"}
+    }
     if a==DEFEND and r[WARD]>1 {return "Watch is already posted"}
     if a==CHART and season(g)+2+(age(g)==0 and not skill(r,'N'))>200 {return "Beyond the last account"}
     if a==CHART and r[VOYAGE] {return "The junk is at sea"}
     if a==LEAVE and (r[DUTY]==0 or r[DUTY]==4) {return "No bond to break"}
     if a==SEAL and r[DUTY]!=0 {return "Requires the imperial seat"}
-    if a==RECALL and r[TARGET]==NONE {return "No march under way"}
+    if a==RECALL and fieldUnit(g,i)[TARGET]==NONE {return "No march under way"}
     if a>=WALL and a<=PADDY {
         if g[2][p]!=i {return "Select your own district"}
         if g[3][p]&works(a) {return "Already built"}
@@ -160,11 +170,13 @@ fn policy(g,i,a,p) {
     } else if a==PACT {if j==us(g) {draft(g,57,i,j)} else {signPact(g,i,j)}}
     else if a==REVOKE {doubleEntry(g,i,j,225<<8) warm(g,i,j,-30)}
     else if a==INVASION {
+        r=fieldUnit(g,i)
         r[FROM]=departure(g,i,p) r[TARGET]=p r[DUE]=season(g)+2 r[CLAIM]=j
         if bridge(g,r[FROM],p)==2 {r[DUE]+=1}
         lockOrders(g,i,p)
         warm(g,i,j,-30)
         line(g,15,vec3(i,j,p))
+        set2(entry(g,0),8,1+activeArmy(g,i))
     } else if a==WOO {
         if j==us(g) {draft(g,58,i,j)} else {sealCharter(g,i,j)}
     } else if a==LIBERATE {releaseBond(g,j)}
@@ -185,18 +197,24 @@ fn order(g,i,a,p) {
     r=g[1][i]
     if i==us(g) {g[0][SEALS]-=1}
     r[VAULT]-=cashCost(g,i,a) r[RICE]-=riceCost(a)
-    if a==MUSTER {moveBy(r,HOST,14+skill(r,'S')*4)}
+    if a==MUSTER {
+        settleRoll(g,i)
+        u=fieldUnit(g,i)
+        u[HOST]=lo(charterLimit(g,i),u[HOST]+14+skill(r,'S')*4)
+        settleRoll(g,i)
+    }
     else if a==HOSPICE {calm(r,14) moveBy(r,FAME,2)}
     else if a==BUY {moveBy(r,RICE,28)}
     else if a==SELL {moveBy(r,VAULT,16)}
     else if a==CHART {r[VOYAGE]=3 if age(g)>=1 or skill(r,'N') {r[VOYAGE]=2}}
-    else if a==FEED {moveBy(r,FAME,6+skill(r,'R')*2) calm(r,3)}
+    else if a==FEED {serveMeal(g,i,menuChoice(g,i))}
     else if a==DEFEND {r[WARD]=3}
     else if a==LEAVE {releaseBond(g,i) calm(r,-9)}
     else if a==SEAL {sway(g,13) calm(r,-3) moveBy(r,FAME,3)}
     else if a>=WALL and a<=PADDY {
         g[3][p]|=works(a) moveBy(r,BUILT,1) moveBy(r,FAME,2)
-    } else if a==RECALL {r[TARGET]=NONE moveBy(r,RICE,7)}
+        if a==WALL {renewFort(g,i)}
+    } else if a==RECALL {u=fieldUnit(g,i) u[TARGET]=NONE moveBy(r,RICE,7)}
     else if a==LEVY {moveBy(r,VAULT,20) calm(r,-9)}
     else {policy(g,i,a,p)}
     if i==us(g) {ambitions(g,i)}

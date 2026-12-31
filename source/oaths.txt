@@ -39,7 +39,7 @@ fn validOffer(g,i) {
     z=g[1][j]
     if k==57 {
         if truce(g,i,j) or accord(g,i,j) or allyCount(g,i)>=3 or allyCount(g,j)>=3 {return 0}
-        if r[TARGET]!=NONE and r[CLAIM]==j or z[TARGET]!=NONE and z[CLAIM]==i {return 0}
+        if siegeBy(g,i,j) or siegeBy(g,j,i) {return 0}
         return 57
     }
     if k==58 and crown(g)==j and r[DUTY]==4 and g[0][AUTH]>=50 {return 58}
@@ -60,7 +60,7 @@ fn envoy(g,i,id,k) {
     r=g[1][i] j=r[SENDER]
     if id==57 {
         if not k {return "The Two Brass Cups"}
-        if k==1 {return join(prince(g,j)," of ",title(g,j)," sends two nesting cups and a note. \"Drink from the small one. I have already drunk from the other. For fifteen years our guards can do the same at either watch fire.\" Their host numbers ",decimal(g[1][j][HOST]),".")}
+        if k==1 {return join(prince(g,j)," of ",title(g,j)," sends two nesting cups and a note. \"Drink from the small one. I have already drunk from the other. For fifteen years our guards can do the same at either watch fire.\" They keep a royal army of ",decimal(g[1][j][HOST]),".")}
         if k==2 {return "R Drink to the pact"}
         return "V Return both cups"
     }

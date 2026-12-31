@@ -1,4 +1,4 @@
-use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact
+use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper
 # Dispatch user input against the same rectangular targets we draw.
 # 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
 # 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
@@ -15,14 +15,14 @@ fn overview(ctx) {
 fn begin(ctx) {
     i=chosen(ctx)
     ctx[G]=court(ctx[10],i,ctx[PILL])
-    ctx[NOTICE]=0 ctx[STAGE]=1 ctx[PICK]=home(i) ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
+    ctx[MARK]=0 ctx[NOTICE]=0 ctx[COMMAND]=0 ctx[STAGE]=1 ctx[PICK]=home(i) ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
     ctx[VISIBLE_ROUTE]=0 ctx[TOAST]="Your first account. Use two seals, then end the year."
     overview(ctx) centerAt(ctx,home(i)) ctx[8][0]=2990
     openingMail(ctx[G]) popup(ctx,0)
     if pending(ctx[G]) {popup(ctx,60)}
 }
 fn loaded(ctx,z) {
-    ctx[G]=z ctx[NOTICE]=0 ctx[STAGE]=1 ctx[PILL]=get4(z[0],YSEED)
+    ctx[G]=z ctx[MARK]=0 ctx[NOTICE]=0 ctx[COMMAND]=0 ctx[STAGE]=1 ctx[PILL]=get4(z[0],YSEED)
     ctx[PICK]=z[1][us(z)][CITY] ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
     ctx[VISIBLE_ROUTE]=0 ctx[TOAST]="The ledger is open."
     overview(ctx) popup(ctx,0)
@@ -30,7 +30,8 @@ fn loaded(ctx,z) {
     if season(z)==200 {popup(ctx,61)}
 }
 fn views(ctx,which) {
-    if which==ROADS {roadPage(ctx)}
+    if which==70 {supperPage(ctx)}
+    else if which==ROADS {roadPage(ctx)}
     else if which==REPORTS {returns(ctx)}
     else if which==WAR {warPage(ctx)}
     else if which==CASES {recordPage(ctx)}
@@ -88,6 +89,7 @@ fn stepYear(ctx) {
     if season(g)>=200 {popup(ctx,61) return 0}
     standing=alive(g,i) before=crown(g)
     if not years(g) {return 0}
+    ctx[NOTICE]=0 ctx[MARK]=0
     if company(g,i)[CO_BOOK]==season(g) and season(g)<200 {ctx[NOTICE]=1 ctx[SPEED]=0}
     ctx[TOAST]="" ctx[READY]=1
     if season(g)%10==0 and season(g)<200 {ctx[QUICK]=620}
@@ -110,7 +112,9 @@ fn chooseLand(ctx,p) {
 fn rotateMap(ctx,dx,dy) {
     if not ctx[READY] {ctx[DRIFT]=1}
     v=ctx[8]
-    mx=hi(30,1600-488*GLASS/v[0]) my=hi(32,1370-282*GLASS/v[0])
+    # Leave room for an anchored three-detent withdrawal from the
+    # basin. The old thirty-unit clamp snapped the coast to center.
+    mx=hi(760,1600-488*GLASS/v[0]) my=hi(540,1370-282*GLASS/v[0])
     v[1]=lim(v[1]+dx,-mx,mx)
     v[2]=lim(v[2]+dy,-my,my)
     ctx[READY]=1 ctx[HOTKEY]=0
@@ -155,10 +159,13 @@ fn jump(ctx,id) {
     if id==25 or id==26 {chooseLand(ctx,(ctx[PICK]+57+2*id-51)%57)}
     if id==27 {centerAt(ctx,ctx[PICK])}
     if id==29 {
-        j=incoming(ctx)
-        if j!=NONE {
-            p=g[1][j][TARGET]
-            ctx[MARK]=(j+1)%15 chooseLand(ctx,p) centerAt(ctx,p) return 0
+        key=nextAlert(ctx)
+        if key!=NONE {
+            p=army(g,key%15,key/15)[TARGET]
+            ctx[MARK]=p+1 chooseLand(ctx,p) centerAt(ctx,p)
+            guard=guardFor(g,us(g),p)
+            if guard<3 {ctx[COMMAND]=guard}
+            ctx[TAB]=4 return 0
         }
         popup(ctx,12)
     }
@@ -167,9 +174,20 @@ fn jump(ctx,id) {
     return 0
 }
 fn perform(ctx,id) {
+    g=ctx[G] i=us(g)
+    if ctx[TAB]==4 and (id==MUSTER or id==INVASION or id==RECALL) {
+        old=selectArmy(g,i,ctx[COMMAND])
+        done=commission(ctx,id)
+        selectArmy(g,i,old)
+        return done
+    }
+    return commission(ctx,id)
+}
+fn commission(ctx,id) {
     g=ctx[G] i=us(g) p=ctx[PICK]
     no=permits(g,i,id,p)
     if len(no) {ctx[TOAST]=no return 0}
+    if id==FEED {popup(ctx,70) return 1}
     effect=resultText(g,i,id)
     if order(g,i,id,p) {
         ctx[TOAST]=join(orderName(id),"    /    ",effect)
@@ -210,6 +228,7 @@ fn bindChoice(ctx,id) {
 }
 fn action(ctx,id) {
     ctx[111]=0 ctx[DRIFT]=0 g=ctx[G] ctx[READY]=1
+    if ctx[MODAL]==70 and id>=1200 and id<=1202 {return feastAction(ctx,id)}
     if ctx[MODAL]==ATLAS {return dateAction(ctx,id)}
     if id==740 {archiveView(ctx) return 0}
     if ctx[MODAL]==60 {
@@ -220,7 +239,7 @@ fn action(ctx,id) {
     }
     if id>=1100 and id<=1105 {replayAction(ctx,id) return 1}
     if id>=1060 and id<=1099 {roadChoice(ctx,id) return 1}
-    if id>=1000 and id<=1042 {followField(ctx,id) return 1}
+    if id>=1000 and id<=1042 or id>=1110 and id<1113 or id>=1120 and id<1150 {followField(ctx,id) return 1}
     if id==1 {begin(ctx)}
     else if id==2 or id==3 {
         chooseLand(ctx,home((chosen(ctx)+15+2*id-5)%15))
@@ -245,7 +264,14 @@ fn action(ctx,id) {
         chooseLand(ctx,g[1][id-501][CITY]) ctx[TAB]=2 popup(ctx,0)
         if not visible(ctx,ctx[PICK]) {overview(ctx)}
     } else if id==760 {popup(ctx,CASES)}
-    else if id==763 {popup(ctx,WAR)}
+    else if id==763 {
+        if ctx[TAB]!=4 {ctx[COMMAND]=0}
+        if chosen(ctx)==us(g) {
+            guard=guardFor(g,us(g),ctx[PICK])
+            if guard!=3 {ctx[COMMAND]=guard}
+        }
+        popup(ctx,WAR)
+    }
     else if id==761 {ctx[PAGE]=hi(0,ctx[PAGE]-1)}
     else if id==762 {ctx[PAGE]+=1}
     else if id>=770 and id<970 {ctx[PAGE]=id-770}
@@ -267,7 +293,7 @@ fn tap(ctx,x,y) {
     return 0
 }
 fn overGround(id) {
-    return id==0 or id>=101 and id<216 or id>=1000 and id<1015
+    return id==0 or id>=101 and id<216 or id>=1000 and id<1015 or id>=1120 and id<1150
 }
 fn track(ctx,x,y) {
     id=hit(ctx,x,y) p=0
@@ -281,6 +307,7 @@ fn track(ctx,x,y) {
 }
 fn commandKey(ctx,k) {
     if k==1073741892 {ctx[QUICK]=37 return 0}
+    if ctx[MODAL]==70 and k>=49 and k<=51 {action(ctx,1200+k-49) return 0}
     if ctx[MODAL]==60 {
         if k==49 or k==50 {action(ctx,600+k-49)}
         if k==27 {popup(ctx,7)}
@@ -308,6 +335,7 @@ fn commandKey(ctx,k) {
     if k==27 {if ctx[MODAL] {action(ctx,4)} else {action(ctx,7)} return 0}
     if ctx[MODAL] {return 0}
     if k==114 and ctx[STAGE] {action(ctx,1060)}
+    if (k==91 or k==93) and ctx[STAGE] {action(ctx,1110+(ctx[COMMAND]+2+(k==93)*2)%3)}
     if k==97 and ctx[STAGE] {action(ctx,1040)}
     if k==111 {action(ctx,76)}
     if k==103 {action(ctx,18)}

@@ -1,0 +1,61 @@
+use interface,follow
+# Supply a deterministic clock without creating an SDL window. Elapsed
+# microseconds enter through wheelFrame's start and last-frame counters.
+fn counter() {return 1000000}
+# Exercise the same model, drawing and input handlers as the desktop.
+fn trialDraw(ctx) {if ctx[READY] {repaint(ctx)}}
+fn trialKey(ctx,k) {commandKey(ctx,k) trialDraw(ctx)}
+fn trialTap(ctx,id) {
+    trialDraw(ctx)
+    for j in 0 .. ctx[NHITS] {
+        n=(ctx[NHITS]-1-j)*12
+        if get4(ctx[HITS],n+8)!=id {continue}
+        b=get8(ctx[HITS],n)
+        x=xp(b)+wide(b)/2 y=yp(b)+tall(b)/2
+        if hit(ctx,x,y)!=id {continue}
+        track(ctx,x,y) trialDraw(ctx)
+        if tap(ctx,x,y)!=id {stop("Moved target ",decimal(id))}
+        trialDraw(ctx)
+        return 1
+    }
+    return 0
+}
+fn trialPress(ctx,id) {
+    if not trialTap(ctx,id) {stop("Missing button ",decimal(id))}
+}
+fn trialCourt(ctx,i) {
+    if ctx[STAGE] {trialKey(ctx,27) trialPress(ctx,35) trialPress(ctx,40)}
+    if not trialTap(ctx,201+i) {
+        for j in 0 .. 15 {
+            if chosen(ctx)==i {break}
+            trialPress(ctx,3)
+        }
+    }
+    if chosen(ctx)!=i {stop("Unreachable court ",decimal(i))}
+    trialPress(ctx,1)
+    if not ctx[STAGE] or us(ctx[G])!=i {stop("Wrong court ",decimal(i))}
+}
+fn trialStory(ctx,opt) {
+    g=ctx[G] i=us(g) id=g[1][i][INBOX]
+    if ctx[MODAL]!=60 or not id {stop("Not at a story")}
+    hold=bind(g)
+    if zoom(ctx,3,721,360) {stop("Scroll stole focus")}
+    trialKey(ctx,13) trialKey(ctx,'a') trialKey(ctx,'r')
+    if ctx[MODAL]!=60 or bind(g)!=hold {stop("Lost dispatch")}
+    if id>=63 and id<70 {
+        trialKey(ctx,'s')
+        if ctx[MODAL]!=5 {stop("Storage inaccessible")}
+        trialKey(ctx,27)
+        if ctx[MODAL]!=60 or bind(g)!=hold {stop("Interrupted dispatch")}
+    }
+    trialPress(ctx,600+opt)
+    if pending(g) or ctx[MODAL] {stop("Still waiting for a reply")}
+    if g[11][season(g)*18]!=id or g[11][season(g)*18+1]!=opt {stop("Wrong record")}
+    if not intact(g) {stop("Invalid ruling ",decimal(id))}
+}
+fn trialLoad(ctx) {
+    hold=bind(ctx[G])
+    z=unbind(ctx[10],hold)
+    if kind(z)!=3 {stop("Could not read the account")}
+    if bind(z)!=hold or z[12]!=ctx[G][12] {stop("Changed convoy, company or household state on reload")}
+}

@@ -1,4 +1,4 @@
-use press
+use press,ribbons
 # The inlaid frame and movable type. Rects use four 16-bit fields.
 const PAPER=0xf6e4bd
 const BONE=0xffefd0
@@ -177,29 +177,19 @@ fn hit(ctx,x,y) {
         p=get8(b,k)
         if x>=xp(p) and x<xp(p)+wide(p) and y>=yp(p) and y<yp(p)+tall(p) {
             id=get4(b,k+8)
-            if (id>=101 and id<=215 or id>=1000 and id<=1014 or id>=1080 and id<=1099 and wide(p)<250 and not ctx[MODAL]) and (x<0 or x>=1506 or y<126 or y>=994) {continue}
+            if (id>=101 and id<=215 or id>=1000 and id<=1014 or id>=1120 and id<1150 or id>=1080 and id<=1099 and wide(p)<250 and not ctx[MODAL]) and (x<0 or x>=1506 or y<126 or y>=994) {continue}
             return id
         }
     }
     return 0
 }
 fn hot(ctx,b,id,on) {
-    register(ctx,b,id)
-    chosen=ctx[HOVER]==id or on
-    fill=STILL rim=EDGE
-    if chosen {fill=0x285455 rim=WARM}
-    if on==2 {fill=RUST rim=WARM if ctx[HOVER]==id {fill=0xbf4b35 rim=LIGHT}}
-    if on==3 {fill=0x124141 rim=JADE}
-    if on==4 {fill=0x1b292c rim=0x344343 if ctx[HOVER]==id {rim=HOT}}
-    pane(ctx,b,fill,rim)
+    tabWash(ctx,b,id,on)
+    if on {gem(ctx,at(xp(b)+5,yp(b)+tall(b)/2),3,WARM)}
 }
 fn button(ctx,b,id,s) {
-    hot(ctx,b,id&65535,id>>16)
-    ink=BONE
-    k=1
-    if tall(b)<31 or extent(ctx,s,k)>wide(b)-10 {k=0}
-    if id>>16==4 {ink=HAZE}
-    mid(ctx,pen(xp(b)+wide(b)/2,yp(b)+(tall(b)-14-k*3)/2,k),s,ink)
+    if id>>16==2 {bannerLink(ctx,b,id,s) return 0}
+    quietLink(ctx,b,id,s)
 }
 fn stampArt(ctx,p,k,c) {
     # Red Stair, three printed steps below the doors of the lock.
@@ -252,8 +242,8 @@ fn layer(ctx,b) {
 }
 fn initialize(pack) {
     ctx=openPack(pack)
-    ctx[MAPKEY]=bytes(520) ctx[MAPPIC]=bytes(AREA) ctx[MAPIDS]=bytes(2400)
-    ctx[67]=bytes(AREA) ctx[HITS]=bytes(2400) ctx[TOAST]="" ctx[STORE]=arr(4,0)
+    ctx[MAPKEY]=bytes(520) ctx[MAPPIC]=bytes(AREA) ctx[MAPIDS]=bytes(4800)
+    ctx[67]=bytes(AREA) ctx[HITS]=bytes(4800) ctx[TOAST]="" ctx[STORE]=arr(4,0)
     ctx[PILL]=684 ctx[G]=court(ctx[10],0,684)
     ctx[8][0]=1584 ctx[8][1]=0 ctx[8][2]=66
     ctx[READY]=1

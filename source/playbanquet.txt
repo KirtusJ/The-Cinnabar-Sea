@@ -1,0 +1,356 @@
+use interface
+# Exercise the real popup, compose all pages with the packed font and
+# character models, then follow each of the three decisions through a save.
+fn feastFail(g,msg) {stop("Banquet ",title(g,us(g))," ",decimal(stamp(g))," / ",msg)}
+fn readPlace(ctx,i) {
+    g=ctx[G] j=silkGuest(g,i)
+    if extent(ctx,split(COURSES,124)[i],5)>900 {feastFail(g,"Title wide")}
+    if para(ctx,rect(225,524,990,2),split(TABLE_TALES,124)[i],0)>604 {feastFail(g,"Story deep")}
+    for k in 0 .. 3 {
+        if extent(ctx,honorGuest(g,i,j,k),3)>254 {feastFail(g,"Guest wide")}
+        if extent(ctx,upper(feastEffect(g,i,j,k)),0)>282 {feastFail(g,"Effect wide")}
+        if para(ctx,rect(0,0,282,1),feastPitch(g,i,j,k),0)>50 {feastFail(g,"Pitch deep")}
+        if hit(ctx,530+337*k,770)!=1200+k {feastFail(g,"Wrong seat at a table")}
+    }
+    if hit(ctx,1360,900)!=4 {feastFail(g,"No way to decline")}
+}
+fn arrive(ctx,i) {
+    ctx[PICK]=home(i) action(ctx,1) action(ctx,600)
+    g=ctx[G] r=g[1][i] before=bind(g)
+    if us(g)!=i or pending(g) {feastFail(g,"Start")}
+    action(ctx,306)
+    if ctx[MODAL]!=70 {feastFail(g,"No invitation")}
+    repaint(ctx)
+    if bind(g)!=before {feastFail(g,"Preview spent supplies")}
+    readPlace(ctx,i)
+    commandKey(ctx,27)
+    if ctx[MODAL] or bind(g)!=before {feastFail(g,"Escape spent supplies")}
+    action(ctx,306) action(ctx,4)
+    if ctx[MODAL] or bind(g)!=before {feastFail(g,"Declining spent supplies")}
+    g[0][SEALS]=0 action(ctx,306)
+    if ctx[MODAL] {feastFail(g,"Without a seal")}
+    g[0][SEALS]=2 r[RICE]=20 action(ctx,306)
+    if ctx[MODAL] {feastFail(g,"With twenty rice")}
+    return before
+}
+fn feastEffects(g,i,j,k) {
+    r=g[1][i]
+    if k==0 and (agentTrust(g,i)!=54 or r[PEACE]!=57) {feastFail(g,"Local guest")}
+    if k==1 and (fed(g,i)!=56 or tired(g,i)!=22 or r[WARD]!=2) {feastFail(g,"Watch")}
+    if k==2 and (j==i or regard(g,i,j)!=56 or regard(g,j,i)!=56) {feastFail(g,"Embassy")}
+}
+fn plateCheck(ctx,before,k) {
+    g=unbind(ctx[10],before)
+    if kind(g)!=3 {stop("Cannot load initial court")}
+    ctx[G]=g i=us(g) j=silkGuest(g,i)
+    r=g[1][i] c=company(g,i)
+    r[PEACE]=50 r[WARD]=0 r[RICE]=100
+    leanOn(g,i,40-agentTrust(g,i)) warm(g,i,j,40-regard(g,i,j))
+    settleRoll(g,i) c[CO_RICE]=40 c[CO_TIRE]=40
+    action(ctx,306)
+    if k==i%3 {tap(ctx,530+337*k,770)} else {commandKey(ctx,49+k)}
+    b=tableRoll(g,i)
+    if ctx[MODAL] or not tableLaid(g,i) or b[1]!=k+1 or b[3] {feastFail(g,"Decision")}
+    if g[0][SEALS]!=1 or r[RICE]!=79 {feastFail(g,"Price")}
+    feastEffects(g,i,j,k)
+    if order(g,i,FEED,home(i)) {feastFail(g,"Twice in a year")}
+    if not validTable(g,i) {feastFail(g,"Receipt")}
+    again=unbind(ctx[10],bind(g))
+    if kind(again)!=3 or bind(g)!=bind(again) {feastFail(g,"Round trip")}
+    for f in 0 .. 3 {
+        e=entry(again,f)
+        if e[1]==30 {
+            if passage(again,e)!=ctx[TOAST] {feastFail(g,"Changed chronicle")}
+            return again
+        }
+    }
+    feastFail(g,"Missing chronicle")
+}
+fn newYear(ctx,first,k) {
+    i=us(first) b=bind(first)
+    for n in 0 .. 3 {
+        g=unbind(ctx[10],b)
+        ctx[G]=g
+        r=g[1][i]
+        g[0][YEAR]=4 r[VAULT]=50 r[PEACE]=50
+        leanOn(g,i,40-agentTrust(g,i))
+        if oldPlate(g,i)!=k+1 {feastFail(g,"Four years")}
+        if para(ctx,rect(225,524,990,2),feastTale(g,i),0)>604 {feastFail(g,"Return story deep")}
+        if extent(ctx,supperMemory(g,i),0)>838 {feastFail(g,"Bill too wide")}
+        action(ctx,306) commandKey(ctx,49+n)
+        if tableRoll(g,i)[1]!=n+1 {feastFail(g,"Second supper")}
+        if r[VAULT]!=50+7*(k==0 and n!=k) {feastFail(g,"Wine money")}
+        if r[PEACE]!=50+7*(n==0)+4*(k==1 and n!=k) {feastFail(g,"Dance")}
+        if agentTrust(g,i)!=40+14*(n==0)+8*(k==2 and n!=k) {feastFail(g,"Porters")}
+    }
+    first[0][YEAR]=5
+    if oldPlate(first,i) {feastFail(first,"Expired promise")}
+}
+# Boundary fixtures for trust and negotiation. A one-point shortfall
+# should be fixable without ever editing the subject's troop count.
+fn politicalMeal(ctx,i) {
+    g=court(ctx[10],i,684)
+    loaded(ctx,g) j=silkGuest(g,i)
+    threshold=25
+    if cargoGuild(g,i)<2 {threshold=45}
+    else if cargoGuild(g,i)!=3 {threshold=35}
+    leanOn(g,i,threshold-1-agentTrust(g,i))
+    selectArmy(g,i,1)
+    if charterReady(g,i) {feastFail(g,"Charter should refuse")}
+    selectArmy(g,i,0)
+    if menuChoice(g,i)!=0 or activeArmy(g,i) {feastFail(g,"AI ignored refusal")}
+    action(ctx,306) commandKey(ctx,49)
+    selectArmy(g,i,1)
+    if not charterReady(g,i) {feastFail(g,"Refusal not lifted")}
+    selectArmy(g,i,0)
+    g=court(ctx[10],i,684)
+    loaded(ctx,g)
+    warm(g,i,j,allianceNeed(g,i,j)-1-regard(g,i,j))
+    if not len(permits(g,i,PACT,home(j))) {feastFail(g,"Already available")}
+    action(ctx,306) commandKey(ctx,51)
+    if not order(g,i,PACT,home(j)) or not accord(g,i,j) {feastFail(g,"Alliance still blocked")}
+}
+fn reservedMeal(ctx) {
+    g=court(ctx[10],0,684)
+    loaded(ctx,g)
+    action(ctx,306)
+    r=g[1][0] r[RICE]=20
+    before=bind(g) commandKey(ctx,49)
+    if before!=bind(g) {feastFail(g,"Unpaid order leaked")}
+    r[RICE]=80
+    for k in 0 .. 3 {a=army(g,0,k) a[HOST]=0}
+    c=join(staff(g,0,0))
+    action(ctx,306) commandKey(ctx,50)
+    if c!=staff(g,0,0) or r[WARD]!=2 {feastFail(g,"Supplied phantom soldiers")}
+    g=court(ctx[10],8,684)
+    loaded(ctx,g)
+    r=g[1][8] r[QDONE]=3 r[FAME]=30 grant(r,'R')
+    bonus=2*skill(r,'R')
+    action(ctx,306) commandKey(ctx,51)
+    if not bonus or r[FAME]!=36+bonus {feastFail(g,"Lost toast talent")}
+    g=court(ctx[10],8,684)
+    loaded(ctx,g)
+    r=g[1][8] r[PEACE]=99 leanOn(g,8,99-agentTrust(g,8))
+    if feastEffect(g,8,silkGuest(g,8),0)!="1 trust and 1 peace" {feastFail(g,"Overpromised")}
+    action(ctx,306) commandKey(ctx,49)
+    if r[PEACE]!=100 or agentTrust(g,8)!=100 {feastFail(g,"Uncapped")}
+}
+fn mealBoundaries(ctx) {
+    g=court(ctx[10],0,684) loaded(ctx,g)
+    b=tableRoll(g,0)
+    b[0]=1 b[1]=1 b[2]=8 b[3]=2
+    if kind(unbind(ctx[10],bind(g)))==3 {feastFail(g,"Loaded stray selection")}
+    b[3]=0 b[1]=2 b[2]=57
+    if kind(unbind(ctx[10],bind(g)))==3 {feastFail(g,"Loaded unknown post")}
+    b[1]=3 b[2]=15
+    if kind(unbind(ctx[10],bind(g)))==3 {feastFail(g,"Loaded unknown court")}
+    b[0]=2 b[1]=1 b[2]=14
+    if kind(unbind(ctx[10],bind(g)))==3 {feastFail(g,"Loaded future date")}
+    b[0]=1 b[1]=3
+    g[0][YEAR]=1
+    if supperGift(g,0,2,14) or supperGift(g,0,2,5)!=3 {feastFail(g,"Different visitor")}
+    g[1][14][SIZE]=0
+    if oldPlate(g,0) {feastFail(g,"A vanished donor")}
+    g=court(ctx[10],0,684)
+    for p in 0 .. 57 {if g[2][p]!=0 {annex(g,0,p)}}
+    if silkGuest(g,0)!=0 {feastFail(g,"No domestic table")}
+    loaded(ctx,g)
+    a=join(g[4]) g[1][0][PEACE]=62
+    action(ctx,306) action(ctx,1202)
+    if a!=g[4] or g[1][0][PEACE]!=68 {feastFail(g,"Self diplomacy")}
+    g=court(ctx[10],0,684)
+    loaded(ctx,g)
+    g[0][YEAR]=199 action(ctx,306) action(ctx,1200)
+    if not tableLaid(g,0) or not validTable(g,0) {feastFail(g,"Final plate")}
+    g[0][YEAR]=200
+    if order(g,0,FEED,0) {feastFail(g,"Meal outside the campaign")}
+}
+# Compare the exact same eve of battle twice, with and without hot food.
+fn saltSupper(ctx,seed,a) {
+    i=8 p=home(7)
+    g=court(ctx[10],i,seed) openingMail(g)
+    if pending(g) {answer(g,i,0)}
+    if not order(g,i,MUSTER,home(i)) {return 0}
+    if not fieldOrder(g,i,departure(g,i,p),6) {return 0}
+    if not order(g,i,INVASION,p) {return 0}
+    if not years(g) {feastFail(g,"Winter march")}
+    if pending(g) {answer(g,i,0)}
+    if len(permits(g,i,FEED,p)) or g[1][i][TARGET]!=p {return 0}
+    cold=unbind(ctx[10],bind(g))
+    if kind(cold)!=3 {feastFail(g,"Eve of battle")}
+    if not len(fieldRule(g,i,p,8)) {feastFail(g,"Camp incorrectly available")}
+    loaded(ctx,g)
+    other=join(army(g,i,1)) tower=join(army(g,i,2))
+    action(ctx,306) commandKey(ctx,50)
+    if not tableLaid(g,i) or tableRoll(g,i)[2]!=p {feastFail(g,"No food on the road")}
+    if other!=army(g,i,1) or tower!=army(g,i,2) {feastFail(g,"Food misdelivered")}
+    swing=breakwall(g,i,p)-breakwall(cold,i,p)
+    if swing>0 {a[1]+=1}
+    a[2]+=swing a[0]+=1
+    if not years(cold) or not years(g) {feastFail(g,"Second winter")}
+    a[3]+=cold[2][p]==i a[4]+=g[2][p]==i
+    if cold[2][p]!=i and g[2][p]==i {a[5]+=1 if not a[7] {a[7]=seed}}
+    if cold[2][p]==i and g[2][p]!=i {a[6]+=1}
+}
+fn supperWar(ctx) {
+    a=arr(8,0)
+    for q in 0 .. 48 {saltSupper(ctx,684+q,a)}
+    if not a[0] {stop("No eve-of-battle dinner")}
+    put("Dais paired marches ",decimal(a[0]),". Stronger ",decimal(a[1]),". Total attack swing ",decimal(a[2]),".\n")
+    put("Taken without / with supper ",decimal(a[3])," / ",decimal(a[4]),". Flipped for / against ",decimal(a[5])," / ",decimal(a[6]),". First gained seed ",decimal(a[7]),".\n")
+}
+fn banquetYears(book,seed,a) {
+    g=court(book,15,seed)
+    openingMail(g)
+    for y in 0 .. 200 {
+        if not years(g) {stop("Simulation stalled")}
+        for i in 0 .. 15 {
+            b=tableRoll(g,i)
+            if not validTable(g,i) {stop("AI receipt")}
+            if b[0]!=y+1 {continue}
+            a[b[1]]+=1 a[4+y/50]+=1 a[8+i]+=1
+        }
+        if season(g)%50==0 {
+            z=unbind(book,bind(g))
+            if kind(z)!=3 or bind(z)!=bind(g) {stop("Calendar save")}
+            g=z
+        }
+    }
+    if season(g)!=200 or years(g) {stop("Calendar overran")}
+}
+fn supperYears(ctx) {
+    a=arr(23,0)
+    for n in 0 .. 3 {banquetYears(ctx[10],684+n*777,a)}
+    for i in 1 .. 8 {if not a[i] {stop("Missing AI option ",decimal(i))}}
+    put("600 AI winters. Local / watch / envoy ",decimal(a[1])," / ",decimal(a[2])," / ",decimal(a[3]),".\n")
+    put("Age totals ",decimal(a[4])," / ",decimal(a[5])," / ",decimal(a[6])," / ",decimal(a[7]),".\n")
+    put("By court") for j in 8 .. 23 {put(" ",decimal(a[j]))} put("\n")
+}
+fn shotTests(ctx) {
+    blank=bytes(AREA) fresh=bytes(AREA) prior=bytes(AREA)
+    shift(ctx,240,90)
+    for i in 0 .. 15 {
+        g=court(ctx[10],i,684) ctx[G]=g
+        j=silkGuest(g,i)
+        paste(prior,0,blank)
+        for a in 0 .. 4 {
+            g[0][YEAR]=a*50
+            ctx[120]=0
+            paste(ctx[0],0,blank)
+            camera=join(ctx[3][0:44])
+            banquetArt(ctx,i,j)
+            if camera!=ctx[3][0:44] {feastFail(g,"Camera moved")}
+            paste(fresh,0,ctx[0][0:AREA])
+            if fresh==prior {feastFail(g,"No new guard model")}
+            paste(prior,0,fresh)
+            paste(ctx[0],0,blank)
+            banquetArt(ctx,i,j)
+            if fresh!=ctx[0][0:AREA] {feastFail(g,"Cache differs from fresh composition")}
+        }
+    }
+    shift(ctx,0,0)
+    put("60 age and court compositions. Cache matched, camera retained.\n")
+}
+fn placeSizes(ctx,i) {
+    g=court(ctx[10],i,684) j=silkGuest(g,i) c=company(g,i)
+    for k in 0 .. 3 {
+        if extent(ctx,supperDetail(g,i,k),0)>838 {feastFail(g,"Hover too wide")}
+    }
+    for p in 0 .. 57 {
+        g[1][i][TARGET]=p
+        if para(ctx,rect(0,0,282,1),feastPitch(g,i,j,1),0)>50 {feastFail(g,"Long marching address")}
+        g[1][i][TARGET]=NONE g[2][p]=i c[CO_SEAT]=p
+        if para(ctx,rect(0,0,282,1),feastPitch(g,i,j,1),0)>50 {feastFail(g,"Long garrison address")}
+    }
+    for n in 0 .. 15 {
+        if extent(ctx,honorGuest(g,i,n,2),3)>254 {feastFail(g,"Long guest")}
+        if para(ctx,rect(0,0,282,1),feastPitch(g,i,n,2),0)>50 {feastFail(g,"Long guest name")}
+    }
+    c[CO_TIRE]=48
+    if extent(ctx,upper(feastEffect(g,i,j,1)),0)>282 {feastFail(g,"Fatigue too wide")}
+}
+fn sendBaskets(ctx,k) {
+    g=court(ctx[10],8,684) openingMail(g)
+    if pending(g) {answer(g,8,0)}
+    # The charter can leave immediately. The separate tower fixture
+    # starts with a fort and a paid, standing watch.
+    if k==2 {
+        g[3][32]|=TOWER renewFort(g,8)
+        troop=army(g,8,2) troop[HOST]=27
+    }
+    selectArmy(g,8,k)
+    if not order(g,8,INVASION,34) {feastFail(g,"Cannot leave for Pel")}
+    ration=fed(g,8) wear=tired(g,8)
+    selectArmy(g,8,0)
+    before=join(staff(g,8,0)) other=join(army(g,8,3-k))
+    loaded(ctx,g) action(ctx,306)
+    if dinnerArmy(g,8)!=k {feastFail(g,"Wrong formation")}
+    commandKey(ctx,50)
+    if activeArmy(g,8) or before!=staff(g,8,0) or other!=army(g,8,3-k) {feastFail(g,"Stores leaked")}
+    if tableRoll(g,8)[2]!=34+64*k {feastFail(g,"Misaddressed")}
+    u=staff(g,8,k)
+    if u[CO_RICE]!=lo(100,ration+16) or u[CO_TIRE]!=hi(0,wear-18) {feastFail(g,"Wrong camp terms")}
+    again=unbind(ctx[10],bind(g))
+    if kind(again)!=3 {feastFail(g,"Cross-front receipt lost")}
+    name=bannerName(g,8,k)
+    if ctx[TOAST][0:len(name)]!=name {feastFail(g,"Wrong guest named")}
+    if k==2 {patron=army(again,8,2) patron[PATRON]=29}
+    if ctx[TOAST]!=passage(again,entry(again,0)) {feastFail(g,"Old meal lost its owner")}
+}
+fn deliveryOrder(ctx) {
+    g=court(ctx[10],8,684)
+    selectArmy(g,8,1)
+    if not order(g,8,INVASION,34) {feastFail(g,"First expedition")}
+    selectArmy(g,8,0)
+    if not order(g,8,INVASION,25) {feastFail(g,"Second expedition")}
+    r=g[1][8] c=army(g,8,1)
+    c[DUE]=r[DUE]
+    if dinnerArmy(g,8)!=0 {feastFail(g,"Simultaneous due dates")}
+    r[DUE]+=1
+    if dinnerArmy(g,8)!=1 {feastFail(g,"Missed the earlier column")}
+    sendBaskets(ctx,1) sendBaskets(ctx,2)
+    put("Marching charter and tower fed separately. First due date and tie order held.\n")
+}
+fn letterShots(ctx) {
+    base=bytes(AREA) snap=bytes(AREA)
+    shift(ctx,240,90)
+    hits=0
+    for i in 0 .. 15 {
+        g=court(ctx[10],i,684) ctx[G]=g
+        for id in 1 .. 81 {
+            if not mentionsFeast(i,id) {continue}
+            hits+=1
+            before=bind(g)
+            camera=join(ctx[3][0:44])
+            paste(ctx[0],0,base)
+            if not dinnerLetter(ctx,i,id) {feastFail(g,"Lost invitation")}
+            paste(snap,0,ctx[0][0:AREA])
+            paste(ctx[0],0,base)
+            dinnerLetter(ctx,i,id)
+            if before!=bind(g) or camera!=ctx[3][0:44] {feastFail(g,"Letter side effect")}
+            if snap!=ctx[0][0:AREA] {feastFail(g,"Letter cache differs")}
+        }
+    }
+    if hits!=21 or dinnerLetter(ctx,0,1) {stop("Wrong set of letters")}
+    shift(ctx,0,0)
+    put("7 banquet letters across 21 court and event combinations. No ledger or lens change.\n")
+}
+fn main(pack) {
+    ctx=initialize(pack)
+    for i in 0 .. 15 {
+        placeSizes(ctx,i)
+        politicalMeal(ctx,i)
+        before=arrive(ctx,i)
+        for k in 0 .. 3 {newYear(ctx,plateCheck(ctx,before,k),k)}
+    }
+    put("15 courts. 45 decisions saved and reloaded. 135 return dinners.\n")
+    mealBoundaries(ctx)
+    reservedMeal(ctx)
+    put("15 charter refusals lifted. 15 alliances signed. 4 malformed saves rejected.\n")
+    shotTests(ctx)
+    deliveryOrder(ctx)
+    letterShots(ctx)
+    supperWar(ctx)
+    supperYears(ctx)
+    return 0
+}

@@ -13,11 +13,15 @@ fn letterhead(ctx) {
 fn category(ctx,x,i,txt) {
     c=flagInk(8,i)
     if i==4 {c=0xd2818b}
-    gem(ctx,at(x,109),8,c)
-    if i==0 {gem(ctx,at(x,109),4,LIGHT)}
-    if i==3 {ring(ctx,at(x,109),10,HAZE)}
-    if i==4 {gem(ctx,at(x,109),4,INK)}
-    label(ctx,pen(x+17,100,1),txt,BONE)
+    gem(ctx,at(x,107),8,c)
+    if i==0 {gem(ctx,at(x,107),4,LIGHT)}
+    if i==3 {ring(ctx,at(x,107),10,HAZE)}
+    if i==4 {gem(ctx,at(x,107),4,INK)}
+    label(ctx,pen(x+17,98,1),txt,BONE)
+}
+fn mapChip(ctx,x,ink,s) {
+    pane(ctx,rect(x,100,15,15),ink,HAZE)
+    label(ctx,pen(x+25,98,1),s,BONE)
 }
 fn keyline(ctx) {
     slab(ctx,rect(0,86,1508,40),0x10252a)
@@ -26,17 +30,39 @@ fn keyline(ctx) {
         category(ctx,37,0,"Imperial seat") category(ctx,195,1,"Vassal")
         category(ctx,306,2,"March") category(ctx,414,3,"Tributary")
         category(ctx,550,4,"Independent")
-    } else if ctx[MODE]==1 {label(ctx,pen(31,99,1),"House colors   /   Each district wears its current owner's livery.",PAPER)}
-    else if ctx[MODE]==2 {label(ctx,pen(31,99,1),"Terrain   /   Rice lowlands, woodlands, ice, coasts, ash and dry grass",PAPER)}
-    else if ctx[MODE]==4 {label(ctx,pen(31,99,1),"Trade   /   Green roads deliver. Rust marks disruptions. Select a district to trace its route.",PAPER)}
-    else {label(ctx,pen(31,99,1),"Treaties   /   Green for you, jade for allies, red for rivals, gold for truces.",PAPER)}
+    } else if ctx[MODE]==1 {
+        g=ctx[G]
+        mapChip(ctx,30,crownink(chosen(ctx)),title(g,chosen(ctx)))
+        label(ctx,pen(164,98,1),join("Holds ",locale(g,ctx[PICK])),HAZE)
+    } else if ctx[MODE]==2 {
+        # Materials 94 through 99 from glaze.
+        mapChip(ctx,30,0x8c9969,"Lowland") mapChip(ctx,160,0xabc3a6,"Woodland")
+        mapChip(ctx,300,0x728c8c,"Peaks") mapChip(ctx,410,0xaab99b,"Coast")
+        mapChip(ctx,510,0xd6b268,"Volcanic") mapChip(ctx,635,0xb58a6a,"Steppe")
+    } else if ctx[MODE]==4 {
+        mapChip(ctx,30,crownink(1),"Passing") mapChip(ctx,160,0xc5614c,"Disrupted")
+        label(ctx,pen(307,98,1),"Select a district to trace its route.",HAZE)
+    } else {
+        mapChip(ctx,30,crownink(1),"Home") mapChip(ctx,143,crownink(7),"Pact")
+        mapChip(ctx,246,0xdbae56,"Truce") mapChip(ctx,361,0xa52c29,"Rival")
+        mapChip(ctx,474,0x728c8c,"Other courts")
+    }
     button(ctx,rect(1138,92,136,28),76,"Orbit    /    O")
-    button(ctx,rect(1285,92,200,28),8,join("Map     /     ",wordAt("Allegiance Houses Terrain Treaties Trade",ctx[MODE]),"   >"))
+    button(ctx,rect(1285,92,200,28),8,join(wordAt("Allegiance Houses Terrain Treaties Trade",ctx[MODE]),"     /     Tab"))
 }
 fn zoomPad(ctx) {
-    button(ctx,rect(18,866,39,35),9,"+")
-    button(ctx,rect(18,905,39,35),10,"-")
-    button(ctx,rect(18,944,39,35),11,"All")
+    for j in 0 .. 3 {
+        y=883+39*j p=at(37,y)
+        c=INK
+        if ctx[HOVER]==9+j {c=0x256056}
+        register(ctx,rect(18,y-17,39,35),9+j)
+        circle(ctx,p,17,c) ring(ctx,p,17,COPPER)
+        if j==2 {mid(ctx,pen(37,y-7,0),"Fit",BONE)}
+        else {
+            slab(ctx,rect(30,y-1,15,2),BONE)
+            if not j {slab(ctx,rect(36,y-7,2,15),BONE)}
+        }
+    }
 }
 fn fact(g,i) {
     d=status(g,i)
@@ -81,7 +107,7 @@ fn printHero(ctx) {
     label(ctx,pen(1062,679,0),"FIRST MISSION",WARM)
     right(ctx,pen(1403,677,1),after(a[10],3),BONE)
     button(ctx,rect(1061,721,345,36),15,"Inspect all ideas and missions")
-    hot(ctx,rect(1061,777,345,56),1,2)
+    bannerLink(ctx,rect(1061,777,345,56),1,"")
     mid(ctx,pen(1233,794,3),join("RULE ",upper(a[1])),BONE)
     mid(ctx,pen(1233,854,0),"A SINGLE-PLAYER CHRONICLE    /    200 YEARS",HAZE)
 }
