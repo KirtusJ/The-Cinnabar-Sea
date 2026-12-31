@@ -1,5 +1,13 @@
 # Frame times on Linux
 
+## 1.1.1 map fix
+
+The [three patch trials](frames-111.txt) cover the published build after the carrier hit rectangle and army nameplates changed. At 1920 × 1080, 2,424 of 2,520 warmed frames met budget (96.2%). Army frames met it 1,023 times in 1,080, caravans 706 in 720 and queued wheel movements 695 in 720. One army frame took 103.293 ms. The largest wheel miss had 37 microseconds in the input code, 20.760 ms drawing and 66.580 ms presenting. The system is sensitive to concurrent work. The [intermediate carrier-only build](frames-edge.txt) also produced outliers under load. These times cannot establish a 60 FPS lock.
+
+Seed 743 initially produced an off-map clickable carrier at step 43. Unsigned packing of an empty clipped rectangle could make it wider than the map. Seeds 772 and 847 flagged army label conflicts. After clipping on both axes and reserving room for the zoom buttons, the same eight runs (743, 772, 847, 331, 682, 814, 883, 1905) passed 640 bursts and 3,200 commands with zero such conflicts. All five wheel checks matched the full redraw on 33 frames each.
+
+## 1.1.0 measurements
+
 Five successive trials of the release binary drew and presented **4,183 of 4,200 measured frames within 16.67 ms**. One camera frame took 93.958 ms. The measurements support a 60 Hz budget on this test setup with occasional misses. A sustained lock on a physical display remains unverified.
 
 ## What ran
