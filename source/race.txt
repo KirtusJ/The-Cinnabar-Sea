@@ -56,6 +56,21 @@ fn fling(d,j) {
     set4(e,0,1027) set4(e,20,nd&0xffffffff) set4(e,24,0)
     if host(7,15,e)!=1 {stop("Wheel queue failed")}
 }
+fn stressTick(ctx,d,j,t) {
+    if not events(ctx,d) or not advanceTime(ctx,d) {stop("Queue failure")}
+    wheelFrame(ctx,d)
+    if not ctx[READY] {stop("Wheel was not consumed")}
+    a=counter()
+    repaint(ctx)
+    b=counter()
+    if not flip(ctx) {stop("Present failure")}
+    c=counter()
+    if (c-t)*60>d[9] and j>=30 {
+        put("Over target on ",decimal(j-30)," at ",decimal(ctx[8][0])," / input ",decimal((a-t)*1000000/d[9]),
+         " / draw ",decimal((b-a)*1000000/d[9])," / present ",decimal((c-b)*1000000/d[9])," us\n")
+    }
+    return c-t
+}
 fn wheelTest(ctx,d) {
     theatre(ctx) delay(150) events(ctx,d)
     if not ctx[100] {stop("Wheel test needs a 1920x1080 display")}
@@ -67,8 +82,7 @@ fn wheelTest(ctx,d) {
     for j in 0 .. 270 {
         t=counter()
         fling(d,j)
-        if tick(ctx,d)!=1 {stop("Wheel test stopped")}
-        lap=counter()-t
+        lap=stressTick(ctx,d,j,t)
         if kind(ctx[AIM])==3 {clear+=1}
         low=lo(low,ctx[8][0]) high=hi(high,ctx[8][0])
         if j>=30 {noteTiming(a,j-30,lap*1000000/step)}

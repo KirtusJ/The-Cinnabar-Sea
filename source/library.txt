@@ -14,7 +14,7 @@ fn threeLedgers(name) {
 }
 fn main(a,b,c,d) {
     writePart(join(clean(a),"\n",clean(b),"\n",clean(c)))
-    writePart(d)
+    writePart(join(clean(d),"\n"))
     writePart(join(threeLedgers("seats"),"\n",chapter("strangers-seats")))
     writePart(threeLedgers("tales"))
     writePart(chapter("strangers-tales"))
