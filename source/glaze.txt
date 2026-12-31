@@ -1,0 +1,45 @@
+use land
+# Material captures for Heliograph. Cool horizon fill and swept lacquer lights.
+data FURS = "217A76 232636 F4E8CE 10121A 673B31 A86639 F1BD5C 97B4BF B03428 4EB7A0 485369 D6B98C 263B59"
+data PLACES = "BD3E34 252736 573234 A34A30 E3A547 FDDC79 FFE6AC E7D8B8 9B8970 46505E 1C555D 328D86 74C8AF 963443 D75838 BE7237 40577D 794969 B9C8CA E6F3E9 184E43 33734A 8EAE4B D5CB61 E37889 FBB7A8 79614C F7BC73 5C969F DF8946"
+data OCEAN = "286D79 C5D8CB 8E4F36 FADF89 402E2A FAD99B 84DDDC 277782 296E84 2C717D"
+data THEME = "B94436 D78060 BE5946 D5725E E09A70 D88554 DB7762 E5BC6A C5837C 8C9969 ABC3A6 728C8C AAB99B D6B268 B58A6A 7DA874"
+fn rgb(s,i) {
+    v=0
+    for j in i*7 .. i*7+6 {u=s[j]-48 if u>9 {u-=7} v=v*16+u}
+    return v
+}
+fn swatch(i) {
+    if i<13 {return rgb(FURS,i)}
+    if i>=30 and i<=59 {return rgb(PLACES,i-30)}
+    if i>=60 and i<=69 {return rgb(OCEAN,i-60)}
+    if i>=70 and i<85 {return crownink(i-70)}
+    if i>=85 and i<101 {return rgb(THEME,i-85)}
+    return 0x252f3a
+}
+fn treatment(base_,v,x,y) {
+    z=root(hi(0,16129-x*x-y*y))
+    sun=(-x*58+y*79+z*86)/127
+    gleam=hi(0,34-root(d2(x+30,y-47)))
+    rim=hi(0,53-z)
+    key=149+hi(-56,sun)*95/100
+    add=gleam*gleam/43+rim/2
+    if v==6 or v==7 or v==9 or v==34 or v==35 or v==42 {add+=gleam*gleam/7+rim}
+    if v>=60 {
+        key=206+sun*45/100 add=0
+        if v==60 or v==69 {key=165+sun*56/100 add=gleam/6+rim/3}
+        if v==63 or v==64 or v==66 {key=244}
+    }
+    r=lim((base_>>16)*(key+8)/225+add,0,255)
+    g=lim(((base_>>8)&255)*key/225+add,0,255)
+    b=lim((base_&255)*(key-3)/225+add+hi(0,205-key)/6,0,255)
+    return (r<<16)|(g<<8)|b
+}
+fn bake(i) {
+    b=bytes(65536) d=swatch(i)
+    if i<13 or i>=30 {
+        for y in 0 .. 128 {for x in 0 .. 128 {set4(b,(x+128*y)*4,treatment(d,i,x*2-126,y*2-126))}}
+    }
+    put(b)
+}
+fn main() {for i in 0 .. 101 {bake(i)} return 0}

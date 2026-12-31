@@ -1,0 +1,13 @@
+use silk
+fn main(m,t) {
+    ctx=list(20) studio(ctx,m,t)
+    earth(ctx)
+    for i in 0 .. 15 {
+        p=ctx[6][home(i)]
+        plant(ctx,p,60+i+100*i,390)
+        plant(ctx,vec3(p[0]-73,p[1]-36,0),i+100*i,437)
+    }
+    badge(ctx,0,1215,469)
+    bitmap(ctx[0])
+    return 0
+}

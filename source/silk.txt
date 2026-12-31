@@ -1,0 +1,93 @@
+use coast
+const W=1440
+const H=900
+const AREA=5184000
+fn modelPart(buf,at,models) {
+    id=buf[at[0]] k=buf[at[0]+1] at[0]+=2
+    mesh=readPart(buf,at)
+    if host(5,"helio_validate",mesh)!=1 {stop("Bad mesh ",decimal(id)," / ",decimal(k))}
+    models[id]=vec3(k,mesh,models[id])
+}
+fn studio(ctx,buf,t) {
+    ctx[0]=bytes(2*AREA)
+    ctx[2]=t
+    c=bytes(65664+40*65536)
+    ctx[3]=c
+    set4(c,0,W) set4(c,4,H)
+    at=arr(1,0)
+    ctx[4]=readPart(buf,at)
+    ctx[5]=arr(86,0)
+    while at[0]<len(buf) {modelPart(buf,at,ctx[5])}
+    ctx[6]=points()
+    ctx[7]=list(57)
+    ctx[8]=vec3(1510,25,0)
+    ctx[9]=bytes(57)
+    for p in 0 .. 57 {ctx[9][p]=70+house(p)}
+}
+fn position(c,xyz,scale) {
+    set4(c,12,xyz[0]) set4(c,16,xyz[1]) set4(c,20,xyz[2])
+    set4(c,24,scale)
+}
+fn turn(ctx,yaw,pitch) {
+    t=ctx[2] c=ctx[3]
+    set4(c,28,qsin(t,yaw)) set4(c,32,qcos(t,yaw))
+    set4(c,36,qsin(t,pitch)) set4(c,40,qcos(t,pitch))
+}
+fn glaze(ctx,id,dye) {
+    part=ctx[5][id]
+    while kind(part)==3 {
+        k=part[0]
+        if k==0 or k==30 {k=70+dye}
+        else if k>=100 {k=ctx[9][k-100]}
+        paste(ctx[3],128,ctx[4][k*65536:k*65536+65536])
+        if host(5,"helio_draw",ctx[0],ctx[3],part[1])!=1 {stop("Draw failed ",decimal(id))}
+        part=part[2]
+    }
+}
+fn rise(ctx,p,k) {
+    t=ctx[2] v=ctx[8] a=site(t,p,k)
+    x=sar(a[0]*qcos(t,v[1])+a[2]*qsin(t,v[1]),14)
+    z=sar(a[2]*qcos(t,v[1])-a[0]*qsin(t,v[1]),14)
+    return vec3(x-206*24700/v[0],sar(a[1]*qcos(t,v[2])-z*qsin(t,v[2]),14),
+    36700+sar(z*qcos(t,v[2])+a[1]*qsin(t,v[2]),14))
+}
+fn xy(v,p) {
+    return vec3(720+v[0]*p[0]/p[2],450-v[0]*p[1]/p[2],p[2])
+}
+fn earth(ctx) {
+    v=ctx[8]
+    set4(ctx[3],8,v[0])
+    position(ctx[3],vec3(-206*24700/v[0],0,36700),1024)
+    turn(ctx,v[1],v[2])
+    glaze(ctx,83,0) glaze(ctx,84,0) glaze(ctx,85,0)
+    for i in 0 .. 57 {ctx[7][i]=xy(v,rise(ctx,ctx[6][i],5))}
+}
+fn plant(ctx,p,id,s) {
+    a=rise(ctx,p,54)
+    v=ctx[8]
+    if a[2]>33700 {return 0}
+    q=xy(v,a)
+    if q[0]<-110 or q[0]>1160 or q[1]<-90 or q[1]>980 {return 0}
+    position(ctx[3],a,s)
+    turn(ctx,(v[1]-p[0])/2,-852+(v[2]+p[1])/2)
+    glaze(ctx,id%100,id/100)
+    return 0
+}
+fn badge(ctx,id,x,y) {
+    c=ctx[3]
+    # Independent studio lens, with the miniature in front of the world
+    set4(c,8,3210)
+    position(c,vec3((x-720)*3,(450-y)*3-925,9630),1000)
+    turn(ctx,282,171)
+    glaze(ctx,id,id%15)
+}
+fn bitmap(f) {
+    b=bytes(54)
+    paste(b,0,"BM") set4(b,2,54+AREA)
+    set4(b,10,54) set4(b,14,40)
+    set4(b,18,W) set4(b,22,-H)
+    set2(b,26,1) set2(b,28,32)
+    set4(b,34,AREA)
+    put(b,f[0:AREA])
+}
+

@@ -1,0 +1,183 @@
+# Painted timber architecture. A hall is located at the center of its foot.
+# Sizes are half width, rise, half depth.
+fn scheme(s,tiles,walls,edge) { s[PALETTE] = v(tiles,walls,edge) }
+fn glaze(s) { return s[PALETTE][0] }
+fn wall(s) { return s[PALETTE][1] }
+fn lip(s) { return s[PALETTE][2] }
+
+# The cornice flares toward all four hips. Each side has a quiet middle
+# followed by a steeper upward curl at each corner.
+fn overhang(s,q,r,lift) {
+    for d in 0 .. 4 {
+        for j in 0 .. 3 {
+            x = -100
+            z = -100
+            if j == 1 { x = -62 }
+            if j == 2 { x = 62 }
+            if d == 1 { z = x x = 100 }
+            if d == 2 { x = -x z = 100 }
+            if d == 3 { z = -x x = -100 }
+            y = 0
+            if j == 0 { y = lift }
+            point(s,add(q,v(r[0]*x/100,y,r[2]*z/100)))
+        }
+    }
+}
+fn domeSeal(s,i,n,hub) {
+    for k in 0 .. n {
+        if i > 0 { tri(s,hub,i+k,i+(k+1)%n) }
+        else { tri(s,hub,-i+(k+1)%n,-i+k) }
+    }
+}
+fn roof(s,q,b) {
+    w = b[0] h = b[1] d = b[2]
+    i = s[LAST]+1
+    overhang(s,q,v(w*98/100,0,d*98/100),h*34/100)
+    paint(s,INK)
+    domeSeal(s,i,12,point(s,rise(q,h/24)))
+    overhang(s,rise(q,h/7),b,h*37/100)
+    paint(s,lip(s))
+    band(s,i,i+13,12)
+    overhang(s,rise(q,h*34/100),v(w*69/100,0,d*56/100),h*15/100)
+    paint(s,glaze(s))
+    band(s,i+13,i+25,12)
+    overhang(s,rise(q,h),v(w*42/100,0,d/11),0)
+    band(s,i+25,i+37,12)
+    domeSeal(s,-(i+37),12,point(s,rise(q,h+3)))
+}
+# Bronze spine with separate canted tips at both ends.
+fn ridge(s,q,b) {
+    w = b[0]*43/100
+    h = b[1]
+    r = b[2]/12
+    p = rise(q,h-r/2)
+    block(s,lip(s),p,v(w,r+r/2,r+4))
+    for j in 0 .. 2 {
+        k = j*2-1
+        a = add(p,v(k*(w-r),r/2,0))
+        c = add(p,v(k*(w+h/3),h*35/100+r,0))
+        rod(s,lip(s),span(a,c),r*3/4+1)
+    }
+}
+# Cover the diagonal joins in rolled tile and finish them in gilt caps.
+fn flashing(s,q,b) {
+    w = b[0] h = b[1] d = b[2]
+    for i in 0 .. 4 {
+        x = (i%2*2-1)*w z = (i/2*2-1)*d
+        a = add(q,v(x*42/100,h,z/11))
+        c = add(q,v(x*69/100,h*49/100,z*56/100))
+        e = add(q,v(x,h*51/100,z))
+        rod(s,lip(s),span(a,c),12)
+        rod(s,lip(s),span(c,e),12)
+        rod(s,lip(s),span(e,add(e,v(x/13,57,z/13))),12)
+    }
+}
+# A paper screen flanked by wooden columns reads even at map scale.
+fn room(s,q,b,detail) {
+    w = b[0] h = b[1] d = b[2]
+    a = w/15+5
+    block(s,wall(s),q,b)
+    block(s,BEAM,q,v(w+a,h/8,d+a))
+    block(s,BEAM,rise(q,h-h/8),v(w+a,h/8+4,d+a))
+    for j in 0 .. 2 {
+        k = j*2-1
+        block(s,OX,add(q,v(k*w,2,-d)),v(a,h,a))
+        if detail > 0 {
+            block(s,OX,add(q,v(k*w,2,d)),v(a,h,a))
+            block(s,LIGHT,add(q,v(k*(w*55/100),h/4,-d)),v(w/6,h/2,7))
+            block(s,LIGHT,add(q,v(k*w,h/4,-d/5)),v(7,h/2,d/2))
+        }
+        if detail > 1 {
+            block(s,OX,add(q,v(k*w/4,2,-d)),v(a*3/4,h,a))
+            block(s,BEAM,add(q,v(k*(w*55/100),h/4,-d-6)),v(a/4,h/2,6))
+            block(s,BEAM,add(q,v(k*w+4*k,h/4,-d/5)),v(6,h/2,a/3))
+        }
+    }
+    block(s,INK,add(q,v(0,0,-d)),v(w/5,h*3/4,11))
+    if detail > 0 {
+        block(s,lip(s),add(q,v(0,h*73/100,-d-8)),v(w/3,h/10,14))
+    }
+}
+fn hall(s,q,b,detail) {
+    h = b[1]*57/100
+    room(s,q,v(b[0]*69/100,h,b[2]*67/100),detail)
+    t = rise(q,h-3)
+    r = v(b[0],b[1]-h,b[2])
+    roof(s,t,r)
+    if detail > 0 { ridge(s,t,r) }
+    if detail > 1 { flashing(s,t,r) }
+}
+# A compact stone foundation with a deep shadow under the coping.
+fn foot(s,q,b,m) {
+    t = b[1]
+    start(s,4)
+    level(s,m,q,b)
+    level(s,m,rise(q,t*73/100),scale(b,92,100))
+    level(s,BEAM,rise(q,t*79/100),scale(b,98,100))
+    level(s,STONE,rise(q,t),scale(b,98,100))
+    seal(s,STONE)
+}
+fn stair(s,q,b,n) {
+    for j in 0 .. n {
+        t = b[2]/n
+        block(s,STONE,add(q,v(0,0,-t*(2*j+1))),v(b[0],b[1]*(n-j)/n,t))
+    }
+}
+fn needle(s,q,h) {
+    r = h/5
+    start(s,6)
+    disc(s,BEAM,q,r)
+    disc(s,lip(s),rise(q,h/5),r/2)
+    disc(s,lip(s),rise(q,h*4/10),r)
+    disc(s,lip(s),rise(q,h*6/10),r/2)
+    disc(s,lip(s),rise(q,h),5)
+    seal(s,lip(s))
+}
+fn lamp(s,q,r) {
+    start(s,6)
+    disc(s,BEAM,rise(q,-r*13/10),r/2)
+    disc(s,lip(s),rise(q,-r),r*3/4)
+    disc(s,SEAL,rise(q,-r/2),r)
+    disc(s,LIGHT,rise(q,r/2),r)
+    disc(s,SEAL,rise(q,r),r*3/4)
+    disc(s,lip(s),rise(q,r*13/10),r/2)
+    seal(s,lip(s))
+}
+# Narrow cloth at a survey post, caught in the prevailing wind.
+fn colors(s,q,h,w) {
+    e = rise(q,h)
+    block(s,BEAM,q,v(12,h,12))
+    prism(s,lip(s),e,v(23,59,4))
+    start(s,4)
+    a = add(e,v(0,-36,0))
+    corners(s,a,v(0,-w*3/10,0),v(0,0,5)) wrap(s,FLAG)
+    corners(s,add(a,v(w*3/5,23,32)),v(0,-w/4,0),v(0,0,5)) wrap(s,FLAG)
+    corners(s,add(a,v(w,-25,18)),v(0,-9,0),v(0,0,5)) wrap(s,FLAG)
+    seal(s,FLAG)
+}
+fn palace(s) {
+    scheme(s,DEEP,RED,GOLD)
+    q = v(0,0,97)
+    foot(s,q,v(884,196,513),ROCK)
+    foot(s,rise(q,194),v(606,149,409),STONE)
+    stair(s,v(0,0,-383),v(260,197,176),6)
+    stair(s,v(0,194,-262),v(220,149,93),4)
+    for j in 0 .. 2 {
+        k = j*2-1
+        # The lock keeper's twin toll lodges flank the submerged stair.
+        hall(s,v(k*626,196,-211),v(256,368,220),0)
+        needle(s,v(k*626,564,-211),144)
+        # Paired bronze newels.
+        prism(s,BEAM,v(k*251,0,-698),v(32,178,23))
+        lamp(s,v(k*251,211,-698),37)
+        rod(s,OX,span(v(k*251,71,-702),v(k*251,237,-385)),19)
+        rod(s,BEAM,span(v(k*308,510,-270),v(k*308,638,-270)),7)
+        lamp(s,v(k*308,511,-270),35)
+    }
+    hall(s,rise(q,343),v(626,500,458),2)
+    hall(s,rise(q,714),v(523,445,398),1)
+    hall(s,rise(q,1047),v(449,403,342),2)
+    hall(s,rise(q,1351),v(376,366,283),1)
+    hall(s,rise(q,1633),v(322,357,237),2)
+    needle(s,rise(q,1983),273)
+}

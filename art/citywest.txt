@@ -1,0 +1,170 @@
+# Throat Gate keeps an opening wide enough for two riders.
+fn bastion(s,q,h) {
+    start(s,4)
+    level(s,STONE,q,v(251,0,302))
+    level(s,LIME,rise(q,h-179),v(196,0,254))
+    level(s,RED,rise(q,h-145),v(219,0,273))
+    level(s,BEAM,rise(q,h-120),v(221,0,275))
+    level(s,LIME,rise(q,h),v(225,0,281))
+    seal(s,STONE)
+    for j in 0 .. 3 {
+        block(s,LIME,add(q,v(170*(j-1),h-7,-231)),v(55,105,48))
+        block(s,LIME,add(q,v(170*(j-1),h-7,231)),v(55,105,48))
+    }
+    for j in 0 .. 2 {
+        x = j*2-1
+        block(s,LIME,add(q,v(x*177,h-7,0)),v(48,102,55))
+        block(s,INK,add(q,v(x*87,h-385,-270)),v(18,134,16))
+        block(s,INK,add(q,v(x*209,h-385,0)),v(16,134,18))
+    }
+}
+fn throat(s) {
+    scheme(s,RED,LIME,BRONZE)
+    for j in 0 .. 2 {
+        k = 2*j-1
+        q = v(474*k,0,0)
+        bastion(s,q,812)
+        colors(s,add(q,v(k*89,810,0)),413-j*88,164)
+        block(s,BEAM,v(k*212,0,-142),v(30,442,38))
+    }
+    block(s,BEAM,v(0,412,-11),v(295,60,195))
+    block(s,LIME,v(0,466,-11),v(306,226,192))
+    block(s,RED,v(0,477,-204),v(150,114,13))
+    hall(s,v(0,688,-11),v(357,575,308),1)
+    needle(s,v(0,1257,-11),150)
+}
+# A hot core, heavy cast bands and a dark mouth below the flue rim.
+fn flue(s,q,h) {
+    start(s,8)
+    disc(s,ROCK,q,224)
+    disc(s,ROCK,rise(q,h/3),198)
+    disc(s,INK,rise(q,h/3+67),186)
+    disc(s,OX,rise(q,h*4/10),139)
+    disc(s,ROCK,rise(q,h-205),98)
+    disc(s,BEAM,rise(q,h-185),121)
+    disc(s,BRONZE,rise(q,h-151),123)
+    disc(s,ROCK,rise(q,h-54),116)
+    disc(s,INK,rise(q,h),130)
+    disc(s,BRONZE,rise(q,h),85)
+    disc(s,INK,rise(q,h-86),74)
+    seal(s,SEAL)
+}
+fn hearth(s,q) {
+    start(s,6)
+    disc(s,ROCK,q,219)
+    disc(s,ROCK,rise(q,87),199)
+    disc(s,SEAL,rise(q,212),179)
+    disc(s,INK,rise(q,242),201)
+    disc(s,ROCK,rise(q,386),136)
+    disc(s,BRONZE,rise(q,415),137)
+    disc(s,INK,rise(q,415),100)
+    seal(s,LIGHT)
+    for j in 0 .. 6 {
+        a = 1024*j/6
+        block(s,ROCK,add(q,v(sin(s,a)*165/16384,29,cos(s,a)*165/16384)),v(30,244,31))
+    }
+}
+fn lotus(s) {
+    scheme(s,INK,OX,BRONZE)
+    foot(s,v(0,0,0),v(675,144,418),ROCK)
+    flue(s,v(-456,144,159),1372)
+    flue(s,v(-124,144,238),1040)
+    q = v(266,144,-40)
+    hall(s,q,v(453,613,376),1)
+    hall(s,rise(q,489),v(311,439,266),0)
+    hearth(s,v(-379,144,-214))
+    stair(s,v(266,0,-387),v(162,143,115),3)
+}
+# Nacre Steps hangs the reckoning pearl over a series of shell-white landings.
+fn nacre(s) {
+    scheme(s,DEEP,SNOW,MINT)
+    q = v(-135,0,120)
+    foot(s,q,v(506,276,323),ROCK)
+    foot(s,rise(q,275),v(436,272,275),STONE)
+    hall(s,rise(q,547),v(493,526,371),1)
+    hall(s,rise(q,949),v(340,332,277),0)
+    start(s,8)
+    disc(s,BEAM,rise(q,1267),86)
+    disc(s,MINT,rise(q,1309),135)
+    disc(s,DEEP,rise(q,1348),143)
+    seal(s,DEEP)
+    bead(s,SNOW,rise(q,1418),v(115,99,115))
+    foot(s,v(409,0,107),v(262,208,303),ROCK)
+    hall(s,v(411,208,130),v(319,451,342),0)
+    for i in 0 .. 10 {
+        block(s,SNOW,v(-145,0,-161-i*42),v(190,546-i*51,21))
+    }
+    for i in 0 .. 2 {
+        k = i*2-1
+        rod(s,DEEP,span(v(-145+k*209,56,-545),v(-145+k*209,556,-139)),28)
+        prism(s,DEEP,v(-145+k*209,0,-556),v(42,141,42))
+        bead(s,SNOW,v(-145+k*209,170,-556),v(54,51,54))
+    }
+}
+# Conical heaps of salt echo the sharp roof of the guest hall.
+fn heap(s,q,r) {
+    start(s,6)
+    disc(s,FROST,q,r)
+    disc(s,FROST,rise(q,r/4),r*82/100)
+    disc(s,SNOW,rise(q,r*15/10),r/11)
+    seal(s,SNOW)
+}
+fn bowl(s) {
+    scheme(s,POT,SNOW,BRONZE)
+    q = v(0,0,100)
+    foot(s,q,v(684,177,414),STONE)
+    p = rise(q,174)
+    start(s,4)
+    level(s,RED,p,v(501,0,319))
+    level(s,SNOW,rise(p,266),v(436,0,279))
+    level(s,RED,rise(p,324),v(436,0,279))
+    level(s,BRONZE,rise(p,354),v(452,0,289))
+    seal(s,BEAM)
+    room(s,rise(p,354),v(401,317,268),1)
+    roof(s,rise(p,666),v(659,275,443))
+    # A high polygonal canopy over the weighing scales.
+    t = rise(p,802)
+    start(s,8)
+    disc(s,RED,t,243)
+    disc(s,SNOW,rise(t,75),211)
+    disc(s,BEAM,rise(t,122),288)
+    disc(s,BRONZE,rise(t,158),306)
+    disc(s,POT,rise(t,231),166)
+    disc(s,POT,rise(t,380),42)
+    seal(s,BRONZE)
+    needle(s,rise(t,379),194)
+    stair(s,v(0,0,-202),v(184,177,173),4)
+    for k in 0 .. 2 {
+        x = k*2-1
+        heap(s,v(x*512,0,-301),243)
+        heap(s,v(x*311,0,-415),151)
+        colors(s,v(x*523,172,-113),542,195)
+    }
+}
+# Bough Ferry, with pomelos hanging below the leaves.
+fn bough(s) {
+    scheme(s,FIR,LIME,COPPER)
+    q = v(-181,0,62)
+    piles(s,q,v(448,399,326))
+    hall(s,rise(q,398),v(558,618,414),1)
+    hall(s,rise(q,875),v(384,495,314),0)
+    needle(s,rise(q,1361),187)
+    # A ladder laid to clear the shallowest skiffs.
+    for k in 0 .. 2 {
+        x = 88*(2*k-1)-193
+        rod(s,BEAM,span(v(x,14,-543),v(x,482,-216)),21)
+    }
+    for k in 1 .. 6 {
+        block(s,COPPER,v(-193,71*k,-548+k*50),v(88,18,31))
+    }
+    a = v(464,12,-65)
+    b = v(372,531,-32)
+    rod(s,BEAM,span(a,b),52)
+    rod(s,BEAM,span(b,v(574,912,42)),42)
+    rod(s,BEAM,span(b,v(223,809,-179)),36)
+    bead(s,MOSS,v(482,976,31),v(320,170,315))
+    bead(s,LEAF,v(588,896,-85),v(214,137,200))
+    bead(s,MOSS,v(263,834,-202),v(234,142,199))
+    bead(s,COPPER,v(304,751,-312),v(62,58,64))
+    bead(s,COPPER,v(564,823,-267),v(73,72,75))
+}

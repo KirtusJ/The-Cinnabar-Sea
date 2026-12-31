@@ -1,0 +1,289 @@
+# Read the actual Wavefront text back, independently of the workshops.
+# The checks assume fixed three-place positions, absolute indices and the
+# untriangulated gallery layout. Run before the Blender import.
+const FIRST = 0
+const NUM = 1
+const VERT = 2
+const ADJ = 3
+const PARENT = 4
+const T = 5
+const FACES = 6
+const SWATCH = 7
+const WIDTH = 8
+const CUR = 9
+const MODEL = 10
+const SOLIDS = 11
+
+fn xyz(x,y,z) {
+    r = list(3)
+    r[0] = x r[1] = y r[2] = z
+    return r
+}
+fn minus(a,b) { return xyz(a[0]-b[0],a[1]-b[1],a[2]-b[2]) }
+fn cross(a,b) {
+    return xyz(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+}
+fn dot(a,b) { return a[0]*b[0]+a[1]*b[1]+a[2]*b[2] }
+fn smaller(x,y) { if x < y { return x } return y }
+fn larger(x,y) { if x > y { return x } return y }
+fn parse(t) {
+    i = find(t,'.',0)
+    if i+4 != len(t) { stop("Bad coordinate ",t) }
+    m = number(t[i+1:len(t)])
+    if t[0] == '-' { m = -m }
+    return 1000*number(t)+m
+}
+fn vertex(s,line) {
+    p = xyz(0,0,0)
+    j = 2
+    for a in 0 .. 3 {
+        e = find(line,' ',j)
+        p[a] = parse(line[j:e])
+        j = e+1
+    }
+    p[0] -= (s[MODEL]%8-4)*3200
+    p[1] -= s[MODEL]/8*3200
+    if p[1] < 0 { stop("below ground ",line) }
+    s[NUM] += 1
+    i = s[NUM]
+    s[VERT][i] = p
+    s[PARENT][i] = i
+}
+fn leader(s,i) {
+    t = s[PARENT]
+    while i != t[i] { i = t[i] }
+    return i
+}
+fn edge(s,i,j) {
+    a = i*s[WIDTH]+j
+    if s[ADJ][a] { stop("repeated edge at ",decimal(s[FIRST]+i)," ",decimal(s[FIRST]+j)) }
+    s[ADJ][a] = 1
+    a = leader(s,i)
+    b = leader(s,j)
+    s[PARENT][larger(a,b)] = smaller(a,b)
+}
+fn normal(a,b,c) { return cross(minus(b,a),minus(c,a)) }
+fn valid(s,a,b,c) {
+    if a == b or b == c or a == c { stop("repeated vertex in face") }
+    n = normal(s[VERT][a],s[VERT][b],s[VERT][c])
+    if dot(n,n) == 0 { stop("zero area at ",decimal(s[FIRST]+a)) }
+}
+fn triangle(s,a,b,c) {
+    valid(s,a,b,c)
+    edge(s,a,b) edge(s,b,c) edge(s,c,a)
+    s[FACES][s[T]] = xyz(a,b,c)
+    s[T] += 1
+}
+fn face(s,line) {
+    if s[CUR] < 30 or s[CUR] > 59 { stop("bad material ",decimal(s[CUR])) }
+    s[SWATCH][s[CUR]] = 1
+    n = count(line,' ')
+    if n < 3 or n > 4 { stop("bad face length ",line) }
+    p = list(4)
+    t = 2
+    for j in 0 .. n {
+        k = find(line,' ',t)
+        i = number(line[t:k])-s[FIRST]
+        if i <= 0 or i > s[NUM] { stop("invalid index ",line) }
+        p[j] = i
+        t = k+1
+    }
+    triangle(s,p[0],p[1],p[2])
+    if n == 4 {
+        triangle(s,p[0],p[2],p[3])
+        # Blender may choose the other diagonal.
+        valid(s,p[0],p[1],p[3])
+        valid(s,p[1],p[2],p[3])
+    }
+}
+fn newSolid() {
+    # Low bound, high bound, six times volume, first triangle, support status.
+    a = list(5)
+    a[0] = xyz(8000,8000,8000)
+    a[1] = xyz(-8000,-8000,-8000)
+    a[2] = 0 a[3] = 0 a[4] = 0
+    return a
+}
+fn includePoint(a,p) {
+    for k in 0 .. 3 {
+        a[0][k] = smaller(a[0][k],p[k])
+        a[1][k] = larger(a[1][k],p[k])
+    }
+}
+fn collect(s,f) {
+    a = s[SOLIDS][leader(s,f[0])]
+    t = list(6)
+    for j in 0 .. 3 {
+        if not s[ADJ][f[(j+1)%3]*s[WIDTH]+f[j]] {
+            stop("open edge at ",decimal(s[FIRST]+f[j]))
+        }
+        t[j] = s[VERT][f[j]]
+    }
+    a[2] += dot(t[0],cross(t[1],t[2]))
+    t[3] = a[3]
+    t[4] = newSolid()
+    for j in 0 .. 3 { includePoint(t[4],t[j]) }
+    t[5] = normal(t[0],t[1],t[2])
+    a[3] = t
+}
+fn batch(s) {
+    for i in 1 .. s[NUM]+1 {
+        j = leader(s,i)
+        if i == j { s[SOLIDS][i] = newSolid() }
+        includePoint(s[SOLIDS][j],s[VERT][i])
+    }
+    for i in 0 .. s[T] { collect(s,s[FACES][i]) }
+    n = 0
+    for i in 1 .. s[NUM]+1 {
+        if i != leader(s,i) { continue }
+        a = s[SOLIDS][i]
+        if a[2] <= 0 { stop("nonpositive signed volume at ",decimal(s[FIRST]+i)) }
+        if a[0][1] == 0 { a[4] = 1 }
+        n += 1
+    }
+    return n
+}
+fn overlap(a,b) {
+    for i in 0 .. 3 {
+        if a[0][i] > b[1][i] or b[0][i] > a[1][i] { return 0 }
+    }
+    return 1
+}
+fn separated(a,b,axis) {
+    u = dot(a[0],axis) v = u
+    x = dot(b[0],axis) y = x
+    for i in 1 .. 3 {
+        j = dot(a[i],axis)
+        u = smaller(u,j) v = larger(v,j)
+        j = dot(b[i],axis)
+        x = smaller(x,j) y = larger(y,j)
+    }
+    return v < x or y < u
+}
+fn intersect(a,b) {
+    if not overlap(a[4],b[4]) { return 0 }
+    if separated(a,b,a[5]) or separated(a,b,b[5]) { return 0 }
+    for i in 0 .. 3 {
+        d = minus(a[i],a[(i+1)%3])
+        if separated(a,b,cross(d,a[5])) { return 0 }
+        if separated(a,b,cross(minus(b[i],b[(i+1)%3]),b[5])) { return 0 }
+        for j in 0 .. 3 {
+            e = minus(b[j],b[(j+1)%3])
+            if separated(a,b,cross(d,e)) { return 0 }
+        }
+    }
+    return 1
+}
+fn budget(s) {
+    b = newSolid()
+    for j in 1 .. s[NUM]+1 { includePoint(b,s[VERT][j]) }
+    for j in 0 .. 3 {
+        if j == 1 { continue }
+        bias = b[0][j]+b[1][j]
+        if bias < -1 or bias > 1 { stop("object off center") }
+    }
+    if b[0][1] != 0 { stop("base above ground") }
+    k = s[MODEL]
+    w = b[1][0]-b[0][0]
+    h = b[1][1]
+    lim = 1200
+    if k == 0 {
+        lim = 3200
+        if w < 1750 or w > 1850 or h < 1900 or h > 2300 { stop("palace dimensions") }
+    } else if k < 15 {
+        if w < 1200 or w > 1600 or h < 1300 or h > 1600 { stop("town dimensions") }
+    } else if k == 15 {
+        if w < 1950 or w > 2050 { stop("launch dimensions") }
+    } else {
+        lim = 320
+        if h < 1100 or h > 1500 { stop("landmark dimensions") }
+    }
+    if s[T] > lim { stop("triangle budget exceeded for C",decimal(k)) }
+}
+fn contact(a,b) {
+    if not overlap(a,b) { return 0 }
+    t = a[3]
+    while kind(t) == 3 {
+        if overlap(t[4],b) {
+            r = b[3]
+            while kind(r) == 3 {
+                if intersect(t,r) { return 1 }
+                r = r[3]
+            }
+        }
+        t = t[3]
+    }
+    return 0
+}
+fn connect(s) {
+    changed = 1
+    while changed {
+        changed = 0
+        for i in 1 .. s[NUM]+1 {
+            a = s[SOLIDS][i]
+            if kind(a) == 0 or a[4] { continue }
+            for j in 1 .. s[NUM]+1 {
+                b = s[SOLIDS][j]
+                if kind(b) == 0 or not b[4] { continue }
+                if contact(a,b) {
+                    a[4] = 1 changed = 1
+                    break
+                }
+            }
+        }
+    }
+    n = 0
+    for i in 1 .. s[NUM]+1 {
+        a = s[SOLIDS][i]
+        if kind(a) == 0 or a[4] { continue }
+        p = a[0]
+        put("   Inspect component ",decimal(i+s[FIRST])," at ",decimal(p[0])," ",decimal(p[1])," ",decimal(p[2]),"\n")
+        n += 1
+    }
+    return n
+}
+fn parseBody(s,t) {
+    j = 0
+    while j < len(t) {
+        e = find(t,10,j)
+        line = t[j:e]
+        if line[0:2] == "v " { vertex(s,line) }
+        else if line[0:2] == "f " { face(s,line) }
+        else if line[0:8] == "usemtl M" { s[CUR] = number(line[8:len(line)]) }
+        else { stop("unknown OBJ entry ",line) }
+        j = e+1
+    }
+}
+fn audit(k,t,total,check) {
+    n = count(t,'v')+1
+    s = list(12)
+    s[MODEL] = k s[WIDTH] = n
+    s[FIRST] = total[0] s[NUM] = 0
+    s[VERT] = list(n) s[SOLIDS] = list(n)
+    s[ADJ] = bytes(n*n) s[PARENT] = list(n)
+    s[T] = 0 s[FACES] = list(n*2)
+    s[SWATCH] = bytes(60) s[CUR] = 0
+    parseBody(s,t)
+    if count(s[SWATCH],1) > 12 { stop("more than twelve paints") }
+    budget(s)
+    n = batch(s)
+    put("C",decimal(k+100)[1:3],"  ",decimal(s[NUM])," vertices  ",decimal(s[T])," triangles  ",decimal(n)," solids\n")
+    total[0] += s[NUM] total[1] += s[T] total[2] += n
+    if check { return connect(s) }
+    return 0
+}
+fn main(text,contacts) {
+    if text[0:18] != "mtllib cities.mtl\n" { stop("bad material library") }
+    totals = xyz(0,0,0)
+    j = 18
+    failures = 0
+    for k in 0 .. 23 {
+        if text[j:j+6] != join("o C",decimal(k+100)[1:3],"\n") { stop("bad gallery order") }
+        b = j+6
+        j = find(text,'o',b)
+        failures += audit(k,text[b:j],totals,kind(contacts) != 0)
+    }
+    if j != len(text) { stop("unexpected extra model") }
+    put("Gallery  ",decimal(totals[0])," vertices  ",decimal(totals[1])," triangles  ",decimal(totals[2])," closed solids\n")
+    return failures
+}

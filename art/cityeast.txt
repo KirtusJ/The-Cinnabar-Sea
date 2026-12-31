@@ -1,0 +1,160 @@
+# The glacier watch keeps a gong above the gate.
+fn rime(s) {
+    scheme(s,SNOW,BLUE,FROST)
+    q = v(0,0,68)
+    foot(s,q,v(564,359,388),ROCK)
+    hall(s,rise(q,355),v(622,649,411),1)
+    hall(s,rise(q,821),v(435,587,335),1)
+    colors(s,rise(q,1394),143,180)
+    for j in 0 .. 2 {
+        k = j*2-1
+        a = v(k*548,0,-194)
+        h = 446-j*106
+        start(s,6)
+        disc(s,ROCK,a,231)
+        disc(s,BLUE,rise(a,h),157)
+        disc(s,FROST,add(a,v(-72*k,h+145,66)),74)
+        disc(s,SNOW,add(a,v(-114*k,h+251,85)),20)
+        seal(s,SNOW)
+        block(s,BEAM,v(k*194,0,-319),v(34,671,34))
+    }
+    block(s,BEAM,v(0,652,-319),v(266,58,52))
+    rod(s,BEAM,span(v(0,603,-320),v(0,672,-320)),13)
+    bead(s,BRONZE,v(0,496,-321),v(143,136,33))
+    bead(s,GOLD,v(0,496,-361),v(41,38,21))
+    stair(s,v(0,0,-298),v(137,348,156),4)
+}
+# A balanced derrick lifts a pine rib clear of the slip.
+fn derrick(s) {
+    c = v(298,126,62)
+    block(s,BEAM,c,v(46,1320,47))
+    block(s,BRONZE,rise(c,1294),v(54,47,54))
+    foot(s,c,v(176,216,214),STONE)
+    # Breast brace and stays.
+    rod(s,OX,span(v(278,304,182),v(266,1092,65)),33)
+    rod(s,OX,span(v(421,288,-101),v(294,894,68)),36)
+    a = v(125,862,55)
+    b = v(712,1334,55)
+    rod(s,BRONZE,span(a,b),34)
+    rod(s,BEAM,span(a,rise(c,1285)),9)
+    rod(s,BEAM,span(b,rise(c,1285)),9)
+    block(s,ROCK,v(165,694,55),v(82,183,93))
+    block(s,BEAM,v(702,546,55),v(9,784,9))
+    block(s,BRONZE,v(702,557,55),v(18,69,21))
+    # Sling around the keel.
+    for j in 0 .. 2 {
+        k = j*2-1
+        rod(s,BEAM,span(v(704,574,55),v(624,409,55+k*151)),10)
+    }
+    rod(s,OX,span(v(571,390,414),v(678,391,-303)),32)
+}
+fn adze(s) {
+    scheme(s,TILE,LIME,BRONZE)
+    piles(s,v(0,0,21),v(663,158,414))
+    p = v(-298,158,99)
+    hall(s,p,v(450,661,361),1)
+    hall(s,rise(p,517),v(335,441,288),0)
+    derrick(s)
+    # Stacked spars in the foreground.
+    for j in 0 .. 3 {
+        z = -216-69*j
+        rod(s,BRONZE,span(v(-606,191,z),v(214,191,z)),34)
+    }
+    for j in 0 .. 2 {
+        z = -251-69*j
+        rod(s,OX,span(v(-518,258,z),v(303,258,z)),34)
+    }
+    colors(s,rise(p,944),215,192)
+}
+# Each bolt of silk bends across a rail and catches a different breeze.
+fn bolt(s,m,q,b) {
+    w = b[0] h = b[1] sway = b[2]
+    start(s,4)
+    level(s,m,add(q,v(21,-h,-sway)),v(w-8,0,8))
+    level(s,m,add(q,v(-24,-h*65/100,-sway/2-46)),v(w,0,8))
+    level(s,m,add(q,v(-11,-h*27/100,-31)),v(w,0,8))
+    level(s,m,q,v(w,0,8))
+    level(s,m,add(q,v(1,31,28)),v(w,0,21))
+    seal(s,m)
+}
+fn foldwater(s) {
+    scheme(s,PLUM,LIME,BRONZE)
+    q = v(-201,0,123)
+    foot(s,v(0,0,26),v(696,172,386),STONE)
+    hall(s,rise(q,172),v(534,658,382),1)
+    hall(s,rise(q,685),v(403,592,305),1)
+    needle(s,rise(q,1271),189)
+    hall(s,v(397,172,19),v(342,529,320),0)
+    for j in 0 .. 2 {
+        block(s,BEAM,v(-78+j*638,167,-320),v(17,626,17))
+    }
+    block(s,BEAM,v(231,708,-326),v(393,29,24))
+    bolt(s,PEACH,v(36,718,-357),v(75,367,44))
+    bolt(s,PLUM,v(253,718,-357),v(85,427,82))
+    bolt(s,MINT,v(463,718,-357),v(73,315,122))
+    stair(s,v(-339,0,-340),v(134,171,118),4)
+}
+# The high light at Keel Bowl is visible through a cage of six struts.
+fn keel(s) {
+    scheme(s,DEEP,SNOW,SEAL)
+    t = v(61,0,46)
+    start(s,8)
+    disc(s,ROCK,t,601)
+    disc(s,ROCK,rise(t,198),495)
+    disc(s,BEAM,rise(t,234),518)
+    disc(s,FROST,rise(t,298),501)
+    disc(s,DEEP,rise(t,329),331)
+    disc(s,SNOW,rise(t,616),236)
+    disc(s,SEAL,rise(t,668),229)
+    disc(s,SNOW,rise(t,892),192)
+    disc(s,INK,rise(t,962),355)
+    disc(s,SEAL,rise(t,1011),373)
+    seal(s,DEEP)
+    for j in 0 .. 6 {
+        a = j*1024/6
+        c = v(cos(s,a)*202/16384,1007,sin(s,a)*202/16384)
+        block(s,BEAM,add(t,c),v(19,249,19))
+    }
+    bead(s,LIGHT,rise(t,1138),v(181,169,181))
+    roof(s,rise(t,1244),v(368,207,352))
+    ridge(s,rise(t,1244),v(368,207,352))
+    needle(s,rise(t,1447),137)
+    # A reef ward's low house is tucked against the leeward wall.
+    foot(s,v(-423,0,-207),v(226,155,185),ROCK)
+    hall(s,v(-423,155,-207),v(317,413,231),0)
+    a = v(546,0,-183)
+    prism(s,ROCK,a,v(205,332,96))
+    colors(s,rise(a,324),477,146)
+}
+# Pepper storage jars, with clay collars under the lids.
+fn jar(s,q,h) {
+    r = h*43/100
+    start(s,6)
+    disc(s,POT,q,r*2/3)
+    disc(s,POT,rise(q,h*6/10),r)
+    disc(s,POT,rise(q,h*8/10),r*2/3)
+    disc(s,BRONZE,rise(q,h*9/10),r/2)
+    disc(s,BEAM,rise(q,h),r*2/3)
+    seal(s,BEAM)
+}
+fn market(s) {
+    scheme(s,SEAL,LIME,BRONZE)
+    q = v(251,0,91)
+    piles(s,q,v(426,394,318))
+    hall(s,rise(q,393),v(483,595,367),1)
+    hall(s,rise(q,840),v(341,456,292),0)
+    needle(s,rise(q,1288),196)
+    a = v(-395,0,-41)
+    piles(s,a,v(280,289,318))
+    altar(s,rise(a,288),v(377,299,372))
+    scheme(s,BRONZE,LIME,POT)
+    roof(s,rise(a,582),v(388,232,397))
+    ridge(s,rise(a,582),v(388,232,397))
+    lamp(s,add(a,v(-80,463,-295)),64)
+    block(s,BEAM,add(a,v(-80,514,-295)),v(8,115,8))
+    piles(s,v(56,0,-384),v(386,166,157))
+    for j in 0 .. 3 {
+        jar(s,v(345-j*183,165,-415),205-j*24)
+    }
+    block(s,BEAM,v(-302,0,-469),v(27,415,27))
+}

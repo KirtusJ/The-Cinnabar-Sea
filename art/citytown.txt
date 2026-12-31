@@ -1,0 +1,147 @@
+use citywest, cityeast
+
+fn town(s,k) {
+    if k == 1 { ford(s) }
+    if k == 2 { crag(s) }
+    if k == 3 { mile(s) }
+    if k == 4 { mouth(s) }
+    if k == 5 { throat(s) }
+    if k == 6 { lotus(s) }
+    if k == 7 { nacre(s) }
+    if k == 8 { bowl(s) }
+    if k == 9 { bough(s) }
+    if k == 10 { rime(s) }
+    if k == 11 { adze(s) }
+    if k == 12 { foldwater(s) }
+    if k == 13 { keel(s) }
+    if k == 14 { market(s) }
+}
+# A deck with open space for punts to run beneath.
+fn piles(s,q,b) {
+    for j in 0 .. 4 {
+        x = (j%2*2-1)*(b[0]-50)
+        z = (j/2*2-1)*(b[2]-50)
+        block(s,BEAM,add(q,v(x,0,z)),v(28,b[1],28))
+    }
+    block(s,OX,rise(q,b[1]-52),v(b[0],50,b[2]))
+    block(s,BEAM,rise(q,b[1]-22),v(b[0]+9,22,b[2]+9))
+}
+fn altar(s,q,b) {
+    for j in 0 .. 4 {
+        x = (j%2*2-1)*b[0]*6/10
+        z = (j/2*2-1)*b[2]*6/10
+        block(s,OX,add(q,v(x,0,z)),v(24,b[1],24))
+    }
+    block(s,BEAM,rise(q,b[1]-35),v(b[0]*8/10,36,b[2]*8/10))
+}
+# Split-peach screens and sculls laid out on the quay.
+fn ford(s) {
+    scheme(s,TILE,LIME,BRONZE)
+    foot(s,v(0,0,15),v(669,128,372),STONE)
+    q = v(141,128,101)
+    hall(s,q,v(488,694,377),1)
+    hall(s,rise(q,527),v(358,583,320),1)
+    needle(s,rise(q,1105),191)
+    hall(s,v(-374,128,-156),v(292,392,211),0)
+    # Peach at the landing.
+    rod(s,BEAM,span(v(-492,108,126),v(-573,733,181)),43)
+    rod(s,BEAM,span(v(-553,527,169),v(-384,878,119)),27)
+    bead(s,PEACH,v(-578,749,181),v(220,110,182))
+    bead(s,PETAL,v(-441,877,136),v(188,115,202))
+    for i in 0 .. 3 {
+        rod(s,BRONZE,span(v(-84,151,-226-i*54),v(597,151,-231-i*54)),24)
+    }
+    for i in 0 .. 2 {
+        block(s,BEAM,v(36+i*466,170,-286),v(16,24,89))
+    }
+}
+# The pilgrims see the wind bell hanging clear of the wall.
+fn windbell(s,q,h) {
+    r = h*31/100
+    start(s,8)
+    disc(s,INK,q,r)
+    disc(s,BRONZE,rise(q,h/8),r)
+    disc(s,BRONZE,rise(q,h/4),r*3/4)
+    disc(s,BRONZE,rise(q,h*6/10),r*2/3)
+    disc(s,lip(s),rise(q,h*7/10),r/4)
+    disc(s,BEAM,rise(q,h),r/5)
+    seal(s,BEAM)
+    prism(s,BEAM,rise(q,-46),v(17,51,11))
+}
+fn crag(s) {
+    scheme(s,BLUE,LIME,GOLD)
+    q = v(-79,0,53)
+    # Steep platform and pagoda. The gate below remains open.
+    foot(s,q,v(494,256,364),ROCK)
+    hall(s,rise(q,256),v(505,391,379),0)
+    hall(s,rise(q,518),v(426,378,305),0)
+    hall(s,rise(q,770),v(350,337,259),0)
+    hall(s,rise(q,997),v(282,318,223),0)
+    ridge(s,rise(q,1175),v(282,137,223))
+    needle(s,rise(q,1310),271)
+    g = v(393,0,-284)
+    foot(s,g,v(236,122,182),STONE)
+    altar(s,rise(g,122),v(254,332,202))
+    windbell(s,rise(g,204),221)
+    roof(s,rise(g,452),v(266,183,216))
+    prism(s,ROCK,v(-511,0,70),v(205,425,114))
+    prism(s,ROCK,v(-557,0,-117),v(158,206,80))
+    stair(s,v(-126,0,-296),v(160,255,129),5)
+}
+# Ventilated raised grain bins with flared reed roofs and wooden hoops.
+fn bin(s,q,b) {
+    w = b[0] h = b[1] y = h*63/100
+    piles(s,q,v(w*4/5,h/5,w*4/5))
+    t = rise(q,h/5)
+    start(s,8)
+    disc(s,BEAM,t,w*85/100)
+    disc(s,BEAM,rise(t,38),w*91/100)
+    disc(s,LIME,rise(q,y-57),w*94/100)
+    disc(s,BEAM,rise(q,y),w)
+    disc(s,INK,rise(q,y+13),w*126/100)
+    disc(s,BRONZE,rise(q,y+51),w*126/100)
+    disc(s,RICE,rise(q,y+(h-y)/3),w*84/100)
+    disc(s,RICE,rise(q,h),24)
+    seal(s,BRONZE)
+    block(s,BEAM,add(q,v(0,h/4,-w*82/100)),v(w/4,h/4,17))
+    prism(s,BRONZE,rise(q,h-15),v(35,64,12))
+}
+fn mile(s) {
+    scheme(s,MOSS,LIME,BRONZE)
+    foot(s,v(0,0,47),v(657,170,324),STONE)
+    p = v(15,170,142)
+    hall(s,p,v(562,653,359),1)
+    hall(s,rise(p,524),v(392,460,274),0)
+    colors(s,rise(p,979),304,208)
+    bin(s,v(-489,0,-304),v(213,731,0))
+    bin(s,v(503,0,-285),v(204,647,0))
+    # White stone mile on the family causeway.
+    stair(s,v(0,0,-255),v(247,169,186),4)
+    block(s,LIME,v(-213,31,-586),v(31,250,33))
+}
+# The channeled opening is the space between two elevated keepers' cabins.
+fn mouth(s) {
+    scheme(s,BLUE,FROST,BRONZE)
+    for j in 0 .. 2 {
+        k = j*2-1
+        q = v(447*k,0,0)
+        foot(s,q,v(248,556,348),ROCK)
+        hall(s,rise(q,556),v(336,494,403),1)
+        if j == 0 {
+            hall(s,rise(q,945),v(230,352,279),0)
+            needle(s,rise(q,1294),181)
+        } else {
+            colors(s,rise(q,1032),259,180)
+        }
+        # Raised gates, two counterweights and the iron pawls.
+        block(s,BEAM,v(k*219,0,-175),v(27,647,53))
+        block(s,BRONZE,v(k*162,433,-204),v(9,258,9))
+        block(s,INK,v(k*163,336,-204),v(24,126,33))
+    }
+    block(s,BEAM,v(0,650,-193),v(327,64,62))
+    block(s,OX,v(0,392,-162),v(221,252,34))
+    for k in 0 .. 3 {
+        block(s,INK,v(0,415+k*83,-194),v(215,30,13))
+    }
+    block(s,BRONZE,v(0,447,-213),v(43,110,14))
+}

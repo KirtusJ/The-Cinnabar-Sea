@@ -1,0 +1,5 @@
+use base
+fn main(world,towns,people,dyes) {
+    writePart(dyes) put(world,towns,people)
+    return 0
+}

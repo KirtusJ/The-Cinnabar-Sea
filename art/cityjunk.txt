@@ -1,0 +1,126 @@
+# An open-water launch. The cross sections describe the same five stations
+# from the transom to the high, nearly vertical prow.
+fn plank(s,station,x,depth) {
+    point(s,v(x*station[0]/1000,station[1]+depth[0],depth[1]*station[2]/1000))
+}
+fn hullLine(s,station,riseAtEnds) {
+    for j in 0 .. 10 {
+        i = j k = -1
+        if j >= 5 { i = 9-j k = 1 }
+        if i == 0 { plank(s,station,-938,v(riseAtEnds,138*k,0)) }
+        if i == 1 { plank(s,station,-635,v(riseAtEnds/3,228*k,0)) }
+        if i == 2 { plank(s,station,-61,v(0,269*k,0)) }
+        if i == 3 { plank(s,station,499,v(riseAtEnds/6,205*k,0)) }
+        if i == 4 { plank(s,station,935,v(riseAtEnds*11/10,46*k,0)) }
+    }
+}
+fn hull(s) {
+    i = s[LAST]+1
+    hullLine(s,v(708,0,466),12)
+    paint(s,INK)
+    domeSeal(s,i,10,point(s,v(0,0,0)))
+    hullLine(s,v(887,79,874),80)
+    band(s,i,i+11,10)
+    hullLine(s,v(977,199,1000),129)
+    paint(s,OX)
+    band(s,i+11,i+21,10)
+    hullLine(s,v(1000,223,1030),137)
+    paint(s,BRONZE)
+    band(s,i+21,i+31,10)
+    hullLine(s,v(1016,262,1030),144)
+    paint(s,RED)
+    band(s,i+31,i+41,10)
+    hullLine(s,v(1016,269,900),144)
+    paint(s,BEAM)
+    band(s,i+41,i+51,10)
+    hullLine(s,v(1004,234,886),140)
+    band(s,i+51,i+61,10)
+    paint(s,BRONZE)
+    domeSeal(s,-(i+61),10,point(s,v(0,247,0)))
+}
+# On each batten the cloth is a narrow strip with a shallow V in plan.
+# Triangles on the foot and head follow the fold instead of filling its hollow.
+fn clothEnd(s,i) {
+    if i > 0 {
+        tri(s,i,i+1,i+4) tri(s,i,i+4,i+5)
+        tri(s,i+1,i+2,i+3) tri(s,i+1,i+3,i+4)
+    } else {
+        a = -i
+        tri(s,a,a+5,a+4) tri(s,a,a+4,a+1)
+        tri(s,a+1,a+4,a+3) tri(s,a+1,a+3,a+2)
+    }
+}
+fn batten(a,b,billow) { return v(a,add(mix(a,b,1,2),v(0,0,-billow)),b) }
+fn sprit(s,j,n) {
+    t = j*100/n
+    a = v(263+t*t/55,422+t*7,-44)
+    b = v(760+t*3/2,469+t*53/10,54)
+    return batten(a,b,69-t/4)
+}
+fn mainsail(s,j,n) {
+    t = j*100/n
+    x = -549+t*t/30-sin(s,t*512/100)*87/16384
+    a = v(x,593+t*11,-87)
+    b = v(142+t*3-t*t/35,522+t*9,85)
+    return batten(a,b,115-t/2)
+}
+fn mizzen(s,j,n) {
+    t = j*100/n
+    a = v(-951+t*t/84,737+t*5,-34)
+    b = v(-651+23*t/100,701+4*t,49)
+    return batten(a,b,42)
+}
+fn sailRow(s,which,j,n) {
+    if which == 0 { return mainsail(s,j,n) }
+    if which == 1 { return sprit(s,j,n) }
+    return mizzen(s,j,n)
+}
+fn silk(s,which,n,colorset) {
+    b = s[LAST]+1
+    for j in 0 .. n+1 {
+        r = sailRow(s,which,j,n)
+        for k in 0 .. 3 { point(s,add(r[k],v(0,0,-5))) }
+        for k in 0 .. 3 { point(s,add(r[2-k],v(0,0,5))) }
+        if j == 0 { paint(s,BEAM) clothEnd(s,b) }
+        else {
+            paint(s,colorset[0])
+            if j == n { paint(s,colorset[1]) }
+            band(s,b+(j-1)*6,b+j*6,6)
+        }
+    }
+    clothEnd(s,-(b+n*6))
+    for j in 0 .. n+1 {
+        r = sailRow(s,which,j,n)
+        a = mix(r[1],r[0],109,100)
+        c = mix(r[1],r[2],109,100)
+        w = 10
+        if j == 0 or j == n { w = 15 }
+        rod(s,colorset[2],span(a,r[1]),w)
+        rod(s,colorset[2],span(r[1],c),w)
+    }
+}
+fn ship(s) {
+    scheme(s,DEEP,BRONZE,GOLD)
+    hull(s)
+    # Short tiller and a high stern cabin under a rolled copper eave.
+    block(s,BEAM,v(-905,23,0),v(62,376,25))
+    room(s,v(-666,315,0),v(174,174,143),0)
+    roof(s,v(-666,486,0),v(278,121,209))
+    # Masts and stays.
+    rod(s,BEAM,span(v(6,211,12),v(92,1682,21)),25)
+    rod(s,BEAM,span(v(545,245,8),v(604,1197,21)),21)
+    rod(s,BEAM,span(v(-757,565,0),v(-703,1252,18)),17)
+    rod(s,BEAM,span(v(-704,1211,38),v(93,1669,52)),7)
+    rod(s,BEAM,span(v(93,1669,52),v(603,1177,52)),7)
+    rod(s,BEAM,span(v(603,1177,52),v(974,439,9)),7)
+    rod(s,OX,span(v(794,328,0),v(1014,479,0)),27)
+    silk(s,0,6,v(SEAL,COPPER,BEAM))
+    silk(s,1,5,v(SUN,COPPER,OX))
+    silk(s,2,3,v(RED,SEAL,BEAM))
+    colors(s,v(91,1678,21),129,255)
+    for j in 0 .. 2 {
+        k = j*2-1
+        bead(s,GOLD,v(821,291,83*k),v(52,48,19))
+        bead(s,INK,v(829,292,98*k),v(24,26,16))
+    }
+}

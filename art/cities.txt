@@ -1,0 +1,231 @@
+use citycourt, citytown, cityjunk, citygarden
+
+# Miniatures for The Cinnabar Sea. Each workshop works in thousandths.
+# Material names follow the swatches in city-notes.md.
+const FLAG = 30
+const INK = 31
+const BEAM = 32
+const OX = 33
+const BRONZE = 34
+const GOLD = 35
+const LIGHT = 36
+const LIME = 37
+const STONE = 38
+const ROCK = 39
+const DEEP = 40
+const TILE = 41
+const MINT = 42
+const RED = 43
+const SEAL = 44
+const POT = 45
+const BLUE = 46
+const PLUM = 47
+const FROST = 48
+const SNOW = 49
+const FIR = 50
+const MOSS = 51
+const LEAF = 52
+const RICE = 53
+const PEACH = 54
+const PETAL = 55
+const SOIL = 56
+const SUN = 57
+const SHALE = 58
+const COPPER = 59
+
+const SINE = 0
+const ID = 1
+const LAST = 2
+const CHECK = 3
+const COLOR = 4
+const USED = 5
+const TRI = 6
+const LOW = 7
+const HIGH = 8
+const BASE = 9
+const PREV = 10
+const SIDES = 11
+const CENTER = 12
+const PALETTE = 13
+
+fn main(compass,report) {
+    if len(compass) != 2048 { stop("compass.bin required") }
+    s = list(14)
+    s[SINE] = compass
+    s[LAST] = 0
+    if kind(report) == 0 { put("mtllib cities.mtl\n") }
+    else { put("ID  vertices tri  paints   X range   Y range   Z range\n") }
+    for k in 0 .. 23 {
+        s[ID] = k
+        s[CHECK] = 1
+        s[COLOR] = 0
+        s[BASE] = s[LAST]+1
+        s[USED] = bytes(60)
+        s[TRI] = 0
+        s[LOW] = v(9999,9999,9999)
+        s[HIGH] = v(-9999,-9999,-9999)
+        sculpt(s,k)
+        center(s)
+        if kind(report) != 0 { reportShape(s) }
+        else {
+            s[CHECK] = 0
+            s[COLOR] = 0
+            s[TRI] = 0
+            s[LAST] = s[BASE]-1
+            put("o C",digits(k),"\n")
+            sculpt(s,k)
+        }
+    }
+    return 0
+}
+fn sculpt(s,k) {
+    if k == 0 { palace(s) }
+    else if k < 15 { town(s,k) }
+    else if k == 15 { ship(s) }
+    else { garden(s,k) }
+}
+fn center(s) {
+    c = scale(add(s[LOW],s[HIGH]),1,2)
+    c[1] = 0
+    s[CENTER] = c
+    s[LOW] = sub(s[LOW],c)
+    s[HIGH] = sub(s[HIGH],c)
+    if s[LOW][1] != 0 { stop("bad ground height C",digits(s[ID])) }
+    if count(s[USED],1) > 12 { stop("too many paints C",digits(s[ID])) }
+}
+fn reportShape(s) {
+    put("C",digits(s[ID]),"  ",decimal(s[LAST]+1-s[BASE]),"  ",decimal(s[TRI]),"  ",decimal(count(s[USED],1)))
+    for j in 0 .. 3 { put("   ",decimal(s[LOW][j]),"..",decimal(s[HIGH][j])) }
+    put("\n")
+}
+fn digits(n) { return decimal(100+n)[1:3] }
+fn fixed(n) {
+    if n < 0 { return join("-",fixed(-n)) }
+    return join(decimal(n/1000),".",decimal(1000+n%1000)[1:4])
+}
+fn v(x,y,z) {
+    r = list(3)
+    r[0] = x r[1] = y r[2] = z
+    return r
+}
+fn add(a,b) { return v(a[0]+b[0],a[1]+b[1],a[2]+b[2]) }
+fn sub(a,b) { return v(a[0]-b[0],a[1]-b[1],a[2]-b[2]) }
+fn rise(q,h) { return v(q[0],q[1]+h,q[2]) }
+fn scale(a,m,d) { return v(a[0]*m/d,a[1]*m/d,a[2]*m/d) }
+fn mix(a,b,m,d) { return add(a,scale(sub(b,a),m,d)) }
+fn sin(s,i) { return signed(get2(s[SINE],2*(i&1023)),16) }
+fn cos(s,i) { return sin(s,i+256) }
+fn cross(a,b) {
+    return v(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+}
+fn sized(a,r) {
+    d = a[0]*a[0]+a[1]*a[1]+a[2]*a[2]
+    if not d { stop("zero axis") }
+    n = 1
+    while n*n < d { n *= 2 }
+    while n*n > d { n = (n+d/n)/2 }
+    return scale(a,r,n)
+}
+fn point(s,q) {
+    k = s[ID]
+    s[LAST] += 1
+    if s[CHECK] {
+        for j in 0 .. 3 {
+            if q[j] < s[LOW][j] { s[LOW][j] = q[j] }
+            if q[j] > s[HIGH][j] { s[HIGH][j] = q[j] }
+        }
+    } else {
+        p = sub(q,s[CENTER])
+        put("v ",fixed(p[0]+(k%8-4)*3200)," ",fixed(p[1]+k/8*3200)," ",fixed(p[2]),"\n")
+    }
+    return s[LAST]
+}
+fn paint(s,m) {
+    if m < 30 or m > 59 { stop("unknown paint ",decimal(m)) }
+    if s[COLOR] == m { return 0 }
+    s[COLOR] = m
+    s[USED][m] = 1
+    if not s[CHECK] { put("usemtl M0",digits(m),"\n") }
+}
+fn tri(s,a,b,c) {
+    s[TRI] += 1
+    if not s[CHECK] { put("f ",decimal(a)," ",decimal(b)," ",decimal(c),"\n") }
+}
+fn quad(s,a,b,d) {
+    s[TRI] += 2
+    if not s[CHECK] { put("f ",decimal(a)," ",decimal(b)," ",decimal(b+d)," ",decimal(a+d),"\n") }
+}
+fn cap(s,i,n) {
+    for j in 1 .. n-1 {
+        if i < 0 { tri(s,-i,-i+j+1,-i+j) }
+        else { tri(s,i,i+j,i+j+1) }
+    }
+}
+fn band(s,a,b,n) {
+    for k in 0 .. n {
+        if k == n-1 { quad(s,a+k,b+k,-k) }
+        else { quad(s,a+k,b+k,1) }
+    }
+}
+
+# A profile runs from foot to crown. Every section uses the same order.
+# Side counts of four denote square timbers rather than a diamond.
+fn start(s,n) { s[SIDES] = n s[PREV] = 0 }
+fn seal(s,m) { paint(s,m) cap(s,-s[PREV],s[SIDES]) }
+fn wrap(s,m) {
+    paint(s,m)
+    i = s[LAST]-s[SIDES]+1
+    if s[PREV] { band(s,s[PREV],i,s[SIDES]) }
+    else { cap(s,i,s[SIDES]) }
+    s[PREV] = i
+}
+fn corners(s,q,a,b) {
+    point(s,sub(sub(q,a),b))
+    point(s,sub(add(q,a),b))
+    point(s,add(add(q,a),b))
+    point(s,add(sub(q,a),b))
+}
+fn level(s,m,q,r) {
+    n = s[SIDES]
+    if n == 4 { corners(s,q,v(r[0],0,0),v(0,0,r[2])) }
+    else {
+        for j in 0 .. n {
+            a = (2*j+1)*512/n
+            point(s,add(q,v(cos(s,a)*r[0]/16384,0,sin(s,a)*r[2]/16384)))
+        }
+    }
+    wrap(s,m)
+}
+fn disc(s,m,q,r) { level(s,m,q,v(r,0,r)) }
+fn block(s,m,q,b) {
+    start(s,4)
+    level(s,m,q,b)
+    level(s,m,rise(q,b[1]),b)
+    seal(s,m)
+}
+fn prism(s,m,q,b) {
+    start(s,6)
+    disc(s,m,q,b[0])
+    disc(s,m,rise(q,b[1]),b[2])
+    seal(s,m)
+}
+fn bead(s,m,q,b) {
+    start(s,6)
+    level(s,m,rise(q,-b[1]),scale(b,4,10))
+    level(s,m,q,b)
+    level(s,m,rise(q,b[1]),scale(b,4,10))
+    seal(s,m)
+}
+# A painted pole between arbitrary points with square section.
+fn rod(s,m,ends,w) {
+    d = sub(ends[1],ends[0])
+    t = v(0,0,1)
+    if d[0] == 0 and d[1] == 0 { t = v(1,0,0) }
+    a = sized(cross(d,t),w)
+    b = sized(cross(a,d),w)
+    start(s,4)
+    corners(s,ends[0],a,b) wrap(s,m)
+    corners(s,ends[1],a,b) wrap(s,m)
+    seal(s,m)
+}
+fn span(a,b) { return v(a,b,0) }

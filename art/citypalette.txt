@@ -1,0 +1,39 @@
+# Extract the material colors from city-notes.md. Fixed point values use six decimal places.
+const ONE = 1000000
+fn linear(v) {
+    if v <= 10 { return v*100*ONE/(255*1292) }
+    t = (v*1000+55*255)*ONE/(1055*255)
+    z = t*t/ONE
+    lo = 0
+    hi = ONE+1
+    while hi-lo > 1 {
+        m = (lo+hi)/2
+        m2 = m*m/ONE
+        m5 = m2*m2/ONE*m/ONE
+        if m5 > z { hi = m } else { lo = m }
+    }
+    return lo*z/ONE
+}
+fn hex(c) {
+    if c >= '0' and c <= '9' { return c - '0' }
+    if c >= 'A' and c <= 'F' { return c + 10 - 'A' }
+    stop("hex digit expected")
+}
+fn main(b) {
+    i = 0
+    n = 0
+    while i < len(b) {
+        if i+10 < len(b) and b[i:i+4] == "| M0" {
+            put("newmtl ",b[i+2:i+6],"\nKd")
+            for k in 0 .. 3 {
+                j = i+9+k*2
+                t = linear(16*hex(b[j])+hex(b[j+1]))
+                put(" ",decimal(t/ONE),".",decimal(ONE+t%ONE)[1:7])
+            }
+            put("\n")
+            n += 1
+        }
+        i = find(b,10,i)+1
+    }
+    if n != 30 { stop("expected thirty swatches") }
+}
