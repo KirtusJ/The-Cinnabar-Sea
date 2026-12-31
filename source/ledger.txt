@@ -161,13 +161,15 @@ fn imprint(g) {
     b[n+117]=g[0][AUTH] b[n+118]=first(g)
 }
 fn court(book,player,seed) {
-    g=list(12) g[10]=bytes(24120) g[11]=bytes(3800)
+    g=list(16) g[10]=bytes(24120) g[11]=bytes(3800)
+    g[12]=bytes(4096) g[13]=book[2][0] g[14]=book[2][1] g[15]=book[2][2]
     g[0]=bytes(2048) g[1]=list(15) g[2]=bytes(57) g[3]=bytes(57) g[4]=bytes(675)
     g[5]=list(57) g[6]=book[0] g[7]=book[1] g[8]=bytes(57) g[9]=points()
     set4(g[0],YSEED,seed) g[0][PERSON]=player g[0][SEALS]=2 g[0][AUTH]=72
     for p in 0 .. 57 {g[2][p]=house(p)}
     roads(g)
     for i in 0 .. 15 {opening(g,i)}
+    for i in 0 .. 15 {g[12][24*i]=number(g[13][i][6]) g[12][24*i+3]=2+roll(g,i,271)%2}
     line(g,1,vec3(player,0,0)) imprint(g)
     return g
 }
@@ -177,14 +179,22 @@ fn catalog(src,n,fields) {
     book=list(n)
     for i in 0 .. n {
         row=split(lines[i],124)
-        if len(row)!=fields or number(row[0])!=i {stop("Catalog fields ",decimal(i))}
+        if len(row)!=fields or number(row[0])!=i/(1+6*(n==105)) {stop("Catalog fields ",decimal(i))}
         book[i]=row
     }
     return book
 }
 fn books(b) {
     p=arr(1,0)
-    return vec3(catalog(readPart(b,p),15,35),catalog(readPart(b,p),48,5),0)
+    a=catalog(readPart(b,p),15,35)
+    other=catalog(readPart(b,p),48,5)
+    groups=catalog(readPart(b,p),20,14)
+    tales=catalog(readPart(b,p),105,8)
+    guests=catalog(readPart(b,p),5,8)
+    for j in 0 .. 105 {
+        if number(tales[j][1])!=j%7 {stop("Bad path")}
+    }
+    return vec3(a,other,vec3(groups,tales,guests))
 }
 fn aims(g,i,j) {return g[6][i][10+j]}
 fn progress(g,i,k) {

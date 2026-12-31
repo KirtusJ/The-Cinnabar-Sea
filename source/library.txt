@@ -4,8 +4,19 @@ fn clean(s) {
     while n>0 and (s[n-1]==13 or s[n-1]==10) {n-=1}
     return s[0:n]
 }
+fn chapter(which) {
+    s=read(join(which,".txt"))
+    if kind(s)!=2 {stop("Missing ",which)}
+    return clean(s)
+}
+fn threeLedgers(name) {
+    return join(chapter(join("basin-",name)),"\n",chapter(join("spine-",name)),"\n",chapter(join("tide-",name)))
+}
 fn main(a,b,c,d) {
     writePart(join(clean(a),"\n",clean(b),"\n",clean(c)))
     writePart(d)
+    writePart(join(threeLedgers("seats"),"\n",chapter("strangers-seats")))
+    writePart(threeLedgers("tales"))
+    writePart(chapter("strangers-tales"))
     return 0
 }

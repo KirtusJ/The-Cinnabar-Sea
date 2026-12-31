@@ -1,14 +1,15 @@
 use council
 # An offline save is a fixed-length collection of application fields.
-const SHEET=32768
+const SHEET=40960
 fn fold(b) {
     sum=721
-    for j in 16 .. SHEET {sum=(sum*31+b[j])&0xffffffff}
+    for j in 16 .. len(b) {sum=(sum*31+b[j])&0xffffffff}
     return sum
 }
 fn bind(g) {
     b=bytes(SHEET)
-    paste(b,0,"SEA684.D")
+    paste(b,0,"SEA684.E")
+    paste(b,32768,g[12])
     paste(b,16,g[0])
     for i in 0 .. 15 {paste(b,2064+128*i,g[1][i])}
     paste(b,3984,g[2])
@@ -24,11 +25,12 @@ fn intact(g) {
     for p in 0 .. 57 {if g[2][p]>14 or g[3][p]>7 {return 0}}
     for i in 0 .. 15 {
         r=g[1][i]
+        if g[12][i*24]>100 or g[12][i*24+1]>2 or g[12][i*24+2]>7 {return 0}
         if r[SIZE]!=count(g[2],i) or r[CITY]>=57 or r[DUTY]>4 or r[TRAIT]>7 or r[QDONE]>3 {return 0}
         if alive(g,i) and g[2][r[CITY]]!=i {return 0}
         if (r[DUTY]==0)!=(crown(g)==i) {return 0}
         if r[TARGET]!=NONE and (r[TARGET]>56 or r[FROM]>56 or r[CLAIM]>14) {return 0}
-        if r[PEACE]>100 or r[LOYAL]>100 or r[INBOX]>62 or r[SENDER]>14 or r[FRIEND]>14 or r[SIGHT]>8 {return 0}
+        if r[PEACE]>100 or r[LOYAL]>100 or r[INBOX]>74 or r[SENDER]>14 or r[FRIEND]>14 or r[SIGHT]>8 {return 0}
         if r[NAME]!=NONE and r[NAME]>=37 {return 0}
         for j in 0 .. 15 {if accord(g,i,j)!=accord(g,j,i) or regard(g,i,j)!=regard(g,j,i) {return 0}}
     }
@@ -40,7 +42,7 @@ fn validHistory(g) {
         j=18*y
         if h[3600+y]>8 {return 0}
         if not h[j] {continue}
-        if y>season(g) or h[j]>62 or h[j+1]>1 or h[j+3]>14 or h[j+6]>4 or h[j+16]>4 or h[j+17]>14 {return 0}
+        if y>season(g) or h[j]>74 or h[j+1]>1 or h[j+3]>14 or h[j+6]>4 or h[j+16]>4 or h[j+17]>14 {return 0}
         if h[j+2]!=NONE and h[j+2]>=37 or h[j+4]!=NONE and h[j+4]>=37 or h[j+15]!=NONE and h[j+15]>=37 {return 0}
     }
     h=g[10]
@@ -53,12 +55,22 @@ fn validHistory(g) {
     return 1
 }
 fn unbind(book,b) {
-    if len(b)!=SHEET or b[0:8]!="SEA684.D" or fold(b)!=get4(b,8) {return 0}
+    if len(b)!=SHEET and len(b)!=32768 {return 0}
+    if len(b)==SHEET and b[0:8]!="SEA684.E" or len(b)==32768 and b[0:8]!="SEA684.D" {return 0}
+    if fold(b)!=get4(b,8) {return 0}
     g=court(book,0,1)
     paste(g[0],0,b[16:2064])
     for i in 0 .. 15 {paste(g[1][i],0,b[2064+i*128:2192+i*128])}
     paste(g[2],0,b[3984:4041]) paste(g[3],0,b[4041:4098])
     paste(g[4],0,b[4098:4773]) paste(g[8],0,b[4773:4830]) paste(g[10],0,b[4830:28950]) paste(g[11],0,b[28950:32750])
+    if len(b)==SHEET {
+        paste(g[12],0,b[32768:36864])
+    } else {
+        for i in 0 .. 15 {
+            if season(g)>=50 {g[12][24*i+2]=7}
+            g[12][24*i+3]=season(g)+1
+        }
+    }
     if not validHistory(g) {return 0}
     if not intact(g) {return 0}
     return g
