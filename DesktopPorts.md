@@ -47,7 +47,9 @@ The Windows verifier optionally takes `-GuestLedger` with a current-format game 
 
 ## Evidence and scope
 
-Direct user commission to test the earlier Tailorbird port and carefully port the same game to Windows. Focused personal ACR, self-check by one assistant. No separate assessor. G1 fixed game main `482c91f`, guest port `b06dcf4`, OS `8af8269`, checks and E: workspace. G5 applied the checks above. G6 checked the extracted player files, working copy and delivery boundaries. Core 1.0, specification SHA-256 `39efd83b4122545455124f20420f212590a06064f391b259e93ea968449e6b7f`. Astra 1.0.0. Tool-assisted inspection of local sources and outputs. Executed checks with inspectable code and black-box desktop observations. No external publication.
+Direct user commission to test the earlier Tailorbird port and carefully port the same game to Windows. Focused personal ACR, self-check by one assistant. No separate assessor. G1 fixed game main `482c91f`, guest port `b06dcf4`, OS `8af8269`, checks and E: workspace. G5 applied the checks above. G6 checked the extracted player files, working copy and delivery boundaries. Core 1.0, specification SHA-256 `39efd83b4122545455124f20420f212590a06064f391b259e93ea968449e6b7f`. Astra 1.0.0. Tool-assisted inspection of local sources and outputs. Executed checks with inspectable code and black-box desktop observations. The original review covered local builds before publication.
+
+The ZIP digests below identify the original test packages. The [v1.3.0 downloads](docs/Releases.md) include updated guides and credits around the same executable and ISO. Use [SHA256SUMS](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/SHA256SUMS) for the published archives.
 
 | Object | SHA-256 |
 |---|---|

@@ -2,7 +2,7 @@
 
 **Courts of Smoke** · Spring 684 to winter 883 · Local single player
 
-This experimental, standalone VM build combines [The Cinnabar Sea at 482c91f](https://github.com/KirtusJ/The-Cinnabar-Sea/commit/482c91f8241b14f00df84e0e47447433b73112ae) with [Tailorbird OS 2.0.0 at 8af8269](https://github.com/KirtusJ/Tailorbird-OS/commit/8af82692479d54d6aa11be3a46fb4cc280439885). It boots straight into the normal Tailorbird desktop. The seal over two waves is the new launcher icon.
+This experimental, standalone VM build combines the [Courts of Smoke campaign at 482c91f](https://github.com/KirtusJ/The-Cinnabar-Sea/commit/482c91f8241b14f00df84e0e47447433b73112ae) with [Tailorbird OS 2.0.0 at 8af8269](https://github.com/KirtusJ/Tailorbird-OS/commit/8af82692479d54d6aa11be3a46fb4cc280439885). It boots straight into the normal Tailorbird desktop. The seal over two waves is the new launcher icon.
 
 ## Play
 
@@ -23,7 +23,7 @@ The launcher verifies the ISO on first use and creates **Cinnabar-World.img** ne
 
 **Use this image as a dedicated VM.** The 53,217,280-byte UEFI file fits the 64 MiB startup partition, but leaves insufficient space for the usual backup and staged update. Keep it separate from an installed system. Booting read-only as a CD or in snapshot mode can discard your saves. This build is meant for a private game disk. It has no bundled AI model or audio.
 
-## Build from the port branch
+## Build from source
 
 Host prerequisites are PowerShell 7.2+, Git, tar, [Humboldt 32e42db](https://github.com/KirtusJ/Humboldt/tree/32e42db79d6a222f8ee434e8cf417022855d6b6c), the Canary compiler from the [game build instructions](../BUILD.md), and a clone of Tailorbird OS containing the revision above. Both the host Humboldt executable and the ELF `humboldt` are needed. On Windows keep `humboldt.exe` and `humboldt` together in the Humboldt checkout. Use a fresh output folder. The examples assume these repositories are siblings.
 

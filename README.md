@@ -2,15 +2,29 @@
 
 # The Cinnabar Sea · Courts of Smoke
 
-[Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Campaign review](checks/SmokeReview.md) · [Windows x64](windows/README.md) · [Build and review](DesktopPorts.md) · [Build for Linux](BUILD.md) · [Tailorbird OS port](tailorbird/README.md)
+[Download v1.3.0](#play-courts-of-smoke) · [Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Release history](docs/Releases.md)
 
 Two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
 Yun owns a single district, the great lock at Red Stair. Seven vassals, three marches and two tribute ports owe the throne grain, soldiers or silver. The two remaining courts have learned to write very affectionate letters.
 
-[![The fifteen courts at the opening of spring 684](docs/plates/FirstSpring.png)](PLAY.md)
-
 Choose a court and carry its seal from spring 684 through winter 883. Exactly two hundred years. One player and fourteen computer rivals. Even if your last garrison falls you can carry on from a borrowed roof.
+
+## Play Courts of Smoke
+
+**[v1.3.0](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.3.0)** · Offline single player · 1920 × 1080 canvas · No audio
+
+Choose one download and extract it to a writable folder.
+
+| Platform | Download | Start a campaign |
+| --- | --- | --- |
+| **Windows x64** | [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.zip) | Open `The Cinnabar Sea.exe`. The [native build](windows/README.md) is unsigned. |
+| **Linux x86-64** | [tar.gz](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-linux-x86_64.tar.gz) | Install SDL2, open the extracted `The-Cinnabar-Sea` folder and run `./Cinnabar`. |
+| **Tailorbird OS** | [QEMU VM ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-tailorbird-x86_64.zip) | With QEMU x86-64 and UEFI installed, run `.\Play.ps1` from `Play` in PowerShell. Open the bird menu and search for **Cinnabar**. [VM guide](tailorbird/README.md) |
+
+[SHA-256 checksums](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/SHA256SUMS) · [Save locations and upgrades](PLAY.md#keeping-a-game) · [Platform tests](DesktopPorts.md) · [Build from source](BUILD.md)
+
+[![The fifteen courts at the opening of spring 684](docs/plates/FirstSpring.png)](PLAY.md)
 
 ## A winter on two fronts
 
@@ -48,16 +62,15 @@ In one campaign Dais had a single district left in 867. The court spent eight of
 
 The four ages give a name to what is changing. A ship's pilot, a founder at a hot furnace and a pupil carrying a list of names each have their own business. Their stories can cross an age boundary. The last harvest is the only deadline they all share.
 
-## Running the game
+## At the table
 
-Extract the Linux x86-64 archive into a writable directory with SDL2 available and run `./Cinnabar`. Press **F11** to fit the desktop. **Space** runs or pauses, **Enter** closes a year and the chevrons set the pace. At speed two allow about an hour and a half with time to think, or roughly 45 minutes at the fastest setting with brisk decisions. [How we estimated that](checks/SmokeReview.md#time-at-the-desk).
+Click a banner and press **Enter** to take its seal. Try **Dais** for the [first two winters](PLAY.md#the-first-two-winters). **F11** expands the view, **Space** runs or pauses, **Enter** closes a year and **S** opens the strongbox. You can save with a ruling still on the table.
 
-This is an offline, silent game with a 1920 × 1080 canvas. The renderer caches projected terrain and miniature views from the 3D scenes. Battles are resolved by the campaign and replayed at the district. Keep a copy of an older save before resuming under the new rules.
-
-This checkout is a local release candidate. The [previous published edition](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.2.0) has different rules.
+At speed two allow about an hour and a half with time to think, or roughly 45 minutes at the fastest setting with brisk decisions. [How we estimated that](checks/SmokeReview.md#time-at-the-desk). Emulation can take longer.
 
 ## Inside the box
 
+- [Campaign review](checks/SmokeReview.md) · [Linux build](BUILD.md#native-assembly-and-check) · [Windows build](DesktopPorts.md#reproduce) · [Tailorbird build](tailorbird/README.md#build-from-source)
 - [The four ages in pictures](docs/Collection.md) · [Rulers, ideas and missions](docs/Courts.md) · [Almanac](design/Almanac.md) · [Legal compact](design/Covenant.md)
 - [Basin](design/basin-roads.md) · [Western spine](design/spine-roads.md) · [Eastern tide](design/tide-roads.md) · [Portraits and tools](design/People.md)
 - [Planet](art/earth.blend) · [Architecture](art/cities.blend) · [Sixty guards](art/pandas.blend) · [Twenty residents](art/residents.blend). Turn the pieces with **G**.

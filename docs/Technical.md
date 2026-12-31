@@ -1,5 +1,11 @@
 # Engineering references
 
+## Courts of Smoke · v1.3.0
+
+The [release catalogue](Releases.md) lists the three builds. See [build instructions](../BUILD.md) for the entry points and [desktop verification](../DesktopPorts.md) for the Windows and Tailorbird tests. The versioned notes below describe earlier releases.
+
+All three builds write 56 KiB `SEA684.G` ledgers. The [reader](../source/folio.txt) also accepts 32 KiB D and 40 KiB E or F records. A manual save after import writes the new format. The [player guide](../PLAY.md#keeping-a-game) gives the storage location for each platform.
+
 The Linux host is the native [Heliograph desktop gate](https://github.com/KirtusJ/Heliograph/tree/9f23e957115ab62ccad3d6a9b1d0d10e38eb2e33/desktop), paired with [Humboldt 0.6.0](https://github.com/KirtusJ/Humboldt/tree/32e42db79d6a222f8ee434e8cf417022855d6b6c). The [Canary renderer](https://github.com/KirtusJ/Heliograph/blob/9f23e957115ab62ccad3d6a9b1d0d10e38eb2e33/core/README.md) transforms signed positions and normals into a 16-subpixel projection with a shared depth buffer. The renderer binary and Linux binding command match the distribution build log. The studio control rendered a jade knot at yaw 128 in a 640 by 360 target before game work began.
 
 Relevant offline formats and platform operations

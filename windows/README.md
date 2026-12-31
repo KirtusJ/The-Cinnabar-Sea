@@ -2,6 +2,8 @@
 
 **Windows x64** · 15 courts · Spring 684 through winter 883
 
+[Download v1.3.0](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.zip) · [Build and verification](../DesktopPorts.md#reproduce)
+
 ## Take a seat
 
 Extract the ZIP to a writable local folder and open **The Cinnabar Sea.exe**. The executable contains the game, renderer, models, type and campaign. It runs offline with Windows' own desktop libraries. There is no installer. This is an unsigned experimental build.

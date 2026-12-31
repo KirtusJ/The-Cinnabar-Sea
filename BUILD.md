@@ -1,5 +1,15 @@
 # Building The Cinnabar Sea
 
+Choose a target for **Courts of Smoke**. The ports share the simulation, art and campaign data. Each desktop supplies its own window, input and file handling.
+
+| Target | Instructions |
+| --- | --- |
+| Linux x86-64 | [Build and run the SDL2 self-test below](#native-assembly-and-check) |
+| Windows x64 | [Build the native executable and run the Windows verifier](DesktopPorts.md#reproduce) |
+| Tailorbird OS | [Build and boot the dedicated VM](tailorbird/README.md#build-from-source) |
+
+## Linux prerequisites
+
 Use 64-bit x86 Linux with GNU binutils and SDL2. The Debian 12 packages are `binutils` and `libsdl2-2.0-0`. Start beside your game checkout. The normal build uses the checked renderer table and the Humboldt receiver. The optional steps later on rebuild that table and enable the studio tools. No editor or network access is needed at runtime.
 
 ~~~sh
