@@ -1,0 +1,12 @@
+*.blend[0-9]*
+*.sav
+*.arc
+*.eh
+*.o
+*.tmp
+*.bmp
+*.hn
+*.hb
+*.tar.gz
+build/
+tmp/

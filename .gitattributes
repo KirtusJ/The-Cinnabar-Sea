@@ -1,0 +1,11 @@
+* -text
+*.md text eol=lf
+*.txt text eol=lf
+*.canary binary
+*.blend binary
+*.ttf binary
+*.png binary
+*.pack binary
+*.hb binary
+engine/* linguist-vendored
+catalog/*.txt linguist-generated

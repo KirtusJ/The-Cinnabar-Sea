@@ -1,0 +1,31 @@
+# Specialize the stock 0.6.0 gate. Only the lab HB03 is embedded.
+# Commands are replaced by fixed display bindings. The lab has no
+# path to run a system command or to read arbitrary application code.
+fn splice(t,a,b) {
+    for i in 0 .. len(t)-len(a)+1 {
+        if t[i] == a[0] and t[i:i+len(a)] == a {
+            return join(t[0:i],b,t[i+len(a):len(t)])
+        }
+    }
+    stop("Humboldt gate revision mismatch at ",a)
+}
+fn main(src,which) {
+    if which == "windows" {
+        t = splice(src,"    .long NAMESNT, 0, 0, NTDLL, IATNT",
+            "    .long NAMESNT, 0, 0, NTDLL, IATNT\n    .long NUSER, 0, 0, USER32, IUSER\n    .long NGDI, 0, 0, GDI32, IGDI")
+        t = splice(t,"    \\m    CloseHandle","    \\m    GetModuleHandleA\n    \\m    Sleep\n    \\m    QueryPerformanceCounter\n    \\m    QueryPerformanceFrequency\n    \\m    CloseHandle")
+        t = splice(t,"IATEND:","IUSER:\n    windowcalls entry\n    .quad 0\nIGDI:\n    paintcalls entry\n    .quad 0\nIATEND:")
+        t = splice(t,"ARCHIVE:","NUSER:\n    windowcalls again\n    .quad 0\nNGDI:\n    paintcalls again\n    .quad 0\n    windowcalls called\n    paintcalls called\nUSER32: .asciz \"USER32.dll\"\nGDI32: .asciz \"GDI32.dll\"\n.balign 4\nARCHIVE:")
+        put(t)
+        return 0
+    }
+    if which != "gate" { stop("expected gate or windows") }
+    t = splice(src,"child - _start, start - _start","child - _start, hg_dispatch - _start")
+    t = splice(t,"guest:\n    movabs rcx, PAGE","guest:\n    cmp byte ptr [rbp+128],2\n    je hg_function\n    movabs rcx, PAGE")
+    t = splice(t,"    je    argument\n    mov   rbx, [rip + FUNCTIONS]","    je    argument\nhg_function:\n    mov   rbx, [rip + FUNCTIONS]")
+    t = splice(t,".ifdef WINDOWS\n.include \"windows.s\""," .include \"bindings.s\"\n.ifdef WINDOWS\n.include \"windows.s\"")
+    # Restrict the app command to time, log, function, program and display.
+    t = splice(t,"0x7fffffffffffffff, 0xff","0x7fffffffffffffff, 0xe5")
+    put(t)
+    return 0
+}

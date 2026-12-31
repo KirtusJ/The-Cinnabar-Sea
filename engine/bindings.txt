@@ -1,0 +1,110 @@
+# Generate the native import thunks for the Humboldt gate. The map fixes
+# each API, its arguments and the exact size of the single data buffer.
+# No address arguments or function names are supplied by a running app.
+data SYSV = "rdi\0rsi\0rdx\0rcx\0r8\0r9\0"
+data WIN64 = "rcx\0rdx\0r8\0r9\0"
+data USER = "SetProcessDPIAware GetDC ReleaseDC GetClientRect PeekMessageA DispatchMessageA IsWindow PostMessageA RegisterClassA DefWindowProcA LoadCursorA LoadIconA SetWindowTextA ShowWindow UpdateWindow IsWindowVisible SystemParametersInfoA AdjustWindowRectEx GetFocus IsIconic DestroyWindow CreateWindowExA FillRect"
+data GDI = "StretchDIBits GetStockObject GetPixel CreateCompatibleDC CreateCompatibleBitmap SelectObject DeleteDC DeleteObject"
+
+fn word(s,n,sep) {
+    p = 0
+    for i in 0 .. n {
+        p = find(s,sep,p)+1
+        if p >= len(s) { return "" }
+    }
+    return s[p:find(s,sep,p)]
+}
+fn imports(name,syms) {
+    put(".macro ",name," m\n")
+    for i in 0 .. count(syms,32)+1 { put("    \\m ",word(syms,i,32),"\n") }
+    put(".endm\n")
+}
+fn value(r,v) {
+    if v == "buf" { put("mov ",r,",r13\n") }
+    else if v[0] == '&' { put("lea ",r,",[rip+hg_",v[1:len(v)],"]\n") }
+    else if v[0] == '*' { put("mov ",r,",[rip+hg_",v[1:len(v)],"]\n") }
+    else if v[0] == '+' { put("mov eax,[r13+",v[1:len(v)],"]\nmov ",r,",rax\n") }
+    else { put("mov ",r,",",v,"\n") }
+}
+fn setup_class() {
+    put("lea rax,[rip+hg_wc]\nmov dword ptr [rax],35\n")
+    put("mov rdx,[rip+I_DefWindowProcA]\nmov [rax+8],rdx\n")
+    put("mov rdx,[rip+hg_module]\nmov [rax+24],rdx\n")
+    put("mov rdx,[rip+hg_icon]\nmov [rax+32],rdx\n")
+    put("mov rdx,[rip+hg_cursor]\nmov [rax+40],rdx\n")
+    put("mov rdx,[rip+hg_black]\nmov [rax+48],rdx\n")
+    put("lea rdx,[rip+hg_title]\nmov [rax+64],rdx\n")
+}
+fn thunk(row,win) {
+    id = word(row,0,32)
+    size = word(row,1,32)
+    result = word(row,2,32)
+    api = word(row,3,32)
+    put("cmp qword ptr [rbp],",id,"\njne hg_next",id,"\n")
+    put("cmp ecx,",size,"\njne refuse\n")
+    if size != "0" { put("cmp dword ptr [rbp+8],0x80000000\njb refuse\n") }
+    put("mov r13,rsi\nmov r12,rsp\nand rsp,-16\n")
+    if api == "@viewport" {
+        for i in 0 .. 4 {
+            put("mov eax,[r13+",decimal(i*4),"]\nmov [rip+hg_",word("dx dy dw dh",i,32),"],rax\n")
+        }
+        put("xor eax,eax\n")
+    } else {
+        regs = SYSV
+        if win { regs = WIN64 put("sub rsp,112\n") }
+        if api == "RegisterClassA" { setup_class() }
+        for i in 0 .. count(row,32)-3 {
+            a = word(row,i+4,32)
+            if i < count(regs,0) { value(word(regs,i,0),a) }
+            else {
+                if win == 0 or i >= 14 { stop("too many arguments in ",row) }
+                value("r11",a)
+                put("mov [rsp+",decimal(i*8),"],r11\n")
+            }
+        }
+        if win { put("call [rip+I_",api,"]\n") }
+        else { put("call ",api,"@PLT\n") }
+    }
+    if result != "-" {
+        put("mov [rip+hg_",result,"],rax\ntest rax,rax\nsetne al\nmovzx eax,al\n")
+    }
+    put("mov rsp,r12\njmp number\nhg_next",id,":\n")
+}
+fn main(map,os) {
+    win = os == "windows"
+    if win { imports("windowcalls",USER) imports("paintcalls",GDI) }
+    put(".balign 8\nhg_title: .asciz \"Heliograph\"\n")
+    put(".balign 4\nhg_bitmap0: .long 40,640,-360,0x200001,0,921600,0,0,0,0\n")
+    put("hg_title0: .asciz \"Heliograph  |  640 x 360  |  Resolution 1 of 6\"\n")
+    put(".balign 4\nhg_bitmap1: .long 40,1280,-720,0x200001,0,3686400,0,0,0,0\n")
+    put("hg_title1: .asciz \"Heliograph  |  1280 x 720  |  Resolution 2 of 6\"\n")
+    put(".balign 4\nhg_bitmap2: .long 40,1920,-1080,0x200001,0,8294400,0,0,0,0\n")
+    put("hg_title2: .asciz \"Heliograph  |  1920 x 1080  |  Resolution 3 of 6\"\n")
+    put(".balign 4\nhg_bitmap3: .long 40,2560,-1440,0x200001,0,14745600,0,0,0,0\n")
+    put("hg_title3: .asciz \"Heliograph  |  2560 x 1440  |  Resolution 4 of 6\"\n")
+    put(".balign 4\nhg_bitmap4: .long 40,2560,-1600,0x200001,0,16384000,0,0,0,0\n")
+    put("hg_title4: .asciz \"Heliograph  |  2560 x 1600  |  Resolution 5 of 6\"\n")
+    put(".balign 4\nhg_bitmap5: .long 40,3840,-2160,0x200001,0,33177600,0,0,0,0\n")
+    put("hg_title5: .asciz \"Heliograph  |  3840 x 2160  |  Resolution 6 of 6\"\n")
+    put("hg_read_rect: .long 0,0,640,360\n")
+    # Permanent private storage separate from caller data.
+    slots = "window renderer texture module cursor black dc dx dy dw dh focus icon testdc bmp prior wc"
+    for i in 0 .. count(slots,32)+1 {
+        put(".set hg_",word(slots,i,32),", HG_SLOTS + ",decimal(i*8),"\n")
+    }
+    put("hg_dispatch:\ncall own\ncmp byte ptr [rbp+128],1\njne refuse\nmov edi,1\ncall bytes\n")
+    at = 0
+    while at < len(map) {
+        end = find(map,10,at)
+        if end > at and map[at] != '#' { thunk(map[at:end],win) }
+        at = end+1
+    }
+    put("jmp refuse\n")
+    if win == 0 {
+        put(".section .bss\n.balign 4096\n")
+        put("CELL0: .skip 8\nARGS: .skip 8\nRUNNING: .skip 8\nWITHIN: .skip 8\nFUNCTIONS: .skip 8\n")
+        put("HG_SLOTS: .skip 256\n.balign 4096\nNAME: .skip 4096\nWORDS: .skip 40960\n")
+        put("ALTSTACK: .skip 65536\n.section .rodata\n.balign 16\nARCHIVE: .incbin \"app.arc\"\n.text\n")
+    }
+    return 0
+}

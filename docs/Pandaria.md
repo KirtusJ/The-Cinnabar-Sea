@@ -1,0 +1,15 @@
+# The table after supper
+
+The most useful reference was a conversation with Helen Cheng about [the Jade Forest](https://worldofwarcraft.blizzard.com/en-gb/news/10049434/mists-of-pandaria-zone-preview-jade-forest). A wonder has a supply district, and people who have spent their entire lives on a single commission. Here, the lock at the heart of the empire needs iron teeth, straight timber and a family's knowledge of the mud. The ruler of the forge sees a very different lock from the ruler who collects its tolls.
+
+In Dave Kosak’s [mountain interview](https://worldofwarcraft.blizzard.com/en-gb/news/10073426/mists-of-pandaria-zone-preview-kun-lai-summit) the climb passes through distinct kinds of land. Put the snow above the farms, thin the bamboo at the brow of the pass and let the hills run out to sea as small islands. In [the next district](https://worldofwarcraft.blizzard.com/en-gb/news/10004870/mists-of-pandaria-zone-preview-townlong-steppes), help received in one place changes the identity of an ally somewhere else. That is a useful test for the consequences of a political decision.
+
+I took the [farmstead preview](https://worldofwarcraft.blizzard.com/en-us/news/7231763/faction-preview-the-tillers) as a reminder to give the player things worth returning to. Record the fate of a kitchen, a jar or a seed bed before asking a court to send another thousand soldiers. The [designer interview on the people](https://worldofwarcraft.blizzard.com/en-us/news/3830509/blizzard-insider-42-meet-the-pandaren-monk) led to a compact, grounded silhouette. A round woolly head sits low between the shoulders. A wide stance puts weight behind a pole. A belt has to pass around a belly. The faces, insignia, customs and conflicts in this project are original.
+
+The [expansion chronology](https://worldofwarcraft.blizzard.com/en-gb/story/timeline/chapter-23) makes the invaders responsible for damage they find. In this campaign the mechanism is human in scale. The flour on a soldier's paws came out of a family's bin. Returning it costs the same treasury that pays the soldiers. A conquest should leave accounts to settle.
+
+## Material references
+
+I drew on the weight and glazing of [a Tang guardian](https://www.metmuseum.org/art/collection/search/42382), the layered surface of [a carved lacquer box](https://www.metmuseum.org/art/collection/search/60903), the brow and plume of [a ceremonial helmet](https://www.metmuseum.org/art/collection/search/35961) and the construction of [a slur bow](https://www.metmuseum.org/art/collection/search/30410). The [portolan chart collection](https://guides.loc.gov/nautical-charts/portolan-charts) suggests a chart with a sailor’s priorities. Emphasize the headland, shoal and harbor over empty water. These examples cover different periods and are visual references for an invented setting.
+
+The technical reference for the mesh workshop is Blender’s [triangulation operation](https://docs.blender.org/manual/en/4.5/modeling/meshes/editing/face/triangulate_faces.html).
