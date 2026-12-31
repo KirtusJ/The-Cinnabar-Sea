@@ -2,7 +2,7 @@
 
 # The Cinnabar Sea
 
-**[Download the Linux game](https://github.com/KirtusJ/Panda-Universalis/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [How to play](PLAY.md) · [All fifteen courts](docs/Courts.md) · [Gallery](docs/Collection.md) · [Build from source](BUILD.md) · [Campaign trials](checks/Census.md)
+**[Download the Linux game](https://github.com/KirtusJ/Panda-Universalis/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [How to play](PLAY.md) · [All fifteen courts](docs/Courts.md) · [Gallery](docs/Collection.md) · [Build from source](BUILD.md) · [Campaign trials](checks/Census.md) · [1,000 more histories](checks/Afterword.md)
 
 In the spring of 684, two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
@@ -64,4 +64,4 @@ Each of the four ages gives each house its own idea and a new field miniature. T
 - [Humboldt sources](source), [Heliograph integration](engine) and [the four ages in pictures](docs/Collection.md)
 - [Lattice baseline board](checks/Board.md), [review and limitations](checks/Review.md) and [component notices](notices/Game.md)
 
-This first edition is a silent, single-player desktop strategy game. Its 3D figures are posed game pieces. The game runs on an annual clock and renders a 1440 × 900 logical surface. The project uses the original repository address **Panda-Universalis**.
+This first edition is a silent, single-player desktop strategy game. Its 3D figures are posed game pieces. The game runs on an annual clock and renders a 1440 × 900 logical surface. Windowed mode is recommended on small screens. [On a virtual display without a window manager](checks/Afterword.md), the F11 transition can crop the map. The project uses the original repository address **Panda-Universalis**.

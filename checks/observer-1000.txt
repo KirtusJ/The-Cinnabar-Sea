@@ -1,0 +1,41 @@
+Checked all 200 accounts per run. Policy 0 first seed 201 count 1000
+Through 733  runs 1000  Yun rules 1000 survives 1000  changed 0
+  Live 12.81 [10,15] sd 0.95  missions 24.45 [13,36] sd 3.36  battles 23.08 [12,35] sd 4.06
+  Authority 21.72  bound 6.28  tributaries 0.43  all objectives 2.95  sails 48.80  pacts 35.08  works 83.88
+  Events  releases 4353 seat changes 0 unions 978 new charters 384 conquests 12845 repulses 10238 unrest returns 12 aborted 1114
+  In age  no battle % 61.93 no march % 57.25 live samples 701029 peace 68.88 zero rice 3331 peace <22 3156 zero silver 21281
+  At close  live 12806 silver 53.11 rice 90.95 max silver 5 max rice 19
+Through 783  runs 1000  Yun rules 968 survives 988  changed 33
+  Live 11.09 [8,14] sd 1.17  missions 32.69 [23,39] sd 2.55  battles 63.89 [37,92] sd 8.79
+  Authority 28.18  bound 1.19  tributaries 0.11  all objectives 6.93  sails 115.08  pacts 71.84  works 136.38
+  Events  releases 9538 seat changes 36 unions 1216 new charters 581 conquests 32917 repulses 30969 unrest returns 18 aborted 3161
+  In age  no battle % 41.44 no march % 37.31 live samples 590976 peace 73.53 zero rice 641 peace <22 1145 zero silver 3816
+  At close  live 11094 silver 120.92 rice 138.46 max silver 459 max rice 424
+Through 833  runs 1000  Yun rules 837 survives 938  changed 171
+  Live 9.88 [6,14] sd 1.19  missions 34.63 [27,41] sd 2.29  battles 107.30 [64,162] sd 13.33
+  Authority 49.86  bound 0.90  tributaries 0.32  all objectives 8.35  sails 188.07  pacts 104.60  works 158.62
+  Events  releases 10273 seat changes 200 unions 1342 new charters 1466 conquests 52040 repulses 55263 unrest returns 21 aborted 5459
+  In age  no battle % 39.04 no march % 34.93 live samples 523020 peace 73.04 zero rice 462 peace <22 168 zero silver 1275
+  At close  live 9878 silver 162.29 rice 134.84 max silver 1058 max rice 395
+Through 883  runs 1000  Yun rules 773 survives 917  changed 241
+  Live 8.97 [6,12] sd 1.11  missions 35.42 [28,42] sd 2.27  battles 145.86 [83,221] sd 18.53
+  Authority 67.21  bound 1.30  tributaries 0.60  all objectives 9.06  sails 268.85  pacts 135.47  works 166.60
+  Events  releases 10576 seat changes 294 unions 1545 new charters 2809 conquests 66837 repulses 79024 unrest returns 21 aborted 7240
+  In age  no battle % 43.78 no march % 41.12 live samples 470114 peace 72.77 zero rice 275 peace <22 76 zero silver 334
+  At close  live 8966 silver 205.35 rice 143.60 max silver 2586 max rice 502
+Court Live Seat Win Full Land BattleWins Sails Works Legacy Silver Rice Host Peace Rich FullBins
+Yun 917 773 214 469 7.41 6.12 9.36 10.50 703.82 162.42 107.97 76.88 72.27 169 5
+Tao 664 47 45 948 3.07 9.49 23.76 12.93 508.62 212.89 141.41 64.72 73.80 233 16
+Lin 612 43 119 589 5.23 9.16 17.16 10.92 493.62 196.13 187.39 74.17 71.87 125 31
+Sen 870 48 102 900 5.32 13.37 21.09 14.06 684.89 203.63 206.40 66.16 73.74 196 173
+Hei 165 22 10 112 0.52 9.00 14.00 10.37 119.13 186.88 56.01 57.46 71.92 24 0
+Orun 655 6 154 679 6.84 10.80 15.16 12.33 538.74 183.86 141.40 79.36 67.59 117 4
+Kha 474 8 23 803 2.34 11.34 14.71 11.19 359.96 186.61 126.81 58.37 67.64 76 5
+Miro 299 0 8 308 1.15 5.94 12.22 5.72 224.08 214.35 83.33 61.72 80.62 94 0
+Dais 422 0 17 371 1.87 8.77 13.80 8.43 315.71 203.66 92.15 60.64 77.54 125 0
+Pel 884 3 54 383 5.24 11.30 27.19 13.76 666.92 230.67 202.18 69.99 69.73 345 136
+Nar 632 11 85 771 5.34 8.45 18.90 11.42 508.08 210.67 220.90 79.55 68.97 123 119
+Vel 706 19 27 922 3.08 12.76 26.27 14.90 535.18 213.94 86.03 58.31 71.99 215 1
+Suy 731 14 96 868 4.56 12.63 23.30 13.80 581.60 228.04 128.15 66.77 81.30 347 2
+Iro 692 4 28 669 3.82 10.43 22.96 11.33 527.69 222.98 97.95 65.44 68.72 294 0
+Ami 243 2 18 269 1.21 6.32 8.98 4.94 186.26 225.64 140.24 66.14 74.41 103 10

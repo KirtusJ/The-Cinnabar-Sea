@@ -1,0 +1,8 @@
+Downloaded v1.0.0 from the public release URL. Verified archive, checksum file, tag, release metadata, cover and initial commit tip. Tested smaller X11 input and loading a ledger saved on a larger display. Explicit window sizing passed. F11 clipped the atlas on a bare virtual display. Added the post-release report. In 1,000 additional 200-year campaigns all 15 houses won at least once. This is an evidence-only update.
+
+Pin input
+[[1,1,2,3,3,2,3,3,2,5,5,2,5,5,2,2,2,2,5,5,2,6,6,2,3,3,2,7,7,2,7,7,2,8,9,1,7,8,1,2,3,1],14,[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":1,"a2":[0,0,0,0,0,0,0,0,0,0,0,1,1,1]}
+Impact input
+[[0,4,8,11,13,15,17,21,23,25,27,28,29,30,30],14,[1,2,3,4,5,6,7,8,3,5,6,4,9,9,10,6,9,7,8,9,11,9,11,9,11,10,12,12,13,13],30,[1,1,1,1,1,1,1,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":3,"a4":[4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,0,0,0],"a5":[11,12,13,0,0,0,0,0,0,0,0,0,0,0]}
