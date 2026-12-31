@@ -162,6 +162,7 @@ fn policy(g,i,a,p) {
     else if a==INVASION {
         r[FROM]=departure(g,i,p) r[TARGET]=p r[DUE]=season(g)+2 r[CLAIM]=j
         if bridge(g,r[FROM],p)==2 {r[DUE]+=1}
+        lockOrders(g,i,p)
         warm(g,i,j,-30)
         line(g,15,vec3(i,j,p))
     } else if a==WOO {

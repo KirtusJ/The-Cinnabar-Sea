@@ -1,0 +1,133 @@
+use paper
+# The strategic projection and the field game share the same geographic
+# positions. At district range the individual companies fall into formation.
+fn unitMarker(ctx,q,i,war) {
+    g=ctx[G] r=g[1][i] f=ctx[8][0]
+    s=join(upper(title(g,i)),"  ",decimal(r[HOST]))
+    if f>=3040 {s=join(s,"   ",postureName(posture(g,i)))}
+    w=extent(ctx,s,0)+28 x=xp(q)-w/2 y=yp(q)+5
+    if x<4 or x+w>=1503 or y<127 or y>964 {return 0}
+    c=INK d=COPPER e=JADE
+    if i==us(g) {c=0x12433f d=0xf5da90}
+    if war {c=0x88291c d=0xeaa649}
+    if fed(g,i)<35 {e=HOT}
+    if ctx[HOVER]==1000+i {c=0xa44327}
+    b=rect(x,y,w,26)
+    pane(ctx,b,c,d)
+    slab(ctx,rect(x+1,y+23,(w-2)*fed(g,i)/100,2),e)
+    gem(ctx,at(x+11,y+11),5,crownink(i))
+    label(ctx,pen(x+21,y+5,0),s,BONE)
+    register(ctx,b,1000+i)
+}
+fn musterSpot(ctx,i) {
+    g=ctx[G] r=g[1][i] k=barracks(g,i)
+    if ctx[16]==64 {k=r[CITY]}
+    p=ctx[6][k] dx=-87
+    if p[0]<-830 {dx=86}
+    if k!=r[CITY] {dx=-53}
+    a=vec3(p[0]+dx,p[1]-27,0)
+    if r[TARGET]!=NONE {
+        b=ctx[6][r[FROM]] c=ctx[6][r[TARGET]]
+        n=3+(bridge(g,r[FROM],r[TARGET])==2)
+        d=lim(r[DUE]-season(g),1,n-1)
+        a=vec3(c[0]+(b[0]-c[0])*d/n,c[1]+(b[1]-c[1])*d/n,0)
+    }
+    return a
+}
+fn mapSprite(ctx,id,p,s) {
+    if xp(p)<-175 or xp(p)>1681 or yp(p)<126 or yp(p)>1290 {return 0}
+    b=castFigure(ctx,id%128,id/128)
+    return lensPart(ctx,b,rect(xp(p),yp(p),144,221),vec3(288,67108864/hi(2,s),rect(0,126,1506,868)))
+}
+fn wing(ctx,i,q,size) {
+    g=ctx[G] k=posture(g,i)
+    x=xp(q) y=yp(q) unit=i+15*age(g)+i*128
+    dx=size*66/1024 dy=size*38/1024
+    if k==1 {dx=dx*4/3 dy=2}
+    if k==2 {dx=dx*2/3 dy=dy*2}
+    mapSprite(ctx,unit,at(x-dx,y-dy),size*65/100)
+    if g[1][i][HOST]>=45 {mapSprite(ctx,unit,at(x+dx,y-dy),size*65/100)}
+}
+fn armyFigure(ctx,i) {
+    g=ctx[G] r=g[1][i]
+    if not r[HOST] {return 0}
+    m=musterSpot(ctx,i)
+    v=ctx[8] a=xy(v,rise(ctx,m,113))
+    if a[2]>=32700 or a[0]<-151 or a[0]>1657 or a[1]<126 or a[1]>1290 {return 0}
+    q=at(a[0],a[1]) f=v[0] w=f*444/31000
+    war=r[TARGET]!=NONE
+    units=ctx[STAGE] and ctx[16]!=64 and ctx[MODE]!=4 and (f>=2460 or ctx[TAB]==4 or war)
+    size=f*(424+44*(i==chosen(ctx)))*26600/(a[2]*2700)
+    if units and f>=2680 and r[HOST]>=20 {size=size*8/10}
+    if ctx[MODE]==4 {size=size*3/5}
+    shadow(ctx,q,size/16)
+    if units and f>=2680 and r[HOST]>=20 {wing(ctx,i,q,size)}
+    mapSprite(ctx,i+age(g)*15+i*128,q,size)
+    if units {
+        register(ctx,rect(a[0]-w,a[1]-size/5,2*w,size/5+4),1000+i)
+        unitMarker(ctx,q,i,war)
+    } else if ctx[MODE]!=4 {
+        register(ctx,rect(a[0]-w,a[1]-size/5,2*w,size/5+4),201+i)
+    }
+}
+fn direction(ctx,a,b,c) {
+    x=xp(a) y=yp(a) dx=xp(b)-x dy=yp(b)-y
+    steps=hi(1,root(d2(dx,dy))/13)
+    for j in 1 .. steps {
+        p=at(x+dx*j/steps,y+dy*j/steps)
+        circle(ctx,p,4,0x203135) circle(ctx,p,2,c)
+    }
+}
+fn displayedRoute(ctx) {
+    if ctx[95] {return ctx[95]-1}
+    return house(ctx[PICK])
+}
+fn roadLine(ctx) {
+    g=ctx[G] i=displayedRoute(ctx) path=freighter(g,i)
+    color=0xffea86
+    if cargoState(g,i) {color=0xfa6f4a}
+    for j in 1 .. len(path) {
+        a=projection(ctx,path[j-1]) b=projection(ctx,path[j])
+        direction(ctx,a,b,color)
+        ring(ctx,b,13,INK) ring(ctx,b,12,color)
+    }
+}
+fn theAgent(ctx,k,anchor) {
+    g=ctx[G] v=ctx[8] p=ctx[6][anchor]
+    dx=67 dy=8 f=v[0]
+    if p[0]>937 {dx=-75 dy=48}
+    if k>=15 {dx=36 dy=-78}
+    m=vec3(p[0]+dx,p[1]+dy,0)
+    a=xy(v,rise(ctx,m,114))
+    if a[2]>32700 or a[0]<-32 or a[0]>1530 or a[1]<125 or a[1]>1120 {return 0}
+    size=lim(f*390*26600/(a[2]*2700),270,865)
+    if f<2600 {size=lo(325,size)}
+    x=a[0] y=a[1] w=size/12
+    shadow(ctx,at(x,y),size/18)
+    mapSprite(ctx,86+k+(k%15)*128,at(x,y),size)
+    register(ctx,rect(x-w,y-size/5,w*2,size/5),1080+k)
+    if f<2350 or y<149 or y>962 {return 0}
+    t=g[13][k][2]
+    if age(g)>0 {t=g[13][k][1]}
+    wd=extent(ctx,t,0)+24
+    if x-wd/2<5 or x+wd/2>=1500 {return 0}
+    b=rect(x-wd/2,y+2,wd,20)
+    if overlaps(ctx,b) {return 0}
+    pane(ctx,b,0xf4dfad,0x64472e)
+    mid(ctx,pen(x,y+5,0),t,INK)
+    register(ctx,b,1080+k)
+}
+fn onRoad(ctx) {
+    if ctx[16]==64 or ctx[45] {return 0}
+    g=ctx[G] p=ctx[PICK] i=house(p)
+    if ctx[MODE]==4 {
+        for j in 0 .. 15 {theAgent(ctx,j,cargoOrigin(g,j))}
+        for j in 0 .. 5 {theAgent(ctx,15+j,g[1][wayfarer(g,j)][CITY])}
+    } else if ctx[8][0]>=2720 and ctx[14]!=4 {
+        if ctx[96]>0 {
+            j=ctx[96]-1
+            if j>=15 {theAgent(ctx,j,g[1][wayfarer(g,j-15)][CITY])}
+        }
+        theAgent(ctx,i,cargoOrigin(g,i))
+    }
+}

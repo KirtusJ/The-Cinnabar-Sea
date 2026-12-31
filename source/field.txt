@@ -1,0 +1,144 @@
+use counsel
+# Orders can be sent without taking the province out of sight.
+const REPORTS=67
+fn signalBar(ctx,p,mode) {
+    g=ctx[G] i=us(g)
+    for k in 0 .. 3 {
+        n=k+mode*3
+        state=0
+        if len(fieldRule(g,i,ctx[PICK],n)) {state=4}
+        if mode==0 and posture(g,i)==k {state=3}
+        button(ctx,rect(xp(p)+k*119,yp(p),111,36),(state<<16)|(1030+n),nameFieldOrder(n))
+    }
+}
+fn strength(ctx,i,k,amount) {
+    x=1059+k*119
+    tone=tint(HAZE,WARM,(k==1)*256)
+    label(ctx,pen(x,180,0),wordAt("DRILL SUPPLY FATIGUE",k),HAZE)
+    if k==2 and amount>55 or k==1 and amount<45 {tone=HOT}
+    right(ctx,pen(x+105,178,1),decimal(amount),tone)
+    meter(ctx,rect(x,205,105,4),amount,tone)
+}
+fn branch(ctx,i,k) {
+    x=1059+k*119
+    n=fileCount(ctx[G],i,k)
+    label(ctx,pen(x,325,0),corpsName(k),HAZE)
+    right(ctx,pen(x+103,322,2),decimal(n),BONE)
+}
+fn fieldNumbers(ctx) {
+    g=ctx[G] i=us(g) r=g[1][i]
+    s=locale(g,barracks(g,i))
+    if r[TARGET]!=NONE {s=join("> ",locale(g,r[TARGET]),"   /   ",decimal(683+r[DUE]))}
+    label(ctx,pen(1058,89,3),companyTitle(i),WARM)
+    label(ctx,pen(1058,126,2),join(decimal(r[HOST])," under arms"),BONE)
+    right(ctx,pen(1407,128,1),s,JADE)
+    strength(ctx,i,0,quality(g,i)) strength(ctx,i,1,fed(g,i)) strength(ctx,i,2,tired(g,i))
+    s="SIGNAL SENT" if postReady(g,i) {s="CHOOSE ONE SIGNAL"}
+    label(ctx,pen(1058,231,0),s,WARM)
+    right(ctx,pen(1407,231,0),fieldSupply(g,i),HAZE)
+    signalBar(ctx,at(1058,254),0)
+    rail(ctx,1058,307,350)
+    for k in 0 .. 3 {branch(ctx,i,k)}
+    signalBar(ctx,at(1058,353),1)
+    signalBar(ctx,at(1058,397),2)
+    s="No camp order left" if campReady(g,i) {s="One camp order available"}
+    if r[TARGET]!=NONE {s="Camp is on the move"}
+    label(ctx,pen(1058,448,0),s,HAZE)
+    button(ctx,rect(1276,438,130,32),1042,"Battle records")
+}
+fn fieldOpponent(ctx) {
+    g=ctx[G] i=us(g) p=ctx[PICK] j=chosen(ctx)
+    if j!=i {return j}
+    return enemyAt(g,p)
+}
+fn fieldFocus(ctx) {
+    g=ctx[G] i=us(g) p=ctx[PICK] j=fieldOpponent(ctx)
+    rail(ctx,1058,488,350)
+    label(ctx,pen(1058,504,2),locale(g,p),BONE)
+    b=biome(house(p))
+    right(ctx,pen(1406,507,0),wordAt("LOWLAND WOODLAND PEAKS COAST ASH STEPPE",b),WARM)
+    if j==NONE {
+        para(ctx,rect(1058,546,343,1),drillHint(i),JADE)
+        button(ctx,rect(1058,603,167,37),1040,"Locate army")
+        button(ctx,rect(1234,603,172,37),301,join("Muster   ",resultText(g,i,MUSTER)))
+        s="Choose another district to face an enemy or move the camp."
+        if g[1][i][TARGET]!=NONE {s=join("March underway to ",locale(g,g[1][i][TARGET]),". Click Locate army.")}
+        para(ctx,rect(1058,656,342,0),s,HAZE)
+        return 0
+    }
+    a=i if chosen(ctx)==i {a=j}
+    z=g[1][j]
+    s=join(title(g,j),"    /    ",postureName(posture(g,j)),"    /    ",decimal(z[HOST])," strong")
+    label(ctx,pen(1058,539,1),s,HAZE)
+    v=chances(breakwall(g,a,p),defense(g,a,p))
+    t="Breach today"
+    if a!=i {v=961-v t="Hold today"}
+    label(ctx,pen(1058,570,1),t,JADE)
+    right(ctx,pen(1407,568,2),rollRate(v),BONE)
+    button(ctx,rect(1058,603,165,37),763,"War council")
+    q=INVASION
+    if g[1][i][TARGET]!=NONE {q=RECALL}
+    else if a!=i {q=DEFEND}
+    no=permits(g,i,q,p)
+    button(ctx,rect(1232,603,174,37),((2+2*(len(no)>0))<<16)|(300+q),orderName(q))
+    s=detailOrder(g,i,q)
+    if q==INVASION {s="Two years by road, three at sea. The enemy can still muster or post watch."}
+    if len(no) {s=no}
+    if g[1][a][TARGET]==p {s=join("Battle in winter ",decimal(683+g[1][a][DUE]),". ",s)}
+    para(ctx,rect(1058,651,346,0),s,HAZE)
+}
+fn fieldPage(ctx) {
+    fieldNumbers(ctx) fieldFocus(ctx)
+    k=ctx[HOVER]-1030
+    g=ctx[G] i=us(g)
+    s=postHint(posture(g,i))
+    if k>=0 and k<9 {
+        s=fieldDetail(k) reason=fieldRule(g,i,ctx[PICK],k)
+        if len(reason) {s=join(reason,". ",s)}
+    }
+    para(ctx,rect(1058,720,347,0),s,WARM)
+}
+fn onHorse(ctx,i) {
+    g=ctx[G] r=g[1][i]
+    p=barracks(g,i)
+    if r[TARGET]!=NONE {p=r[TARGET]}
+    chooseLand(ctx,p) ctx[TAB]=4 ctx[SPEED]=0
+    centerAt(ctx,p) ctx[8][0]=lo(4260,ctx[8][0])
+}
+fn followField(ctx,id) {
+    g=ctx[G] i=us(g) p=ctx[PICK]
+    if id>=1000 and id<1015 {onHorse(ctx,id-1000) return 0}
+    if id==1040 {onHorse(ctx,i) return 0}
+    if id==1041 {
+        popup(ctx,0) ctx[TAB]=4 centerAt(ctx,p)
+        return 0
+    }
+    if id==1042 {popup(ctx,REPORTS) return 0}
+    k=id-1030
+    if k<0 or k>=9 {return 0}
+    reason=fieldRule(g,i,p,k)
+    if len(reason) {ctx[TOAST]=reason return 0}
+    if fieldOrder(g,i,p,k) {
+        ctx[SPEED]=0 ctx[TOAST]=join(companyTitle(i),"   /   ",nameFieldOrder(k),"    ",fieldDetail(k))
+    }
+    return 0
+}
+fn returns(ctx) {
+    g=ctx[G] i=us(g) r=g[1][i]
+    modalWindow(ctx,rect(240,75,960,744),join(title(g,i),"    /    ",companyTitle(i)))
+    portrait(ctx,i,at(406,286),314)
+    label(ctx,pen(570,182,3),"GARRISON",WARM)
+    label(ctx,pen(570,216,4),locale(g,barracks(g,i)),BONE)
+    para(ctx,rect(570,270,551,1),drillHint(i),JADE)
+    para(ctx,rect(570,331,553,1),join(fieldSupply(g,i),". ",postHint(posture(g,i))),BONE)
+    rail(ctx,293,439,855)
+    label(ctx,pen(294,465,3),"The last four winter returns",WARM)
+    for j in 0 .. 4 {
+        s=fieldReport(g,i,j) y=517+j*47
+        if j%2==0 {slab(ctx,rect(292,y-11,855,43),LAC)}
+        if j==0 and not len(s) {s="No engagements recorded."}
+        label(ctx,pen(310,y,1),s,BONE)
+    }
+    label(ctx,pen(295,736,0),"LOSSES SHOW YOUR TROOPS FIRST, THEN THEIRS.",HAZE)
+    button(ctx,rect(913,718,233,46),1041,"Back to field orders")
+}

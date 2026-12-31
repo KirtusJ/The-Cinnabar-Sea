@@ -1,0 +1,327 @@
+use ledger
+# The sellers keep the original anchors even as the court moves.
+# Each charter has a trust byte, a ruling byte and an escort date.
+# Dates in the itinerary are season+1. Zero means not yet visited.
+const RT_LEN=24
+const RT_ESCORT=10
+const RT_VISIT=480
+const RT_ROUTE=560
+const RT_LIST=600
+const RT_SPAN=20
+fn agentTrust(g,i) {return g[12][i*RT_LEN]}
+fn leanOn(g,i,d) {g[12][i*RT_LEN]=lim(agentTrust(g,i)+d,0,100)}
+fn cargoLaw(g,i) {return g[12][i*RT_LEN+1]}
+fn cargoOrigin(g,i) {return number(g[13][i][5])}
+fn cargoPort(g,i) {
+    j=number(g[13][i][8])
+    if alive(g,j) {return g[1][j][CITY]}
+    return home(j)
+}
+fn cargoBuyer(g,i) {return g[2][cargoPort(g,i)]}
+fn cargoGuild(g,i) {return number(g[13][i][4])}
+fn cargoWalk(g,p,q) {
+    # Breadth first over roads and ferries, with ties in district order.
+    prev=bytes(57) todo=bytes(57)
+    todo[0]=p prev[p]=p+1 head=0 n=1
+    while head<n and not prev[q] {
+        here=todo[head] head+=1 links=g[5][here]
+        for j in 0 .. len(links) {
+            k=links[j]
+            if prev[k] {continue}
+            prev[k]=here+1 todo[n]=k n+=1
+        }
+    }
+    if not prev[q] {return bytes(0)}
+    u=57
+    loop {
+        u-=1 todo[u]=q
+        if q==p {break}
+        q=prev[q]-1
+    }
+    return todo[u:57]
+}
+fn freighter(g,i) {
+    b=g[12] q=cargoPort(g,i)
+    n=RT_LIST+i*RT_SPAN m=b[n]
+    if m and m<RT_SPAN and b[n+m]==q {return b[n+1:n+1+m]}
+    return cargoWalk(g,cargoOrigin(g,i),q)
+}
+fn settlePath(g,i) {
+    b=g[12] n=RT_LIST+i*RT_SPAN q=cargoPort(g,i)
+    if b[n] and b[n]<RT_SPAN and b[n+b[n]]==q {return 0}
+    path=cargoWalk(g,cargoOrigin(g,i),q)
+    b[n]=0
+    if len(path)<RT_SPAN {
+        b[n]=len(path) paste(b,n+1,path)
+    }
+    return 1
+}
+fn wayProblem(k) {
+    if k==0 {return "Passing"}
+    if k==1 {return "High water"}
+    if k==2 {return "Occupation"}
+    if k==3 {return "Troops on road"}
+    if k==4 {return "Palace demand"}
+    if k==5 {return "Short rations"}
+    if k==6 {return "False tolls"}
+    return "On strike"
+}
+fn routeSoldiers(g,path,i,risk) {
+    j=cargoBuyer(g,i)
+    for k in 0 .. 15 {
+        army=g[1][k] p=army[TARGET]
+        if p==NONE {continue}
+        if k==i and g[2][p]==j or k==j and g[2][p]==i {return 1}
+        if risk==2 and (k==i or k==j or g[2][p]==i or g[2][p]==j) {return 1}
+        if find(path,p,0)<len(path) or find(path,army[FROM],0)<len(path) {
+            if (cargoGuild(g,i)==3 or cargoGuild(g,i)==4) and agentTrust(g,i)>=50 {continue}
+            if not (g[3][p]&TOWER) or risk==2 {return 1}
+        }
+    }
+    return 0
+}
+fn tollRoad(g,i,path,risk) {
+    # An unsettled stop breaks the route. The free cities are particularly
+    # exposed to disputed middlemen after the occupation period ends.
+    for j in 0 .. len(path) {
+        p=path[j]
+        if g[8][p]>season(g) {return 1}
+        if risk==1 and j and j+1<len(path) {
+            k=g[2][p]
+            if k!=house(p) and k!=i and not accord(g,i,k) and regard(g,i,k)<60 {return 1}
+        }
+    }
+    return 0
+}
+fn guardedCargo(g,i) {return g[12][i*RT_LEN+RT_ESCORT]==season(g)+1}
+fn escortedLast(g,i) {
+    if not season(g) or g[12][RT_LEN*i+RT_ESCORT]!=season(g) {return 0}
+    if g[2][cargoOrigin(g,i)]!=i or agentTrust(g,i)<25 {return 0}
+    path=freighter(g,i)
+    return len(path)>0 and not tollRoad(g,i,path,number(g[13][i][13]))
+}
+fn cargoState(g,i) {
+    p=cargoOrigin(g,i)
+    if g[2][p]!=i {return 2}
+    trust=agentTrust(g,i)
+    if trust<25 {return 7}
+    risk=number(g[13][i][13]) path=freighter(g,i)
+    if not len(path) or tollRoad(g,i,path,risk) {return 2}
+    if guardedCargo(g,i) {return 0}
+    if routeSoldiers(g,path,i,risk) {return 3}
+    r=g[1][i] works_=g[3][p]
+    # Same storm roll as annual accounts, in the seller's home region.
+    rain=roll(g,biome(house(p)),1136)%100
+    if rain<6+12*(risk==0) and not (works_&IRRIGATE) {return 1}
+    if r[RICE]<11+17*(risk==4)-6*((works_&IRRIGATE)!=0) {return 5}
+    need=roll(g,i,1726)%100
+    if status(g,i)!=4 and need<4*(g[0][AUTH]<48)+13*(risk==3) {return 4}
+    bribery=4+12*(risk==5)+6*(trust<40)+4*(cargoLaw(g,i)==2)
+    if works_&BAZAAR {bribery-=8}
+    if trust>=70 {bribery-=3}
+    if roll(g,i,1742)%100<bribery {return 6}
+    return 0
+}
+fn escortRule(g,i) {
+    r=g[1][i]
+    if not alive(g,i) or season(g)>=200 {return "The court is closed"}
+    if guardedCargo(g,i) {return "Already escorted this year"}
+    if cargoState(g,i)==2 {return "Restore the occupied road first"}
+    if r[VAULT]<6 or r[RICE]<4 {return "Need 6 silver and 4 rice"}
+    return ""
+}
+fn escortCargo(g,i) {
+    if len(escortRule(g,i)) {return 0}
+    r=g[1][i] r[VAULT]-=6 r[RICE]-=4
+    leanOn(g,i,5) g[12][i*RT_LEN+RT_ESCORT]=season(g)+1
+    return 1
+}
+# Ordinary toll disputes wait for the next fair. An army on the road,
+# a strike or a hungry garrison gives the council a reason to spend.
+fn escortCouncil(g) {
+    for i in 0 .. 15 {
+        if i==us(g) or not alive(g,i) {continue}
+        r=g[1][i]
+        if r[VAULT]<18 or r[RICE]<18 {continue}
+        trouble=cargoState(g,i)
+        if not trouble or trouble==2 {continue}
+        need=18+43*(trouble==7)+28*(trouble==3)
+        if r[TARGET]!=NONE or r[WARD] {need+=37}
+        if agentTrust(g,i)<40 {need+=13}
+        if roll(g,i,1877)%100<need {escortCargo(g,i)}
+    }
+}
+fn transit(g,i) {
+    if not alive(g,i) {return vec3(0,0,0)}
+    trust=agentTrust(g,i) role=cargoGuild(g,i) permit=cargoLaw(g,i)
+    if cargoState(g,i) {return vec3(0,-(role==5 and trust<25),0)}
+    works_=g[3][cargoOrigin(g,i)]
+    silver=1+(permit==2)
+    rice=(permit==1 and trust>=50)
+    host=0
+    if role==0 and trust>=40 and season(g)%2==0 {host=1}
+    if role==1 and trust>=55 and works_&BAZAAR {silver+=1}
+    if role==2 and trust>=65 and g[1][i][TARGET]!=NONE {host=1}
+    if role==3 and trust>=40 and permit!=2 {rice+=1}
+    if role==4 and trust>=65 and works_&TOWER {rice+=1}
+    if role==5 and trust>=60 and works_&IRRIGATE {rice+=1}
+    return vec3(silver,rice,host)
+}
+fn charterMight(g,i,p) {
+    a=cargoOrigin(g,i)
+    if g[2][p]!=i or g[2][a]!=i {return 0}
+    role=cargoGuild(g,i) trust=agentTrust(g,i)
+    if p!=a and role!=4 and not road(g[9][p],g[9][a]) {return 0}
+    if trust<25 {return -2-2*(p==a)-(role==3)}
+    if trust<40 {return -(role==3)}
+    n=(p==a)+(trust>=60)+(trust>=80)+(g[1][i][FAME]>=55)
+    if role==0 {n+=2}
+    if role==1 and g[3][p]&BAZAAR {n+=1}
+    if role==2 and g[3][p]&TOWER {n+=1}
+    if role==3 and p==a {n+=1}
+    if role==5 and g[3][p]&IRRIGATE {n+=1}
+    return n
+}
+# A shipment has a use at the far end. Details appear in the carrier
+# directory. Seasonal checks refer to the buyer at the turn of the year.
+fn cargoEffect(i) {
+    if i==0 {return "Sealed gates save the buyer 3 rice in rain or floods."}
+    if i==1 {return "Braced mines earn the buyer 2 silver every other year."}
+    if i==2 {return "Dry boots restore 1 host to a buyer on campaign."}
+    if i==3 {return "Seedlings give a buyer below 55 rice another 2 rice."}
+    if i==4 {return "A posted watch recovers 1 host with quick-release coats."}
+    if i==5 {return "Pack trains bring the buyer 1 rice."}
+    if i==6 {return "Hoists earn the buyer 1 silver."}
+    if i==7 {return "Salt stakes earn a buyer with a capital market 1 silver."}
+    if i==8 {return "Pickled fruit puts 1 rice in the buyer's stores."}
+    if i==9 {return "Crew rations restore 1 peace below 63."}
+    if i==10 {return "Rescue teams recover 1 host after a battle."}
+    if i==11 {return "A gate contract earns the buyer 1 silver in wet years."}
+    if i==12 {return "Dry cargo earns the buyer 2 silver during a voyage."}
+    if i==13 {return "Safer channels bring the buyer 1 rice during a voyage."}
+    return "The buyer's host on campaign receives 2 rice."
+}
+fn cargoDelivery(g,i) {
+    j=cargoBuyer(g,i) b=g[1][j]
+    wet=roll(g,biome(house(b[CITY])),1136)%100<18
+    if i==0 and wet {moveBy(b,RICE,3)}
+    if i==1 and season(g)%2==0 {moveBy(b,VAULT,2)}
+    if i==2 and b[TARGET]!=NONE {moveBy(b,HOST,1)}
+    if i==3 and b[RICE]<55 {moveBy(b,RICE,2)}
+    if i==4 and b[WARD] {moveBy(b,HOST,1)}
+    if i==5 {moveBy(b,RICE,1)}
+    if i==6 {moveBy(b,VAULT,1)}
+    if i==7 and g[3][b[CITY]]&BAZAAR {moveBy(b,VAULT,1)}
+    if i==8 {moveBy(b,RICE,1)}
+    if i==9 and b[PEACE]<63 {calm(b,1)}
+    if i==10 and b[WARLAST]==season(g)+1 {moveBy(b,HOST,1)}
+    if i==11 and wet {moveBy(b,VAULT,1)}
+    if i==12 and b[VOYAGE] {moveBy(b,VAULT,2)}
+    if i==13 and b[VOYAGE] {moveBy(b,RICE,1)}
+    if i==14 and b[TARGET]!=NONE {moveBy(b,RICE,2)}
+}
+fn cargoMood(g,i,problem) {
+    r=g[1][i] trust=agentTrust(g,i)
+    if problem==2 {leanOn(g,i,-(season(g)%2)) return 0}
+    if problem==7 {
+        if r[PEACE]>=52 and r[RICE]>=20 {leanOn(g,i,2)}
+        return 0
+    }
+    if problem {
+        if problem==4 or problem==6 or r[PEACE]<45 {leanOn(g,i,-1)}
+        return 0
+    }
+    # Keep benefits of play even when the old generation has passed on.
+    goal=number(g[13][i][6])
+    if cargoLaw(g,i)==1 {goal=hi(72,goal)}
+    if cargoLaw(g,i)==2 {goal=37}
+    if g[3][cargoOrigin(g,i)]&BAZAAR {goal+=5}
+    if r[PEACE]<40 {leanOn(g,i,-1)}
+    else if trust<goal and r[RICE]>=25 and season(g)%2==0 {leanOn(g,i,1)}
+    else if trust>goal+8 and season(g)%3==0 {leanOn(g,i,-1)}
+    return 0
+}
+# Each company of travellers judges the situation at all surviving courts.
+# Nobody can be passed over forever. The gap bonus grows faster than need.
+fn roadsideNeed(g,i,k) {
+    r=g[1][i]
+    if k==0 {return hi(0,68-r[RICE])}
+    if k==1 {return 75-lo(75,r[PEACE])}
+    if k==2 {
+        if r[TARGET]!=NONE {return 61}
+        for j in 0 .. 15 {
+            a=g[1][j][TARGET]
+            if a!=NONE and g[2][a]==i {return 70}
+        }
+        if r[WARLAST] and r[WARLAST]+1>=season(g) {return 37}
+        return 0
+    }
+    if k==3 {
+        n=0
+        for p in 0 .. 57 {if g[2][p]==i and g[3][p]&BAZAAR {n+=1}}
+        return lo(58,n*22+11*waterHouse(i))
+    }
+    if status(g,i)==4 {return 0}
+    if status(g,i)==0 {return 40}
+    if status(g,i)==3 and season(g)%3==0 {return 68}
+    return 22+hi(0,65-r[LOYAL])/2
+}
+fn wayfarer(g,k) {return g[12][RT_ROUTE+k]}
+fn wayStops(g) {
+    b=g[12] day=season(g)+1 chosen=bytes(15)
+    start=roll(g,0,1841)%5
+    for t in 0 .. 5 {
+        k=(t+start)%5
+        visit=RT_VISIT+k*15
+        best=-100000 recipient=crown(g)
+        for i in 0 .. 15 {
+            if not alive(g,i) {continue}
+            score=roadsideNeed(g,i,k)+roll(g,i,1851+k)%17
+            score+=6*(day-b[visit+i])+200*(not b[visit+i])
+            score-=2500*chosen[i]
+            if score>best {best=score recipient=i}
+        }
+        b[visit+recipient]=day chosen[recipient]+=1
+        b[RT_ROUTE+k]=recipient
+    }
+}
+fn setupRoutes(g) {
+    paste(g[12],RT_VISIT,bytes(RT_LIST+RT_SPAN*15-RT_VISIT))
+    for i in 0 .. 15 {
+        g[12][RT_LEN*i+RT_ESCORT]=0
+        g[12][RT_LEN*i]=number(g[13][i][6])
+        settlePath(g,i)
+    }
+    wayStops(g)
+}
+fn validRoutes(g) {
+    b=g[12]
+    for i in 0 .. 15 {
+        n=RT_LIST+i*RT_SPAN m=b[n]
+        if b[i*RT_LEN]>100 or b[i*RT_LEN+1]>2 or b[i*RT_LEN+RT_ESCORT]>season(g)+1 {return 0}
+        if m>=RT_SPAN {return 0}
+        if m {
+            if b[n+m]>=57 {return 0}
+            if b[n+1:n+m+1]!=cargoWalk(g,cargoOrigin(g,i),b[n+m]) {return 0}
+        }
+    }
+    for k in 0 .. 5 {if wayfarer(g,k)>=15 {return 0}}
+    for j in 0 .. 75 {if b[RT_VISIT+j]>season(g)+1 {return 0}}
+    return 1
+}
+fn routeYear(g) {
+    # A paid convoy which survived the winter delivers on arrival.
+    # Other shipments use the road now open after the last battle.
+    # Check all routes before a delivered ration can reopen another one.
+    state=bytes(15)
+    for i in 0 .. 15 {
+        settlePath(g,i)
+        if not escortedLast(g,i) {state[i]=cargoState(g,i)}
+    }
+    for i in 0 .. 15 {
+        if not alive(g,i) {continue}
+        cargoMood(g,i,state[i])
+        if state[i]==0 {cargoDelivery(g,i)}
+    }
+    wayStops(g)
+}

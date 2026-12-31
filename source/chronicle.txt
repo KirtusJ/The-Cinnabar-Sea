@@ -71,7 +71,7 @@ fn lettersBar(ctx) {
     }
     label(ctx,pen(24,827,0),cap,col)
     label(ctx,pen(107,826,1),s,BONE)
-    register(ctx,rect(0,814,826,35),29)
+    register(ctx,rect(0,814,1280,35),29)
     button(ctx,rect(23,854,103,34),6,"Almanac")
     button(ctx,rect(134,854,111,34),5,"Save / load")
     button(ctx,rect(253,854,92,34),7,"Menu")
@@ -79,12 +79,13 @@ fn lettersBar(ctx) {
     for j in 0 .. 3 {button(ctx,rect(427+40*j,854,35,34),((ctx[SPEED]==j+1)<<16)|(50+j),decimal(j+1))}
     if ctx[SPEED]>0 {button(ctx,rect(565,854,121,34),30,"Pause")}
     else {button(ctx,rect(565,854,121,34),30,"Run time")}
-    button(ctx,rect(699,854,146,34),31|(2<<16),"End year   >")
+    button(ctx,rect(1178,854,146,34),31|(2<<16),"End year   >")
+    label(ctx,pen(716,862,0),join(upper(companyTitle(us(g))),"    /    ",upper(postureName(posture(g,us(g)))),"    /    ",decimal(fed(g,us(g)))," SUPPLY"),WARM)
     s=join(decimal(g[0][SEALS])," seals left")
     if not r[SIZE] {s="In exile"}
     if g[0][SEALS]==1 {s="1 seal left"}
-    right(ctx,pen(1001,861,1),s,LIGHT)
-    right(ctx,pen(1000,828,0),join(decimal(season(g))," / 200 YEARS"),HAZE)
+    right(ctx,pen(1479,861,1),s,LIGHT)
+    right(ctx,pen(1480,828,0),join(decimal(season(g))," / 200 YEARS"),HAZE)
 }
 fn indicator(ctx,x,txt,v) {
     label(ctx,pen(x,15,0),txt,HAZE)
@@ -113,6 +114,9 @@ fn stats(ctx) {
     indicator(ctx,763,"FAME",decimal(r[FAME]))
     indicator(ctx,867,"FORECAST",wordAt("Fair Rain Flood Sun",wind(g,i)))
     register(ctx,rect(249,3,775,79),19)
+    button(ctx,rect(1028,22,146,40),1040,"Army    /    A")
+    button(ctx,rect(1185,22,146,40),1060,"Trade    /    R")
+    button(ctx,rect(1342,22,139,40),760,"Letters    /    B")
 }
 fn readout(ctx) {
     g=ctx[G]
@@ -129,7 +133,7 @@ fn readout(ctx) {
 }
 fn playing(ctx) {
     printWorld(ctx) zoomPad(ctx) start_=ctx[NHITS] stats(ctx) keyline(ctx)
-    shift(ctx,0,180) lettersBar(ctx) shift(ctx,480,0) inspector(ctx) shift(ctx,0,0) holdChrome(ctx,start_)
+    shift(ctx,0,180) lettersBar(ctx) shift(ctx,480,0) inspector(ctx) residentPanel(ctx) shift(ctx,0,0) holdChrome(ctx,start_)
 }
 fn veil(ctx) {
     if host(5,"helio_wash",ctx[0][0:AREA])!=1 {stop("Could not shade frame")}

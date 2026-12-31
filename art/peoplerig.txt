@@ -1,0 +1,615 @@
+# The Cinnabar Sea. Charter portraits. Adapted from the guards' portrait workshop.
+# Thousandths of a unit. Positive Y up. Forward is negative Z.
+const COAT = 0
+const FUR = 1
+const WOOL = 2
+const INK = 3
+const HIDE = 4
+const CANE = 5
+const GOLD = 6
+const IRON = 7
+const RED = 8
+const JADE = 9
+const STEEL = 10
+const SILK = 11
+const BLUE = 12
+
+const SINE = 0
+const NUMBER = 1
+const VERTEX = 2
+const DYE = 3
+const N = 4
+const RADIAL = 5
+const DEPTH = 6
+const FIRST = 7
+const PRIOR = 8
+const PHASE = 9
+const TRI = 10
+const TURN = 11
+const PIVOT = 12
+const LOW = 13
+const HIGH = 14
+const REPORT = 15
+const ACTUAL = 16
+const FOLD = 17
+const TILT = 18
+const HEAD = 19
+const LOAD = 20
+fn digits(i) {
+    if i < 10 { return join("0",decimal(i)) }
+    return decimal(i)
+}
+fn thousand(n) {
+    if n < 0 { return join("-",thousand(-n)) }
+    return join(decimal(n/1000),".",decimal(1000+n%1000)[1:4])
+}
+fn sin(s,a) {
+    return signed(get2(s[SINE],(a&1023)*2),16)
+}
+fn cos(s,a) { return sin(s,a+256) }
+fn p(x,y,z) {
+    r = list(3)
+    r[0] = x
+    r[1] = y
+    r[2] = z
+    return r
+}
+fn plus(a,b) { return p(a[0]+b[0],a[1]+b[1],a[2]+b[2]) }
+fn diff(a,b) { return p(a[0]-b[0],a[1]-b[1],a[2]-b[2]) }
+fn times(a,t,d) { return p(a[0]*t/d,a[1]*t/d,a[2]*t/d) }
+fn cross(a,b) {
+    return p(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+}
+fn unit(a) {
+    n = a[0]*a[0]+a[1]*a[1]+a[2]*a[2]
+    if n == 0 { stop("Coincident stations") }
+    x = 2
+    while x*x < n { x *= 2 }
+    while x*x > n { x = (x+n/x)/2 }
+    return times(a,16384,x)
+}
+fn pivot(s,a,center) {
+    s[TURN] = a
+    s[PIVOT] = center
+}
+fn world(s,v) {
+    a = s[TURN]
+    if a == 0 { return v }
+    t = diff(v,s[PIVOT])
+    x = (t[0]*cos(s,a) - t[2]*sin(s,a))/16384
+    z = (t[0]*sin(s,a) + t[2]*cos(s,a))/16384
+    return plus(p(x,t[1],z),s[PIVOT])
+}
+fn point(s,v) {
+    q = world(s,v)
+    if s[HEAD] { q=incline(s,q) }
+    if s[LOAD] {q=plus(q,p(0,s[LOAD],0))}
+    q=build(s[NUMBER],q)
+    i = s[NUMBER]
+    if s[REPORT] {
+        for j in 0 .. 3 {
+            if q[j]<s[LOW][j] { s[LOW][j] = q[j] }
+            if q[j]>s[HIGH][j] { s[HIGH][j] = q[j] }
+        }
+    } else {
+        put("v ",thousand(q[0]+(i%5-2)*3000)," ",thousand(q[1]+i/5*2900)," ",thousand(q[2]),"\n")
+    }
+    s[VERTEX] += 1
+}
+fn paint(s,m) { s[DYE] = m }
+fn index(s,i) {
+    if not s[REPORT] { put(" ",decimal(i)) }
+}
+fn begin(s,i) {
+    if s[REPORT] { return 0 }
+    if s[ACTUAL] != s[DYE] {
+        s[ACTUAL] = s[DYE]
+        put("usemtl M0",digits(s[DYE]),"\n")
+    }
+    put("f ",decimal(i))
+}
+fn triangle(s,a,b,c) {
+    s[TRI] += 1
+    if not s[REPORT] {
+        begin(s,a) index(s,b) index(s,c) put("\n")
+    }
+}
+fn seal(s,base,rev) {
+    for k in 1 .. s[N]-1 {
+        if rev { triangle(s,base,base+k+1,base+k) }
+        else { triangle(s,base,base+k,base+k+1) }
+    }
+}
+fn skin(s,prev,base) {
+    n = s[N]
+    s[TRI] += n*2
+    if s[REPORT] { return 0 }
+    for k in 0 .. n {
+        m = (k+1)%n
+        begin(s,prev+k) index(s,base+k) index(s,base+m) index(s,prev+m) put("\n")
+    }
+}
+fn setframe(s,n,u,w) {
+    s[N] = n
+    s[RADIAL] = u
+    s[DEPTH] = w
+    s[PHASE] = 0
+    s[FIRST] = 1
+    s[FOLD] = 0
+}
+fn up(s,n) { setframe(s,n,p(16384,0,0),p(0,0,16384)) }
+fn axis(s,a,b,n) {
+    d = unit(diff(b,a))
+    ref = p(0,0,16384)
+    if d[2]>15400 or d[2]<-15400 { ref = p(0,16384,0) }
+    u = unit(cross(d,ref))
+    setframe(s,n,u,unit(cross(u,d)))
+}
+fn section(s,o,rx,rz) {
+    v = s[VERTEX]+1
+    for i in 0 .. s[N] {
+        a = 1024*i/s[N]+s[PHASE]
+        h = (i%2)*s[FOLD]
+        x = times(s[RADIAL],cos(s,a)*(rx-h),268435456)
+        z = times(s[DEPTH],sin(s,a)*(rz-h),268435456)
+        point(s,plus(o,plus(x,z)))
+    }
+    if s[FIRST] { seal(s,v,0) s[FIRST] = 0 }
+    else { skin(s,s[PRIOR],v) }
+    s[PRIOR] = v
+}
+fn endcap(s) { seal(s,s[PRIOR],1) }
+fn round(s,o,r) { section(s,o,r,r) }
+fn ball(s,o,r,n) {
+    up(s,n)
+    lat = n/2
+    if lat>6 { lat = 6 }
+    for k in 0 .. lat {
+        a = (2*k+1)*256/lat-256
+        y = r[1]*sin(s,a)/16384
+        section(s,plus(o,p(0,y,0)),cos(s,a)*r[0]/16384,cos(s,a)*r[2]/16384)
+    }
+    endcap(s)
+}
+fn bead(s,o,r) {
+    up(s,5)
+    round(s,plus(o,p(0,-r*3/4,0)),r*2/3)
+    round(s,o,r)
+    round(s,plus(o,p(0,r*3/4,0)),r*2/3)
+    endcap(s)
+}
+fn pipe(s,a,b,r) {
+    axis(s,a,b,8)
+    round(s,a,r) round(s,b,r)
+    endcap(s)
+}
+fn cord(s,a,b,r) {
+    axis(s,a,b,5)
+    round(s,a,r) round(s,b,r)
+    endcap(s)
+}
+fn block(s,a,b,r) {
+    axis(s,a,b,4)
+    s[PHASE] = 128
+    x = r[0]*1415/1000
+    z = r[2]*1415/1000
+    section(s,a,x,z) section(s,b,x,z)
+    endcap(s)
+}
+fn fin(s,a,b,r) {
+    axis(s,a,b,6)
+    section(s,a,r[0],r[2])
+    section(s,b,r[1],r[2]*r[1]/r[0]+2)
+    endcap(s)
+}
+fn stud(s,o,r) {
+    up(s,4)
+    section(s,plus(o,p(0,-r,0)),r/3,r/4)
+    section(s,o,r,2*r/3)
+    section(s,plus(o,p(0,r,0)),r/3,r/4)
+    endcap(s)
+}
+
+# The skull flares low across the cheekbones. The masks follow the cheek
+# on separate asymmetric contours so the eyes still read in three quarters.
+fn face(s,n,e) {
+    paint(s,WOOL)
+    up(s,18)
+    section(s,p(0,1318,-93),155,151)
+    section(s,p(0,1355,-88),249,191)
+    section(s,p(0,1431,-75),314,240)
+    section(s,p(0,1515,-68),342,266)
+    section(s,p(0,1606,-56),325,267)
+    section(s,p(0,1703,-44),285,234)
+    section(s,p(0,1776,-32),217,181)
+    section(s,p(0,1824,-22),130,103)
+    section(s,p(0,1843,-18),52,46)
+    endcap(s)
+    for i in 0 .. 2 {
+        side = 2*i-1
+        ear(s,n,side)
+        eye(s,n,side)
+    }
+    muzzle(s,n)
+}
+fn ear(s,n,k) {
+    cloth = FUR
+    if n==2 { cloth = CANE }
+    if n==14 { cloth = GOLD }
+    if n==1 or n==5 or n==19 {cloth=STEEL}
+    paint(s,cloth)
+    a = p(k*244,1750+n%4*6,-18)
+    if n==0 and k>0 {a=p(248,1728,-11)}
+    axis(s,a,plus(a,p(k*18,9,-100)),10)
+    section(s,plus(a,p(-k*10,-5,66)),52,51)
+    section(s,plus(a,p(0,0,32)),103,103)
+    section(s,plus(a,p(4*k,3,-31)),105,111)
+    section(s,plus(a,p(k*8,6,-52)),84,84)
+    paint(s,INK)
+    section(s,plus(a,p(k*7,6,-46)),65,64)
+    section(s,plus(a,p(k*5,2,-19)),38,41)
+    endcap(s)
+    if k<0 and (n==7 or n==9 or n==13 or n==4) {
+        paint(s,GOLD)
+        pipe(s,plus(a,p(-68,-65,-35)),plus(a,p(-80,-75,-65)),19)
+        paint(s,WOOL)
+        bead(s,plus(a,p(-81,-104,-59)),23)
+    }
+}
+fn eye(s,n,k) {
+    rise = (n%5-2)*5
+    if n==16 {rise= -8}
+    if n==1 or n==5 or n==15 {rise= -11}
+    glance=0 down=0
+    if n==0 or n==10 or n==17 {glance=11}
+    if n==2 or n==3 or n==19 {down=8}
+    if n==5 or n==7 or n==11 {glance= -10}
+    if n==8 or n==13 {glance=8 down=4}
+    if n==18 {glance= -11 down=1}
+    if n==14 {rise= -13 down=4}
+    paint(s,FUR)
+    up(s,10)
+    section(s,p(k*209,1451,-263),25,16)
+    section(s,p(k*179,1478,-268),73,34)
+    section(s,p(k*150,1535,-291),101,51)
+    section(s,p(k*132,1591,-293),97,53)
+    section(s,p(k*123,1631,-286),74,44)
+    section(s,p(k*123,1642,-277),40,29)
+    endcap(s)
+    paint(s,WOOL)
+    ball(s,p(k*108,1566,-338),p(46,30+rise/2,18),8)
+    paint(s,INK)
+    # The pupil has a blunt crown. Thin polar facets would collapse under
+    # the integer rounding of the final head turn.
+    up(s,8)
+    section(s,p(k*102+glance,1543-rise/2-down,-350),15,10)
+    section(s,p(k*102+glance,1557-down,-350),27,13)
+    section(s,p(k*102+glance,1577-down,-350),27,13)
+    section(s,p(k*102+glance,1591+rise/2-down,-350),15,10)
+    endcap(s)
+    paint(s,GOLD)
+    stud(s,p(k*108+glance,1556-down,-362),8)
+    paint(s,WOOL)
+    stud(s,p(k*102-9+glance,1575-down,-363),9)
+    paint(s,INK)
+    inner=1598
+    if n==1 or n==2 or n==5 or n==14 or n==15 {inner=1634}
+    if n==7 or n==11 or n==18 {inner=1610+k*16}
+    if n==10 or n==17 {inner=1624}
+    if n==8 or n==13 {inner=1610}
+    if n==1 or n==5 or n==19 {paint(s,STEEL)}
+    fin(s,p(k*49,inner,-343),p(k*187,1621+rise,-319),p(15,25,13))
+    fin(s,p(k*182,1621+rise,-317),p(k*243,1607,-267),p(26,3,15))
+    paint(s,WOOL)
+    fin(s,p(k*86,1646,-309),p(k*216,1669+rise,-251),p(10,17,13))
+}
+fn muzzle(s,n) {
+    paint(s,WOOL)
+    up(s,12)
+    section(s,p(0,1321,-290),65,55)
+    section(s,p(0,1358,-323),127,92)
+    section(s,p(0,1420,-330),164,117)
+    section(s,p(0,1472,-322),147,106)
+    section(s,p(0,1519,-311),92,67)
+    section(s,p(0,1549,-301),44,39)
+    endcap(s)
+    paint(s,INK)
+    up(s,10)
+    section(s,p(0,1437,-435),20,22)
+    section(s,p(0,1471,-430),66,48)
+    section(s,p(0,1490,-422),70,41)
+    section(s,p(0,1509,-411),48,25)
+    endcap(s)
+    paint(s,STEEL)
+    fin(s,p(-39,1493,-457),p(-4,1495,-461),p(5,8,6))
+    paint(s,INK)
+    cord(s,p(0,1445,-447),p(0,1396,-441),6)
+    for j in 0 .. 2 {
+        k = 2*j-1
+        t = (n%3-1)*10
+        if n==1 or n==5 or n==11 or n==15 {t=26}
+        if n==7 {t= -9}
+        if n==6 or n==8 {t=7}
+        if n==12 or n==18 {t= -18}
+        if n==19 {t= -16}
+        if n==7 and k>0 {t=32}
+        cord(s,p(0,1398,-441),p(k*51,1392,-437),6)
+        cord(s,p(k*51,1392,-437),p(k*92,1397+t,-422),9)
+    }
+    if n==6 or n==8 {ball(s,p(0,1391,-443),p(31,27,14),6)}
+}
+
+# The forward boot turns slightly out, its partner supports a bent knee.
+# Each nation's step is retained as equipment changes the center of mass.
+fn leg(s,n,e,k) {
+    x = k*(197+(n*53+e*29)%63)
+    z = k*(60+(n*41)%82)
+    pivot(s,k*(26+n%4*9),p(x,0,z))
+    paint(s,INK)
+    up(s,10)
+    section(s,p(x,0,z-42),143,195)
+    section(s,p(x,42,z-42),158,208)
+    paint(s,HIDE)
+    if n==8 { paint(s,SILK) }
+    section(s,p(x,97,z-55),154,196)
+    section(s,p(x,151,z-26),130,152)
+    section(s,p(x,246,z),116,125)
+    endcap(s)
+    paint(s,FUR)
+    if n==3 { paint(s,BLUE) }
+    up(s,10)
+    section(s,p(x,121,z),106,121)
+    section(s,p(x-k*23,361,z-17),124,133)
+    section(s,p(x-k*61,486,z-14),138,132)
+    section(s,p(x-k*65,660,z/2),155,183)
+    section(s,p(x-k*88,725,z/3),125,112)
+    endcap(s)
+    paint(s,BLUE)
+    if e==1 { paint(s,HIDE) }
+    if e==2 { paint(s,STEEL) }
+    if n==1 or n==14 { paint(s,CANE) }
+    if n==9 { paint(s,HIDE) }
+    up(s,10)
+    section(s,p(x,156,z-4),121,134)
+    section(s,p(x-k*16,350,z-20),133,149)
+    paint(s,GOLD)
+    if n==3 or n==12 { paint(s,SILK) }
+    section(s,p(x-k*16,379,z-23),141,152)
+    endcap(s)
+    paint(s,CANE)
+    if n==1 or n==14 or n==9 {
+        paint(s,SILK)
+        for i in 0 .. 3 {
+            a=(i-1)*64
+            b=z-152+(i-1)*(i-1)*21
+            block(s,p(x+a,182,b),p(x+a-k*15,346,b-16),p(23,0,8))
+        }
+    } else {
+        if e==2 { paint(s,IRON) }
+        fin(s,p(x-k*17,358,z-160),p(x,181,z-149),p(69,32,27))
+        paint(s,GOLD)
+        stud(s,p(x-k*16,332,z-185),17)
+    }
+    paint(s,COAT)
+    up(s,8)
+    section(s,p(x,178,z-8),130,144)
+    section(s,p(x-k*2,203,z-10),131,145)
+    endcap(s)
+    pivot(s,0,p(0,0,0))
+}
+
+fn torso(s,n,e) {
+    skirt(s,n,e)
+    paint(s,COAT)
+    up(s,16)
+    section(s,p(0,676,14),337,251)
+    section(s,p(0,786,-2),389,319)
+    section(s,p(0,902,-13),406,343)
+    section(s,p(0,1015,-10),397,333)
+    section(s,p(0,1170,11),376,268)
+    section(s,p(0,1295,25),333,240)
+    section(s,p(0,1389,22),212,154)
+    endcap(s)
+    # The two halves of the lapel cross above the buckle.
+    paint(s,lining(n,e))
+    block(s,p(-252,1292,-139),p(-102,1134,-269),p(38,0,24))
+    block(s,p(-103,1136,-266),p(50,1008,-342),p(38,0,22))
+    paint(s,HIDE)
+    if n==9 or n==4 { paint(s,GOLD) }
+    if n==12 or n==7 { paint(s,SILK) }
+    block(s,p(252,1292,-142),p(100,1125,-274),p(49,0,31))
+    block(s,p(101,1128,-275),p(-20,983,-355),p(48,0,24))
+    block(s,p(-20,985,-354),p(-157,811,-325),p(49,0,23))
+    if e!=2 {
+        paint(s,GOLD)
+        cord(s,p(64,1143,-308),p(-56,1000,-380),8)
+        cord(s,p(-56,1000,-380),p(-182,833,-339),8)
+    }
+    belt(s,n,e)
+    paint(s,lining(n,e))
+    up(s,12)
+    section(s,p(0,1208,32),295,237)
+    section(s,p(0,1286,21),362,282)
+    section(s,p(0,1358,30),328,240)
+    section(s,p(0,1398,17),286,173)
+    endcap(s)
+    paint(s,WOOL)
+    ball(s,p(0,614,326),p(90,75,83),8)
+}
+fn lining(n,e) {
+    if n==0 or n==11 { return RED }
+    if n==2 or n==12 or n==6 { return HIDE }
+    if n==1 or n==9 { return JADE }
+    if n==14 { return GOLD }
+    if n==15 {return JADE}
+    if n==16 {return RED}
+    if n==17 {return WOOL}
+    if n==18 {return IRON}
+    if n==19 {return GOLD}
+    if n==3 or n==7 or n==8 { return SILK }
+    if n==5 { return CANE }
+    return BLUE
+}
+fn paw(s,g,k) {
+    paint(s,FUR)
+    ball(s,plus(g,p(16*k,0,29)),p(114,133,98),8)
+    for j in 0 .. 4 {
+        o=plus(g,p(10*k,j*52-79,-38))
+        paint(s,FUR)
+        up(s,6)
+        section(s,plus(o,p(0,-31,3)),58,29)
+        section(s,o,88-j*3,55)
+        section(s,plus(o,p(0,31,3)),58,29)
+        endcap(s)
+        paint(s,STEEL)
+        fin(s,plus(o,p(-46*k,3,-31)),plus(o,p(-72*k,-10,-31)),p(12,4,7))
+    }
+    paint(s,FUR)
+    ball(s,plus(g,p(-71*k,68,-16)),p(50,68,65),6)
+}
+fn hoop(s,o,r,t) {
+    a=plus(o,p(r,0,0))
+    for i in 1 .. 9 {
+        b=plus(o,p(r*cos(s,i*128)/16384,r*sin(s,i*128)/16384,0))
+        cord(s,a,b,t)
+        a=b
+    }
+}
+fn fillet(s,n,e) {
+    paint(s,lining(n,e))
+    if n==6 { paint(s,WOOL) }
+    if n==7 { paint(s,JADE) }
+    up(s,14)
+    section(s,p(0,1678,-61),305,259)
+    section(s,p(0,1730,-48),292,251)
+    endcap(s)
+    paint(s,COAT)
+    if n==6 { paint(s,INK) }
+    fin(s,p(-248,1702,34),p(-421,1522,178),p(43,22,17))
+    fin(s,p(-248,1702,35),p(-454,1668,161),p(31,22,17))
+}
+fn reedhat(s,n,e) {
+    # A reed brim lifted at the back so both rounded ears still project.
+    w=429
+    if n==3 { w=366 }
+    if e==1 { w+=67 }
+    paint(s,CANE)
+    if n==3 { paint(s,SILK) }
+    up(s,16)
+    section(s,p(0,1745,3),w-29,w-49)
+    paint(s,GOLD)
+    section(s,p(0,1763,3),w,w-24)
+    paint(s,SILK)
+    if n==3 { paint(s,WOOL) }
+    section(s,p(0,1858,53),w/2,w/2-19)
+    section(s,p(0,1932,94),71,67)
+    paint(s,COAT)
+    section(s,p(0,1962,94),45,41)
+    endcap(s)
+    paint(s,CANE)
+    for i in 0 .. 7 {
+        a=i*146+49
+        x=cos(s,a)
+        z=sin(s,a)
+        cord(s,p(x*w/16384,1766,3+z*(w-24)/16384),p(x*58/16384,1936,94+z*63/16384),6)
+    }
+}
+fn hood(s,n,e) {
+    paint(s,CANE)
+    if n==14 { paint(s,GOLD) }
+    if n==18 {paint(s,BLUE)}
+    if n==10 {paint(s,WOOL)}
+    up(s,14)
+    section(s,p(0,1356,66),332,198)
+    section(s,p(0,1510,65),371,241)
+    section(s,p(0,1682,-28),349,293)
+    section(s,p(0,1777,-4),282,246)
+    section(s,p(0,1846,16),185,176)
+    section(s,p(0,1891,47),63,73)
+    endcap(s)
+    # The fold follows the jaw on both sides and cups the ear base.
+    for i in 0 .. 2 {
+        k=2*i-1
+        paint(s,lining(n,e))
+        fin(s,p(k*289,1716,-69),p(k*348,1512,-14),p(68,44,95))
+        fin(s,p(k*345,1522,-17),p(k*241,1288,-164),p(55,66,53))
+        paint(s,COAT)
+        fin(s,p(k*136,1313,-221),p(k*367,1400,-77),p(43,38,26))
+    }
+}
+fn cap(s,n,e) {
+    paint(s,lining(n,e))
+    if n==11 { paint(s,COAT) }
+    up(s,14)
+    section(s,p(0,1689,-56),309,268)
+    section(s,p(0,1754,-24),292,246)
+    paint(s,COAT)
+    if n==5 { paint(s,CANE) }
+    if n==10 { paint(s,BLUE) }
+    if n==16 or n==19 {paint(s,INK)}
+    section(s,p(0,1834,1),218,182)
+    section(s,p(0,1908,39),116,123)
+    endcap(s)
+}
+fn saltcap(s,n,e) {
+    paint(s,WOOL)
+    up(s,8)
+    section(s,p(0,1701,-49),319,302)
+    section(s,p(0,1756,-26),321,282)
+    paint(s,COAT)
+    section(s,p(0,1826,9),216,212)
+    paint(s,WOOL)
+    section(s,p(0,1981,25),52,77)
+    endcap(s)
+    paint(s,GOLD)
+    stud(s,p(0,1980,34),57)
+}
+fn hem(s,a,reverse) {
+    for i in 0 .. 8 {
+        b=a+i
+        c=a+17-i
+        if reverse {
+            triangle(s,b,c,b+1)
+            triangle(s,b+1,c,c-1)
+        } else {
+            triangle(s,b,b+1,c)
+            triangle(s,b+1,c-1,c)
+        }
+    }
+}
+fn clothrow(s,o,r) {
+    a=s[VERTEX]+1
+    for i in 0 .. 18 {
+        k=i-4
+        d= -15
+        if i>=9 { k=13-i d=15 }
+        v=p(k*r[0]/4,0,d-k*k*r[2]/16+(k*k%2)*r[1])
+        point(s,plus(o,v))
+    }
+    if s[FIRST] { hem(s,a,0) s[FIRST]=0 }
+    else { skin(s,s[PRIOR],a) }
+    s[PRIOR]=a
+}
+fn mantle(s,n,e) {
+    # Surveyors cut their coats for walking. The broad waxed sea cape
+    # catches the wind at one corner and is edged with a sailmaker's tape.
+    w=533+(n*17)%56
+    y=391+n%4*47
+    l=0
+    if e==1 { w=724 y=277 l= -64-(n*19)%108 }
+    if e==3 { w=529 y=316 l=62 }
+    if e==2 { y=584 }
+    paint(s,COAT)
+    if e==3 { paint(s,GOLD) }
+    up(s,18)
+    clothrow(s,p(l,y,592),p(w,74,191))
+    clothrow(s,p(l,y+56,567),p(w-12,65,197))
+    paint(s,lining(n,e))
+    if e==1 { paint(s,SILK) }
+    if n==3 { paint(s,WOOL) }
+    if n==10 { paint(s,BLUE) }
+    clothrow(s,p(l/2,856,394),p(537,81,182))
+    clothrow(s,p(0,1155,278),p(485,61,182))
+    clothrow(s,p(0,1327,186),p(339,35,144))
+    hem(s,s[PRIOR],1)
+}

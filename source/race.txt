@@ -1,0 +1,66 @@
+use window
+# 1080p Linux desktop timing trial. Deliberately unsynchronised with
+# vblank. Deadline counts use the hardware counter, not rounded frames.
+fn noteTiming(a,n,us_) {
+    j=n
+    while j>0 and a[j-1]>us_ {a[j]=a[j-1] j-=1}
+    a[j]=us_
+}
+fn timing(a,s) {
+    n=len(a) over=0 t=0 stalled=0
+    for j in 0 .. n {
+        if a[j]*60>1000000 {over+=1}
+        if a[j]>=100000 {stalled+=1}
+        t+=a[j]
+    }
+    put(s," frames ",decimal(n)," us. mean ",decimal(t/n)," p50 ",decimal(a[n/2])," p95 ",decimal(a[n*95/100])," p99 ",decimal(a[n*99/100])," max ",decimal(a[n-1])," within 60 Hz ",decimal(n-over)," >=100 ms ",decimal(stalled),"\n")
+}
+fn jerk(ctx,n) {
+    x=77+noise(n,5,6)%1366 y=145+noise(n,2,4)%807
+    delta=1+noise(n,3,4)%3
+    if n%23<11 {delta=-delta}
+    if n%4==3 {delta=-delta}
+    zoom(ctx,delta,x,y)
+    if n%3==0 {rotateMap(ctx,noise(n,4,5)%149-74,noise(n,3,8)%155-77)}
+    # Push back towards the actual contested provinces.
+    v=ctx[8]
+    v[1]=lim(v[1],-644,644)
+    v[2]=lim(v[2],-336,336)
+    track(ctx,x,y)
+}
+fn sprint(ctx,n) {
+    a=list(n) b=list(n) c=list(n) step=hz()
+    for j in 0 .. n {
+        t0=counter()
+        jerk(ctx,j)
+        repaint(ctx)
+        t1=counter()
+        if not flip(ctx[0]) {stop("Frame lost")}
+        t2=counter()
+        noteTiming(a,j,(t1-t0)*1000000/step)
+        noteTiming(b,j,(t2-t1)*1000000/step)
+        noteTiming(c,j,(t2-t0)*1000000/step)
+    }
+    timing(a,"Draw") timing(b,"Present") timing(c,"Total")
+}
+fn cameraTest(ctx,d) {
+    theatre(ctx)
+    delay(140) events(ctx,d)
+    dim=bytes(8)
+    if host(7,46,dim)!=0 {stop("Cannot read desktop size")}
+    put("Render target 1920x1080. Output ",decimal(get4(dim,0)),"x",decimal(get4(dim,4))," pixels.\n")
+    repaint(ctx) flip(ctx[0]) events(ctx,d)
+    action(ctx,1) action(ctx,600) action(ctx,1040)
+    if ctx[MODAL] {stop("Trial letter")}
+    repaint(ctx) flip(ctx[0])
+    for j in 0 .. 30 {jerk(ctx,j+181) repaint(ctx) flip(ctx[0])}
+    events(ctx,d)
+    put("Standing army, 30 varied frames warmed\n")
+    sprint(ctx,360)
+    action(ctx,8) action(ctx,8) action(ctx,8) action(ctx,8)
+    repaint(ctx) flip(ctx[0])
+    for j in 0 .. 30 {jerk(ctx,j+181) repaint(ctx) flip(ctx[0])}
+    put("Caravans, 30 varied frames warmed\n")
+    sprint(ctx,240)
+    return 0
+}

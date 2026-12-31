@@ -1,4 +1,4 @@
-use dispatch,folio,ships,showcase,earlier,papers,counsel
+use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads
 # Dispatch user input against the same rectangular targets we draw.
 # 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
 # 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
@@ -8,7 +8,7 @@ fn popup(ctx,k) {
     ctx[READY]=1
 }
 fn overview(ctx) {
-    ctx[STAR]=0
+    ctx[STAR]=0 ctx[96]=0 ctx[95]=0
     ctx[8][0]=1584 ctx[8][1]=0 ctx[8][2]=66 ctx[8][3]=6 ctx[8][4]=-46
     ctx[READY]=1
 }
@@ -16,7 +16,7 @@ fn begin(ctx) {
     i=chosen(ctx)
     ctx[G]=court(ctx[10],i,ctx[PILL])
     ctx[STAGE]=1 ctx[PICK]=home(i) ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
-    ctx[TOAST]="Your first account. Use two seals, then end the year."
+    ctx[VISIBLE_ROUTE]=0 ctx[TOAST]="Your first account. Use two seals, then end the year."
     overview(ctx) centerAt(ctx,home(i)) ctx[8][0]=2990
     openingMail(ctx[G]) popup(ctx,0)
     if pending(ctx[G]) {popup(ctx,60)}
@@ -24,13 +24,15 @@ fn begin(ctx) {
 fn loaded(ctx,z) {
     ctx[G]=z ctx[STAGE]=1 ctx[PILL]=get4(z[0],YSEED)
     ctx[PICK]=z[1][us(z)][CITY] ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
-    ctx[TOAST]="The ledger is open."
+    ctx[VISIBLE_ROUTE]=0 ctx[TOAST]="The ledger is open."
     overview(ctx) popup(ctx,0)
     if pending(z) {popup(ctx,60)}
     if season(z)==200 {popup(ctx,61)}
 }
 fn views(ctx,which) {
-    if which==WAR {warPage(ctx)}
+    if which==ROADS {roadPage(ctx)}
+    else if which==REPORTS {returns(ctx)}
+    else if which==WAR {warPage(ctx)}
     else if which==CASES {recordPage(ctx)}
     else if which==STUDIO {museum(ctx)}
     else if which==5 {storage(ctx)}
@@ -96,9 +98,9 @@ fn stepYear(ctx) {
     return 1
 }
 fn chooseLand(ctx,p) {
-    ctx[STAR]=0 ctx[PICK]=p ctx[OFFSET]=0 ctx[TOAST]="" ctx[READY]=1
+    ctx[STAR]=0 ctx[96]=0 ctx[VISIBLE_ROUTE]=0 ctx[PICK]=p ctx[OFFSET]=0 ctx[TOAST]="" ctx[READY]=1
     if ctx[STAGE] {
-        if ctx[TAB]!=2 or chosen(ctx)==us(ctx[G]) {ctx[TAB]=1}
+        if ctx[TAB]!=4 and (ctx[TAB]!=2 or chosen(ctx)==us(ctx[G])) {ctx[TAB]=1}
         ctx[SPEED]=0
     }
 }
@@ -130,7 +132,7 @@ fn zoom(ctx,n,x,y) {
 }
 fn jump(ctx,id) {
     g=ctx[G]
-    if id==8 {ctx[MODE]=(ctx[MODE]+1)%(3+ctx[STAGE])}
+    if id==8 {ctx[VISIBLE_ROUTE]=0 ctx[MODE]=(ctx[MODE]+1)%(3+2*ctx[STAGE])}
     if id==9 or id==10 {zoom(ctx,19-2*id,753,560)}
     if id==11 {overview(ctx)}
     if id==17 {
@@ -207,6 +209,8 @@ fn action(ctx,id) {
         }
         return 0
     }
+    if id>=1060 and id<=1099 {roadChoice(ctx,id) return 1}
+    if id>=1000 and id<=1042 {followField(ctx,id) return 1}
     if id==1 {begin(ctx)}
     else if id==2 or id==3 {
         chooseLand(ctx,home((chosen(ctx)+15+2*id-5)%15))
@@ -226,7 +230,7 @@ fn action(ctx,id) {
     else if id>=101 and id<=157 {chooseLand(ctx,id-101)}
     else if id>=201 and id<=215 {chooseLand(ctx,g[1][id-201][CITY])}
     else if id>=301 and id<=324 {perform(ctx,id-300)}
-    else if id>=400 and id<=403 {ctx[TAB]=id-400 if id!=403 and ctx[STAR] {overview(ctx)}}
+    else if id>=400 and id<=404 {ctx[TAB]=id-400 if id!=403 and ctx[STAR] {overview(ctx)}}
     else if id>=501 and id<=515 {
         chooseLand(ctx,g[1][id-501][CITY]) ctx[TAB]=2 popup(ctx,0)
         if not visible(ctx,ctx[PICK]) {overview(ctx)}
@@ -286,6 +290,8 @@ fn commandKey(ctx,k) {
     }
     if k==27 {if ctx[MODAL] {action(ctx,4)} else {action(ctx,7)} return 0}
     if ctx[MODAL] {return 0}
+    if k==114 and ctx[STAGE] {action(ctx,1060)}
+    if k==97 and ctx[STAGE] {action(ctx,1040)}
     if k==103 {action(ctx,18)}
     if k=='b' and ctx[STAGE] {action(ctx,760)}
     if k==121 and ctx[STAGE] {action(ctx,740)}
@@ -301,7 +307,7 @@ fn commandKey(ctx,k) {
     if k=='s' {action(ctx,5)}
     if k=='m' and ctx[STAGE] {action(ctx,14)}
     if k=='l' and ctx[STAGE] {action(ctx,12)}
-    if k>='1' and k<='4' and ctx[STAGE] {action(ctx,400+k-49)}
+    if k>='1' and k<='5' and ctx[STAGE] {action(ctx,400+k-49)}
     if k==1073741904 {rotateMap(ctx,-91,0)}
     if k==1073741903 {rotateMap(ctx,91,0)}
     if k==1073741906 {rotateMap(ctx,0,-82)}

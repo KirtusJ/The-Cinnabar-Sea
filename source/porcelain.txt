@@ -28,8 +28,9 @@ fn keyline(ctx) {
         category(ctx,550,4,"Independent")
     } else if ctx[MODE]==1 {label(ctx,pen(31,99,1),"House colors   /   Each district wears its current owner's livery.",PAPER)}
     else if ctx[MODE]==2 {label(ctx,pen(31,99,1),"Terrain   /   Rice lowlands, woodlands, ice, coasts, ash and dry grass",PAPER)}
+    else if ctx[MODE]==4 {label(ctx,pen(31,99,1),"Trade   /   Green roads deliver. Rust marks disruptions. Select a district to trace its route.",PAPER)}
     else {label(ctx,pen(31,99,1),"Treaties   /   Green for you, jade for allies, red for rivals, gold for truces.",PAPER)}
-    button(ctx,rect(1285,92,200,28),8,join("Map     /     ",wordAt("Allegiance Houses Terrain Treaties",ctx[MODE]),"   >"))
+    button(ctx,rect(1285,92,200,28),8,join("Map     /     ",wordAt("Allegiance Houses Terrain Treaties Trade",ctx[MODE]),"   >"))
 }
 fn zoomPad(ctx) {
     button(ctx,rect(18,866,39,35),9,"+")
@@ -91,5 +92,5 @@ fn newGame(ctx) {
     slab(ctx,rect(0,815,1506,2),COPPER)
     mid(ctx,pen(753,832,3),"The spring register bears two sovereign seals.",LIGHT)
     mid(ctx,pen(753,862,1),"Select a banner or district.  Drag to pan.  Scroll to zoom.",HAZE)
-    shift(ctx,480,0) printHero(ctx) shift(ctx,0,0) holdChrome(ctx,start_)
+    shift(ctx,480,0) printHero(ctx) residentPanel(ctx) shift(ctx,0,0) holdChrome(ctx,start_)
 }

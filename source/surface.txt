@@ -1,4 +1,4 @@
-use paper
+use paper,columns
 # Hereditary colors are different from the legal register.
 fn chosen(ctx) {return ctx[G][2][ctx[PICK]]}
 fn seat(p) {return p==home(house(p))}
@@ -11,6 +11,7 @@ fn flagInk(i,s) {
 }
 fn districtInk(ctx,p) {
     g=ctx[G] i=g[2][p] duty=status(g,i)
+    if ctx[MODE]==4 {return ctx[97][house(p)]}
     if ctx[MODE]==1 {return 70+i}
     if ctx[MODE]==2 {return 94+biome(house(p))}
     if ctx[MODE]==3 {
@@ -140,33 +141,12 @@ fn banner(ctx,p,id,t) {
     register(ctx,b,201+id)
     return 0
 }
-fn musterSpot(ctx,i) {
-    g=ctx[G] r=g[1][i]
-    p=ctx[6][r[CITY]] dx=-66
-    if p[0]<-830 {dx=72}
-    a=vec3(p[0]+dx,p[1]-23,0)
-    if r[TARGET]!=NONE {
-        b=ctx[6][r[FROM]] c=ctx[6][r[TARGET]]
-        a=vec3((b[0]*2+c[0])/3,(b[1]*2+c[1])/3,0)
-    }
-    return a
-}
 fn village(ctx,i) {
     g=ctx[G] r=g[1][i] k=r[CITY]
     p=ctx[6][k] base=projection(ctx,k) s=368
     if k==0 {s=485}
     if visible(ctx,k) {shadow(ctx,base,ctx[8][0]*s/30000)}
     plant(ctx,p,60+house(k)+i*100,s)
-    m=musterSpot(ctx,i)
-    q=xy(ctx[8],rise(ctx,m,54))
-    magnify=458
-    if i==chosen(ctx) {magnify=534}
-    if q[2]<32700 and q[0]>0 and q[0]<1494 and q[1]>45 and q[1]<1030 {
-        shadow(ctx,at(q[0],q[1]),ctx[8][0]*magnify/41000)
-        w=ctx[8][0]*magnify/31000
-        register(ctx,rect(q[0]-w,q[1]-3*w,w*2,3*w+6),201+i)
-    }
-    plant(ctx,m,i+age(g)*15+i*100,magnify)
 }
 fn sea(ctx) {
     # A pair of actual trading junks ride the old sounding lines.
@@ -215,6 +195,7 @@ fn realmTag(ctx,i) {
     if not alive(g,i) or not visible(ctx,k) {return 0}
     p=projection(ctx,k) y=yp(p)+21
     if y>=970 {y=yp(p)-58}
+    if ctx[MODE]==4 and ctx[8][0]<2300 {y=yp(p)+25}
     if i==10 and ctx[8][0]<1980 {y=yp(p)+24}
     banner(ctx,at(xp(p)-7,y),i,upper(title(g,i)))
     return 0
@@ -236,11 +217,18 @@ fn topography(ctx) {
     g=ctx[G]
     earth(ctx)
     landscape(ctx) sea(ctx) islands(ctx)
+    if ctx[MODE]==4 or ctx[95] {roadLine(ctx)}
     for i in 0 .. 15 {if alive(g,i) and g[1][i][TARGET]!=NONE {advanceLine(ctx,g[1][i][FROM],g[1][i][TARGET])}}
     for i in 0 .. 15 {if alive(g,i) {village(ctx,i)}}
+    for i in 0 .. 15 {if alive(g,i) {armyFigure(ctx,i)}}
+    onRoad(ctx)
 }
 fn printWorld(ctx) {
     g=ctx[G]
+    if ctx[MODE]==4 {
+        if kind(ctx[97])!=2 {ctx[97]=bytes(15)}
+        for i in 0 .. 15 {ctx[97][i]=71 if cargoState(g,i) {ctx[97][i]=87}}
+    }
     for p in 0 .. 57 {ctx[9][p]=districtInk(ctx,p)}
     if ctx[16]!=64 {ctx[91]=1}
     topography(ctx)

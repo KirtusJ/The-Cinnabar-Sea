@@ -1,0 +1,432 @@
+use peoplerig, peoplecargo, peopletrade
+# First holders in the freight register, and the five offices on the road.
+fn main(compass,report) {
+    if len(compass) != 2048 { stop("Need compass.bin") }
+    s = list(21)
+    s[SINE] = compass
+    s[VERTEX] = 0
+    s[REPORT] = kind(report) != 0
+    if not s[REPORT] { put("mtllib residents.mtl\n") }
+    for i in 0 .. 20 {
+        s[NUMBER] = i
+        s[TRI] = 0
+        s[DYE] = -1
+        s[ACTUAL] = -1
+        s[TURN] = 0
+        s[PIVOT] = p(0,0,0)
+        s[LOW] = p(0,0,0)
+        s[HIGH] = p(0,0,0)
+        if not s[REPORT] { put("o R",digits(i),"\n") }
+        s[TILT]=0 s[HEAD]=0 s[LOAD]=0
+        portrait(s,i)
+        if s[REPORT] {
+            put(digits(i)," ",decimal(s[TRI]),"  ")
+            for j in 0 .. 3 {
+                put(decimal(s[LOW][j])," to ",decimal(s[HIGH][j]),"   ")
+            }
+            put("\n")
+        }
+    }
+    return 0
+}
+
+# Each sitting has its own turn of the head. The lower cheek remains down
+# in the collar. Wearers of masks and spectacles turn them with the face.
+fn incline(s,q) {
+    n=s[NUMBER]
+    a=s[TILT]
+    x=q[0]*(96+(n*7)%9)/100
+    y=(q[1]-1438)*(95+(n*11)%12)/100
+    return p((x*cos(s,a)-y*sin(s,a))/16384,
+             1438+(x*sin(s,a)+y*cos(s,a))/16384,q[2])
+}
+# Vary the build over the complete casting. Fur, clothing and grip keep
+# the same contacts, including shoulders carrying a yoke or a stretcher.
+fn build(n,q) {
+    w=100 h=100
+    if n==1 or n==5 or n==15 {w=106 h=96}
+    if n==2 {w=103 h=94}
+    if n==6 or n==12 {w=93 h=103}
+    if n==8 or n==19 {w=94 h=104}
+    if n==3 or n==7 or n==14 {w=93 h=97}
+    if n==4 or n==16 {w=106}
+    if n==10 or n==11 {w=108 h=103}
+    return p(q[0]*w/100,q[1]*h/100,q[2])
+}
+fn portrait(s,n) {
+    for j in 0 .. 2 {leg(s,n,0,2*j-1)}
+    torso(s,n,0)
+    for j in 0 .. 2 {sleeve(s,n,2*j-1)}
+    if n==10 or n==16 or n==18 {mantle(s,n,3)}
+    if n==5 or n==8 or n==12 or n==14 {mantle(s,n,0)}
+    s[HEAD]=1
+    t=(n*37)%77-35
+    s[TILT]=(n*31)%39-19
+    if n==0 {t=6 s[TILT]= -13}
+    if n==9 {t=12 s[TILT]= -10}
+    if n==12 {t= -11 s[TILT]=13}
+    if n==16 {t=18 s[TILT]=0}
+    pivot(s,t,p(0,1560,-72))
+    face(s,n,0) millinery(s,n)
+    pivot(s,0,p(0,0,0))
+    s[HEAD]=0
+    workshop(s,n)
+    s[LOAD]=adjustment(n)
+    cargo(s,n)
+}
+fn skirt(s,n,e) {
+    y=316+n*29%185
+    if n==12 or n==3 or n==19 or n==8 {y=168}
+    if n==9 or n==4 or n==11 {y=477}
+    w=531+(n%4-2)*22
+    paint(s,lining(n,0))
+    up(s,24)
+    s[FOLD]=19+n%4*5
+    section(s,p(0,y,20),w,389)
+    section(s,p(0,y+31,17),w-6,385)
+    paint(s,COAT)
+    section(s,p(0,y+54,14),w-11,380)
+    section(s,p(0,641,10),456,358)
+    section(s,p(0,768,0),402,319)
+    endcap(s)
+    if n==0 or n==2 or n==4 or n==6 or n==11 or n==15 {
+        paint(s,HIDE)
+        if n==0 or n==15 {paint(s,SILK)}
+        up(s,4) s[PHASE]=128
+        section(s,p(-18,y-28,-402),253,30)
+        section(s,p(-8,y+37,-394),320,41)
+        section(s,p(0,765,-338),255,45)
+        endcap(s)
+        paint(s,lining(n,0))
+        block(s,p(-230,y+34,-421),p(211,y+34,-421),p(20,0,14))
+        paint(s,CANE)
+        block(s,p(-154,660,-394),p(154,660,-394),p(28,0,17))
+        for j in 0 .. 3 {
+            paint(s,GOLD)
+            stud(s,p(j*116-116,660,-409),19)
+        }
+    } else {
+        # Long silk ties are drawn to one side to leave the feet clear.
+        k=1-2*(n%2)
+        paint(s,lining(n,0))
+        block(s,p(47*k,771,-346),p(144*k,y+23,-387),p(74,0,26))
+        paint(s,SILK)
+        fin(s,p(154*k,750,-323),p(306*k,y+42,-308),p(23,39,18))
+        paint(s,GOLD)
+        stud(s,p(144*k,y+74,-411),36)
+    }
+}
+fn belt(s,n,e) {
+    paint(s,lining(n,e))
+    up(s,18)
+    section(s,p(0,691,4),436,352)
+    section(s,p(0,724,1),437,371)
+    paint(s,BLUE)
+    if n==13 or n==16 or n==19 or n==8 or n==11 {paint(s,RED)}
+    if n==6 or n==17 or n==1 {paint(s,HIDE)}
+    section(s,p(0,798,-7),421,361)
+    paint(s,lining(n,e))
+    section(s,p(0,828,-6),414,354)
+    endcap(s)
+    paint(s,GOLD)
+    block(s,p(-89,756,-356),p(89,756,-356),p(63,0,31))
+    paint(s,lining(n,e))
+    stud(s,p(0,756,-389),53)
+    for j in 0 .. 2 {
+        k=2*j-1
+        paint(s,CANE)
+        cord(s,p(78*k,759,-358),p(278*k,782,-271),15)
+        paint(s,GOLD)
+        bead(s,p(260*k,781,-281),32)
+    }
+}
+# The tool rests at z of the enclosed palm. Both arms are independently
+# posed. At a bent wrist the sudden change of direction bunches the cuff.
+fn adjustment(n) {
+    if n==5 {return -151}
+    if n==6 {return -132}
+    if n==7 {return -147}
+    if n==8 {return -127}
+    if n==13 {return -125}
+    return 0
+}
+fn grip(n,k) {
+    a=station(n,k)
+    return plus(a,p(0,adjustment(n),0))
+}
+fn station(n,k) {
+    if n==0 and k>0 {return p(500,1179,-350)}
+    if n==1 and k>0 {return p(588,940,-377)}
+    if n==2 {return p(k*420,948+k*78,-546)}
+    if n==3 {return p(k*463,1148,-512)}
+    if n==4 and k>0 {return p(570,931,-499)}
+    if n==5 {return p(k*435,907,-535)}
+    if n==6 {return p(k*421,1030,-543)}
+    if n==7 {return p(k*426,1054-51*k,-574)}
+    if n==8 {return p(k*380,780,-521)}
+    if n==9 and k>0 {return p(433,1177,-547)}
+    if n==9 {return p(-469,920,-471)}
+    if n==10 and k>0 {return p(614,942,-396)}
+    if n==11 and k>0 {return p(560,1288,-373)}
+    if n==12 and k<0 {return p(-502,1167,-420)}
+    if n==13 and k<0 {return p(-306,921,-560)}
+    if n==13 {return p(574,1136,-509)}
+    if n==14 and k>0 {return p(617,1097,-484)}
+    if n==15 {return p(k*470,807,-533)}
+    if n==16 and k>0 {return p(561,1471,-327)}
+    if n==17 {return p(k*586,938+k*36,-352)}
+    if n==18 {return p(k*549,1247,-373)}
+    if n==19 and k>0 {return p(550,1176,-521)}
+    if n==19 {return p(-393,1103,-509)}
+    return p(k*(407+n%3*43),760+n*43%254,-381)
+}
+fn sleeve(s,n,k) {
+    a=p(337*k,1184,0) g=grip(n,k)
+    b=p(k*(498+n*5%71),804+(g[1]-850)/2,-85-n*11%47)
+    if g[1]>1300 {b=p(729*k,1128,-80)}
+    if n==18 {b=p(726*k,942,9)}
+    d=diff(b,a)
+    paint(s,COAT)
+    if n==6 or n==4 or n==13 or n==11 {paint(s,FUR)}
+    axis(s,a,b,12)
+    section(s,plus(a,times(d,-35,100)),108,107)
+    section(s,plus(a,times(d,-7,100)),173,177)
+    section(s,plus(a,times(d,47,100)),184,202)
+    section(s,plus(a,times(d,77,100)),164,177)
+    paint(s,lining(n,0))
+    section(s,plus(b,times(d,12,100)),140,144)
+    section(s,plus(b,times(d,25,100)),88,81)
+    endcap(s)
+    d=diff(g,b)
+    paint(s,lining(n,0))
+    axis(s,b,g,10)
+    section(s,plus(b,times(d,-16,100)),73,74)
+    section(s,plus(b,times(d,13,100)),130,131)
+    paint(s,FUR)
+    section(s,plus(b,times(d,47,100)),121,125)
+    section(s,plus(b,times(d,91,100)),97,108)
+    endcap(s)
+    paint(s,lining(n,0))
+    axis(s,b,g,10)
+    section(s,plus(b,times(d,9,100)),141,151)
+    section(s,plus(b,times(d,32,100)),153,156)
+    paint(s,COAT)
+    w=125
+    if n==3 or n==8 or n==19 or n==12 {w=182}
+    section(s,plus(b,times(d,63,100)),w,w+4)
+    paint(s,lining(n,0))
+    section(s,plus(b,times(d,71,100)),w+1,w+7)
+    paint(s,SILK)
+    section(s,plus(b,times(d,74,100)),w-10,w-12)
+    endcap(s)
+    paw(s,g,k)
+}
+
+fn tuft(s,o,k) {
+    paint(s,JADE)
+    fin(s,o,plus(o,p(86*k,138,16)),p(45,7,15))
+    fin(s,o,plus(o,p(-93*k,91,-34)),p(37,6,14))
+    paint(s,GOLD)
+    bead(s,o,38)
+}
+fn capstone(s,n,h) {
+    paint(s,lining(n,0))
+    pipe(s,p(0,h-90,32),p(0,h+2,32),74)
+    paint(s,GOLD)
+    bead(s,p(0,h+15,32),55)
+    paint(s,RED)
+    fin(s,p(0,h+24,32),p(168,h-43,47),p(32,50,20))
+    fin(s,p(164,h-40,47),p(224,h-154,65),p(48,15,21))
+}
+fn millinery(s,n) {
+    if n==0 or n==4 or n==6 or n==7 or n==11 or n==13 {fillet(s,n,0)}
+    if n==1 or n==3 or n==9 or n==15 {reedhat(s,n,0)}
+    if n==2 or n==10 or n==14 or n==18 {hood(s,n,0)}
+    if n==5 or n==12 or n==16 or n==17 or n==19 {cap(s,n,0)}
+    if n==0 {
+        # The rolled turban ends in a hook for a wick.
+        paint(s,BLUE)
+        up(s,12)
+        section(s,p(0,1718,-42),264,239)
+        section(s,p(0,1847,4),232,195)
+        section(s,p(-50,1898,13),158,116)
+        endcap(s)
+        paint(s,RED)
+        fin(s,p(64,1799,-193),p(-148,1934,-13),p(43,29,23))
+        paint(s,GOLD)
+        hoop(s,p(-136,1931,-25),44,12)
+    }
+    if n==1 {
+        paint(s,BLUE)
+        fin(s,p(-212,1790,11),p(-472,1527,97),p(64,53,29))
+        fin(s,p(-463,1533,97),p(-412,1303,223),p(56,18,29))
+    }
+    if n==2 {
+        paint(s,SILK)
+        for j in 0 .. 5 {
+            k=j-2
+            bead(s,p(86*k,1716+k*k*8,-298+k*k*17),36)
+        }
+        paint(s,RED)
+        stud(s,p(0,1714,-340),51)
+    }
+    if n==3 {
+        paint(s,BLUE)
+        pipe(s,p(0,1926,89),p(0,1974,89),81)
+        paint(s,SILK)
+        for i in 0 .. 3 {fin(s,p(35*i-35,1968,89),p(129*i-129,2088-i*35,122),p(25,7,14))}
+    }
+    if n==4 {
+        paint(s,INK)
+        for j in 0 .. 2 {
+            k=2*j-1
+            cord(s,p(k*93,1453,-394),p(k*238,1454,-461),6)
+            cord(s,p(k*103,1420,-409),p(k*216,1386,-498),5)
+        }
+        paint(s,GOLD)
+        fin(s,p(124,1705,-279),p(327,1887,-70),p(46,10,20))
+        fin(s,p(121,1709,-281),p(234,1657,-237),p(55,9,20))
+        paint(s,CANE)
+        bead(s,p(120,1711,-291),46)
+    }
+    if n==5 {capstone(s,n,1954)}
+    if n==6 {
+        # The small reflecting dish lets a miner wave a signal.
+        paint(s,STEEL)
+        pipe(s,p(0,1720,-239),p(0,1720,-332),96)
+        paint(s,GOLD)
+        pipe(s,p(0,1720,-329),p(0,1720,-347),73)
+        paint(s,WOOL)
+        pipe(s,p(0,1720,-344),p(0,1720,-357),46)
+    }
+    if n==7 {
+        # A small cargo is audible under the limpet-shell hat.
+        paint(s,BLUE)
+        up(s,12)
+        section(s,p(0,1745,-11),374,327)
+        section(s,p(0,1822,-11),311,244)
+        section(s,p(0,1885,14),223,205)
+        section(s,p(0,1914,26),114,98)
+        endcap(s)
+        paint(s,JADE)
+        pipe(s,p(0,1891,34),p(0,1930,34),122)
+        paint(s,RED)
+        for j in 0 .. 3 {
+            x=j*121-121
+            fin(s,p(x,1774,199),p(x-35,1697,337),p(38,11,21))
+            fin(s,p(x-27,1701,320),p(x-68,1651,354),p(17,22,18))
+            fin(s,p(x-27,1701,321),p(x+14,1668,379),p(17,21,18))
+        }
+        paint(s,SILK)
+        for j in 0 .. 7 {
+            k=j-3
+            bead(s,p(k*53,1708+k*k*3,-298+k*k*7),33)
+        }
+        paint(s,JADE)
+        stud(s,p(0,1712,-333),49)
+    }
+    if n==8 {saltcap(s,n,0)}
+    if n==9 {tuft(s,p(0,1932,90),1)}
+    if n==10 {
+        paint(s,SILK)
+        for j in 0 .. 2 {
+            k=j*2-1
+            fin(s,p(240*k,1734,31),p(368*k,1506,44),p(99,82,61))
+            bead(s,p(378*k,1481,45),94)
+        }
+        paint(s,RED)
+        pipe(s,p(0,1861,21),p(0,1894,21),84)
+        paint(s,WOOL)
+        ball(s,p(0,1938,21),p(92,88,99),8)
+    }
+    if n==11 {
+        paint(s,RED)
+        for j in 0 .. 2 {
+            k=j*2-1
+            fin(s,p(0,1733,-314),p(k*141,1871,-194),p(43,22,13))
+        }
+        paint(s,IRON)
+        stud(s,p(0,1730,-326),46)
+    }
+    if n==12 {
+        paint(s,GOLD)
+        pipe(s,p(-198,1911,13),p(211,1911,13),19)
+        paint(s,SILK)
+        pipe(s,p(-105,1911,13),p(104,1911,13),77)
+        paint(s,RED)
+        for j in 0 .. 2 {
+            k=j*2-1
+            pipe(s,p(91*k,1911,13),p(121*k,1911,13),95)
+        }
+    }
+    if n==13 {
+        paint(s,SILK)
+        block(s,p(-139,1686,-248),p(62,1826,-136),p(40,0,30))
+        fin(s,p(32,1797,-148),p(221,1872,22),p(44,9,16))
+    }
+    if n==14 {
+        paint(s,CANE)
+        pipe(s,p(-108,1781,-195),p(95,1936,-55),15)
+        for j in 0 .. 3 {
+            paint(s,CANE)
+            b=p(36+j*62,1983-j*j*11,-61)
+            pipe(s,p(68,1911,-74),b,13)
+            paint(s,RED)
+            bead(s,b,31)
+        }
+    }
+    if n==15 {tuft(s,p(129,1888,-92),1) tuft(s,p(-42,1928,35),-1)}
+    if n==16 {
+        # A narrow bridge leaves both pupils and both ears unobstructed.
+        paint(s,CANE)
+        for j in 0 .. 2 {
+            k=2*j-1
+            block(s,p(0,1651,-327),p(187*k,1680,-271),p(44,0,33))
+            fin(s,p(163*k,1671,-265),p(247*k,1527,-266),p(60,43,43))
+            fin(s,p(247*k,1529,-264),p(181*k,1366,-264),p(48,9,29))
+            fin(s,p(241*k,1528,-274),p(91*k,1511,-345),p(43,9,22))
+            paint(s,GOLD)
+            stud(s,p(225*k,1539,-304),31)
+            fin(s,p(166*k,1670,-295),p(26*k,1626,-364),p(15,27,13))
+            paint(s,CANE)
+        }
+        fin(s,p(0,1674,-344),p(0,1506,-403),p(57,32,24))
+        paint(s,RED)
+        stud(s,p(0,1659,-384),52)
+    }
+    if n==17 {
+        paint(s,WOOL)
+        fin(s,p(0,1847,27),p(-181,2066,112),p(67,8,24))
+        paint(s,RED)
+        fin(s,p(-2,1839,22),p(53,2120,84),p(57,8,20))
+        paint(s,GOLD)
+        fin(s,p(1,1843,42),p(-301,1951,151),p(43,7,24))
+    }
+    if n==18 {
+        paint(s,IRON)
+        fin(s,p(4,1727,-291),p(218,1782,-182),p(32,14,18))
+        paint(s,FUR)
+        fin(s,p(-300,1390,-90),p(327,1323,-177),p(47,63,37))
+    }
+    if n==19 {
+        paint(s,INK)
+        up(s,8)
+        section(s,p(0,1744,-31),302,264)
+        section(s,p(0,1956,-12),246,221)
+        section(s,p(0,2010,8),152,173)
+        endcap(s)
+        for j in 0 .. 2 {
+            k=2*j-1
+            paint(s,INK)
+            fin(s,p(175*k,1887,49),p(594*k,1920,117),p(55,36,22))
+            paint(s,GOLD)
+            stud(s,p(536*k,1915,96),29)
+            hoop(s,p(114*k,1562,-388),81,13)
+            cord(s,p(190*k,1590,-383),p(277*k,1661,-98),11)
+        }
+        cord(s,p(-42,1558,-389),p(42,1558,-389),11)
+        stud(s,p(0,1838,-269),75)
+        paint(s,RED)
+        stud(s,p(0,1838,-304),42)
+    }
+}

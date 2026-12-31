@@ -108,8 +108,8 @@ fn pairText(ctx,y,a,b) {
 fn courtSwitch(ctx) {
     g=ctx[G] i=us(g)
     courtFrame(ctx)
-    for j in 0 .. 4 {
-        button(ctx,rect(1050+j*92,26,87,35),(400+j)|((ctx[TAB]==j)<<16),wordAt("Court District Treaties Sail",j))
+    for j in 0 .. 5 {
+        button(ctx,rect(1049+j*74,26,70,35),(400+j)|((ctx[TAB]==j)<<16),wordAt("Court District Treaties Sail Army",j))
     }
     rail(ctx,1058,75,350)
     label(ctx,pen(1059,800,0),"BOOKS OF STATE",COPPER)
@@ -280,4 +280,5 @@ fn inspector(ctx) {
     if ctx[TAB]==1 {provincePage(ctx)}
     if ctx[TAB]==2 {treatyPage(ctx)}
     if ctx[TAB]==3 {voyagePage(ctx)}
+    if ctx[TAB]==4 {fieldPage(ctx)}
 }

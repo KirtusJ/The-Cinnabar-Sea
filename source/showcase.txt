@@ -54,6 +54,11 @@ fn popupGallery(ctx) {
     ctx[MODAL]=STUDIO ctx[READY]=1 ctx[HOVER]=0 ctx[HOTKEY]=0 ctx[SPEED]=0
 }
 fn dial(ctx,id) {
+    if ctx[STAND]==3 and (id==720 or id==721) {
+        ctx[DESK]=(ctx[DESK]+19+(id==721)*2)%20
+        ctx[CAST]=ctx[DESK]%15 ctx[READY]=1
+        return 0
+    }
     if id==720 {ctx[CAST]=(ctx[CAST]+14)%15}
     if id==721 {ctx[CAST]=(ctx[CAST]+1)%15}
     if id>=722 and id<=725 {ctx[PERIOD]=id-722 ctx[STAND]=0}
@@ -79,6 +84,7 @@ fn specimen(ctx) {
         if i==0 {s=544 lift=478}
     }
     if ctx[STAND]==2 {id=75 pitch=-396 lift=504 s=650}
+    if ctx[STAND]==3 {id=86+ctx[DESK] pitch=0 lift=641 s=603}
     position(c,vec3(0,-lift,10000),s)
     turn(ctx,ctx[TURN],pitch) glaze(ctx,id,i)
     ctx[0]=f set4(c,0,W) set4(c,4,H)
@@ -115,26 +121,33 @@ fn museum(ctx) {
     register(ctx,rect(191,156,562,557),730)
     button(ctx,rect(799,159,55,41),720,"<")
     button(ctx,rect(1193,159,55,41),721,">")
-    mid(ctx,pen(1023,165,4),upper(row[1]),LIGHT)
-    mid(ctx,pen(1023,213,1),row[5],PAPER)
+    name=row[1] if k==3 {name=ctx[G][13][ctx[DESK]][2]}
+    mid(ctx,pen(1023,165,4),upper(name),LIGHT)
+    if k==3 {mid(ctx,pen(1023,213,1),ctx[G][13][ctx[DESK]][1],PAPER)}
+    else {mid(ctx,pen(1023,213,1),row[5],PAPER)}
     rail(ctx,800,252,445)
     s="A deep hull, three battened sails and a gilt eye at either bow. In fog the pilot counts the strokes of the leadsman. The drummer times them with a wooden spoon."
     h="Expedition junk" d="THE BERTH AT HIGH TIDE"
     if k==0 {h=join("Guard of ",row[1]) s=split(BADGES,124)[i] d=join(upper(epoch(a)),"    /    ",decimal(684+a*50)," - ",decimal(733+a*50))}
     if k==1 {h=row[2] s=split(HOMES,124)[i] d="THE ORIGINAL SEAT"}
+    if k==3 {v=ctx[G][13][ctx[DESK]] h=v[3] d=upper(v[12]) s=v[10]}
     label(ctx,pen(802,278,0),d,JADE)
     label(ctx,pen(800,312,4),h,BONE)
     para(ctx,rect(801,368,445,2),s,PAPER)
     if k==0 {
         label(ctx,pen(801,519,0),"FIELD EQUIPMENT",WARM)
         para(ctx,rect(801,547,437,1),split(EQUIP,124)[a],HAZE)
+    } else if k==3 {
+        label(ctx,pen(801,519,0),"IN THEIR OWN HAND",WARM)
+        para(ctx,rect(801,547,437,1),ctx[G][13][ctx[DESK]][11],HAZE)
     } else {
         label(ctx,pen(801,519,0),"HOUSE MARK",WARM)
         label(ctx,pen(801,546,2),row[33],BONE)
     }
     rail(ctx,801,630,445)
-    button(ctx,rect(800,665,213,46),726|((k==1)<<16),"Home city")
-    button(ctx,rect(1027,665,221,46),727|((k==2)<<16),"Ocean junk")
+    button(ctx,rect(800,665,141,46),726|((k==1)<<16),"Home city")
+    button(ctx,rect(951,665,140,46),727|((k==2)<<16),"Ocean junk")
+    button(ctx,rect(1101,665,147,46),1080+i,"Residents")
     button(ctx,rect(191,739,61,50),728,"<")
     button(ctx,rect(260,739,135,50),730,wordAt("Rotate Stop",ctx[SPIN]))
     button(ctx,rect(403,739,60,50),729,">")

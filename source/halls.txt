@@ -1,0 +1,74 @@
+use ledger,ferries
+# A village always has a seat, even when a neighbour owns its land.
+# Identity and letter text are fixed. Rulings belong to the playing house.
+fn allegianceName(k) {
+    return split("Charter vassal|Free city|Service guild|Outlaw band|Secret society|Household",124)[k]
+}
+fn bookman(g,i) {return number(g[13][i][8])}
+fn seatLand(g,i) {return number(g[13][i][5])}
+fn family(g,i) {return g[12][24*i:24*i+24]}
+fn contractName(n) {return split("Unsettled|Local license|Crown monopoly",124)[n]}
+fn seatTale(g,i,id) {
+    if id>=70 {return g[15][id-70]}
+    return g[14][7*i+id-63]
+}
+fn localCard(g,i,id,k) {
+    q=seatTale(g,i,id)
+    if k<2 {return q[k+2]}
+    return join(q[2*k]," ",q[2*k+1])
+}
+fn ledgerChoice(t,c) {
+    if c=='F' {settle(t,VAULT,-14) moveBy(t,RICE,20) return vec3(10,0,0)}
+    if c=='C' {settle(t,VAULT,-12) calm(t,6) return vec3(12,0,0)}
+    if c=='P' {settle(t,RICE,-16) moveBy(t,FAME,7) return vec3(10,0,0)}
+    if c=='H' {settle(t,RICE,-12) moveBy(t,HOST,11) return vec3(7,0,0)}
+    if c=='G' {settle(t,FAME,-7) moveBy(t,VAULT,17) return vec3(6,0,0)}
+    if c=='D' {settle(t,VAULT,-8) return vec3(9,8,0)}
+    if c=='T' {moveBy(t,VAULT,23) calm(t,-5) return vec3(-12,0,0)}
+    if c=='R' {moveBy(t,RICE,24) settle(t,FAME,-6) return vec3(-11,0,0)}
+    if c=='S' {settle(t,RICE,-13) moveBy(t,HOST,15) return vec3(-10,0,0)}
+    if c=='L' {settle(t,HOST,-7) moveBy(t,FAME,9) return vec3(-8,0,0)}
+    if c=='J' {settle(t,RICE,-9) calm(t,7) return vec3(-8,0,0)}
+    if c=='V' {moveBy(t,VAULT,14) return vec3(-10,-9,0)}
+    stop("Bad household effect")
+}
+fn seatVerdict(g,i,id,opt) {
+    r=g[1][i] a=family(g,i)
+    x=ledgerChoice(r,localCard(g,i,id,2+opt)[0])
+    a[0]=lim(a[0]+x[0],0,100)
+    warm(g,i,bookman(g,i),x[1])
+    if id>=70 {
+        a[4]=season(g)
+        a[5]|=1<<(id-70)
+    } else if id<66 {
+        a[2]=(id-63)*2+opt+1
+        a[3]=season(g)+3+roll(g,i,980+id)%3
+        if id!=63 {a[3]+=2+roll(g,i,461)%4}
+    } else {
+        a[2]=7 a[1]=1+opt
+    }
+    r[INBOX]=0
+    if i==us(g) {line(g,4,vec3(i,id,opt))}
+    return 1
+}
+fn hearing(g,i) {
+    w=season(g) a=family(g,i)
+    if w>=50 or w<2 {return 0}
+    pressure=a[0]<35 or g[2][seatLand(g,i)]!=i or g[1][i][PEACE]<40
+    if a[2]<7 and w+pressure>=a[3] {return 63+a[2]}
+    if w<6 or w-a[4]<5 or w<=g[1][i][WITNESS]+1 {return 0}
+    for k in 0 .. 5 {
+        if not (a[5]&(1<<k)) and wayfarer(g,k)==i {return 70+k}
+    }
+    return 0
+}
+fn weighHouse(g,i,id) {
+    a=family(g,i) r=g[1][i] c=localCard(g,i,id,2)[0] acc=50-a[0]
+    if c=='C' {acc+=65-r[PEACE]}
+    if c=='F' {acc+=hi(0,53-r[RICE])}
+    if c=='D' {acc+=hi(0,42-regard(g,i,bookman(g,i)))}
+    if c=='H' {acc+=hi(0,47-r[HOST])}
+    if r[VAULT]<12 and (c=='C' or c=='F' or c=='D') {acc-=42}
+    if r[RICE]<14 and (c=='P' or c=='H') {acc-=40}
+    return roll(g,i,814)%100>lim(53+acc,7,94)
+}

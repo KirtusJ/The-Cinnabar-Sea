@@ -1,4 +1,4 @@
-use oaths
+use oaths,halls
 # The code and the preview live next to each other. An empty granary transfers
 # the cost of a promise to public peace. No event needs a particular dynasty.
 fn exchange(c) {
@@ -30,6 +30,7 @@ fn apply(r,c) {
     else {moveBy(r,VAULT,18) settle(r,RICE,-14)}
 }
 fn note(g,i,id,k) {
+    if id>=63 {return localCard(g,i,id,k)}
     if id>=57 {return envoy(g,i,id,k)}
     if id<=4 {return g[6][i][13+(id-1)*4+k]}
     if id<=52 {return g[7][id-5][1+k]}
@@ -82,6 +83,7 @@ fn answer(g,i,opt) {
     if not g[1][i][INBOX] or season(g)>=200 {return 0}
     r=g[1][i] h=g[11] t=18*season(g) id=r[INBOX]
     j=r[FRIEND]
+    if id>=63 {j=bookman(g,i)}
     if id==57 or id==58 {j=r[SENDER]}
     h[t]=id h[t+1]=opt h[t+2]=r[NAME] h[t+3]=j
     h[t+4]=g[1][j][NAME] h[t+5]=g[1][j][HOST] h[t+6]=r[DUTY]
@@ -99,6 +101,7 @@ fn answer(g,i,opt) {
 fn resolveLetter(g,i,opt) {
     r=g[1][i] id=r[INBOX]
     if not id {return 0}
+    if id>=63 {return seatVerdict(g,i,id,opt)}
     if id==57 or id==58 {return grantAnswer(g,i,opt)}
     c=note(g,i,id,2+opt)[0]
     apply(r,c)
@@ -140,6 +143,8 @@ fn nextLetter(g,i) {
     if r[REIGN]>=r[HEALTH] {return 53}
     delivery=validOffer(g,i)
     if delivery {return delivery}
+    q=hearing(g,i)
+    if q {return q}
     if y>=105 and y>=105+i and not r[TAGS+4] {return 4}
     if y%50>=3 and not r[TAGS+5+age(g)*2] {return 5+age(g)*2}
     if y%50>=27 and not r[TAGS+6+age(g)*2] {return 6+age(g)*2}
@@ -178,6 +183,7 @@ fn mail(g,i) {
     if not k {return 0}
     r[INBOX]=k r[WITNESS]=season(g)
     if i!=us(g) {
+        if k>=63 {return answer(g,i,weighHouse(g,i,k))}
         a=preference(r,note(g,i,k,2)[0])+roll(g,i,119)%35
         b=preference(r,note(g,i,k,3)[0])+roll(g,i,121)%35
         answer(g,i,b>a)

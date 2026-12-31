@@ -124,6 +124,7 @@ fn years(g) {
         deliberate(g,i,0)
         if alive(g,i) and roll(g,i,201)%100<34 {deliberate(g,i,1)}
     }
+    escortCouncil(g)
     for i in 0 .. 15 {if alive(g,i) {tally(g,i) landfall(g,i) politics(g,i)}}
     g[0][YEAR]+=1
     g[0][SEALS]=2
@@ -135,6 +136,7 @@ fn years(g) {
         if alive(g,i) {resolve(g,i)}
     }
     g[0][WINTER]=0
+    routeYear(g) standingYear(g)
     if season(g)==200 {
         for i in 0 .. 15 {
             if alive(g,i) {ambitions(g,i)}

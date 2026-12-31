@@ -20,6 +20,7 @@ fn bind(g) {
     return b
 }
 fn intact(g) {
+    if not validRoutes(g) or not validCompanies(g) {return 0}
     b=g[0]
     if b[YEAR]>200 or b[PERSON]>15 or b[SEALS]>2 or b[AUTH]>100 or b[HEAD]>=160 or b[ROWS]>160 {return 0}
     for p in 0 .. 57 {if g[2][p]>14 or g[3][p]>7 {return 0}}
@@ -66,6 +67,7 @@ fn unbind(book,b) {
     if len(b)==SHEET {
         paste(g[12],0,b[32768:36864])
     } else {
+        setupRoutes(g) setupCompanies(g)
         for i in 0 .. 15 {
             if season(g)>=50 {g[12][24*i+2]=7}
             g[12][24*i+3]=season(g)+1

@@ -1,4 +1,4 @@
-use letterssea
+use letterssea,companies
 fn skill(r,c) {return gift(r,c)+(TALENTS[r[TRAIT]]==c)}
 fn bonds(g,i) {return status(g,i)==1 or status(g,i)==2}
 fn holdsPort(g,i) {
@@ -6,11 +6,13 @@ fn holdsPort(g,i) {
     return 0
 }
 fn departure(g,i,p) {
+    seat_=barracks(g,i) if g[2][seat_]==i and bridge(g,seat_,p)==1 {return seat_}
     for a in 0 .. len(g[5][p]) {
         q=g[5][p][a]
         if g[2][q]==i {return q}
     }
     if p==home(house(p)) and waterHouse(house(p)) and g[1][i][SIGHT]>=2 {
+        if g[2][seat_]==i and bridge(g,seat_,p)==2 {return seat_}
         for j in 0 .. 15 {
             if waterHouse(j) and g[2][home(j)]==i {return home(j)}
         }
@@ -39,19 +41,20 @@ fn breakwall(g,i,p) {
     r=g[1][i]
     s=arsenal(r)+skill(r,'W')*9+age(g)*3
     if r[WARD] {s+=3}
-    if departure(g,i,p)!=NONE and bridge(g,departure(g,i,p),p)==2 {s-=12-3*skill(r,'N')}
-    return s+allyCount(g,i)*3-hi(0,r[SIZE]-7)*2
+    gate_=marchGate(g,i,p)
+    if gate_!=NONE and bridge(g,gate_,p)==2 {s-=12-3*skill(r,'N')}
+    return s+lineAttack(g,i,p)+allyCount(g,i)*3-hi(0,r[SIZE]-7)*2
 }
 fn defense(g,i,p) {
     j=g[2][p] r=g[1][j]
     s=arsenal(r)*79/100+skill(r,'D')*8+support(g,j,i)
     if r[WARD] {s+=14}
-    if g[3][p]&TOWER {s+=13+age(g)}
+    if g[3][p]&TOWER and g[8][p]<=season(g) {s+=13+age(g)}
     if p==r[CITY] {s+=8}
     if biome(house(p))==2 or biome(house(p))==4 {s+=4}
     if p==0 {s+=g[0][AUTH]/7}
     if r[SIZE]>5 {s-=lo(21,(r[SIZE]-5)*2)}
-    return hi(s,7)
+    return hi(s+lineDefense(g,i,p)+charterMight(g,j,p),7)
 }
 fn threats(g,i) {
     n=0
@@ -106,17 +109,17 @@ fn resolve(g,i) {
     if p==NONE or season(g)<a[DUE] {return 0}
     a[TARGET]=NONE
     j=g[2][p] b=g[1][j]
-    if j==i or j!=a[CLAIM] or g[2][a[FROM]]!=i or accord(g,i,j) or bound(g,i,j) or truce(g,i,j) {
+    if a[HOST]==0 or j==i or j!=a[CLAIM] or g[2][a[FROM]]!=i or accord(g,i,j) or bound(g,i,j) or truce(g,i,j) {
         line(g,8,vec3(i,j,p)) return 0
     }
     atk=breakwall(g,i,p)+roll(g,i,621)%31
     def=defense(g,i,p)+roll(g,j,i+662)%31
     win=atk>def
+    fieldLoss(g,i,p,win)
     a[WARLAST]=season(g)+1 b[WARLAST]=season(g)+1
     doubleEntry(g,i,j,(450<<8)+season(g)+6)
     warm(g,i,j,-40)
     if win {
-        moveBy(a,HOST,-(9+a[HOST]/6)) moveBy(b,HOST,-(6+b[HOST]/5))
         moveBy(a,WON,1) moveBy(a,FAME,7) moveBy(b,LOST,1)
         calm(a,-6) calm(b,-5) esteem(b,-6)
         if b[DUTY]<=2 {sway(g,-5)}
@@ -124,7 +127,6 @@ fn resolve(g,i) {
         battleReport(g,i,p,vec3(atk,def,0))
         annex(g,i,p)
     } else {
-        moveBy(a,HOST,-(12+a[HOST]/5)) moveBy(b,HOST,-(5+b[HOST]/7))
         moveBy(b,WON,1) moveBy(b,FAME,5) moveBy(a,LOST,1)
         calm(a,-7) calm(b,3)
         if a[DUTY]==0 {sway(g,-6)}
@@ -186,13 +188,14 @@ fn net(g,i) {
             m[0]+=levy[0] m[1]+=levy[1]
         }
     }
-    m[0]-=f[0] m[1]-=f[1]
+    x=transit(g,i)
+    m[0]+=x[0]-f[0] m[1]+=x[1]-f[1] m[2]=x[2]
     return m
 }
 fn tally(g,i) {
     r=g[1][i]
     cut=net(g,i)
-    settle(r,VAULT,cut[0]) settle(r,RICE,cut[1])
+    settle(r,VAULT,cut[0]) settle(r,RICE,cut[1]) moveBy(r,HOST,cut[2])
     r[INCOME]=lim(100+cut[0],0,255) r[STORES]=lim(100+cut[1],0,255)
     if r[HOST]>55+r[SIZE]*7+skill(r,'S')*8 {moveBy(r,HOST,-3)}
     if r[RICE]==0 {moveBy(r,HOST,-7)}

@@ -1,0 +1,252 @@
+# A turn of the model should say where it has been. Wet boots, a coil of
+# sounding line and an empty sample case all travel home on someone's back.
+fn workshop(s,n) {
+    if n==0 {feltroll(s)}
+    if n==2 {wetboots(s)}
+    if n==3 {seeds(s)}
+    if n==4 or n==13 {lifeline(s,n)}
+    if n==5 {foal(s)}
+    if n==6 {mallet(s)}
+    if n==7 {shells(s)}
+    if n==8 {vane(s)}
+    if n==9 {oranges(s)}
+    if n==11 {pulley(s)}
+    if n==12 {moth(s)}
+    if n==14 {cakes(s)}
+    if n==15 {medicine(s)}
+    if n==16 {pennon(s)}
+    if n==17 {wings(s)}
+    if n==18 {patch(s)}
+    if n==19 {tubes(s)}
+}
+fn feltroll(s) {
+    paint(s,SILK)
+    block(s,p(-192,759,283),p(-159,482,403),p(109,0,41))
+    pipe(s,p(-306,755,332),p(-74,755,332),58)
+    paint(s,RED)
+    block(s,p(-259,527,441),p(-63,527,441),p(11,0,8))
+    paint(s,CANE)
+    cord(s,p(-194,798,357),p(-133,675,421),16)
+    paint(s,RED)
+    fin(s,p(-132,674,421),p(-111,549,472),p(12,34,13))
+    # Two squares of wax hold the folded felt in place.
+    stud(s,p(-196,755,388),38)
+    stud(s,p(-126,661,426),34)
+}
+fn wetboots(s) {
+    for i in 0 .. 2 {
+        k=2*i-1
+        x=167*k
+        paint(s,CANE)
+        cord(s,p(27*k,1276,235),p(x,988,402),16)
+        paint(s,HIDE)
+        up(s,8)
+        section(s,p(x,688,428),124,131)
+        section(s,p(x,822,397),111,107)
+        section(s,p(x,984,391),99,97)
+        paint(s,SILK)
+        section(s,p(x,1036,389),114,116)
+        endcap(s)
+        paint(s,INK)
+        ball(s,p(x+37*k,731,480),p(125,93,171),8)
+        paint(s,BLUE)
+        pipe(s,p(x,833,399),p(x,878,397),118)
+    }
+    paint(s,HIDE)
+    block(s,p(-128,1299,215),p(128,1299,215),p(26,0,33))
+}
+fn seeds(s) {
+    paint(s,IRON)
+    fin(s,p(412,1224,-577),p(326,1189,-637),p(17,7,12))
+    # Three small sealed pouches of different seed lots.
+    for j in 0 .. 3 {
+        k=j-1
+        x=k*208 z=358-k*k*52
+        paint(s,HIDE)
+        cord(s,p(x,789,z-68),p(x,707,z+65),25)
+        paint(s,BLUE)
+        ball(s,p(x,595,z+84),p(112,141,102),8)
+        paint(s,WOOL)
+        pipe(s,p(x,660,z+82),p(x,705,z+82),93)
+        paint(s,RED)
+        if j==2 {paint(s,GOLD)}
+        if j==1 {paint(s,JADE)}
+        stud(s,p(x,589,z+182),37)
+    }
+}
+fn lifeline(s,n) {
+    paint(s,CANE)
+    if n==4 {paint(s,GOLD)}
+    for i in 0 .. 3 {hoop(s,p(0,931,353+i*42),228-i*4,29)}
+    paint(s,HIDE)
+    block(s,p(0,1161,444),p(0,1161,225),p(51,0,46))
+    block(s,p(0,717,456),p(0,717,281),p(51,0,44))
+    paint(s,SILK)
+    cord(s,p(183,805,424),p(255,474,409),16)
+    paint(s,STEEL)
+    if n==4 {
+        paint(s,GOLD)
+        fin(s,p(255,499,410),p(174,409,448),p(24,31,15))
+        fin(s,p(255,499,410),p(311,384,443),p(24,37,14))
+    } else {
+        fin(s,p(255,476,406),p(255,334,408),p(21,64,21))
+        paint(s,IRON)
+        pipe(s,p(254,325,408),p(254,361,408),69)
+    }
+}
+fn foal(s) {
+    paint(s,SILK)
+    for i in 0 .. 2 {
+        k=2*i-1
+        fin(s,p(k*143,1060,404),p(k*168,855,501),p(28,32,26))
+        fin(s,p(k*168,862,500),p(k*101,741,572),p(31,23,24))
+        fin(s,p(k*114,745,567),p(0,709,572),p(26,32,23))
+        paint(s,GOLD)
+        bead(s,p(k*141,1062,407),43)
+        paint(s,SILK)
+    }
+}
+fn mallet(s) {
+    paint(s,CANE)
+    pipe(s,p(-273,498,329),p(242,1042,341),32)
+    paint(s,HIDE)
+    block(s,p(-62,738,371),p(-84,795,264),p(65,0,53))
+    paint(s,STEEL)
+    block(s,p(111,1129,354),p(318,920,347),p(71,0,62))
+    paint(s,IRON)
+    block(s,p(136,1110,354),p(84,1164,353),p(77,0,68))
+    paint(s,HIDE)
+    pipe(s,p(-288,482,329),p(-183,599,332),44)
+}
+fn shells(s) {
+    paint(s,BLUE)
+    ball(s,p(131,619,353),p(208,157,117),10)
+    paint(s,CANE)
+    for i in 0 .. 3 {
+        x=i*101+21
+        cord(s,p(x,779,368),p(x+15,524,466),15)
+        cord(s,p(0,726-i*71,448),p(267,748-i*71,468),14)
+    }
+    paint(s,WOOL)
+    for j in 0 .. 3 {
+        x=86*j+52
+        bead(s,p(x,707,424),49)
+    }
+}
+fn vane(s) {
+    # A dry wing tucked into a flap on the carrying cape.
+    paint(s,WOOL)
+    fin(s,p(-163,771,551),p(224,1090,349),p(52,21,35))
+    paint(s,GOLD)
+    fin(s,p(-208,738,551),p(142,1025,407),p(13,9,18))
+    paint(s,CANE)
+    block(s,p(-206,729,571),p(-67,794,551),p(44,0,39))
+}
+fn oranges(s) {
+    basket(s,p(0,1006,441),1)
+    paint(s,HIDE)
+    block(s,p(0,961,394),p(0,956,235),p(57,0,63))
+    for j in 0 .. 3 {
+        if j==1 {paint(s,JADE)} else {paint(s,GOLD)}
+        ball(s,p((j-1)*102,1092,417+81*(j%2)),p(83,87,93),8)
+    }
+    tuft(s,p(87,1159,422),1)
+}
+fn pulley(s) {
+    paint(s,HIDE)
+    cord(s,p(-115,771,293),p(-195,605,389),22)
+    paint(s,CANE)
+    pipe(s,p(-206,568,373),p(-206,568,467),119)
+    paint(s,IRON)
+    pipe(s,p(-206,568,460),p(-206,568,493),86)
+    paint(s,STEEL)
+    pipe(s,p(-206,568,483),p(-206,568,508),45)
+    paint(s,HIDE)
+    hoop(s,p(-206,298,442),71,18)
+    cord(s,p(-206,362,442),p(-206,532,442),17)
+}
+fn moth(s) {
+    for i in 0 .. 2 {
+        k=i*2-1
+        paint(s,COAT)
+        fin(s,p(0,829,509),p(k*249,1038,373),p(47,72,29))
+        fin(s,p(k*31,834,521),p(k*175,721,546),p(57,32,36))
+        paint(s,SILK)
+        stud(s,p(k*182,1007,422),48)
+        cord(s,p(0,897,489),p(k*63,1011,411),11)
+    }
+    paint(s,GOLD)
+    fin(s,p(0,750,572),p(0,947,469),p(16,37,16))
+}
+fn cakes(s) {
+    paint(s,HIDE)
+    block(s,p(177,911,405),p(219,827,567),p(33,0,31))
+    for j in 0 .. 3 {
+        h=631+j*68
+        paint(s,SILK)
+        pipe(s,p(244,h,523),p(244,h+55,523),109)
+        paint(s,RED)
+        pipe(s,p(244,h+19,523),p(244,h+35,523),114)
+    }
+    paint(s,CANE)
+    cord(s,p(233,648,629),p(236,843,629),14)
+}
+fn medicine(s) {
+    paint(s,HIDE)
+    block(s,p(0,541,404),p(0,1192,404),p(308,0,158))
+    paint(s,CANE)
+    block(s,p(0,1146,404),p(0,1229,404),p(326,0,172))
+    for j in 0 .. 4 {
+        for i in 0 .. 3 {
+            a=p((i-1)*185,584+j*141,555)
+            paint(s,CANE)
+            block(s,a,plus(a,p(0,118,0)),p(85,0,27))
+            paint(s,GOLD)
+            bead(s,plus(a,p(0,58,21)),21)
+        }
+    }
+}
+fn pennon(s) {
+    paint(s,INK)
+    block(s,p(0,774,553),p(0,1103,363),p(111,0,41))
+    paint(s,GOLD)
+    for j in 0 .. 2 {
+        k=2*j-1
+        fin(s,p(0,831,558),p(k*101,956,488),p(21,19,21))
+        fin(s,p(k*101,956,488),p(0,1066,425),p(19,19,21))
+    }
+    paint(s,RED)
+    stud(s,p(0,951,508),68)
+}
+fn wings(s) {
+    for j in 0 .. 2 {
+        k=j*2-1
+        for m in 0 .. 3 {
+            paint(s,WOOL)
+            fin(s,p(0,818+m*72,344),p(k*(143+m*62),914+m*93,317-m*23),p(35,22,31))
+        }
+    }
+    paint(s,RED)
+    block(s,p(0,810,352),p(0,1071,332),p(32,0,32))
+}
+fn patch(s) {
+    paint(s,BLUE)
+    block(s,p(-127,498,612),p(-94,740,528),p(97,0,41))
+    paint(s,WOOL)
+    for j in 0 .. 4 {
+        u=j*51-206
+        cord(s,p(u,532,638),p(u+21,551,643),8)
+    }
+}
+fn tubes(s) {
+    for i in 0 .. 2 {
+        x=116*(2*i-1)
+        paint(s,RED)
+        pipe(s,p(x,569,359),p(x,1168,315),77)
+        paint(s,GOLD)
+        pipe(s,p(x,543,359),p(x,608,353),82)
+        pipe(s,p(x,1116,319),p(x,1196,313),83)
+        paint(s,BLUE)
+        block(s,p(x,763,416),p(x,816,239),p(63,0,76))
+    }
+}

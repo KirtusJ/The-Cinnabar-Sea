@@ -170,6 +170,7 @@ fn court(book,player,seed) {
     roads(g)
     for i in 0 .. 15 {opening(g,i)}
     for i in 0 .. 15 {g[12][24*i]=number(g[13][i][6]) g[12][24*i+3]=2+roll(g,i,271)%2}
+    setupRoutes(g) setupCompanies(g)
     line(g,1,vec3(player,0,0)) imprint(g)
     return g
 }

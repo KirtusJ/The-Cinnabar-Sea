@@ -1,4 +1,4 @@
-use chronicle
+use chronicle,scrolls
 fn ideas(ctx) {
     g=ctx[G] i=ctx[OWNER] a=g[6][i] r=g[1][i]
     modalWindow(ctx,rect(279,58,882,784),join(title(g,i),"   /   ",a[5]))
@@ -47,6 +47,7 @@ fn envoyTerms(g,i,id,k) {
     return join("15-year pact, ",plus(lo(4,250-g[1][i][FAME]))," fame, ",plus(lo(7,100-v))," regard")
 }
 fn terms(g,i,id,k) {
+    if id>=63 {return termsLocal(g,i,id,k)}
     if id==57 or id==58 {
         return envoyTerms(g,i,id,k)
     }
@@ -77,6 +78,7 @@ fn accountChange(r,z) {
     return s
 }
 fn rider(g,i,id) {
+    if id>=63 {return localRider(g,i,id)}
     if id==57 {return "The other court pays. The pact takes one of your three alliance places."}
     if id==58 and officeFor(i)==1 {return "Owe 1 silver and 1 rice per year. No internal wars. The crown loses 7 authority."}
     if id==58 {return "Owe rice and defense. No internal wars. The crown loses 7 authority."}
@@ -90,24 +92,19 @@ fn rider(g,i,id) {
 }
 fn decision(ctx) {
     g=ctx[G] i=us(g) r=g[1][i] id=r[INBOX]
-    layer(ctx,rect(289,144,862,608))
-    pane(ctx,rect(302,157,836,582),0xeed7a9,COPPER)
-    edgeBox(ctx,rect(310,165,820,566),0xad9259)
-    stampArt(ctx,at(1082,214),31,0xffdd97)
-    label(ctx,pen(349,199,0),join("RED BOWL DISPATCH    /    ",yearText(g),"    /    ",upper(title(g,i))),0x96392b)
-    label(ctx,pen(348,241,4),note(g,i,id,0),BIGINK)
-    slab(ctx,rect(349,292,739,1),0xb19457)
-    para(ctx,rect(350,319,731,2),note(g,i,id,1),0x2b3230)
-    s=join(decimal(r[VAULT])," silver     ",decimal(r[RICE])," rice     ",decimal(r[HOST])," host     ",decimal(r[PEACE])," peace     ",decimal(r[FAME])," fame")
-    label(ctx,pen(349,479,1),s,0x67412a)
-    for k in 0 .. 2 {
-        x=348+381*k
-        a=note(g,i,id,k+2)
-        hot(ctx,rect(x,523,361,103),600+k,0)
-        label(ctx,pen(x+16,540,0),join("0",decimal(k+1),"   /"),WARM)
-        label(ctx,pen(x+66,538,1),after(a,1),BONE)
-        label(ctx,pen(x+17,579,1),terms(g,i,id,k),JADE)
-    }
+    layer(ctx,rect(203,1,1034,897))
+    silkRoad(ctx) windowScene(ctx,i,id)
+    stampArt(ctx,at(1118,310),30,0xffdc99)
+    label(ctx,pen(268,284,1),join(councilSummary(g,i,id),"    /    ",yearText(g),"    /    ",upper(title(g,i))),0x96392b)
+    text=note(g,i,id,0)
+    face=5 if extent(ctx,text,5)>797 {face=4}
+    label(ctx,pen(266,319,face),text,BIGINK)
+    slab(ctx,rect(268,385,901,1),0xb19457)
+    para(ctx,rect(269,406,898,2),note(g,i,id,1),0x26312c)
+    s=join(decimal(r[VAULT])," silver      ",decimal(r[RICE])," rice      ",decimal(r[HOST])," host      ",decimal(r[PEACE])," peace      ",decimal(r[FAME])," fame")
+    label(ctx,pen(268,558,1),s,0x67412a)
+    if id>=63 {right(ctx,pen(1170,558,1),join(decimal(family(g,i)[0])," trust   /   ",g[13][i][1]),0x93432b)}
+    letterOption(ctx,id,0) letterOption(ctx,id,1)
     s="Unpaid costs fall on public peace. This ruling takes no seal."
     if id==1 {s="The petitioners will remember. Unpaid costs fall on public peace."}
     if id==53 {
@@ -116,8 +113,10 @@ fn decision(ctx) {
     }
     if id==54 {s="The marches favor the first ruling. The ports favor the second. Loyalty will shift."}
     if id>=55 {s=rider(g,i,id)}
-    para(ctx,rect(350,663,729,0),s,0x74402c)
-    right(ctx,pen(1087,699,0),"S   /   SAVE        ESC   /   MENU",0x74402c)
+    para(ctx,rect(269,743,889,1),s,0x68391e)
+    slab(ctx,rect(268,807,901,1),0xb19457)
+    label(ctx,pen(268,830,0),"1  /  2     CHOOSE A RULING",0x74402c)
+    right(ctx,pen(1170,830,0),"S   /   SAVE        ESC   /   MENU",0x74402c)
 }
 fn cashBook(ctx) {
     g=ctx[G] i=us(g) r=g[1][i] change=net(g,i)

@@ -15,7 +15,7 @@ fn deposition(g,b) {
     i=us(g) j=b[3]
     if b[0]==53 {return join("The cushion at the head of the bench is still warm. ",regnal(g,i,b[2]),
         " died while the doors were barred for the night. The heir has brought a tutor and an escort. Only one may enter the hall.")}
-    if b[0]<57 {return note(g,i,b[0],1)}
+    if b[0]<57 or b[0]>=63 {return note(g,i,b[0],1)}
     # Rebuild the foreign court as the sender knew it that winter.
     old=list(12) old[1]=list(15) old[6]=g[6]
     old[1][i]=bytes(128) old[1][j]=bytes(128)
@@ -51,6 +51,9 @@ fn changes(g,b) {
 }
 fn postscript(g,b) {
     i=us(g) k=b[0] opt=b[1]
+    if k>=66 and k<70 {return join("Charter entered for ",g[13][i][1],"    /    ",contractName(opt+1))}
+    if k>=70 {return join("Road company    /    ",g[13][k-55][1])}
+    if k>=63 {return join("A letter from ",g[13][i][2]," of ",g[13][i][1])}
     if k==53 {return join(regnal(g,i,b[15])," succeeded ",regnal(g,i,b[2]),".")}
     if b[6]!=b[16] {return join("New standing under ",title(g,b[17]),"    /    ",lawName(b[16]))}
     if k==57 and not opt {return join("We swore to defend ",title(g,b[3])," for fifteen years.")}

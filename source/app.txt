@@ -1,4 +1,4 @@
-use interface,window
+use interface,window,race
 # Game state and presentation are independent of event arrival frequency.
 fn service(ctx) {
     id=ctx[QUICK] ctx[QUICK]=0
@@ -197,6 +197,7 @@ fn main() {
     d=inputRecord()
     result=0
     if test {result=selfTest(ctx,d)}
+    else if flag("--camera-test") {result=cameraTest(ctx,d)}
     else {
         readSlots(ctx)
         loop {

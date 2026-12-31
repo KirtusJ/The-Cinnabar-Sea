@@ -1,0 +1,338 @@
+use council,folio
+# Standing army tests. Weave this entry and run with the packed book,
+# the first campaign seed and the number of 200-year observer campaigns.
+fn barracksFail(g,i,s) {
+    stop("Army test in ",decimal(stamp(g))," seed ",decimal(get4(g[0],YSEED)),", ",title(g,i)," / ",s)
+}
+fn inspectCompany(g,i) {
+    a=g[1][i]
+    n=fileCount(g,i,0)+fileCount(g,i,1)+fileCount(g,i,2)
+    if n!=a[HOST] {barracksFail(g,i,"Headcount")}
+    if alive(g,i) and g[2][barracks(g,i)]!=i {barracksFail(g,i,"Occupied barracks")}
+    if quality(g,i)>100 or fed(g,i)>100 or tired(g,i)>100 {barracksFail(g,i,"Percentages")}
+    if campReady(g,i) and a[TARGET]!=NONE {barracksFail(g,i,"Remote depot")}
+    if a[TARGET]!=NONE and a[DUE]<=season(g) {barracksFail(g,i,"Overdue return")}
+    if len(lastField(g,i))>78 {barracksFail(g,i,"Long field return")}
+}
+fn reportSize(g,i) {
+    if len(companyTitle(i))>25 or len(drillHint(i))>66 {barracksFail(g,i,"Long tradition")}
+    for k in 0 .. 9 {
+        if len(nameFieldOrder(k))>17 or len(fieldDetail(k))>70 {barracksFail(g,i,"Long order")}
+        if k<3 and (len(postureName(k))>14 or len(postHint(k))>90 or len(corpsName(k))>14) {barracksFail(g,i,"Long signal")}
+        if len(fieldRule(g,i,barracks(g,i),k))>47 {barracksFail(g,i,"Long reply")}
+    }
+}
+fn drillTest(book) {
+    g=court(book,1,684)
+    for i in 0 .. 15 {
+        reportSize(g,i) b=company(g,i)
+        if companyShare(g,i,posture(g,i))<35 {barracksFail(g,i,"Mismatched opening signal")}
+        for j in 0 .. i {if companyTitle(i)==companyTitle(j) {barracksFail(g,i,"Duplicate company")}}
+        for j in 0 .. 251 {
+            g[1][i][HOST]=j
+            n=fileCount(g,i,0)+fileCount(g,i,1)+fileCount(g,i,2)
+            if n!=j {barracksFail(g,i,"Rounding")}
+        }
+    }
+    g=court(book,1,684)
+    i=1 r=g[1][i] b=company(g,i)
+    old=bind(g)
+    if fieldOrder(g,i,0,6) or fieldOrder(g,i,2,9) or bind(g)!=old {barracksFail(g,i,"Failed order changed ledger")}
+    q=quality(g,i) rice=r[RICE] money=r[VAULT]
+    if not fieldOrder(g,i,2,7) or quality(g,i)!=q+15 or tired(g,i)!=9 {barracksFail(g,i,"Drill")}
+    if r[VAULT]!=money-8 or r[RICE]!=rice-5 or g[0][SEALS]!=2 {barracksFail(g,i,"Training cost")}
+    if fieldOrder(g,i,2,6) {barracksFail(g,i,"Double camp order")}
+    if not fieldOrder(g,i,2,2) or fieldOrder(g,i,2,0) {barracksFail(g,i,"Signal cooldown")}
+    save=bind(g) z=unbind(book,save)
+    if kind(z)!=3 or bind(z)!=save or campReady(z,i) or postReady(z,i) {barracksFail(g,i,"Save lost orders")}
+    moveBy(r,HOST,25)
+    if quality(g,i)>=q+15 {barracksFail(g,i,"Recruits trained instantly")}
+    g[0][YEAR]+=1
+    if not fieldOrder(g,i,2,6) or barracks(g,i)!=2 {barracksFail(g,i,"Redeployment")}
+    g[0][YEAR]+=1
+    if not fieldOrder(g,i,2,8) or tired(g,i)!=0 {barracksFail(g,i,"Refit")}
+    g[0][YEAR]+=1
+    if not fieldOrder(g,i,2,5) or b[2]!=35 or b[1]!=35 {barracksFail(g,i,"Pioneer transfer")}
+    g[2][2]=2
+    if barracks(g,i)!=r[CITY] {barracksFail(g,i,"Foreign garrison")}
+    b[1]=65
+    if validCompanies(g) {barracksFail(g,i,"Invalid army accepted")}
+}
+fn companyMapTest(book) {
+    g=court(book,7,23)
+    i=7 p=home(i) q=home(13) r=g[1][i]
+    g[2][q]=i
+    if hasRoad(g,i,p,q) {barracksFail(g,i,"Invented sea lane")}
+    r[SIGHT]=2
+    if not hasRoad(g,i,p,q) {barracksFail(g,i,"Missing sea lane")}
+    if not fieldOrder(g,i,q,6) {barracksFail(g,i,"Sea garrison")}
+    supplied=rationFlow(g,i)
+    r[SIGHT]=0
+    if rationFlow(g,i)!=supplied-14 {barracksFail(g,i,"Isolation")}
+    r[RICE]=0
+    if rationFlow(g,i)>=0 {barracksFail(g,i,"Starving company")}
+    g=court(book,1,14)
+    if not hasRoad(g,1,2,3) {barracksFail(g,1,"Road within a house")}
+}
+fn counterTest(book) {
+    g=court(book,1,47)
+    i=1 j=6 p=home(j)
+    a=company(g,i) d=company(g,j)
+    a[0]=35 a[1]=35 a[2]=30
+    b=g[1][i] z=g[1][j]
+    b[HOST]=55 z[HOST]=55
+    g[3][p]=TOWER
+    for k in 0 .. 3 {
+        a[CO_POST]=k
+        d[CO_POST]=(k+1)%3
+        high=attackFactors(g,i,p)[1]
+        d[CO_POST]=(k+2)%3
+        low=attackFactors(g,i,p)[1]
+        if high-low!=8 {barracksFail(g,i,"No counter")}
+        a[CO_POST]=(k+2)%3 d[CO_POST]=k
+        high=defenseFactors(g,i,p)[1]
+        a[CO_POST]=(k+1)%3
+        if defenseFactors(g,i,p)[1]-high!=8 {barracksFail(g,i,"Wrong defense counter")}
+    }
+    old=posting(g,i,b[CITY],0)
+    b[FROM]=departure(g,i,p)
+    if b[FROM]==NONE {barracksFail(g,i,"Missing route through Tao")}
+    b[TARGET]=p b[CLAIM]=j b[DUE]=2
+    lockOrders(g,i,p)
+    if posting(g,i,b[CITY],0)>=old {barracksFail(g,i,"No reserve cost")}
+    if fieldOrder(g,i,p,7) or not fieldOrder(g,i,p,(posture(g,i)+1)%3) {barracksFail(g,i,"Wrong field privileges")}
+    b[TARGET]=NONE g[0][YEAR]=2
+    fieldLoss(g,i,p,1)
+    annex(g,i,p)
+    if barracks(g,i)!=p or g[2][barracks(g,j)]!=j {barracksFail(g,i,"After conquest")}
+    if b[HOST]+a[CO_BOOK+4]!=55 or z[HOST]+a[CO_BOOK+5]!=55 {barracksFail(g,i,"Casualty balance")}
+    if a[CO_BOOK+4]!=d[CO_BOOK+5] or a[CO_BOOK+5]!=d[CO_BOOK+4] {barracksFail(g,i,"Conflicting returns")}
+    if not len(lastField(g,i)) or not len(lastField(g,j)) {barracksFail(g,i,"Missing report")}
+    if not validCompanies(g) {barracksFail(g,i,"Invalid after conquest")}
+    put("Sample ",lastField(g,i),"\n")
+    for k in 0 .. 5 {g[0][YEAR]+=1 z[HOST]=40 b[HOST]=40 fieldLoss(g,j,p,0)}
+    if not len(fieldReport(g,i,3)) or len(fieldReport(g,i,4)) or a[CO_BOOK+24]!=4 {barracksFail(g,i,"Lost oldest report")}
+    if not validCompanies(g) {barracksFail(g,i,"Invalid after rotation")}
+}
+# Exercise many possible rosters, every district, an empty force,
+# capped strength, immediate occupation, a cut-off depot and return.
+fn rankSums(g) {
+    for n in 0 .. 251 {
+        g[1][0][HOST]=n
+        x=fileCount(g,0,0) y=fileCount(g,0,1) z=fileCount(g,0,2)
+        if x<0 or y<0 or z<0 or x+y+z!=n {barracksFail(g,0,"Share rounding")}
+    }
+}
+fn ranksExercise(book) {
+    g=court(book,0,8) b=company(g,0)
+    for a in 3 .. 13 {
+        for c in 3 .. 13 {
+            d=20-a-c
+            if d<3 or d>12 {continue}
+            b[0]=a*5 b[1]=c*5 b[2]=d*5
+            rankSums(g)
+            for k in 3 .. 6 {
+                b[0]=a*5 b[1]=c*5 b[2]=d*5 b[CO_CAMP]=0
+                g[1][0][VAULT]=200
+                initial=b[k-3]
+                accepted=fieldOrder(g,0,0,k)
+                if (initial<60)!=accepted {barracksFail(g,0,"Transfer boundary")}
+                if accepted and (b[k-3]<=initial or b[k-3]>initial+10) {barracksFail(g,0,"Transfer size")}
+                if not validCompanies(g) {barracksFail(g,0,"Transfer cap")}
+            }
+        }
+    }
+}
+fn flankExercise(book) {
+    g=court(book,7,56) b=company(g,7)
+    p=home(13)
+    zero=formation(g,7,p,10)
+    g[0][YEAR]=50
+    if formation(g,7,p,10)!=zero+2 {barracksFail(g,7,"Port knowledge")}
+    g[0][YEAR]=150
+    if formation(g,7,p,10)!=zero+5 {barracksFail(g,7,"Chart knowledge")}
+    b[0]=40 b[1]=25 b[2]=35
+    score=formation(g,7,p,10)
+    g[0][YEAR]=0
+    if score!=formation(g,7,p,10)+2 {barracksFail(g,7,"Too few scouts")}
+    hold=formation(g,7,p,9)
+    g[0][YEAR]=100
+    if formation(g,7,p,9)!=hold+2 {barracksFail(g,7,"Kiln equipment")}
+    g[3][p]=TOWER g[8][p]=104
+    if groundFile(g,p,0)!=2 {barracksFail(g,7,"Occupied tower active")}
+    g[0][YEAR]=104
+    if groundFile(g,p,0)!=0 {barracksFail(g,7,"Tower not restored")}
+}
+fn deliveryExercise(book) {
+    g=court(book,0,684) b=company(g,0)
+    if not escortCargo(g,0) {barracksFail(g,0,"Convoy refused")}
+    g[0][YEAR]+=1
+    if not escortedLast(g,0) {barracksFail(g,0,"Paid delivery lost")}
+    b[CO_RICE]=42 expected=42+rationFlow(g,0)+6
+    settleField(g,0)
+    if fed(g,0)!=expected {barracksFail(g,0,"Missing convoy bonus")}
+    g[0][YEAR]+=1
+    if escortedLast(g,0) {barracksFail(g,0,"Repeat delivery")}
+}
+fn emptyExercise(book) {
+    g=court(book,8,12) p=home(7) r=g[1][8]
+    r[HOST]=0
+    if campReady(g,8) or postReady(g,8) {barracksFail(g,8,"Empty headquarters")}
+    for k in 0 .. 9 {if fieldOrder(g,8,p,k) {barracksFail(g,8,"No troops")}}
+    if fieldOrder(g,15,p,6) or fieldOrder(g,-1,p,2) or fieldOrder(g,8,-1,1) or fieldOrder(g,8,57,0) {barracksFail(g,8,"Unknown order")}
+    if losses(g,8,7,1)!=0 {barracksFail(g,8,"Imagined losses")}
+    s=join(g[2]) r[TARGET]=p r[FROM]=home(8) r[DUE]=2 r[CLAIM]=7 g[0][YEAR]=2
+    if resolve(g,8) or r[TARGET]!=NONE or s!=g[2] {barracksFail(g,8,"Empty force on march")}
+}
+fn strengthExercise(book) {
+    g=court(book,15,203)
+    for n in 0 .. 4 {
+        g[0][YEAR]=n*50
+        for i in 0 .. 15 {
+            b=company(g,i)
+            g[1][i][HOST]=(n%2)*250
+            g[1][i][PEACE]=(n%2)*100
+            b[CO_TIRE]=100*(i%2) b[CO_RICE]=100-100*(i%2)
+            b[CO_DRILL]=100-100*(i%2) b[CO_ROLL]=250
+            g[1][i][SIGHT]=2+2*n
+        }
+        before=bind(g)
+        for p in 0 .. 57 {
+            for i in 0 .. 15 {
+                if g[2][p]==i {continue}
+                x=breakwall(g,i,p) y=defense(g,i,p)
+                if x<=-256 or y<7 or x>65000 or y>65000 {barracksFail(g,i,"Forecast out of bounds")}
+            }
+        }
+        if bind(g)!=before {barracksFail(g,0,"Forecast wrote state")}
+    }
+}
+fn applyLegalOrder(g,i,n,s) {
+    p=roll(g,i,7120+n)%57 k=roll(g,i,7619+n)%9
+    if k==6 {p=g[1][i][CITY]}
+    if n==0 {
+        enemy=rallyAgainst(g,i)
+        if enemy!=NONE {p=g[1][enemy][TARGET] k=6}
+    }
+    valid=not len(fieldRule(g,i,p,k))
+    b=join(company(g,i)) r=join(g[1][i]) seals=g[0][SEALS]
+    ok=fieldOrder(g,i,p,k)
+    if valid!=ok or seals!=g[0][SEALS] {barracksFail(g,i,"Order preview mismatch")}
+    if not ok {
+        if b!=company(g,i) or r!=g[1][i] {barracksFail(g,i,"Rejected order changed resources")}
+        return 0
+    }
+    if fieldOrder(g,i,p,k) {barracksFail(g,i,"Duplicate action")}
+    s[k]+=1
+    return 1
+}
+fn avoidDeadlock(g,i,s) {
+    r=g[1][i]
+    if pending(g) {answer(g,i,roll(g,i,7150)%2)}
+    if not alive(g,i) {return 0}
+    for j in 0 .. 7 {applyLegalOrder(g,i,j,s)}
+    if r[HOST]<64 and r[RICE]>34 {order(g,i,MUSTER,0)}
+    else if r[PEACE]<50 {order(g,i,HOSPICE,0)}
+    else if r[RICE]<30 {order(g,i,BUY,0)}
+    if r[TARGET]!=NONE and roll(g,i,7297)%9==0 {
+        if order(g,i,RECALL,0) {s[9]+=1}
+    } else if r[TARGET]==NONE {
+        if rivalBid(g,i) {s[10]+=1}
+        else {deliberate(g,i,1)}
+    }
+    return 1
+}
+fn playArmy(book,i,s) {
+    g=court(book,i,684+13*i)
+    openingMail(g)
+    for n in 0 .. 200 {
+        avoidDeadlock(g,i,s)
+        if not years(g) or not validCompanies(g) {barracksFail(g,i,"Failed to advance")}
+        inspectCompany(g,i)
+        if n%20==19 {
+            save=bind(g)
+            z=unbind(book,save)
+            if kind(z)!=3 or bind(z)!=save {barracksFail(g,i,"Save diverged")}
+            g=z
+        }
+    }
+    if years(g) or season(g)!=200 {barracksFail(g,i,"Wrong campaign length")}
+}
+fn playerArmyChecks(book) {
+    ranksExercise(book) flankExercise(book)
+    deliveryExercise(book) emptyExercise(book) strengthExercise(book)
+    s=arr(11,0)
+    for i in 0 .. 15 {playArmy(book,i,s)}
+    put("PASS 15 player policies and 150 reloads\nOrders")
+    for k in 0 .. 9 {
+        if not s[k] {barracksFail(court(book,0,684),0,"Missing order type")}
+        put(" / ",nameFieldOrder(k)," ",decimal(s[k]))
+    }
+    put(" / recalls ",decimal(s[9])," / offensives ",decimal(s[10]),"\n")
+}
+# Matched player openings. The same rolls are used for both signals.
+# In the third run the salt pans answer the muster by letter instead.
+fn saltChallenge(book,choice,muster,signal) {
+    g=court(book,8,684) i=8 p=home(7)
+    openingMail(g)
+    if pending(g) {answer(g,i,0)}
+    if not order(g,i,MUSTER,home(i)) {barracksFail(g,i,"No opening muster")}
+    from=departure(g,i,p)
+    if not fieldOrder(g,i,from,6) {barracksFail(g,i,"No station at Guest Rim")}
+    if not order(g,i,INVASION,p) {barracksFail(g,i,"No launch")}
+    if not years(g) or not pending(g) {barracksFail(g,i,"No salt letter")}
+    answer(g,i,choice)
+    if muster and not order(g,i,MUSTER,p) {barracksFail(g,i,"No second muster")}
+    if signal!=posture(g,i) and not fieldOrder(g,i,p,signal) {barracksFail(g,i,"Second winter signal")}
+    r=g[1][i]
+    put("Dais / option ",decimal(choice+1)," / ",decimal(1+muster)," musters / ",postureName(signal)," / ",
+         decimal(r[HOST])," host, ",decimal(r[VAULT])," silver, ",decimal(r[PEACE])," peace / ")
+    if not years(g) or not validCompanies(g) {barracksFail(g,i,"Missing winter")}
+    put(lastField(g,i),"\n")
+}
+
+fn auditCompanyYear(g,s) {
+    if not validCompanies(g) {barracksFail(g,0,"Invalid winter state")}
+    at_=lo(3,(season(g)-1)/50)*16
+    for i in 0 .. 15 {
+        inspectCompany(g,i)
+        b=company(g,i)
+        if alive(g,i) {
+            s[at_+8]+=1
+            s[at_+9]+=b[CO_SEAT]!=g[1][i][CITY]
+            s[at_+10]+=campReady(g,i)==0 and g[1][i][TARGET]==NONE and season(g)<200
+            s[at_+11]+=fed(g,i)<50
+            s[at_+12]+=quality(g,i)
+        }
+        for k in 0 .. b[CO_TALLY] {
+            j=CO_BOOK+8*k
+            if b[j]!=season(g) {break}
+            if b[j+3]>1 {continue}
+            z=b[j+6]
+            s[at_]+=1
+            s[at_+1]+=b[j+3]
+            s[at_+2+z]+=1
+            s[at_+5+z]+=b[j+3]
+            s[at_+13]+=b[j+4]
+            s[at_+14]+=b[j+5]
+            s[64+i]+=1
+        }
+    }
+    if season(g)%50==0 {for i in 0 .. 15 {s[at_+15]+=alive(g,i)}}
+}
+fn exerciseArmy(book,seed,s) {
+    g=court(book,15,seed)
+    openingMail(g)
+    started=s[0]+s[16]+s[32]+s[48]
+    for y in 0 .. 200 {
+        if not years(g) {barracksFail(g,0,"Calendar stopped")}
+        auditCompanyYear(g,s)
+        if season(g)%50==0 {
+            save=bind(g) z=unbind(book,save)
+            if kind(z)!=3 or bind(z)!=save {barracksFail(g,0,"Save diverged")}
+        }
+    }
+    recorded=0
+    for i in 0 .. 15 {
+        recorded+=g[1][i][WON]
+        if campReady(g,

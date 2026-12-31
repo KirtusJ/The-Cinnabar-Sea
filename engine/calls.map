@@ -44,3 +44,4 @@
 43 0 - SDL_SetWindowBordered *window 1
 44 40960 - SDL_RWread *ledger buf 40960 1
 45 40960 - SDL_RWwrite *ledger buf 40960 1
+46 8 - SDL_GetRendererOutputSize *renderer buf buf4
