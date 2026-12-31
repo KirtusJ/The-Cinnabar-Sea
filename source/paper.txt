@@ -177,7 +177,7 @@ fn hit(ctx,x,y) {
         p=get8(b,k)
         if x>=xp(p) and x<xp(p)+wide(p) and y>=yp(p) and y<yp(p)+tall(p) {
             id=get4(b,k+8)
-            if (id>=101 and id<=215 or id>=1000 and id<=1014 or id>=1080 and id<=1099 and x<1506 and not ctx[MODAL]) and (x<0 or x>=1506 or y<126 or y>=994) {continue}
+            if (id>=101 and id<=215 or id>=1000 and id<=1014 or id>=1080 and id<=1099 and wide(p)<250 and not ctx[MODAL]) and (x<0 or x>=1506 or y<126 or y>=994) {continue}
             return id
         }
     }

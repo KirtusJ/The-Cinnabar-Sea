@@ -1,0 +1,46 @@
+use folio
+# Interpolate focal length and principal point, not a bitmap of the last
+# displayed frame. This keeps the pointer's ray fixed as the lens changes.
+# The endpoint absorbs all queued detents. Reversals start at the eye.
+const AIM=111
+fn wheelTarget(ctx,n,x,y) {
+    if ctx[MODAL] or not n {return 0}
+    v=ctx[8] clock=counter()
+    a=ctx[AIM]
+    if kind(a)!=3 {
+        a=arr(9,0) ctx[AIM]=a
+        a[3]=v[0] a[4]=v[1] a[5]=v[2]
+    }
+    if a[8]*n<0 {
+        a[3]=v[0] a[4]=v[1] a[5]=v[2]
+    }
+    a[8]=n
+    goal=vec3(a[3],a[4],a[5]) ctx[8]=goal
+    zoom(ctx,n,x,y)
+    ctx[8]=v
+    for i in 0 .. 3 {a[i]=v[i] a[i+3]=goal[i]}
+    a[6]=clock a[7]=0
+    return 1
+}
+fn wheelFrame(ctx,d) {
+    a=ctx[AIM]
+    if kind(a)!=3 {return 0}
+    if ctx[MODAL] or d[1] {ctx[AIM]=0 return 0}
+    now=counter() q=d[9]
+    if a[7] and now-a[7]<q/68 {return 0}
+    a[7]=now
+    t=lim((now-a[6])*10240/q+108,0,1024)
+    c=1024-t
+    frac=1024-c*c*c/1048576
+    v=ctx[8]
+    v[0]=a[0]+(a[3]-a[0])*frac/1024
+    for k in 1 .. 3 {
+        v[k]=(a[k]*a[0]*(1024-frac)+a[k+3]*a[3]*frac)/(v[0]*1024)
+    }
+    if frac==1024 {
+        ctx[AIM]=0
+        for j in 0 .. 3 {v[j]=a[3+j]}
+    }
+    if not ctx[READY] {ctx[DRIFT]=1}
+    ctx[HOTKEY]=0 ctx[READY]=1 return 1
+}

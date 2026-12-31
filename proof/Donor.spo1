@@ -1,0 +1,9 @@
+SPO1 Z chosen donor other
+ge chosen 15 -
+ge 55 chosen -
+ge donor other -
+ge chosen donor + other + 100 -
+ge 100 chosen donor + other + -
+ge other 15 -
+ge 60 donor -
+goal ge donor 15 - 5 -

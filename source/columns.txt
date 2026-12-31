@@ -105,7 +105,7 @@ fn theAgent(ctx,k,anchor) {
     x=a[0] y=a[1] w=size/12
     shadow(ctx,at(x,y),size/18)
     mapSprite(ctx,86+k+(k%15)*128,at(x,y),size)
-    register(ctx,rect(x-w,y-size/5,w*2,size/5),1080+k)
+    register(ctx,rect(hi(0,x-w),y-size/5,lo(x+w,1506)-hi(0,x-w),size/5),1080+k)
     if f<2350 or y<149 or y>962 {return 0}
     t=g[13][k][2]
     if age(g)>0 {t=g[13][k][1]}

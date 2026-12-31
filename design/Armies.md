@@ -16,7 +16,15 @@ These three plays used the same campaign seed, 684. The two signal columns give 
 | Feast, second muster | Breach | Hold | 56 / 4 / 68 | Took the steps | 18 / 15 |
 | Pan crews, no second muster | Breach | Hold | 54 / 27 / 62 | Took the steps | 18 / 15 |
 
+With an opponent selected, **Army** prints the chances under each available signal. Hover to compare the troops you stand to lose on a victory or a defeat. The seven entries on either side of a replay are recorded before the battle changes hands. They add up to the printed power. Space plays the return again. Enter goes back to the court.
+
 The odds in the war council describe the armies as they stand today. A land expedition takes two winters, a sea expedition three. Miro can send a signal, call another levy or bring a watch to the steps before the rolls. A march may end without a battle if the launching district falls, the target changes hands, the army runs out of troops or a new agreement bars the attack.
+
+### What follows an order
+
+A land war gives you one spring between orders and contact. That matters in the first age. A courier from the scouts might bring a blade of knotted grass into the hall. A court under attack might have to decide whether to call the watch or open its granaries to families from the ford. An unanswered treaty, a succession or an urgent district appeal can take that spring instead. The campaign above opens too soon for these field letters.
+
+Each side can hear its own case once. Three years after a decision, look for a reply. The scouts remember whom you hired. A family given shelter may make a home in the storehouse. A recall releases the troops from their march. The promise still stands, with the same place and opposing court on the letter. Death of the court or the end of the age can leave it unanswered.
 
 ## The year in camp
 
@@ -79,12 +87,12 @@ In a first 64-seed comparison Breach accounted for 1,586 of 2,450 final-age atta
 
 | Age | Battles | Invader won | Hold | Flank | Breach | Surviving courts across all campaigns |
 |---|---:|---:|---:|---:|---:|---:|
-| Sluices | 12,943 | 6,608 | 3,770 | 3,166 | 6,007 | 6,488 |
-| Soundings | 21,401 | 10,387 | 5,831 | 5,303 | 10,267 | 5,600 |
-| Kilns | 22,025 | 9,550 | 7,430 | 4,021 | 10,574 | 4,962 |
-| Free Charts | 19,653 | 7,860 | 5,822 | 3,876 | 9,955 | 4,466 |
+| Sluices | 12,732 | 6,388 | 3,641 | 3,098 | 5,993 | 6,463 |
+| Soundings | 21,278 | 10,199 | 5,838 | 5,189 | 10,251 | 5,598 |
+| Kilns | 21,942 | 9,816 | 7,425 | 3,859 | 10,658 | 4,951 |
+| Free Charts | 19,665 | 7,860 | 5,720 | 3,823 | 10,122 | 4,494 |
 
-The 512 observer campaigns closed 102,400 years and fought 76,022 battles. The three signal columns count the **attacking** posture at contact. The defenders could answer it. Each realm launched successful or unsuccessful attacks during this run. These figures describe a development build. The scripts check roster conservation, stored orders, legal bounds, winter reports against battle totals, and the final close. They cannot establish that two different court starts are equally difficult.
+The 512 observer campaigns closed 102,400 years and fought 75,617 battles. Invaders won 34,263. The three signal columns count the **attacking** posture at contact. The defenders could answer it. Each realm launched successful or unsuccessful attacks during this run. These figures describe a development build. The scripts check roster conservation, stored orders, legal bounds, winter reports against battle totals, and the final close. They cannot establish that two different court starts are equally difficult.
 
 To repeat after generating the packed book in [the build](../BUILD.md), run these commands from the game directory with the paths from that build.
 
@@ -93,4 +101,28 @@ To repeat after generating the packed book in [the build](../BUILD.md), run thes
 "$HB" run "$B/playcompanies.txt" "$B/book" =1 =512 --steps 80000000000 --memory 900000000
 ```
 
-The trial above used a linked program with SHA-256 `f5b940aa4da5499d70b7f5d7acf2586d5714fa5815a9c6f80a95a6e125541380` and a packed book with SHA-256 `043c1ea25dad3a37056e790e5d19fe454eace8fa2137d022c83d6daa09d8fe95`. Later changes to the roads, letters or AI can change the count.
+The trial above used a linked program with SHA-256 `8b124ece563e08215b1f9c665ecb27eb450ecc121cff013e152187c47e1e9f15` and a packed book with SHA-256 `043c1ea25dad3a37056e790e5d19fe454eace8fa2137d022c83d6daa09d8fe95`. Later changes to the roads, letters or AI can change the count.
+
+### Letters on the march
+
+[Census](../source/census.txt) followed 360 scripted players for 200 years. Each of the 15 courts tried stewardship, breakaway and mixed orders on seeds 1 through 8. All six military letters appeared in regular play. These are counts of **letters**, so the same campaign can contribute both an invasion and a defense.
+
+| Orders | Orders to scouts | Scouts replied | Lantern watch | Villagers replied |
+|---|---:|---:|---:|---:|
+| Stewardship | 0 | 0 | 15 | 14 |
+| Breakaway | 60 | 60 | 85 | 81 |
+| Mixed | 49 | 49 | 14 | 14 |
+
+Five of 223 promises received no reply during the age. Under mixed orders the advisers hired guides in 35 cases and compelled service in 14. Aggressive breakaways endured more attacks and survived just 21 of 120 campaigns. This script leaves protection as soon as it can muster 55 soldiers, forces service and neglects the camp. A player can keep the charter, take time to drill or wait for a better year.
+
+The fixture run orders a crossing from a charted harbor, then turns the boats back. It checks all eight paths through the two military stories, including a save, reload and a visit before the debt is due. It also tests each option on every district and travelling petition, the partner named in the archive and the change in trust.
+
+```sh
+"$HB" run source/weave.txt =census --read source --output "$B/census.txt"
+"$HB" run "$B/census.txt" "$B/book" =1 =1 =3 --steps 80000000000 --memory 900000000
+"$HB" run "$B/census.txt" "$B/book" =1 =8 =1 --steps 80000000000 --memory 900000000
+"$HB" run "$B/census.txt" "$B/book" =1 =8 =2 --steps 80000000000 --memory 900000000
+"$HB" run "$B/census.txt" "$B/book" =1 =8 =4 --steps 80000000000 --memory 900000000
+```
+
+The linked census used SHA-256 `5361f95c144d3464ce5f6f8f7ed1bfd581a725c557c9145cf41bb574ea5bd67d` and the same packed book.

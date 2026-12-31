@@ -1,0 +1,16 @@
+use interface
+# Silent screen recording of the actual Nacre Steps return. Output raw
+# BGRX video at thirty frames per second, including the final still.
+fn main(pack,beginAt,frames) {
+    ctx=initialize(pack)
+    ctx[PICK]=home(8)
+    a=split("1,301,131,1036,126,315,31,600,301,1032,31,600,1042,1100",44)
+    for i in 0 .. len(a) {action(ctx,number(a[i]))}
+    if ctx[MODAL]!=CONTACT {stop("No return")}
+    for k in number(beginAt) .. number(beginAt)+number(frames) {
+        ctx[CUE]=lo(2700,k*1000/30)
+        repaint(ctx)
+        put(ctx[0][0:AREA])
+    }
+    return 0
+}

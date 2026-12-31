@@ -43,6 +43,41 @@ fn sprint(ctx,n) {
     }
     timing(a,"Draw") timing(b,"Present") timing(c,"Total")
 }
+# Route motion and reversals through SDL_PushEvent. Use the desktop's
+# queue, actual interpolator and blit. Never write to a player's slots.
+fn fling(d,j) {
+    e=bytes(64)
+    set4(e,0,1024)
+    set4(e,20,553+noise(2,j,9)%400) set4(e,24,360+noise(3,j,1)%400)
+    if host(7,15,e)!=1 {stop("Motion queue failed")}
+    nd=1+noise(17,3,j)%3
+    if j%33>=16 {nd=-nd}
+    if j%11==4 or j%11==8 {nd=-nd}
+    set4(e,0,1027) set4(e,20,nd&0xffffffff) set4(e,24,0)
+    if host(7,15,e)!=1 {stop("Wheel queue failed")}
+}
+fn wheelTest(ctx,d) {
+    theatre(ctx) delay(150) events(ctx,d)
+    if not ctx[100] {stop("Wheel test needs a 1920x1080 display")}
+    repaint(ctx) flip(ctx)
+    action(ctx,1) action(ctx,600) action(ctx,1040)
+    repaint(ctx) flip(ctx)
+    n=240 a=arr(n,0) clear=0 step=hz()
+    low=5600 high=850
+    for j in 0 .. 270 {
+        t=counter()
+        fling(d,j)
+        if tick(ctx,d)!=1 {stop("Wheel test stopped")}
+        lap=counter()-t
+        if kind(ctx[AIM])==3 {clear+=1}
+        low=lo(low,ctx[8][0]) high=hi(high,ctx[8][0])
+        if j>=30 {noteTiming(a,j-30,lap*1000000/step)}
+    }
+    put("SDL mouse and wheel at 1920x1080. Eased lens ",decimal(low)," to ",decimal(high),". Frames in flight ",decimal(clear),"/270.\n")
+    if high-low<3000 or clear<150 {stop("Insufficient wheel movement")}
+    timing(a,"Wheel")
+    return 0
+}
 fn cameraTest(ctx,d) {
     theatre(ctx)
     delay(140) events(ctx,d)

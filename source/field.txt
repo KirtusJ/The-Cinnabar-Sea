@@ -37,7 +37,7 @@ fn fieldNumbers(ctx) {
     label(ctx,pen(1058,231,0),s,WARM)
     right(ctx,pen(1407,231,0),fieldSupply(g,i),HAZE)
     signalBar(ctx,at(1058,254),0)
-    rail(ctx,1058,307,350)
+    rail(ctx,1058,315,350)
     for k in 0 .. 3 {branch(ctx,i,k)}
     signalBar(ctx,at(1058,353),1)
     signalBar(ctx,at(1058,397),2)
@@ -50,6 +50,30 @@ fn fieldOpponent(ctx) {
     g=ctx[G] i=us(g) p=ctx[PICK] j=chosen(ctx)
     if j!=i {return j}
     return enemyAt(g,p)
+}
+fn pickSignal(ctx,j,k) {
+    g=ctx[G] p=ctx[PICK] i=us(g)
+    if chosen(ctx)==i {
+        f=beforeSignal(g,j,p,posture(g,j)+3*k)
+        return 961-chances(f[0],f[1])
+    }
+    f=beforeSignal(g,i,p,k+3*posture(g,j))
+    return chances(f[0],f[1])
+}
+fn oddsRow(ctx,j) {
+    g=ctx[G] i=us(g)
+    if not postReady(g,i) {return 0}
+    for k in 0 .. 3 {
+        c=HAZE if k==posture(g,i) {c=JADE}
+        mid(ctx,pen(1113+119*k,294,0),rollRate(pickSignal(ctx,j,k)),c)
+    }
+}
+fn outlook(ctx,j,k) {
+    g=ctx[G] i=us(g) p=ctx[PICK]
+    side=2*(chosen(ctx)==i)
+    a=trialLoss(g,i,k+3*posture(g,j),side+1)
+    b=trialLoss(g,i,k+3*posture(g,j),side)
+    return join(postureName(k)," today    /    ",rollRate(pickSignal(ctx,j,k))," to win. Lose ",decimal(a)," on victory, ",decimal(b)," on defeat. ",fieldDetail(k))
 }
 fn fieldFocus(ctx) {
     g=ctx[G] i=us(g) p=ctx[PICK] j=fieldOpponent(ctx)
@@ -66,13 +90,14 @@ fn fieldFocus(ctx) {
         para(ctx,rect(1058,656,342,0),s,HAZE)
         return 0
     }
+    oddsRow(ctx,j)
     a=i if chosen(ctx)==i {a=j}
     z=g[1][j]
     s=join(title(g,j),"    /    ",postureName(posture(g,j)),"    /    ",decimal(z[HOST])," strong")
     label(ctx,pen(1058,539,1),s,HAZE)
     v=chances(breakwall(g,a,p),defense(g,a,p))
-    t="Breach today"
-    if a!=i {v=961-v t="Hold today"}
+    t="Attack odds"
+    if a!=i {v=961-v t="Defense odds"}
     label(ctx,pen(1058,570,1),t,JADE)
     right(ctx,pen(1407,568,2),rollRate(v),BONE)
     button(ctx,rect(1058,603,165,37),763,"War council")
@@ -93,7 +118,11 @@ fn fieldPage(ctx) {
     g=ctx[G] i=us(g)
     s=postHint(posture(g,i))
     if k>=0 and k<9 {
-        s=fieldDetail(k) reason=fieldRule(g,i,ctx[PICK],k)
+        s=fieldDetail(k)
+        if k<3 and fieldOpponent(ctx)!=NONE and postReady(g,i) {
+            para(ctx,rect(1058,717,347,0),outlook(ctx,fieldOpponent(ctx),k),WARM) return 0
+        }
+        reason=fieldRule(g,i,ctx[PICK],k)
         if len(reason) {s=join(reason,". ",s)}
     }
     para(ctx,rect(1058,720,347,0),s,WARM)
@@ -135,7 +164,8 @@ fn returns(ctx) {
     label(ctx,pen(294,465,3),"The last four winter returns",WARM)
     for j in 0 .. 4 {
         s=fieldReport(g,i,j) y=517+j*47
-        if j%2==0 {slab(ctx,rect(292,y-11,855,43),LAC)}
+        if len(s) {button(ctx,rect(1041,y-7,99,34),1100+j,"Replay")}
+        if j%2==0 {slab(ctx,rect(292,y-11,741,43),LAC)}
         if j==0 and not len(s) {s="No engagements recorded."}
         label(ctx,pen(310,y,1),s,BONE)
     }

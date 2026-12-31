@@ -121,24 +121,28 @@ fn decision(ctx) {
     label(ctx,pen(268,830,0),"1  /  2     CHOOSE A RULING",0x74402c)
     right(ctx,pen(1170,830,0),"S   /   SAVE        ESC   /   MENU",0x74402c)
 }
+fn totalEntry(ctx,k,y,v) {
+    for j in 0 .. 2 {
+        s=decimal(v[j]) ink=PAPER
+        if k {s=plus(v[j]) ink=JADE if v[j]<0 {ink=HOT}}
+        right(ctx,pen(901+166*j,y,1),s,ink)
+    }
+}
 fn cashBook(ctx) {
     g=ctx[G] i=us(g) r=g[1][i] change=net(g,i)
-    m=houseIncome(g,i)
+    m=houseIncome(g,i) t=transit(g,i)
     modalWindow(ctx,rect(333,104,774,692),join("Accounts of ",title(g,i)))
     label(ctx,pen(369,193,3),"Before the harvest",WARM)
     right(ctx,pen(900,196,0),"SILVER",WARM) right(ctx,pen(1067,196,0),"RICE",WARM)
-    for k in 0 .. 4 {
+    for k in 0 .. 5 {
         v=vec3(r[VAULT],r[RICE],0)
         if k==1 {v=m}
-        if k==2 {v=vec3(change[0]-m[0],change[1]-m[1],0)}
-        if k==3 {v=change}
-        y=243+k*42
-        label(ctx,pen(370,y,1),split("In store|Net estate and upkeep|Charters and tribute|Expected change",124)[k],BONE)
-        for j in 0 .. 2 {
-            s=decimal(v[j]) ink=PAPER
-            if k {s=plus(v[j]) ink=JADE if v[j]<0 {ink=HOT}}
-            right(ctx,pen(901+166*j,y,1),s,ink)
-        }
+        if k==2 {v=vec3(change[0]-m[0]-t[0],change[1]-m[1]-t[1],0)}
+        if k==3 {v=t}
+        if k==4 {v=change}
+        y=233+k*36
+        label(ctx,pen(370,y,1),split("In store|Net estate and upkeep|Charters and tribute|Freight and tolls|Expected change",124)[k],BONE)
+        totalEntry(ctx,k,y,v)
     }
     rail(ctx,370,415,695)
     label(ctx,pen(370,441,3),join("Forecast   /   ",wordAt("Fair Rain Flood Sun",wind(g,i))),WARM)
@@ -157,7 +161,7 @@ fn gameMenu(ctx) {
     if ctx[STAGE] {button(ctx,rect(510,567,420,48),35,"Return to court selection")}
     else {button(ctx,rect(510,567,420,48),36,join("Change world seed     /     ",decimal(ctx[PILL])))}
     button(ctx,rect(510,627,420,48),38,"Quit to desktop")
-    mid(ctx,pen(720,711,0),"CLOCK STOPPED    /    EDITION 1",HAZE)
+    mid(ctx,pen(720,711,0),"CLOCK STOPPED    /    ROADS AND REGIMENTS",HAZE)
 }
 fn storage(ctx) {
     modalWindow(ctx,rect(334,141,772,618),"The strongbox")
@@ -210,7 +214,7 @@ fn how(ctx) {
         label(ctx,pen(x,255,3),"Two seals each year",WARM)
         para(ctx,rect(x,294,807,1),"The game starts paused. Answer letters and spend up to two seals at court, then End year. Space runs or pauses time. Press Enter to close one year. Time pauses for dispatches and incoming attacks. The last account is 883.",BONE)
         label(ctx,pen(x,399,3),"Move over the basin",WARM)
-        para(ctx,rect(x,440,807,1),"Drag the map, or use the arrow keys. Turn the mouse wheel or press + and - to zoom. Home restores the opening view. Click a district to invest, inspect roads or order an attack. Click a portrait or press G for the collection. Tab cycles map colors.",BONE)
+        para(ctx,rect(x,440,807,1),"Drag the map, or use the arrow keys. Turn the mouse wheel or press + and - to zoom. Home restores the opening view. A opens the standing army. R shows cargo and escorts. G shows the collection. Tab cycles map colors. O turns the globe.",BONE)
         label(ctx,pen(x,552,3),"Keep a record",WARM)
         para(ctx,rect(x,595,807,1),"Click the top figures for accounts. Press B for private letters or Y for the atlas. S opens your saves. F11 toggles full screen. Esc closes a panel or opens the menu. A dispatch needs an answer, with 1 or 2 or a click. Save in the strongbox before you leave.",BONE)
     } else if n==1 {
@@ -234,7 +238,7 @@ fn how(ctx) {
         label(ctx,pen(x,254,3),"Enduring rule",WARM)
         para(ctx,rect(x,293,810,1),"The leading living court wins on legacy. Score 10 per district, 42 per mission, 18 per chart, 16 per active pact, 2 per public work or battle won, plus peace and fame. Reserves count at one eighth of silver and one twelfth of rice. The seat adds its authority.",BONE)
         label(ctx,pen(x,413,3),"War in the pass",WARM)
-        para(ctx,rect(x,454,808,1),"The host marches from any adjacent holding. Two charts also connect ports. Defenders can post watches or call allies. Both sides add a roll from 0 to 30 to their strength. A draw favors the defender. There is a six-year truce after battle.",BONE)
+        para(ctx,rect(x,454,808,1),"Station at the gate before marching. Hold checks Flank, Flank catches Breach, Breach breaks Hold. Orders take two winters by land or three by sea. You can change the signal on the road. Both armies roll 0 to 30. Ties hold.",BONE)
         label(ctx,pen(x,571,3),"A house may outlive its capital",WARM)
         para(ctx,rect(x,613,808,1),"Your heir gains a new talent. Ideas and rewards endure. A defeated court relocates to a remaining district. Exiles can observe the final accounts but no longer issue orders.",BONE)
     }

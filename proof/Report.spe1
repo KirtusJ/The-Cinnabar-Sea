@@ -1,0 +1,12 @@
+SPE1
+SPO1 Z court row
+ge court
+ge 14 court -
+ge row
+ge 3 row -
+goal ge 1984 1024 court 64 * + 16 + row 8 * + 7 + - 1 -
+at 14 3
+scale 1
+term 16
+term 64 1
+term 8 3

@@ -1,0 +1,14 @@
+SPE1
+SPO1 Z court stage choice
+ge court
+ge 14 court -
+ge stage
+ge 2 stage -
+ge choice
+ge 1 choice -
+goal ge 105 court 7 * stage 2 * + choice + 1 + - 1 -
+at 14 2 1
+scale 1
+term 7 1
+term 2 3
+term 1 5

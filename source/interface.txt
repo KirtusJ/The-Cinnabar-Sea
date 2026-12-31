@@ -1,4 +1,4 @@
-use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads
+use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact
 # Dispatch user input against the same rectangular targets we draw.
 # 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
 # 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
@@ -15,14 +15,14 @@ fn overview(ctx) {
 fn begin(ctx) {
     i=chosen(ctx)
     ctx[G]=court(ctx[10],i,ctx[PILL])
-    ctx[STAGE]=1 ctx[PICK]=home(i) ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
+    ctx[NOTICE]=0 ctx[STAGE]=1 ctx[PICK]=home(i) ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
     ctx[VISIBLE_ROUTE]=0 ctx[TOAST]="Your first account. Use two seals, then end the year."
     overview(ctx) centerAt(ctx,home(i)) ctx[8][0]=2990
     openingMail(ctx[G]) popup(ctx,0)
     if pending(ctx[G]) {popup(ctx,60)}
 }
 fn loaded(ctx,z) {
-    ctx[G]=z ctx[STAGE]=1 ctx[PILL]=get4(z[0],YSEED)
+    ctx[G]=z ctx[NOTICE]=0 ctx[STAGE]=1 ctx[PILL]=get4(z[0],YSEED)
     ctx[PICK]=z[1][us(z)][CITY] ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
     ctx[VISIBLE_ROUTE]=0 ctx[TOAST]="The ledger is open."
     overview(ctx) popup(ctx,0)
@@ -55,6 +55,7 @@ fn holdChrome(ctx,n) {
 }
 fn repaint(ctx) {
     ctx[99]=0
+    if ctx[MODAL]==CONTACT {reenact(ctx) return 0}
     if ctx[DRIFT] and not ctx[MODAL] and not ctx[STAR] and kind(ctx[SAVEHITS])==2 {
         ctx[99]=1 ctx[DRIFT]=0 resetFrame(ctx)
         printWorld(ctx) zoomPad(ctx)
@@ -87,6 +88,7 @@ fn stepYear(ctx) {
     if season(g)>=200 {popup(ctx,61) return 0}
     standing=alive(g,i) before=crown(g)
     if not years(g) {return 0}
+    if company(g,i)[CO_BOOK]==season(g) and season(g)<200 {ctx[NOTICE]=1 ctx[SPEED]=0}
     ctx[TOAST]="" ctx[READY]=1
     if season(g)%10==0 and season(g)<200 {ctx[QUICK]=620}
     if threats(g,i) or before!=crown(g) {ctx[SPEED]=0}
@@ -108,8 +110,9 @@ fn chooseLand(ctx,p) {
 fn rotateMap(ctx,dx,dy) {
     if not ctx[READY] {ctx[DRIFT]=1}
     v=ctx[8]
-    v[1]=lim(v[1]+dx,-1410,1410)
-    v[2]=lim(v[2]+dy,-1360,1360)
+    mx=hi(30,1600-488*GLASS/v[0]) my=hi(32,1370-282*GLASS/v[0])
+    v[1]=lim(v[1]+dx,-mx,mx)
+    v[2]=lim(v[2]+dy,-my,my)
     ctx[READY]=1 ctx[HOTKEY]=0
 }
 fn centerAt(ctx,p) {
@@ -136,6 +139,11 @@ fn jump(ctx,id) {
     if id==8 {ctx[VISIBLE_ROUTE]=0 ctx[MODE]=(ctx[MODE]+1)%(3+2*ctx[STAGE])}
     if id==9 or id==10 {zoom(ctx,19-2*id,753,560)}
     if id==11 {overview(ctx)}
+    if id==76 {
+        v=ctx[8] ctx[STAR]=0 ctx[95]=0
+        v[0]=1180 v[1]=0 v[2]=0 v[4]=-46
+        v[3]=(v[3]+1024)&8191
+    }
     if id==17 {
         ctx[PICK]=g[1][us(g)][CITY] ctx[TAB]=0
         overview(ctx)
@@ -201,7 +209,7 @@ fn bindChoice(ctx,id) {
     return 0
 }
 fn action(ctx,id) {
-    ctx[DRIFT]=0 g=ctx[G] ctx[READY]=1
+    ctx[111]=0 ctx[DRIFT]=0 g=ctx[G] ctx[READY]=1
     if ctx[MODAL]==ATLAS {return dateAction(ctx,id)}
     if id==740 {archiveView(ctx) return 0}
     if ctx[MODAL]==60 {
@@ -210,6 +218,7 @@ fn action(ctx,id) {
         }
         return 0
     }
+    if id>=1100 and id<=1105 {replayAction(ctx,id) return 1}
     if id>=1060 and id<=1099 {roadChoice(ctx,id) return 1}
     if id>=1000 and id<=1042 {followField(ctx,id) return 1}
     if id==1 {begin(ctx)}
@@ -257,11 +266,14 @@ fn tap(ctx,x,y) {
     }
     return 0
 }
+fn overGround(id) {
+    return id==0 or id>=101 and id<216 or id>=1000 and id<1015
+}
 fn track(ctx,x,y) {
     id=hit(ctx,x,y) p=0
     if not id and not ctx[MODAL] and mapArea(x,y) {p=1+mapPick(ctx,x,y)}
     if id!=ctx[HOVER] or p!=ctx[HOTKEY] {
-        if (id==0 or id>=101 and id<216) and (ctx[HOVER]==0 or ctx[HOVER]>=101 and ctx[HOVER]<216) {
+        if overGround(id) and overGround(ctx[HOVER]) {
             if not ctx[READY] {ctx[DRIFT]=1}
         } else {ctx[DRIFT]=0}
         ctx[HOVER]=id ctx[HOTKEY]=p ctx[MOUSEX]=x ctx[MOUSEY]=y ctx[READY]=1
@@ -274,6 +286,10 @@ fn commandKey(ctx,k) {
         if k==27 {popup(ctx,7)}
         if k=='s' {ctx[TOAST]="" popup(ctx,5)}
         return 0
+    }
+    if ctx[MODAL]==CONTACT {
+        if k==32 {action(ctx,1104) return 0}
+        if k==13 {action(ctx,4) return 0}
     }
     if ctx[MODAL]==ATLAS {
         if k==1073741904 {dateAction(ctx,742)}
@@ -293,6 +309,7 @@ fn commandKey(ctx,k) {
     if ctx[MODAL] {return 0}
     if k==114 and ctx[STAGE] {action(ctx,1060)}
     if k==97 and ctx[STAGE] {action(ctx,1040)}
+    if k==111 {action(ctx,76)}
     if k==103 {action(ctx,18)}
     if k=='b' and ctx[STAGE] {action(ctx,760)}
     if k==121 and ctx[STAGE] {action(ctx,740)}

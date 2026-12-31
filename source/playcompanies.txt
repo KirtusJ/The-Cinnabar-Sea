@@ -184,6 +184,35 @@ fn emptyExercise(book) {
     s=join(g[2]) r[TARGET]=p r[FROM]=home(8) r[DUE]=2 r[CLAIM]=7 g[0][YEAR]=2
     if resolve(g,8) or r[TARGET]!=NONE or s!=g[2] {barracksFail(g,8,"Empty force on march")}
 }
+# Compare a displayed hypothetical signal with actually sending it.
+# Cover all opposing combinations while preserving the original court.
+fn projectionExercise(g,i,p) {
+    j=g[2][p] l=company(g,i) r=company(g,j)
+    a=l[CO_POST] b=r[CO_POST]
+    for k in 0 .. 9 {
+        f=beforeSignal(g,i,p,k)
+        l[CO_POST]=k%3 r[CO_POST]=k/3
+        if f[0]!=breakwall(g,i,p) or f[1]!=defense(g,i,p) {barracksFail(g,i,"Forecast drift")}
+        for m in 0 .. 2 {
+            if trialLoss(g,i,k,m)!=losses(g,i,j,m) {barracksFail(g,i,"Losses on attack")}
+            if trialLoss(g,j,k/3+3*(k%3),m+2)!=losses(g,j,i,m+2) {barracksFail(g,j,"Losses on defense")}
+        }
+        l[CO_POST]=a r[CO_POST]=b
+    }
+}
+fn contactExercise(g,i) {
+    for k in 0 .. company(g,i)[CO_TALLY] {
+        f=fieldNotes(g,k) r=rollSheet(g,i,k)
+        if f[34]!=1 {barracksFail(g,i,"Missing detail")}
+        for j in 0 .. 2 {
+            x=r[10+j]
+            for n in 0 .. 7 {x+=weight(f,n*2+j)}
+            if x!=get2(r,12+2*j)-256 {barracksFail(g,i,"Saved power")}
+            t=28+3*j
+            if f[t]+f[t+1]+f[t+2]!=r[2+j] {barracksFail(g,i,"Saved branches")}
+        }
+    }
+}
 fn strengthExercise(book) {
     g=court(book,15,203)
     for n in 0 .. 4 {
@@ -200,6 +229,7 @@ fn strengthExercise(book) {
         for p in 0 .. 57 {
             for i in 0 .. 15 {
                 if g[2][p]==i {continue}
+                projectionExercise(g,i,p)
                 x=breakwall(g,i,p) y=defense(g,i,p)
                 if x<=-256 or y<7 or x>65000 or y>65000 {barracksFail(g,i,"Forecast out of bounds")}
             }
@@ -248,7 +278,7 @@ fn playArmy(book,i,s) {
     for n in 0 .. 200 {
         avoidDeadlock(g,i,s)
         if not years(g) or not validCompanies(g) {barracksFail(g,i,"Failed to advance")}
-        inspectCompany(g,i)
+        inspectCompany(g,i) contactExercise(g,i)
         if n%20==19 {
             save=bind(g)
             z=unbind(book,save)
@@ -288,6 +318,7 @@ fn saltChallenge(book,choice,muster,signal) {
     put("Dais / option ",decimal(choice+1)," / ",decimal(1+muster)," musters / ",postureName(signal)," / ",
          decimal(r[HOST])," host, ",decimal(r[VAULT])," silver, ",decimal(r[PEACE])," peace / ")
     if not years(g) or not validCompanies(g) {barracksFail(g,i,"Missing winter")}
+    contactExercise(g,i)
     put(lastField(g,i),"\n")
 }
 

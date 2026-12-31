@@ -45,7 +45,7 @@ fn breakwall(g,i,p) {
     if gate_!=NONE and bridge(g,gate_,p)==2 {s-=12-3*skill(r,'N')}
     return s+lineAttack(g,i,p)+allyCount(g,i)*3-hi(0,r[SIZE]-7)*2
 }
-fn defense(g,i,p) {
+fn rawDefense(g,i,p) {
     j=g[2][p] r=g[1][j]
     s=arsenal(r)*79/100+skill(r,'D')*8+support(g,j,i)
     if r[WARD] {s+=14}
@@ -54,8 +54,23 @@ fn defense(g,i,p) {
     if biome(house(p))==2 or biome(house(p))==4 {s+=4}
     if p==0 {s+=g[0][AUTH]/7}
     if r[SIZE]>5 {s-=lo(21,(r[SIZE]-5)*2)}
-    return hi(s+lineDefense(g,i,p)+charterMight(g,j,p),7)
+    return s+lineDefense(g,i,p)+charterMight(g,j,p)
 }
+fn defense(g,i,p) {return hi(rawDefense(g,i,p),7)}
+# Hypothetical signals use the exact attack and defense rules, including
+# the minimum watch. Calculate both formations without issuing an order.
+fn formationWith(g,i,p,signals) {
+    return scaleFiles(g,i,formation(g,i,p,signals))
+}
+fn beforeSignal(g,i,p,signal) {
+    j=g[2][p]
+    a=breakwall(g,i,p)-attackFactors(g,i,p)[1]
+    b=rawDefense(g,i,p)-defenseFactors(g,i,p)[1]
+    a+=formationWith(g,i,p,9+signal)
+    b+=formationWith(g,j,p,signal/3+(signal%3)*3)
+    return vec3(a,hi(7,b),0)
+}
+
 fn threats(g,i) {
     n=0
     for j in 0 .. 15 {
@@ -104,6 +119,57 @@ fn battleReport(g,i,p,f) {
     e=entry(g,0)
     set2(e,8,f[0]+256) set2(e,10,f[1]+256)
 }
+# Both commands preserve the same contact sheet in attack/defense order.
+# The four records match the four loss reports in the standing company.
+# Signed, frozen strength entries. The same table serves the forecast
+# and the four actual player engagements retained at the rear of the roll.
+fn fieldNotes(g,n) {
+    t=3800+40*n
+    return g[12][t:t+40]
+}
+fn weight(q,k) {return get2(q,k*2)-512}
+fn warTable(g,i,p) {
+    j=g[2][p] a=g[1][i] b=g[1][j]
+    f=attackFactors(g,i,p) d=defenseFactors(g,i,p)
+    q=bytes(40)
+    set2(q,0,512+arsenal(a)) set2(q,2,512+arsenal(b)*79/100)
+    set2(q,4,512+skill(a,'W')*9+allyCount(g,i)*3)
+    set2(q,6,512+skill(b,'D')*8+support(g,j,i))
+    for k in 0 .. 3 {set2(q,8+k*4,512+f[k]) set2(q,10+k*4,512+d[k])}
+    set2(q,20,512) set2(q,22,512+charterMight(g,j,p))
+    x=breakwall(g,i,p) y=defense(g,i,p)
+    for k in 0 .. 6 {x-=weight(q,k*2) y-=weight(q,k*2+1)}
+    set2(q,24,512+x) set2(q,26,512+y)
+    for k in 0 .. 3 {q[28+k]=fileCount(g,i,k) q[31+k]=fileCount(g,j,k)}
+    q[34]=1
+    return q
+}
+fn keepTable(g,i,p) {
+    for n in 0 .. 3 {paste(fieldNotes(g,3-n),0,fieldNotes(g,2-n))}
+    paste(fieldNotes(g,0),0,warTable(g,i,p))
+}
+fn rollSheet(g,i,n) {
+    offset_=2600+i*80+n*20
+    return g[12][offset_:offset_+20]
+}
+fn keepRoll(g,i,page) {
+    for n in 0 .. 3 {paste(rollSheet(g,i,3-n),0,rollSheet(g,i,2-n))}
+    paste(rollSheet(g,i,0),0,page)
+}
+fn fieldRecord(g,i,j,rates) {
+    b=bytes(20)
+    b[0]=i b[1]=j
+    b[2]=g[1][i][HOST] b[3]=g[1][j][HOST]
+    b[4]=fed(g,i) b[5]=fed(g,j)
+    b[6]=tired(g,i) b[7]=tired(g,j)
+    b[8]=quality(g,i) b[9]=quality(g,j)
+    b[10]=roll(g,i,621)%31 b[11]=roll(g,j,i+662)%31
+    set2(b,12,rates[0]+256) set2(b,14,rates[1]+256)
+    b[16]=g[1][i][FROM] b[17]=season(g)
+    b[18]=posture(g,i) b[19]=posture(g,j)
+    keepRoll(g,i,b) keepRoll(g,j,b)
+    if us(g)==i or us(g)==j {keepTable(g,i,rates[2])}
+}
 fn resolve(g,i) {
     a=g[1][i] p=a[TARGET]
     if p==NONE or season(g)<a[DUE] {return 0}
@@ -115,6 +181,7 @@ fn resolve(g,i) {
     atk=breakwall(g,i,p)+roll(g,i,621)%31
     def=defense(g,i,p)+roll(g,j,i+662)%31
     win=atk>def
+    fieldRecord(g,i,j,vec3(atk,def,p))
     fieldLoss(g,i,p,win)
     a[WARLAST]=season(g)+1 b[WARLAST]=season(g)+1
     doubleEntry(g,i,j,(450<<8)+season(g)+6)

@@ -30,6 +30,7 @@ fn keyline(ctx) {
     else if ctx[MODE]==2 {label(ctx,pen(31,99,1),"Terrain   /   Rice lowlands, woodlands, ice, coasts, ash and dry grass",PAPER)}
     else if ctx[MODE]==4 {label(ctx,pen(31,99,1),"Trade   /   Green roads deliver. Rust marks disruptions. Select a district to trace its route.",PAPER)}
     else {label(ctx,pen(31,99,1),"Treaties   /   Green for you, jade for allies, red for rivals, gold for truces.",PAPER)}
+    button(ctx,rect(1138,92,136,28),76,"Orbit    /    O")
     button(ctx,rect(1285,92,200,28),8,join("Map     /     ",wordAt("Allegiance Houses Terrain Treaties Trade",ctx[MODE]),"   >"))
 }
 fn zoomPad(ctx) {

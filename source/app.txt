@@ -1,4 +1,4 @@
-use interface,window,race
+use interface,window,race,follow
 # Game state and presentation are independent of event arrival frequency.
 fn service(ctx) {
     id=ctx[QUICK] ctx[QUICK]=0
@@ -56,6 +56,7 @@ fn dispatch(ctx,d,e) {
         if e[12]==13 {d[1]=0 ctx[SPEED]=0}
         ctx[READY]=1
     }
+    if ty==768 or ty==1025 or ty==512 {ctx[AIM]=0}
     if ty==768 {
         k=get4(e,20)
         if not e[13] or k>=1073741903 and k<=1073741906 {commandKey(ctx,k)}
@@ -79,7 +80,7 @@ fn dispatch(ctx,d,e) {
         if get4(e,24)==1 {n=-n}
         if ctx[MODAL]==CASES {if n>0 {action(ctx,761)} else {action(ctx,762)}}
         else if ctx[MODAL]==12 {if n>0 {action(ctx,32)} else {action(ctx,33)}}
-        else if d[6]<1506 {zoom(ctx,lim(n,-3,3),d[6],d[7])}
+        else if mapArea(d[6],d[7]) {wheelTarget(ctx,lim(n,-3,3),d[6],d[7])}
     }
     return service(ctx)
 }
@@ -94,6 +95,17 @@ fn events(ctx,d) {
     return 1
 }
 fn advanceTime(ctx,d) {
+    if ctx[MODAL]==CONTACT {
+        if ctx[CUE]<2700 {
+            now=counter()
+            if not ctx[HOUR] {ctx[HOUR]=now ctx[READY]=1}
+            if now-d[10]>=d[9]/60 {
+                ctx[CUE]=lo(2700,(now-ctx[HOUR])*1000/d[9]) d[10]=now ctx[READY]=1
+            }
+        }
+        return 1
+    }
+    if ctx[NOTICE] and not ctx[MODAL] and ctx[STAGE] {contactSheet(ctx,0) return 1}
     if ctx[MODAL]==ATLAS and ctx[CRUISE] {
         if counter()-d[11]>d[9]/5 {
             if ctx[CLOSED]<season(ctx[G]) {ctx[CLOSED]+=1 ctx[READY]=1} else {ctx[CRUISE]=0}
@@ -124,10 +136,11 @@ fn inputRecord() {
 }
 fn tick(ctx,d) {
     if not events(ctx,d) or not advanceTime(ctx,d) {return 0}
+    wheelFrame(ctx,d)
     if ctx[READY] {
         repaint(ctx)
         if not flip(ctx) {return -1}
-    } else {delay(2)}
+    } else if kind(ctx[AIM])==3 {delay(1)} else {delay(4)}
     return 1
 }
 fn sendTest(k,x,y) {
@@ -202,6 +215,7 @@ fn main() {
     d=inputRecord()
     result=0
     if test {result=selfTest(ctx,d)}
+    else if flag("--wheel-test") {result=wheelTest(ctx,d)}
     else if flag("--camera-test") {result=cameraTest(ctx,d)}
     else {
         readSlots(ctx)

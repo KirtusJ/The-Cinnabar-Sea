@@ -1,0 +1,8 @@
+Three alternate signals display paired odds and friendly losses before order. All 28,728 pairings across four ages, fourteen invaders, 57 districts and nine bilateral signal patterns match actual strength. Fifteen court scripts also compare every remembered battle sum and branch count. The current proof harness distinguishes military and itinerant letters. All 528 generated equalities pass the Lean kernel.
+
+Pin input
+[[2,2,2,4,4,2,3,3,2,7,7,2,8,8,2,4,4,2,9,10,2,10,10,2,4,4,2,12,13,2,11,12,2,13,14,1,12,13,1,3,3,1],14,[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":1,"a2":[0,0,0,0,0,0,2,0,0,2,2,1,1,0]}
+Impact input
+[[0,4,8,11,13,15,17,21,23,25,27,28,29,30,30],14,[1,2,3,4,5,6,7,8,3,5,6,4,9,9,10,6,9,7,8,9,11,9,11,9,11,10,12,12,13,13],30,[1,1,1,1,1,1,0,1,1,0,0,0,0,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":8,"a4":[4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,0,1,1,0,0,0,0,1],"a5":[6,9,10,11,12,7,8,13,0,0,0,0,0,0]}

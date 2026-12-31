@@ -6,22 +6,16 @@ fn field(d) {
     set4(size,0,len(d))
     put(size,d)
 }
-fn main(command,code,program,pack) {
-    if get4(command,0) != 0x464c457f { stop("expected a Linux Humboldt command") }
-    a = get8(command,184)
-    if get4(command,a) != 11 { stop("expected Humboldt 0.6 archive") }
-    a += 4
-    for i in 0 .. 10 { a += 4+get4(command,a) }
-    if get4(command,a) == 0 or a+4+get4(command,a) != len(command) {
-        stop("Humboldt has no Canary functions")
-    }
+fn main(code,program,pack) {
+    render=read("render.table")
+    if kind(render)!=2 or len(render)<4 {stop("missing Heliograph table")}
     if program[0:4] != "HB03" or len(code) == 0 or pack[0:4] != "HG01" {
         stop("unexpected lab payload")
     }
     put("\x07\0\0\0")
     field(host(6,13,0)) field(host(6,13,1))
     field(code) field(program) field(pack)
-    field(command[a+4:len(command)])
+    field(render)
     icons = read("signet.bgra")
     if kind(icons) != 2 or len(icons) != 16384 { stop("invalid desktop icons") }
     field(icons)

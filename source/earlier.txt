@@ -98,7 +98,7 @@ fn renderPast(ctx) {
 fn archiveView(ctx) {
     ctx[INVENTORY]=ctx[8] ctx[8]=arr(5,0)
     ctx[SCROLL]=ctx[MODE]
-    ctx[8][0]=1420 ctx[8][3]=6 ctx[8][4]=-46
+    ctx[8][0]=1420 ctx[8][2]=208 ctx[8][3]=6 ctx[8][4]=-46
     ctx[MODE]=1 ctx[CRUISE]=0
     ctx[MODAL]=ATLAS ctx[CLOSED]=season(ctx[G])
     ctx[SPEED]=0 ctx[HOVER]=0 ctx[READY]=1

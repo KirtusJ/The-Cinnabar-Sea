@@ -320,7 +320,10 @@ fn lineDefense(g,i,p) {
 # Both courts keep the field return, including what the opponent lost
 # and the signals actually seen at contact.
 fn losses(g,i,j,outcome) {
-    n=g[1][i][HOST] own=posture(g,i)
+    return trialLoss(g,i,posture(g,i)+3*posture(g,j),outcome)
+}
+fn trialLoss(g,i,signal,outcome) {
+    n=g[1][i][HOST] own=signal%3
     loss=0
     if outcome==0 {loss=12+n/5}
     if outcome==1 {loss=8+n/7}
@@ -328,7 +331,7 @@ fn losses(g,i,j,outcome) {
     if outcome==3 {loss=4+n/8}
     if own==0 {loss-=2}
     if own==2 {loss+=3}
-    if (posture(g,j)+1)%3==own {loss+=2}
+    if (signal/3+1)%3==own {loss+=2}
     loss+=(35-companyShare(g,i,0))/9
     if quality(g,i)>=75 and fed(g,i)>=60 {loss-=2}
     if fed(g,i)<35 or tired(g,i)>=65 {loss+=3}

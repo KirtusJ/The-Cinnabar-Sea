@@ -26,16 +26,9 @@ fn battleRow(ctx,k,s,v) {
 fn rolls(ctx,i,j,p) {
     g=ctx[G] a=g[1][i] b=g[1][j]
     x=breakwall(g,i,p) y=defense(g,i,p)
-    f=attackFactors(g,i,p) d=defenseFactors(g,i,p)
-    battleRow(ctx,0,"Host adjusted for peace",vec3(arsenal(a),arsenal(b)*79/100,0))
-    battleRow(ctx,1,"Ideas and support",vec3(skill(a,'W')*9+allyCount(g,i)*3,skill(b,'D')*8+support(g,j,i),0))
-    battleRow(ctx,2,"Drill, supply and fatigue",vec3(f[0],d[0],0))
-    battleRow(ctx,3,"Formation and counter",vec3(f[1],d[1],0))
-    battleRow(ctx,4,"Station and local tradition",vec3(f[2],d[2],0))
-    battleRow(ctx,5,"Resident support",vec3(0,charterMight(g,j,p),0))
-    s=x-arsenal(a)-skill(a,'W')*9-allyCount(g,i)*3-lineAttack(g,i,p)
-    t=y-arsenal(b)*79/100-skill(b,'D')*8-support(g,j,i)-lineDefense(g,i,p)-charterMight(g,j,p)
-    battleRow(ctx,6,"Watch, works, age and terrain",vec3(s,t,0))
+    q=warTable(g,i,p)
+    labels=split("Host adjusted for peace|Ideas and support|Drill, supply and fatigue|Formation and counter|Station and local tradition|Resident support|Watch, works, age and terrain",124)
+    for k in 0 .. 7 {battleRow(ctx,k,labels[k],vec3(weight(q,2*k),weight(q,2*k+1),0))}
     rail(ctx,259,576,925)
     mid(ctx,pen(720,591,3),"Before the dice",WARM)
     mid(ctx,pen(371,588,4),decimal(x),LIGHT)
@@ -45,7 +38,7 @@ fn rolls(ctx,i,j,p) {
 }
 fn warHead(ctx,i,j,p) {
     g=ctx[G] n=chances(breakwall(g,i,p),defense(g,i,p))
-    mid(ctx,pen(720,131,0),"BREACH TODAY    /    WINNING ROLL PAIRS",WARM)
+    mid(ctx,pen(720,131,0),"ATTACK ODDS    /    WINNING ROLL PAIRS",WARM)
     mid(ctx,pen(720,162,5),rollRate(n),BONE)
     mid(ctx,pen(720,226,1),join(decimal(n)," of 961   /   Defender wins ties"),HAZE)
     portrait(ctx,i,at(371,170),153)

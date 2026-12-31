@@ -219,7 +219,7 @@ fn topography(ctx) {
     g=ctx[G]
     earth(ctx)
     landscape(ctx) sea(ctx) islands(ctx)
-    if ctx[MODE]==4 or ctx[95] {roadLine(ctx)}
+    if ctx[16]!=64 and (ctx[MODE]==4 or ctx[95]) {roadLine(ctx)}
     for i in 0 .. 15 {if alive(g,i) and g[1][i][TARGET]!=NONE {advanceLine(ctx,g[1][i][FROM],g[1][i][TARGET])}}
     for i in 0 .. 15 {if alive(g,i) {village(ctx,i)}}
     for i in 0 .. 15 {if alive(g,i) {armyFigure(ctx,i)}}
@@ -227,11 +227,13 @@ fn topography(ctx) {
 }
 fn printWorld(ctx) {
     g=ctx[G]
-    if ctx[MODE]==4 {
-        if kind(ctx[97])!=2 {ctx[97]=bytes(15)}
-        for i in 0 .. 15 {ctx[97][i]=71 if cargoState(g,i) {ctx[97][i]=87}}
+    if not ctx[99] {
+        if ctx[MODE]==4 {
+            if kind(ctx[97])!=2 {ctx[97]=bytes(15)}
+            for i in 0 .. 15 {ctx[97][i]=71 if cargoState(g,i) {ctx[97][i]=87}}
+        }
+        for p in 0 .. 57 {ctx[9][p]=districtInk(ctx,p)}
     }
-    for p in 0 .. 57 {ctx[9][p]=districtInk(ctx,p)}
     if ctx[16]!=64 {ctx[91]=1}
     topography(ctx)
     for p in 0 .. 57 {localFlag(ctx,p)}

@@ -6,7 +6,9 @@ fn main(pack,start,actions,focus) {
         ids=split(actions,44)
         for j in 0 .. len(ids) {action(ctx,number(ids[j]))}
     }
-    if kind(focus)==2 {centerAt(ctx,number(focus))}
+    if kind(focus)==2 {
+        if ctx[MODAL]==CONTACT {ctx[CUE]=lim(number(focus),0,2700)} else {centerAt(ctx,number(focus))}
+    }
     repaint(ctx)
     bitmap(ctx[0])
     return 0

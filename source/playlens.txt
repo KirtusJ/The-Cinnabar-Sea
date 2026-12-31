@@ -1,0 +1,464 @@
+use interface,follow
+# Supply a deterministic clock without creating an SDL window. Elapsed
+# microseconds enter through wheelFrame's start and last-frame counters.
+fn counter() {return 1000000}
+# Exercise the same model, drawing and input handlers as the desktop.
+fn trialDraw(ctx) {if ctx[READY] {repaint(ctx)}}
+fn trialKey(ctx,k) {commandKey(ctx,k) trialDraw(ctx)}
+fn trialTap(ctx,id) {
+    trialDraw(ctx)
+    for j in 0 .. ctx[NHITS] {
+        n=(ctx[NHITS]-1-j)*12
+        if get4(ctx[HITS],n+8)!=id {continue}
+        b=get8(ctx[HITS],n)
+        x=xp(b)+wide(b)/2 y=yp(b)+tall(b)/2
+        if hit(ctx,x,y)!=id {continue}
+        track(ctx,x,y) trialDraw(ctx)
+        if tap(ctx,x,y)!=id {stop("Moved target ",decimal(id))}
+        trialDraw(ctx)
+        return 1
+    }
+    return 0
+}
+fn trialPress(ctx,id) {
+    if not trialTap(ctx,id) {stop("Missing button ",decimal(id))}
+}
+fn trialEdges(ctx,n) {
+    for j in 0 .. ctx[NHITS] {
+        id=get4(ctx[HITS],12*j+8)
+        if id<1080 or id>1099 {continue}
+        b=get8(ctx[HITS],12*j)
+        if xp(b)>=1506 and wide(b)>250 {continue}
+        x=hi(1506,xp(b)) y=yp(b)+tall(b)/2
+        if x>=xp(b)+wide(b) {continue}
+        if hit(ctx,x,y)==id {
+            stop("Resident outside viewport at step ",decimal(n))
+        }
+    }
+}
+fn trialParity(ctx,n) {
+    if ctx[99] {
+        pix=join(ctx[0][0:AREA]) ids=join(ctx[HITS][0:12*ctx[NHITS]])
+        paste(ctx[0],0,ctx[PLATE])
+        ctx[DRIFT]=0 repaint(ctx)
+        if ids!=ctx[HITS][0:12*ctx[NHITS]] {stop("Hit cache divergence step ",decimal(n))}
+        if pix!=ctx[0][0:AREA] {
+            for y in 0 .. 1080 {
+                a=7680*y b=a+7680
+                if pix[a:b]!=ctx[0][a:b] {
+                    stop("Render divergence at row ",decimal(y))
+                }
+            }
+        }
+        return 1
+    }
+    return 0
+}
+fn trialMotion(ctx,n) {
+    g=bind(ctx[G]) count=0
+    for j in 0 .. n {
+        if j%17==0 {trialKey(ctx,1073741898)}
+        x=noise(145,j,27)%1506 y=126+noise(212,j,52)%868
+        track(ctx,x,y)
+        dir=1
+        if j%17>8 {dir=-1}
+        zoom(ctx,dir*(j%3+1),x,y)
+        trialDraw(ctx)
+        trialEdges(ctx,j)
+        if j%3==1 {count+=trialParity(ctx,j)}
+    }
+    if g!=bind(ctx[G]) {stop("Motion changed the game")}
+    put("Frames ",decimal(n)," parity ",decimal(count),"\n")
+}
+
+fn trialCourt(ctx,i) {
+    if ctx[STAGE] {trialKey(ctx,27) trialPress(ctx,35) trialPress(ctx,40)}
+    if not trialTap(ctx,201+i) {
+        for j in 0 .. 15 {
+            if chosen(ctx)==i {break}
+            trialPress(ctx,3)
+        }
+    }
+    if chosen(ctx)!=i {stop("Unreachable court ",decimal(i))}
+    trialPress(ctx,1)
+    if not ctx[STAGE] or us(ctx[G])!=i {stop("Wrong court ",decimal(i))}
+}
+fn trialStory(ctx,opt) {
+    g=ctx[G] i=us(g) id=g[1][i][INBOX]
+    if ctx[MODAL]!=60 or not id {stop("Not at a story")}
+    hold=bind(g)
+    if zoom(ctx,3,721,360) {stop("Scroll stole focus")}
+    trialKey(ctx,13) trialKey(ctx,'a') trialKey(ctx,'r')
+    if ctx[MODAL]!=60 or bind(g)!=hold {stop("Lost dispatch")}
+    if id>=63 and id<70 {
+        trialKey(ctx,'s')
+        if ctx[MODAL]!=5 {stop("Storage inaccessible")}
+        trialKey(ctx,27)
+        if ctx[MODAL]!=60 or bind(g)!=hold {stop("Interrupted dispatch")}
+    }
+    trialPress(ctx,600+opt)
+    if pending(g) or ctx[MODAL] {stop("Still waiting for a reply")}
+    if g[11][season(g)*18]!=id or g[11][season(g)*18+1]!=opt {stop("Wrong record")}
+    if not intact(g) {stop("Invalid ruling ",decimal(id))}
+}
+fn trialPrepare(ctx,n) {
+    g=ctx[G] r=g[1][us(g)]
+    for y in 0 .. n {
+        trialKey(ctx,13)
+        if pending(g) {trialStory(ctx,0)}
+        if ctx[NOTICE] {
+            contactSheet(ctx,0) trialDraw(ctx) trialKey(ctx,13)
+        }
+        trialKey(ctx,'1')
+        if y+1<n and r[VAULT]<48 and r[PEACE]>=49 {trialPress(ctx,323)}
+        if y+1<n and r[HOST]<70 and not len(permits(g,8,MUSTER,ctx[PICK])) {trialPress(ctx,301)}
+        if y+1==n and r[RICE]<29 and r[VAULT]>=37 {trialPress(ctx,303)}
+        trialKey(ctx,'a')
+        if y+1==n {if r[RICE]>=29 {trialTap(ctx,1038)}}
+        else {trialTap(ctx,1037)}
+    }
+    if n {put("Departure in ",decimal(season(g)+684)," with ",decimal(r[HOST])," troops, ",decimal(quality(g,8))," drill and ",decimal(fed(g,8))," supply.\n")}
+}
+fn trialMarch(ctx,cue,post,wait_) {
+    trialCourt(ctx,8) g=ctx[G] i=us(g)
+    trialKey(ctx,'a')
+    trialPress(ctx,301)
+    if post {trialPress(ctx,1030+post)}
+    trialPress(ctx,131)
+    trialPress(ctx,1036)
+    if barracks(g,i)!=30 or posture(g,i)!=post {stop("Wrong station or signal")}
+    if campReady(g,i) or post and postReady(g,i) {stop("Duplicate orders possible")}
+    hold=bind(g)
+    trialTap(ctx,1037) trialTap(ctx,1030)
+    if hold!=bind(g) {stop("Duplicate orders executed")}
+    if wait_ {trialPrepare(ctx,wait_)}
+    trialPress(ctx,208)
+    if ctx[PICK]!=25 {stop("Wrong target")}
+    trialPress(ctx,763) trialKey(ctx,27)
+    trialPress(ctx,315)
+    if g[1][i][TARGET]!=25 {stop("March failed ",ctx[TOAST])}
+    trialKey(ctx,'a')
+    for j in 0 .. 2 {
+        trialKey(ctx,13)
+        if pending(g) {trialStory(ctx,j)}
+    }
+    if not ctx[NOTICE] or not contactSheet(ctx,0) {stop("No winter return")}
+    trialDraw(ctx)
+    if cue>=0 {ctx[CUE]=cue repaint(ctx) bitmap(ctx[0]) return 0}
+    hold=bind(g)
+    for j in 0 .. 10 {
+        ctx[CUE]=j*300 repaint(ctx)
+        if hit(ctx,1736,945)!=1105 {stop("Lost visit button")}
+    }
+    trialKey(ctx,32)
+    if ctx[CUE] or ctx[MODAL]!=CONTACT {stop("Replay key failed")}
+    trialPress(ctx,1042)
+    put("Dais ",fieldReport(g,i,0),"\n")
+    trialPress(ctx,1100)
+    if ctx[MODAL]!=CONTACT {stop("Record replay failed")}
+    trialPress(ctx,1105)
+    if ctx[PICK]!=ctx[BANNER][2] or ctx[TAB]!=4 or ctx[MODAL] {stop("Cannot visit battlefield")}
+    trialPress(ctx,1042)
+    if ctx[PICK]!=25 {
+        put("Also ",fieldReport(g,i,1),"\n")
+        trialPress(ctx,1101) trialPress(ctx,1105)
+        if ctx[PICK]!=25 or ctx[TAB]!=4 or ctx[MODAL] {stop("Cannot visit earlier clash")}
+        trialPress(ctx,1042)
+    }
+    trialPress(ctx,1041)
+    if hold!=bind(g) {stop("Replay changed the result")}
+    trialLoad(ctx)
+    if not intact(g) or season(g)!=2+wait_ or g[1][i][TARGET]!=NONE {stop("Unsettled march")}
+}
+
+fn trialLoad(ctx) {
+    hold=bind(ctx[G])
+    z=unbind(ctx[10],hold)
+    if kind(z)!=3 {stop("Could not read the account")}
+    if bind(z)!=hold or z[12]!=ctx[G][12] {stop("Changed convoy, company or household state on reload")}
+}
+fn trialSize(ctx,id) {
+    g=ctx[G] i=us(g)
+    s=note(g,i,id,0)
+    if extent(ctx,s,5)>797 and extent(ctx,s,4)>797 {stop("Headline extends ",s)}
+    for k in 0 .. 2 {
+        a=after(note(g,i,id,k+2),1)
+        if extent(ctx,a,2)>376 {stop("Choice extends ",a)}
+        s=terms(g,i,id,k)
+        if extent(ctx,s,1)>399 and extent(ctx,s,0)>414 {stop("Effect extends ",s)}
+    }
+    s=note(g,i,id,1)
+    if para(ctx,rect(269,406,898,2),s,0)>556 {stop("Dispatch body extends ",s)}
+    repaint(ctx)
+}
+fn trialAge(ctx,i,n) {
+    trialCourt(ctx,i)
+    g=ctx[G] a=family(g,i)
+    d=bytes(5) path=""
+    for y in 0 .. n {
+        id=g[1][i][INBOX]
+        if id {
+            opt=(i+y)%2
+            if id>=63 and id<=69 {
+                d[0]+=1
+                opt=(i>>(d[0]-1))&1
+                if id!=63+a[2] {stop("Stale branch")}
+                path=join(path," ",decimal(id),"/",decimal(opt))
+                trialLoad(ctx)
+            }
+            if id>=70 and id<=74 {d[3]+=1}
+            if id>=75 {d[4]+=1}
+            trialSize(ctx,id) trialStory(ctx,opt)
+            d[1]+=1
+            if id>=63 and id<66 and a[2]!=(id-63)*2+opt+1 {stop("Wrong branch")}
+            if id>=66 and id<70 and (a[2]!=7 or a[1]!=1+opt) {stop("Lost contract")}
+        }
+        if ctx[NOTICE] {
+            if not contactSheet(ctx,0) {stop("No record for a pending battle")}
+            trialDraw(ctx) trialKey(ctx,13)
+            if ctx[MODAL] {stop("Battle kept focus")}
+        }
+        if y%5==0 and alive(g,i) {
+            trialKey(ctx,'a')
+            if postReady(g,i) {trialPress(ctx,1030+(posture(g,i)+1)%3)}
+            if campReady(g,i) and not len(fieldRule(g,i,ctx[PICK],(y/5+i)%3+3)) {
+                trialPress(ctx,1033+(y/5+i)%3)
+                if campReady(g,i) {stop("Camp did not consume an order")}
+                d[2]+=1
+            }
+        }
+        trialKey(ctx,13)
+        if season(g)!=y+1 {stop("Lost a year ",decimal(y))}
+    }
+    trialLoad(ctx)
+    if pending(g) {trialStory(ctx,0)}
+    trialKey(ctx,'b') trialKey(ctx,1073741903) trialKey(ctx,27)
+    trialKey(ctx,'y') trialKey(ctx,1073741904) trialKey(ctx,27)
+    put(title(g,i)," ",decimal(n)," years, ",decimal(d[1])," dispatches, ",decimal(d[3])," visits, ",decimal(d[4])," military, ",decimal(d[2])," camps,")
+    put(path," ",contractName(a[1])," trust ",decimal(a[0]),"\n")
+}
+
+fn trialLabels(ctx) {
+    count=0
+    for i in 0 .. ctx[NHITS] {
+        a=get8(ctx[HITS],12*i) id=get4(ctx[HITS],12*i+8)
+        if id<1000 or id>1014 or tall(a)!=26 or wide(a)<60 {continue}
+        if xp(a)<57 and yp(a)+26>866 {count+=1}
+        for j in 0 .. i {
+            b=get8(ctx[HITS],12*j) jd=get4(ctx[HITS],12*j+8)
+            if jd<1000 or jd>1014 or tall(b)!=26 or wide(b)<60 {continue}
+            if xp(a)>=xp(b)+wide(b) or xp(b)>=xp(a)+wide(a) {continue}
+            if yp(a)>=yp(b)+26 or yp(b)>=yp(a)+26 {continue}
+            count+=1
+        }
+    }
+    return count
+}
+fn trialMarkers(ctx) {
+    covered=0 seen=0 missed=0
+    for p in 0 .. 57 {
+        q=projection(ctx,p) x=xp(q) y=yp(q)
+        if not visible(ctx,p) or not mapArea(x,y) {continue}
+        if mapPick(ctx,x,y)!=p {missed+=1}
+        id=hit(ctx,x,y)
+        if id and id!=101+p and id!=201+house(p) {covered+=1}
+        seen+=1
+    }
+    return vec3(seen,missed,covered)
+}
+fn trialCamera(ctx,mode) {
+    count=0 parity=0 d=arr(3,0)
+    hold=bind(ctx[G]) v=ctx[8]
+    trialKey(ctx,1073741898)
+    if ctx[STAGE] {trialKey(ctx,'5')}
+    if mode<0 or mode>4 {stop("Map mode must be 0 through 4")}
+    while ctx[MODE]!=mode {trialKey(ctx,9)}
+    zoom(ctx,-30,753,560) trialDraw(ctx)
+    for j in 0 .. 36 {
+        if j==0 and v[0]!=850 or j==17 and v[0]!=5600 or j==35 and v[0]!=850 {stop("Bad zoom clamp")}
+        count+=trialLabels(ctx)
+        a=trialMarkers(ctx)
+        for k in 0 .. 3 {d[k]+=a[k]}
+        trialEdges(ctx,j)
+        if j%4==0 {parity+=trialParity(ctx,j)}
+        zoom(ctx,1-2*(j>=17),753,560) trialDraw(ctx)
+    }
+    if hold!=bind(ctx[G]) {stop("Camera changed campaign")}
+    put("Mode ",decimal(mode)," parity ",decimal(parity)," labels overlapping ",decimal(count)," visible ",decimal(d[0]))
+    put(" misses ",decimal(d[1])," masked ",decimal(d[2]),"\n")
+}
+
+fn trialRoad(ctx,first,last) {
+    trialCourt(ctx,5) g=ctx[G]
+    trialKey(ctx,'r')
+    trialPress(ctx,1063)
+    if not guardedCargo(g,us(g)) {stop("Paid escort missing")}
+    hold=bind(g)
+    trialTap(ctx,1063)
+    trialPress(ctx,1066)
+    if ctx[DESK]!=15 {stop("No traveller")}
+    for i in first .. last {
+        trialPress(ctx,1080+i)
+        if ctx[MODAL]!=ROADS or ctx[DESK]!=i {stop("Wrong desk ",decimal(i))}
+        trialPress(ctx,1062)
+        if ctx[MODAL]!=STUDIO or ctx[STAND]!=3 or ctx[DESK]!=i {stop("Wrong figure")}
+        trialKey(ctx,1073741904)
+        trialPress(ctx,721) trialPress(ctx,720)
+        if ctx[DESK]!=i {stop("Gallery skipped a figure")}
+        trialKey(ctx,27)
+        trialKey(ctx,'r') trialPress(ctx,1080+i)
+        trialPress(ctx,1064)
+        j=groupHost(g,i)
+        if ctx[MODE]!=4 or ctx[VISIBLE_ROUTE]!=j+1 {stop("Wrong road")}
+        p=cargoOrigin(g,j)
+        if i>=15 {p=g[1][j][CITY]}
+        if ctx[PICK]!=p {stop("Wrong delivery point")}
+        trialKey(ctx,'y') trialKey(ctx,27)
+        if ctx[MODE]!=4 or ctx[VISIBLE_ROUTE]!=j+1 {stop("Lost road after atlas")}
+        trialKey(ctx,'r')
+    }
+    if hold!=bind(g) {stop("Ledger changed while browsing")}
+    trialLoad(ctx)
+    put("Roads, atlas and galleries ",decimal(first)," .. ",decimal(last),"\n")
+}
+fn trialRough(ctx,seed) {
+    trialCourt(ctx,8) trialKey(ctx,'a')
+    g=ctx[G] v=ctx[8] parity=0 labels=0 bursts=0
+    for j in 0 .. 80 {
+        x=noise(160,seed,j)%1640-55 y=noise(311,seed,j)%945+79
+        if j%19==0 {trialKey(ctx,1073741898)}
+        if not ctx[MODAL] {
+            track(ctx,x,y)
+            bursts+=1
+            for k in 0 .. 5 {
+                zoom(ctx,noise(121+k,seed,j)%7-3,x,y)
+            }
+            if j%3==1 {rotateMap(ctx,x-753,y-560)}
+            trialDraw(ctx)
+            trialEdges(ctx,j)
+            labels+=trialLabels(ctx)
+            if j%5==0 {parity+=trialParity(ctx,j)}
+            if j%2 {tap(ctx,x,y)}
+            trialDraw(ctx)
+        }
+        if ctx[MODAL] {
+            if ctx[MODAL]==60 {trialStory(ctx,j%2)}
+            else {trialKey(ctx,27)}
+        }
+        if j%11==3 {trialKey(ctx,9)}
+        if j%11==5 {trialKey(ctx,'a')}
+        if j%11==7 {trialKey(ctx,49+seed%5)}
+        if v[0]<850 or v[0]>5600 or mag(v[1])>1410 or mag(v[2])>1360 {stop("Camera escaped")}
+        if not intact(g) {stop("Bad input result")}
+    }
+    put("Seed ",decimal(seed)," bursts ",decimal(bursts)," parity ",decimal(parity)," label overlaps ",decimal(labels),"\n")
+}
+
+fn trialGlide(ctx,d,n) {
+    count=0 v=ctx[8]
+    for j in 0 .. 11 {
+        a=ctx[AIM]
+        if kind(a)!=3 {break}
+        if a[7] {
+            if wheelFrame(ctx,d) {stop("Wheel ignored frame gate")}
+            a[6]-=16667 a[7]-=16667
+        }
+        f=v[0]
+        if not wheelFrame(ctx,d) {stop("No motion")}
+        if v[0]<lo(f,a[3]) or v[0]>hi(f,a[3]) {stop("Overshot")}
+        trialDraw(ctx)
+        if (n+j)%2==0 {count+=trialParity(ctx,10*n+j)}
+        trialEdges(ctx,n)
+        if j==1 and n%3==1 {wheelTarget(ctx,-a[8],749,303)}
+        if kind(ctx[AIM])!=3 {
+            for k in 0 .. 3 {if v[k]!=a[k+3] {stop("Endpoint missed")}}
+        }
+    }
+    if kind(ctx[AIM])==3 {stop("Glide incomplete")}
+    return count
+}
+fn trialWheel(ctx,mode) {
+    trialCourt(ctx,5) trialKey(ctx,'a')
+    if mode<0 or mode>4 {stop("Map mode must be 0 through 4")}
+    while ctx[MODE]!=mode {trialKey(ctx,9)}
+    d=arr(10,0) d[9]=1000000
+    count=0 hold=bind(ctx[G])
+    for j in 0 .. 10 {
+        x=noise(145,j,27)%1506 y=126+noise(212,j,52)%868
+        track(ctx,x,y)
+        for k in 0 .. 2 {
+            if not wheelTarget(ctx,(1-2*(j%2))*(k+1),x,y) {stop("Refused wheel")}
+        }
+        count+=trialGlide(ctx,d,j)
+    }
+    wheelTarget(ctx,-1,610,305)
+    d[1]=1
+    if wheelFrame(ctx,d) or kind(ctx[AIM])==3 {stop("Drag did not cancel")}
+    d[1]=0
+    trialKey(ctx,'r')
+    if wheelTarget(ctx,1,610,305) {stop("Modal wheel accepted")}
+    trialKey(ctx,27)
+    if hold!=bind(ctx[G]) {stop("Wheel changed campaign")}
+    put("Interpolated lens ",decimal(mode)," parity ",decimal(count),"\n")
+}
+
+# Inward motion follows the selected district. Zooming outward toward
+# overview may recenter against the camera's pan limits.
+fn trialSlip(a,b) {return hi(mag(a[0]-b[0]),mag(a[1]-b[1]))}
+fn trialAnchor(ctx,steps) {
+    d=arr(10,0) d[9]=1000000
+    worst=0 count=0
+    for p in 0 .. 57 {
+        overview(ctx)
+        src=xy(ctx[8],ctx[CENTERS][p])
+        if not mapArea(src[0],src[1]) {stop("Offscreen center")}
+        wheelTarget(ctx,steps,src[0],src[1])
+        for j in 0 .. 9 {
+            a=ctx[AIM]
+            if kind(a)!=3 {break}
+            if j {a[6]-=16667 a[7]-=16667}
+            if not wheelFrame(ctx,d) {stop("Dropped anchor step")}
+            dst=xy(ctx[8],ctx[CENTERS][p])
+            worst=hi(worst,trialSlip(dst,src))
+            if steps>0 and mapPick(ctx,src[0],src[1])!=p {stop("Lost anchored district ",decimal(p))}
+            count+=1
+            if p%17==0 {trialDraw(ctx)}
+        }
+        if kind(ctx[AIM])==3 {stop("Anchor did not settle")}
+    }
+    put("Steps ",decimal(steps)," samples ",decimal(count)," worst axis drift in pixels ",decimal(worst),"\n")
+    if steps>0 and worst>3 {stop("Camera slipped")}
+}
+fn main(pack,start,span) {
+    ctx=initialize(pack) repaint(ctx)
+    if kind(start)==2 and start=="camera" {
+        if kind(span)==2 {
+            trialCourt(ctx,5)
+            trialCamera(ctx,number(span))
+        } else {trialCamera(ctx,0)}
+    } else if kind(start)==2 and start=="still" {
+        trialMarch(ctx,lim(number(span),0,2700),2,0)
+    } else if kind(start)==2 and start=="prepare" {
+        trialMarch(ctx,-1,2,lim(number(span),1,2))
+    } else if kind(start)==2 and start=="signal" {
+        trialMarch(ctx,-1,lim(number(span),0,2),0)
+    } else if kind(start)==2 and start=="anchor" {
+        trialAnchor(ctx,3) trialAnchor(ctx,-3)
+    } else if kind(start)==2 and start=="wheel" {
+        trialWheel(ctx,number(span))
+    } else if kind(start)==2 and start=="roads" {
+        i=number(span)
+        trialRoad(ctx,i,lo(20,i+5))
+    } else if kind(start)==2 and start=="rough" {
+        trialRough(ctx,number(span))
+    } else if kind(start)==2 {
+        n=24 if kind(span)==2 {n=number(span)}
+        trialAge(ctx,number(start),n)
+    } else {
+        trialCourt(ctx,5)
+        trialKey(ctx,'r') trialPress(ctx,1064)
+        trialMotion(ctx,102)
+        trialMarch(ctx,-1,2,0)
+    }
+    return 0
+}
