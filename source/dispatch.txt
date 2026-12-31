@@ -40,15 +40,16 @@ fn motto(ctx,i) {
     label(ctx,pen(315,738,1),join("Rival    /    ",title(g,foe(g,i)),"          First seat    /    ",a[2]),WARM)
     para(ctx,rect(315,773,803,0),a[4],PAPER)
 }
+fn envoyTerms(g,i,id,k) {
+    v=regard(g,i,g[1][i][SENDER])
+    if k {return join("Regard falls by ",decimal(lo(12,v)))}
+    if id==58 {return join("Become a ",lawName(officeFor(i)),", 74 loyalty")}
+    return join("15-year pact, ",plus(lo(4,250-g[1][i][FAME]))," fame, ",plus(lo(7,100-v))," regard")
+}
 fn terms(g,i,id,k) {
     if id==57 or id==58 {
-        v=regard(g,i,g[1][i][SENDER])
-        if k {return join("Regard falls by ",decimal(lo(12,v)))}
-        if id==57 {
-            return join("15-year pact, ",plus(lo(4,250-g[1][i][FAME]))," fame, ",plus(lo(7,100-v))," regard")
-        }
+        return envoyTerms(g,i,id,k)
     }
-    if id==58 {return join("Become a ",lawName(officeFor(i)),", 74 loyalty")}
     # Use the actual rates, including any shortfall paid in peace, and
     # leave the separate political rider visible at the foot of the page.
     r=g[1][i] z=bytes(len(r)) paste(z,0,r)
@@ -56,6 +57,11 @@ fn terms(g,i,id,k) {
     if id==53 {calm(z,-4)}
     if id==56 {calm(z,5)}
     if id==61 {calm(z,7-15*k)}
+    result=accountChange(r,z)
+    if note(g,i,id,k+2)[0]=='N' and r[SIGHT]<2+age(g)*2 {result=join(result,"   +1 chart")}
+    return result
+}
+fn accountChange(r,z) {
     s=""
     for m in 0 .. 2 {
         for n in 0 .. 6 {

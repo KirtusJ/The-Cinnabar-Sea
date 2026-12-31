@@ -38,6 +38,7 @@ fn validHistory(g) {
     h=g[11]
     for y in 0 .. 200 {
         j=18*y
+        if h[3600+y]>8 {return 0}
         if not h[j] {continue}
         if y>season(g) or h[j]>62 or h[j+1]>1 or h[j+3]>14 or h[j+6]>4 or h[j+16]>4 or h[j+17]>14 {return 0}
         if h[j+2]!=NONE and h[j+2]>=37 or h[j+4]!=NONE and h[j+4]>=37 or h[j+15]!=NONE and h[j+15]>=37 {return 0}
@@ -57,7 +58,7 @@ fn unbind(book,b) {
     paste(g[0],0,b[16:2064])
     for i in 0 .. 15 {paste(g[1][i],0,b[2064+i*128:2192+i*128])}
     paste(g[2],0,b[3984:4041]) paste(g[3],0,b[4041:4098])
-    paste(g[4],0,b[4098:4773]) paste(g[8],0,b[4773:4830]) paste(g[10],0,b[4830:28950]) paste(g[11],0,b[28950:32550])
+    paste(g[4],0,b[4098:4773]) paste(g[8],0,b[4773:4830]) paste(g[10],0,b[4830:28950]) paste(g[11],0,b[28950:32750])
     if not validHistory(g) {return 0}
     if not intact(g) {return 0}
     return g

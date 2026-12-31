@@ -86,11 +86,13 @@ fn answer(g,i,opt) {
     h[t]=id h[t+1]=opt h[t+2]=r[NAME] h[t+3]=j
     h[t+4]=g[1][j][NAME] h[t+5]=g[1][j][HOST] h[t+6]=r[DUTY]
     for n in 0 .. 5 {h[t+7+n]=r[n]}
+    h[3600+season(g)]=r[SIGHT]
     h[t+12]=g[0][AUTH] h[t+13]=regard(g,i,j) h[t+14]=r[SAIL]
     if not resolveLetter(g,i,opt) {return 0}
     for n in 0 .. 5 {h[t+7+n]=128+r[n]-h[t+7+n]}
     h[t+12]=128+g[0][AUTH]-h[t+12]
     h[t+13]=128+regard(g,i,j)-h[t+13] h[t+14]=128+r[SAIL]-h[t+14]
+    if r[SIGHT]>h[3600+season(g)] {h[3600+season(g)]=r[SIGHT]} else {h[3600+season(g)]=0}
     h[t+15]=r[NAME] h[t+16]=r[DUTY] h[t+17]=crown(g)
     return 1
 }

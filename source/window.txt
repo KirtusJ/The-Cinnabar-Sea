@@ -13,6 +13,8 @@ fn room() {
     return size
 }
 fn display(test) {
+    # Present the already rendered surface without requesting a GL context.
+    host(7,28,"")
     if host(7,0,"")!=0 {return 0}
     if test {
         if not host(7,17,"") {return 0}

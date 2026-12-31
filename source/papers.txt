@@ -82,7 +82,9 @@ fn recordPage(ctx) {
     label(ctx,pen(614,541,0),"RULING ENTERED IN RED",0x96392b)
     label(ctx,pen(614,568,2),after(note(g,i,b[0],2+b[1]),1),0x96392b)
     para(ctx,rect(614,610,598,1),changes(g,b),0x2b3230)
-    para(ctx,rect(614,676,598,1),postscript(g,b),0x67412a)
+    footer=postscript(g,b)
+    if g[11][3600+y] {footer=join("Chart entered    /    ",shore(g[11][3600+y]-1),"    /    +18 legacy")}
+    para(ctx,rect(614,676,598,1),footer,0x67412a)
     mid(ctx,pen(720,779,0),"LEFT AND RIGHT TO TURN THE PAGES    /    THE BOOK REMAINS WITH YOUR SAVE",HAZE)
     return 1
 }

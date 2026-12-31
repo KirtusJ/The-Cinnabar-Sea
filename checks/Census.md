@@ -1,34 +1,45 @@
 # Census of the Cinnabar Sea
 
-The monsoon rules produced twelve different legacy winners in 96 observer campaigns, seeds 1 through 96. Yun won 31, Lin 13 and Orun 12. Yun survived 94 campaigns and held Red Stair at the end of 73. The seat changed hands 27 times in 23 campaigns. The chronicles recorded 979 releases, 269 new charters and 197 unions.
+Thirteen courts won at least once across 96 observer campaigns, seeds 1 through 96. Yun won 25. Lin and Orun each won 13. Yun survived 91 campaigns and held Red Stair at the end of 75. The seat changed hands 23 times in 21 campaigns, all after 783. The chronicles recorded 1,030 releases, 268 new charters and 159 unions.
 
 | Through | Yun rules | Live | Bound | Tribute | Missions / 45 | Battles | Battle-free years | Peace | Empty granaries |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 733 | 96 | 12.69 | 6.29 | 0.51 | 25.67 | 22.92 | 61.92% | 69.79 | 228 |
-| 783 | 92 | 10.89 | 1.34 | 0.26 | 33.42 | 63.29 | 42.17% | 73.28 | 47 |
-| 833 | 78 | 9.55 | 1.19 | 0.39 | 34.99 | 103.39 | 42.48% | 72.68 | 40 |
-| 883 | 73 | 8.73 | 1.34 | 0.41 | 35.95 | 139.63 | 45.67% | 73.13 | 26 |
+| 733 | 96 | 12.85 | 6.26 | 0.41 | 25.16 | 22.83 | 61.83% | 69.63 | 239 |
+| 783 | 96 | 11.22 | 1.02 | 0.22 | 33.20 | 63.86 | 41.48% | 74.01 | 35 |
+| 833 | 80 | 9.94 | 0.76 | 0.31 | 35.02 | 107.11 | 39.23% | 73.01 | 35 |
+| 883 | 75 | 8.86 | 1.32 | 0.46 | 35.82 | 144.33 | 45.13% | 73.49 | 27 |
 
-The Yun column counts campaigns. Live courts, vassals plus marches, and tributaries are means at each close. Missions and battles are cumulative means including exiles. The last three columns cover that age alone. Empty granaries count living courts with zero rice after an account, a proxy for scarcity. There were 341 such readings in 215,369. At the final close Sen averaged 214 rice among survivors against Hei's 42. Battles ranged from 91 to 184 per campaign with a population standard deviation of 17.81. Attackers took a district in 6,064 of 13,404 battles.
+The Yun column counts campaigns. Live courts, bound vassals and marches, and tributaries are means at each close. Missions and battles are cumulative means including exiles. The last three columns cover each age separately. Of 219,929 living court observations, 336 recorded zero rice, a proxy for scarcity. Surviving Sen courts averaged 200 rice at the end against Hei's 73. Attackers took a district in 6,165 of 13,856 battles. Campaign totals ranged from 99 to 184 with a population standard deviation of 17.43. Unrest returned just one district.
 
-## Play through the player seat
+## Three ways to play
 
-Each policy used only orders and dispatch answers, starting every court on each of seeds 1 through 8. These are deterministic scripts. Their results describe these choices, with no inference about human win rates.
+Each script used player orders and dispatch answers for every court on seeds 1 through 8. These comparisons describe the scripts and their combined choices. They do not estimate human win rates.
 
-| Policy | Survived / 120 | Held seat | Won legacy | All missions |
-| --- | --- | --- | --- | --- |
-| Works and pacts, imperial unions, no invasions | 118 | 8 | 8 | 77 |
-| Break away and keep mustering for war | 87 | 12 | 9 | 37 |
-| Allies and reserves before expansion | 117 | 14 | 46 | 85 |
+| Policy | Respond to offers | Survived / 120 | Held seat | Won legacy | All missions |
+| --- | --- | --- | --- | --- | --- |
+| Works, pacts and imperial unions without invasions | Accept both | 117 | 8 | 8 | 77 |
+| Break away and keep mustering for war | Refuse both | 59 | 14 | 0 | 13 |
+| Build alliances and reserves before expansion | Accept pacts only | 116 | 18 | 57 | 89 |
 
-All eight peaceful wins came from Yun, which passed 23 unions across those games. The martial policy bought 101 releases. Hei survived only 15 observer runs and finished its missions in six. With allies and reserves it survived eight of eight and won three. Hei, Miro and Ami never won as observers. Unrest never returned a district in the observer sample, though a forced occupation did trigger that rule.
+Yun earned all eight peaceful wins and passed 20 unions. Hei survived only 12 observer runs and won once. With alliances and reserves it survived eight of eight and won seven. Miro and Ami never won under observation. Both won with the mixed strategy.
+
+## Decisions and deadlines
+
+Players accepted 141 of 1,201 proposed pacts and seven of 55 patents. The decision arrived after one account in 1,194 cases, two in 61 and three in one. All offers were valid when presented. A regression test confirms that a succession dropping authority below 50 withdraws a patent before that winter's player mail.
+
+Of 349 apprenticeships, 228 led to the book, 107 to the widows and seven to the fallen host's press. The other seven player courts fell before a reply. The earliest return was eight years. Higher-priority letters and the four-year gap between ordinary dispatches pushed 128 replies past eight years, with a maximum wait of 22.
+
+The private register preserved all 12,514 player rulings. Each 18-byte entry matched the original letter, choice, rulers, other court, status and actual changes to the accounts. The separate sighting record identified 179 newly charted destinations. Resolving each choice again without recording it produced identical gameplay and public news. Earlier entries remained intact, including after exile. Observers kept an empty register.
 
 ## Reproduce
 
-From the project root with Humboldt and the packed book available, run
+From the Mandate root with Humboldt on the path and the packed catalog at `work/book`, link the sources before running.
 
-    humboldt run game/source/census.txt work/book =1 =96 =0 --steps 40000000000 --memory 900000000
+    humboldt run game/source/weave.txt =census --read game/source --output work/popprogram.txt
+    humboldt run work/popprogram.txt work/book =1 =96 =0 --steps 40000000000 --memory 900000000
 
-The arguments after the book select first seed, seed count and policy. Use `=1 =8 =1`, `=1 =8 =2` and `=1 =8 =4` for the three table rows. Use `=1 =1 =3` for fixtures.
+The three arguments after the book are first seed, seed count and policy. Use `=1 =8 =1`, `=1 =8 =2` and `=1 =8 =4` for the table rows. Use `=1 =1 =3` for fixtures, including both choices on all three fosterage returns.
 
-All 456 campaigns closed after exactly 200 accounts. The test replayed ownership changes from the chronicle, checked capitals, identities, exile, deadlines and rewards, and compared serialized saves at all 1,824 age closes. Fixtures exercised 112 pairs of choices, 45 objective thresholds, taxes, weather, occupation, succession, charter changes, interrupted marches and exile. On seed 413, continuous and repeatedly restored games matched at all 3,000 year ends across the fifteen player seats. These checks cover simulation and in-memory saves. Disk and interface tests are separate.
+All 456 campaigns closed after exactly 200 accounts. The test verified the winter date and outcome against the recorded strengths for all 63,038 battles, replayed ownership from the chronicle and checked 91,656 historical snapshots. All 1,824 age-end saves round-tripped in memory. Each 32,768-byte ledger holds 3,600 bytes of correspondence at offset 28,950 followed by 200 sighting bytes. Campaign results matched the run before private letters and winter dating.
+
+Fixtures covered both archive endpoints, 118 pairs of choices, 45 mission thresholds, taxes, weather, occupation, interrupted marches and exile. On seed 413, continuous and repeatedly restored games matched at all 3,000 year ends across the fifteen player seats. Disk and interface tests are separate.
