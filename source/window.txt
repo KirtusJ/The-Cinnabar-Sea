@@ -1,0 +1,63 @@
+use folio
+fn flag(f) {a=host(5,1) return kind(a)==2 and a==f}
+fn hz() {return host(7,18,"")}
+fn counter() {return host(7,19,"")}
+fn delay(n) {b=bytes(4) set4(b,0,n) host(7,10,b)}
+fn room() {
+    b=bytes(16) w=1280
+    if host(7,23,b)==0 {
+        w=lim(lo(get4(b,8)-52,(get4(b,12)-78)*8/5),720,1440)
+    }
+    size=bytes(8)
+    set4(size,0,w) set4(size,4,w*5/8)
+    return size
+}
+fn display(test) {
+    if host(7,0,"")!=0 {return 0}
+    if test {
+        if not host(7,17,"") {return 0}
+    } else if not host(7,1,room()) {return 0}
+    host(7,27,"")
+    if host(7,20,host(6,13,6)) {host(7,21,"") host(7,22,"")}
+    if not host(7,2,"") {return 0}
+    if host(7,3,"")!=0 {return 0}
+    return host(7,4,"")
+}
+fn gone() {host(7,11,"") host(7,12,"") host(7,13,"") host(7,14,"")}
+fn present(f) {
+    if host(7,6,f[0:5184000])!=0 or host(7,7,"")!=0 or host(7,8,"")!=0 {return 0}
+    return 1
+}
+fn flip(f) {
+    if not present(f) {return 0}
+    host(7,9,"")
+    return 1
+}
+fn checkScreen(f) {
+    b=bytes(5184000)
+    if not present(f) or host(7,16,b)!=0 {return 0}
+    host(7,9,"")
+    for i in 0 .. 1296000 {if (get4(b,i*4)&0xffffff)!=(get4(f,i*4)&0xffffff) {return 0}}
+    return 1
+}
+fn filePath(slot) {
+    p=bytes(24)
+    if slot==9 {paste(p,0,"cinnabar-selftest.sav")}
+    else {paste(p,0,join("Cinnabar-",decimal(slot),".sav"))}
+    return p
+}
+fn fileSave(g,slot) {
+    if not intact(g) {return 0}
+    b=bind(g)
+    if not host(7,31,filePath(slot)) {return 0}
+    ok=host(7,33,b)==1
+    return host(7,34,"")==0 and ok
+}
+fn fileRead(book,slot) {
+    b=bytes(SHEET)
+    if not host(7,30,filePath(slot)) {return 0}
+    ok=host(7,35,"")==SHEET and host(7,32,b)==1
+    host(7,34,"")
+    if not ok {return 0}
+    return unbind(book,b)
+}

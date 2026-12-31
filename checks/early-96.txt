@@ -1,0 +1,37 @@
+Checked all 200 accounts per run. Policy 0 first seed 1 count 96
+Through 733  runs 96  Yun rules 96 survives 96  changed 0
+  Live 12.88 [10,14] sd 0.90  missions 29.92 [23,37] sd 3.05  battles 32.47 [17,47] sd 4.98
+  Authority 36.00  bound 1.84  tributaries 0.04  all objectives 4.86  sails 60.33  pacts 39.00  works 98.76
+  Events  releases 852 seat changes 0 unions 119 new charters 2 conquests 1481 repulses 1636 unrest returns 0 aborted 133
+  In age  no battle % 50.71 no march % 46.56 live samples 66908 peace 72.29 zero rice 12 peace <22 0 zero silver 588
+Through 783  runs 96  Yun rules 88 survives 96  changed 8
+  Live 11.15 [7,14] sd 1.27  missions 36.08 [31,41] sd 2.20  battles 82.32 [54,113] sd 9.66
+  Authority 53.86  bound 0.65  tributaries 0.02  all objectives 8.84  sails 146.63  pacts 78.27  works 147.05
+  Events  releases 983 seat changes 8 unions 153 new charters 51 conquests 3571 repulses 4332 unrest returns 0 aborted 351
+  In age  no battle % 33.35 no march % 29.69 live samples 57339 peace 76.53 zero rice 7 peace <22 0 zero silver 37
+Through 833  runs 96  Yun rules 78 survives 96  changed 18
+  Live 9.61 [6,13] sd 1.32  missions 37.32 [32,42] sd 2.38  battles 128.33 [91,160] sd 15.11
+  Authority 65.57  bound 0.81  tributaries 0.01  all objectives 9.97  sails 241.30  pacts 112.45  works 163.86
+  Events  releases 1006 seat changes 19 unions 208 new charters 151 conquests 5414 repulses 6906 unrest returns 0 aborted 569
+  In age  no battle % 37.08 no march % 32.90 live samples 49408 peace 75.78 zero rice 2 peace <22 0 zero silver 5
+Through 883  runs 96  Yun rules 72 survives 96  changed 28
+  Live 8.32 [4,12] sd 1.48  missions 37.74 [33,42] sd 2.34  battles 169.46 [107,212] sd 20.10
+  Authority 67.28  bound 0.82  tributaries 0.00  all objectives 10.38  sails 327.47  pacts 141.82  works 168.33
+  Events  releases 1019 seat changes 36 unions 287 new charters 257 conquests 7190 repulses 9078 unrest returns 0 aborted 738
+  In age  no battle % 41.63 no march % 38.73 live samples 42878 peace 76.04 zero rice 0 peace <22 0 zero silver 1
+Court Live Seat Win Full Land Battles Sails Works Legacy Silver Rice Host Peace Rich FullBins
+Yun 96 72 46 92 12.11 13.26 15.73 12.65 814.63 236.73 241.72 70.65 72.21 72 86
+Tao 45 2 0 91 2.21 8.92 23.16 11.42 330.24 245.11 210.89 65.89 76.89 37 26
+Lin 46 6 11 56 4.58 11.14 18.73 11.10 376.02 244.37 243.76 68.43 74.22 41 42
+Sen 69 4 9 90 5.15 15.18 25.73 13.94 541.24 247.81 247.88 65.55 75.41 63 61
+Hei 15 3 0 9 0.55 8.90 13.10 9.28 110.36 239.27 151.60 60.33 76.20 11 3
+Orun 37 2 12 62 4.42 10.80 16.03 11.49 312.72 249.49 250.00 80.73 67.43 34 37
+Kha 41 0 0 82 1.73 11.85 17.48 10.57 297.96 232.83 195.44 56.51 67.78 30 21
+Miro 43 0 0 60 1.80 8.17 21.17 7.02 309.68 247.26 168.09 64.53 90.35 34 18
+Dais 36 1 2 46 1.93 11.02 20.49 10.22 264.49 239.94 207.33 61.06 82.58 29 18
+Pel 79 2 6 30 4.69 11.72 31.29 12.86 571.52 247.95 245.63 70.62 70.90 64 60
+Nar 42 1 5 64 3.82 8.75 19.48 10.72 333.17 249.62 249.93 78.76 66.95 39 41
+Vel 70 1 1 91 3.73 14.03 31.45 14.21 521.10 248.07 216.33 59.96 73.71 58 39
+Suy 68 1 2 90 3.85 13.40 27.94 13.03 511.81 246.69 214.22 65.57 86.28 59 42
+Iro 87 1 2 93 5.34 15.07 32.75 14.25 657.74 249.23 221.38 66.92 69.45 77 59
+Ami 25 0 0 40 1.08 7.26 12.95 5.57 180.14 248.52 191.24 65.40 77.68 21 9

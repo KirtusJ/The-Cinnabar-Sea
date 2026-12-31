@@ -73,7 +73,7 @@ fn thunk(row,win) {
 fn main(map,os) {
     win = os == "windows"
     if win { imports("windowcalls",USER) imports("paintcalls",GDI) }
-    put(".balign 8\nhg_title: .asciz \"Heliograph\"\n")
+    put(".balign 8\nhg_title: .asciz \"The Cinnabar Sea\"\nhg_output: .asciz \"wb\"\nhg_input: .asciz \"rb\"\n")
     put(".balign 4\nhg_bitmap0: .long 40,640,-360,0x200001,0,921600,0,0,0,0\n")
     put("hg_title0: .asciz \"Heliograph  |  640 x 360  |  Resolution 1 of 6\"\n")
     put(".balign 4\nhg_bitmap1: .long 40,1280,-720,0x200001,0,3686400,0,0,0,0\n")
@@ -88,7 +88,7 @@ fn main(map,os) {
     put("hg_title5: .asciz \"Heliograph  |  3840 x 2160  |  Resolution 6 of 6\"\n")
     put("hg_read_rect: .long 0,0,640,360\n")
     # Permanent private storage separate from caller data.
-    slots = "window renderer texture module cursor black dc dx dy dw dh focus icon testdc bmp prior wc"
+    slots = "window renderer texture module cursor black dc dx dy dw dh focus icon testdc bmp prior wc ledger"
     for i in 0 .. count(slots,32)+1 {
         put(".set hg_",word(slots,i,32),", HG_SLOTS + ",decimal(i*8),"\n")
     }

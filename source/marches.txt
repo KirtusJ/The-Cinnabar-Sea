@@ -141,7 +141,11 @@ fn houseIncome(g,i) {
     rice=base+4+skill(r,'F')*3+district(g,i,IRRIGATE)*3-r[HOST]/9
     if r[PEACE]<50 {cash-=3 rice-=3}
     if r[PEACE]<24 {cash-=2 rice-=2}
-    if i==crown(g) {cash-=8 rice-=5}
+    if i==crown(g) {
+        # The lock earns six in transit fees. The palace costs eight.
+        cash+=6-8 rice-=4
+        if g[0][AUTH]>=70 {cash+=2}
+    }
     return vec3(cash,rice,0)
 }
 fn due(g,i) {
@@ -194,16 +198,16 @@ fn politics(g,i) {
     r=g[1][i]
     if r[DUTY]==0 {
         q=0
-        if r[PEACE]<55 or r[VAULT]==0 or r[RICE]==0 {q-=3}
-        if r[PEACE]>=74 {q+=1}
+        if r[PEACE]<50 or r[VAULT]==0 or r[RICE]==0 {q-=3}
+        if r[PEACE]>=71 {q+=1}
         if roll(g,i,32)%4==0 {q-=2}
         sway(g,q)
     } else if r[DUTY]!=4 {
         drift=0
         if g[0][AUTH]<45 {drift-=2}
-        if g[0][AUTH]>77 and regard(g,i,crown(g))>=56 {drift+=1}
-        if r[HOST]>royal(g)[HOST] {drift-=1}
-        if roll(g,i,712)%3==0 {drift-=1}
+        if g[0][AUTH]>73 and regard(g,i,crown(g))>=55 {drift+=1}
+        if r[HOST]>royal(g)[HOST]+12 {drift-=1}
+        if roll(g,i,712)%5==0 {drift-=1}
         if r[DUTY]==2 and r[PEACE]>=65 {drift+=roll(g,i,33)%2}
         if r[PEACE]<45 {drift-=1}
         esteem(r,drift)

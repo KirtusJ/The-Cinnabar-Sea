@@ -60,7 +60,7 @@ fn invest(g,i,opt) {
     r=g[1][i]
     r[REIGN]=0 r[NAME]=roll(g,i,113)%37
     r[TRAIT]=roll(g,i,115)%8 r[HEALTH]=18+roll(g,i,116)%23
-    if not opt {r[TRAIT]=find("TRCN"[0:4],"TRCN"[roll(g,i,111)%4],0) r[TRAIT]="\x00\x04\x07\x05"[r[TRAIT]]}
+    if not opt {r[TRAIT]="\x00\x04\x07\x05"[roll(g,i,111)%4]}
     else {r[TRAIT]="\x02\x03\x06\x01"[roll(g,i,112)%4]}
     if status(g,i)==0 {sway(g,-11)}
     calm(r,-4)

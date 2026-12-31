@@ -70,7 +70,9 @@ fn warLaw(g,i,p) {
     if truce(g,i,j) {return join("Truce for ",decimal(truce(g,i,j))," years")}
     if r[HOST]<24 {return "Muster at least 24 host"}
     if r[PEACE]<32 {return "Need 32 peace"}
-    if departure(g,i,p)==NONE {return "Need a road or sea route"}
+    from=departure(g,i,p)
+    if from==NONE {return "Need a road or sea route"}
+    if season(g)+2+(bridge(g,from,p)==2)>200 {return "Beyond the last account"}
     return ""
 }
 fn treatyLaw(g,i,a,p) {
@@ -116,6 +118,7 @@ fn permits(g,i,a,p) {
     if a<=0 or a>24 or p<0 or p>=57 {return "Unknown order"}
     if a==MUSTER and r[HOST]>=155 {return "Companies at capacity"}
     if a==DEFEND and r[WARD]>1 {return "Watch is already posted"}
+    if a==CHART and season(g)+2+(age(g)==0 and not skill(r,'N'))>200 {return "Beyond the last account"}
     if a==CHART and r[VOYAGE] {return "The junk is at sea"}
     if a==LEAVE and (r[DUTY]==0 or r[DUTY]==4) {return "No bond to break"}
     if a==SEAL and r[DUTY]!=0 {return "Requires the imperial seat"}
@@ -160,7 +163,7 @@ fn policy(g,i,a,p) {
     } else if a==PACT {signPact(g,i,j)}
     else if a==REVOKE {doubleEntry(g,i,j,225<<8) warm(g,i,j,-30)}
     else if a==INVASION {
-        r[FROM]=departure(g,i,p) r[TARGET]=p r[DUE]=season(g)+1 r[CLAIM]=j
+        r[FROM]=departure(g,i,p) r[TARGET]=p r[DUE]=season(g)+2 r[CLAIM]=j
         if bridge(g,r[FROM],p)==2 {r[DUE]+=1}
         warm(g,i,j,-30)
         line(g,15,vec3(i,j,p))

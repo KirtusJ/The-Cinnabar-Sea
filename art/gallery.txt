@@ -1,0 +1,16 @@
+# Strip the studio's recent folder and brush browser path before publishing
+# an uncompressed Blender scene. Geometry, materials and offsets stay intact.
+fn main(src) {
+    if src[0:7]!="BLENDER" {stop("Expected an uncompressed Blender file")}
+    b=join(src) p=0
+    while p<len(b) {
+        p=find(b,67,p)
+        if p+9<len(b) and b[p:p+9]=="C:\\Users\\" {
+            end=find(b,0,p)
+            if end==len(b) or end-p>1023 {stop("Unexpected workspace path")}
+            paste(b,p,bytes(end-p)) paste(b,p,"//")
+        }
+        p+=1
+    }
+    return b
+}

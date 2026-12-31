@@ -1,0 +1,12 @@
+884    23 00 00 07 00 00 06 00 00 06 00 08 03 04 00    7 live  Yun / 42 + 0 bound   fights 163   missions 36   leader Yun
+884    08 02 13 00 00 00 07 00 04 02 00 06 08 07 00    9 live  Lin / 74 + 1 bound   fights 185   missions 38   leader Lin
+884    09 06 00 00 00 13 00 00 00 05 00 14 07 03 00    7 live  Orun / 80 + 1 bound   fights 144   missions 34   leader Orun
+884    15 05 06 00 00 00 02 03 00 09 00 07 05 05 00    9 live  Yun / 48 + 0 bound   fights 200   missions 38   leader Pel
+884    28 02 00 08 00 00 00 03 00 03 00 00 00 13 00    6 live  Yun / 70 + 1 bound   fights 155   missions 37   leader Yun
+884    04 00 06 00 00 06 00 04 00 12 08 06 08 02 01    10 live  Yun / 69 + 1 bound   fights 168   missions 39   leader Pel
+884    08 01 00 00 00 10 00 00 08 08 00 09 10 03 00    8 live  Dais / 54 + 1 bound   fights 168   missions 39   leader Suy
+884    02 02 00 03 00 00 03 04 08 08 10 01 09 01 06    12 live  Suy / 87 + 1 bound   fights 209   missions 40   leader Suy
+884    09 01 07 07 03 00 07 01 00 08 00 05 01 08 00    11 live  Sen / 67 + 1 bound   fights 193   missions 39   leader Yun
+884    08 00 06 04 03 11 01 00 06 06 00 06 00 06 00    10 live  Yun / 75 + 1 bound   fights 145   missions 38   leader Yun
+884    05 01 00 00 00 15 00 01 03 06 05 07 07 07 00    10 live  Vel / 74 + 1 bound   fights 176   missions 39   leader Orun
+884    15 00 00 05 00 09 00 00 08 06 00 00 09 05 00    7 live  Yun / 43 + 0 bound   fights 177   missions 33   leader Yun

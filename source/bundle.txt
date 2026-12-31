@@ -1,0 +1,5 @@
+use base
+fn main(models,trig,letters,stories) {
+    put("HG01") writePart(models) writePart(trig) writePart(letters) writePart(stories)
+    return 0
+}
