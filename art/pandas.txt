@@ -1,0 +1,1977 @@
+# The Cinnabar Sea. Fifteen coats of arms, four outfits each.
+# Units are integer thousandths. Angles have 1024 stops per turn.
+# All constructions have closed ends. No geometry or textures are fetched.
+const COAT = 0
+const FUR = 1
+const WOOL = 2
+const INK = 3
+const HIDE = 4
+const CANE = 5
+const GOLD = 6
+const IRON = 7
+const RED = 8
+const JADE = 9
+const STEEL = 10
+const SILK = 11
+const BLUE = 12
+
+const SINE = 0
+const NUMBER = 1
+const VERTEX = 2
+const DYE = 3
+const N = 4
+const RADIAL = 5
+const DEPTH = 6
+const FIRST = 7
+const PRIOR = 8
+const PHASE = 9
+const TRI = 10
+const TURN = 11
+const PIVOT = 12
+const LOW = 13
+const HIGH = 14
+const REPORT = 15
+const ACTUAL = 16
+const FOLD = 17
+
+fn main(compass,report) {
+    if len(compass) != 2048 { stop("Need compass.bin") }
+    s = list(18)
+    s[SINE] = compass
+    s[VERTEX] = 0
+    s[REPORT] = kind(report) != 0
+    if not s[REPORT] { put("mtllib pandas.mtl\n") }
+    for i in 0 .. 60 {
+        s[NUMBER] = i
+        s[TRI] = 0
+        s[DYE] = -1
+        s[ACTUAL] = -1
+        s[TURN] = 0
+        s[PIVOT] = p(0,0,0)
+        s[LOW] = p(0,0,0)
+        s[HIGH] = p(0,0,0)
+        if not s[REPORT] { put("o P",digits(i),"\n") }
+        figure(s,i%15,i/15)
+        if s[REPORT] {
+            put(digits(i)," ",decimal(s[TRI]),"  ")
+            for j in 0 .. 3 {
+                put(decimal(s[LOW][j])," to ",decimal(s[HIGH][j]),"   ")
+            }
+            put("\n")
+        }
+    }
+    return 0
+}
+fn digits(i) {
+    if i < 10 { return join("0",decimal(i)) }
+    return decimal(i)
+}
+fn thousand(n) {
+    if n < 0 { return join("-",thousand(-n)) }
+    return join(decimal(n/1000),".",decimal(1000+n%1000)[1:4])
+}
+fn sin(s,a) {
+    return signed(get2(s[SINE],(a&1023)*2),16)
+}
+fn cos(s,a) { return sin(s,a+256) }
+fn p(x,y,z) {
+    r = list(3)
+    r[0] = x
+    r[1] = y
+    r[2] = z
+    return r
+}
+fn plus(a,b) { return p(a[0]+b[0],a[1]+b[1],a[2]+b[2]) }
+fn diff(a,b) { return p(a[0]-b[0],a[1]-b[1],a[2]-b[2]) }
+fn times(a,t,d) { return p(a[0]*t/d,a[1]*t/d,a[2]*t/d) }
+fn cross(a,b) {
+    return p(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+}
+fn unit(a) {
+    n = a[0]*a[0]+a[1]*a[1]+a[2]*a[2]
+    if n == 0 { stop("Coincident stations") }
+    x = 2
+    while x*x < n { x *= 2 }
+    while x*x > n { x = (x+n/x)/2 }
+    return times(a,16384,x)
+}
+fn pivot(s,a,center) {
+    s[TURN] = a
+    s[PIVOT] = center
+}
+fn world(s,v) {
+    a = s[TURN]
+    if a == 0 { return v }
+    t = diff(v,s[PIVOT])
+    x = (t[0]*cos(s,a) - t[2]*sin(s,a))/16384
+    z = (t[0]*sin(s,a) + t[2]*cos(s,a))/16384
+    return plus(p(x,t[1],z),s[PIVOT])
+}
+fn point(s,v) {
+    q = world(s,v)
+    i = s[NUMBER]
+    if s[REPORT] {
+        for j in 0 .. 3 {
+            if q[j]<s[LOW][j] { s[LOW][j] = q[j] }
+            if q[j]>s[HIGH][j] { s[HIGH][j] = q[j] }
+        }
+    } else {
+        put("v ",thousand(q[0]+(i%15-7)*2600)," ",thousand(q[1]+i/15*2900)," ",thousand(q[2]),"\n")
+    }
+    s[VERTEX] += 1
+}
+fn paint(s,m) { s[DYE] = m }
+fn index(s,i) {
+    if not s[REPORT] { put(" ",decimal(i)) }
+}
+fn begin(s,i) {
+    if s[REPORT] { return 0 }
+    if s[ACTUAL] != s[DYE] {
+        s[ACTUAL] = s[DYE]
+        put("usemtl M0",digits(s[DYE]),"\n")
+    }
+    put("f ",decimal(i))
+}
+fn triangle(s,a,b,c) {
+    s[TRI] += 1
+    if not s[REPORT] {
+        begin(s,a) index(s,b) index(s,c) put("\n")
+    }
+}
+fn seal(s,base,rev) {
+    for k in 1 .. s[N]-1 {
+        if rev { triangle(s,base,base+k+1,base+k) }
+        else { triangle(s,base,base+k,base+k+1) }
+    }
+}
+fn skin(s,prev,base) {
+    n = s[N]
+    s[TRI] += n*2
+    if s[REPORT] { return 0 }
+    for k in 0 .. n {
+        m = (k+1)%n
+        begin(s,prev+k) index(s,base+k) index(s,base+m) index(s,prev+m) put("\n")
+    }
+}
+fn setframe(s,n,u,w) {
+    s[N] = n
+    s[RADIAL] = u
+    s[DEPTH] = w
+    s[PHASE] = 0
+    s[FIRST] = 1
+    s[FOLD] = 0
+}
+fn up(s,n) { setframe(s,n,p(16384,0,0),p(0,0,16384)) }
+fn axis(s,a,b,n) {
+    d = unit(diff(b,a))
+    ref = p(0,0,16384)
+    if d[2]>15400 or d[2]<-15400 { ref = p(0,16384,0) }
+    u = unit(cross(d,ref))
+    setframe(s,n,u,unit(cross(u,d)))
+}
+fn section(s,o,rx,rz) {
+    v = s[VERTEX]+1
+    for i in 0 .. s[N] {
+        a = 1024*i/s[N]+s[PHASE]
+        h = (i%2)*s[FOLD]
+        x = times(s[RADIAL],cos(s,a)*(rx-h),268435456)
+        z = times(s[DEPTH],sin(s,a)*(rz-h),268435456)
+        point(s,plus(o,plus(x,z)))
+    }
+    if s[FIRST] { seal(s,v,0) s[FIRST] = 0 }
+    else { skin(s,s[PRIOR],v) }
+    s[PRIOR] = v
+}
+fn endcap(s) { seal(s,s[PRIOR],1) }
+fn round(s,o,r) { section(s,o,r,r) }
+fn ball(s,o,r,n) {
+    up(s,n)
+    lat = n/2
+    if lat>6 { lat = 6 }
+    for k in 0 .. lat {
+        a = (2*k+1)*256/lat-256
+        y = r[1]*sin(s,a)/16384
+        section(s,plus(o,p(0,y,0)),cos(s,a)*r[0]/16384,cos(s,a)*r[2]/16384)
+    }
+    endcap(s)
+}
+fn bead(s,o,r) {
+    up(s,5)
+    round(s,plus(o,p(0,-r*3/4,0)),r*2/3)
+    round(s,o,r)
+    round(s,plus(o,p(0,r*3/4,0)),r*2/3)
+    endcap(s)
+}
+fn pipe(s,a,b,r) {
+    axis(s,a,b,8)
+    round(s,a,r) round(s,b,r)
+    endcap(s)
+}
+fn cord(s,a,b,r) {
+    axis(s,a,b,5)
+    round(s,a,r) round(s,b,r)
+    endcap(s)
+}
+fn block(s,a,b,r) {
+    axis(s,a,b,4)
+    s[PHASE] = 128
+    x = r[0]*1415/1000
+    z = r[2]*1415/1000
+    section(s,a,x,z) section(s,b,x,z)
+    endcap(s)
+}
+fn fin(s,a,b,r) {
+    axis(s,a,b,6)
+    section(s,a,r[0],r[2])
+    section(s,b,r[1],r[2]*r[1]/r[0]+2)
+    endcap(s)
+}
+fn stud(s,o,r) {
+    up(s,4)
+    section(s,plus(o,p(0,-r,0)),r/3,r/4)
+    section(s,o,r,2*r/3)
+    section(s,plus(o,p(0,r,0)),r/3,r/4)
+    endcap(s)
+}
+fn figure(s,n,e) {
+    for j in 0 .. 2 { leg(s,n,e,j*2-1) }
+    torso(s,n,e)
+    for j in 0 .. 2 { arm(s,n,e,j*2-1) }
+    pivot(s,(n*13+e*17)%49-24,p(0,1560,-72))
+    face(s,n,e)
+    headdress(s,n,e)
+    pivot(s,0,p(0,0,0))
+    dress(s,n,e)
+    weapon(s,n,e)
+    carry(s,n,e)
+}
+
+# The skull flares low across the cheekbones. The masks follow the cheek
+# on separate asymmetric contours so the eyes still read in three quarters.
+fn face(s,n,e) {
+    paint(s,WOOL)
+    up(s,18)
+    section(s,p(0,1318,-93),155,151)
+    section(s,p(0,1355,-88),249,191)
+    section(s,p(0,1431,-75),314,240)
+    section(s,p(0,1515,-68),342,266)
+    section(s,p(0,1606,-56),325,267)
+    section(s,p(0,1703,-44),285,234)
+    section(s,p(0,1776,-32),217,181)
+    section(s,p(0,1824,-22),130,103)
+    section(s,p(0,1843,-18),52,46)
+    endcap(s)
+    for i in 0 .. 2 {
+        side = 2*i-1
+        ear(s,n,side)
+        eye(s,n,side)
+    }
+    muzzle(s,n)
+}
+fn ear(s,n,k) {
+    cloth = FUR
+    if n==2 { cloth = CANE }
+    if n==14 { cloth = GOLD }
+    paint(s,cloth)
+    a = p(k*244,1750+n%4*6,-18)
+    axis(s,a,plus(a,p(k*18,9,-100)),10)
+    section(s,plus(a,p(-k*10,-5,66)),52,51)
+    section(s,plus(a,p(0,0,32)),103,103)
+    section(s,plus(a,p(4*k,3,-31)),105,111)
+    section(s,plus(a,p(k*8,6,-52)),84,84)
+    paint(s,INK)
+    section(s,plus(a,p(k*7,6,-46)),65,64)
+    section(s,plus(a,p(k*5,2,-19)),38,41)
+    endcap(s)
+    if k<0 and (n==7 or n==9 or n==13 or n==4) {
+        paint(s,GOLD)
+        pipe(s,plus(a,p(-68,-65,-35)),plus(a,p(-80,-75,-65)),19)
+        paint(s,WOOL)
+        bead(s,plus(a,p(-81,-104,-59)),23)
+    }
+}
+fn eye(s,n,k) {
+    rise = (n%5-2)*4
+    paint(s,FUR)
+    up(s,10)
+    section(s,p(k*209,1451,-263),25,16)
+    section(s,p(k*179,1478,-268),73,34)
+    section(s,p(k*150,1535,-291),101,51)
+    section(s,p(k*132,1591,-293),97,53)
+    section(s,p(k*123,1631,-286),74,44)
+    section(s,p(k*123,1642,-277),40,29)
+    endcap(s)
+    paint(s,WOOL)
+    ball(s,p(k*108,1566,-338),p(46,30+rise/2,18),8)
+    paint(s,INK)
+    # The pupil has a blunt crown. Thin polar facets would collapse under
+    # the integer rounding of the final head turn.
+    up(s,8)
+    section(s,p(k*102,1543-rise/2,-350),15,10)
+    section(s,p(k*102,1557,-350),27,13)
+    section(s,p(k*102,1577,-350),27,13)
+    section(s,p(k*102,1591+rise/2,-350),15,10)
+    endcap(s)
+    paint(s,GOLD)
+    stud(s,p(k*108,1556,-362),8)
+    paint(s,WOOL)
+    stud(s,p(k*102-9,1575,-363),9)
+    paint(s,INK)
+    fin(s,p(k*49,1598,-343),p(k*187,1621+rise,-319),p(15,25,13))
+    fin(s,p(k*182,1621+rise,-317),p(k*243,1607,-267),p(26,3,15))
+    paint(s,WOOL)
+    fin(s,p(k*86,1646,-309),p(k*216,1669+rise,-251),p(10,17,13))
+}
+fn muzzle(s,n) {
+    paint(s,WOOL)
+    up(s,12)
+    section(s,p(0,1321,-290),65,55)
+    section(s,p(0,1358,-323),127,92)
+    section(s,p(0,1420,-330),164,117)
+    section(s,p(0,1472,-322),147,106)
+    section(s,p(0,1519,-311),92,67)
+    section(s,p(0,1549,-301),44,39)
+    endcap(s)
+    paint(s,INK)
+    up(s,10)
+    section(s,p(0,1437,-435),20,22)
+    section(s,p(0,1471,-430),66,48)
+    section(s,p(0,1490,-422),70,41)
+    section(s,p(0,1509,-411),48,25)
+    endcap(s)
+    paint(s,STEEL)
+    fin(s,p(-39,1493,-457),p(-4,1495,-461),p(5,8,6))
+    paint(s,INK)
+    cord(s,p(0,1445,-447),p(0,1396,-441),6)
+    for j in 0 .. 2 {
+        k = 2*j-1
+        t = (n%3-1)*8
+        cord(s,p(0,1398,-441),p(k*51,1392,-437),6)
+        cord(s,p(k*51,1392,-437),p(k*92,1397+t,-422),6)
+    }
+}
+
+# The forward boot turns slightly out, its partner supports a bent knee.
+# Each nation's step is retained as equipment changes the center of mass.
+fn leg(s,n,e,k) {
+    x = k*(240+(n*53+e*29)%57)
+    z = k*(60+(n*41)%82)
+    pivot(s,k*(26+n%4*9),p(x,0,z))
+    paint(s,INK)
+    up(s,10)
+    section(s,p(x,0,z-42),143,195)
+    section(s,p(x,42,z-42),158,208)
+    paint(s,HIDE)
+    if n==8 { paint(s,SILK) }
+    section(s,p(x,97,z-55),154,196)
+    section(s,p(x,151,z-26),130,152)
+    section(s,p(x,246,z),116,125)
+    endcap(s)
+    paint(s,FUR)
+    if n==3 { paint(s,BLUE) }
+    up(s,10)
+    section(s,p(x,121,z),106,121)
+    section(s,p(x-k*23,361,z-17),124,133)
+    section(s,p(x-k*61,486,z-14),138,132)
+    section(s,p(x-k*65,660,z/2),155,183)
+    section(s,p(x-k*88,725,z/3),125,112)
+    endcap(s)
+    paint(s,BLUE)
+    if e==1 { paint(s,HIDE) }
+    if e==2 { paint(s,STEEL) }
+    if n==1 or n==14 { paint(s,CANE) }
+    if n==9 { paint(s,HIDE) }
+    up(s,10)
+    section(s,p(x,156,z-4),121,134)
+    section(s,p(x-k*16,350,z-20),133,149)
+    paint(s,GOLD)
+    if n==3 or n==12 { paint(s,SILK) }
+    section(s,p(x-k*16,379,z-23),141,152)
+    endcap(s)
+    paint(s,CANE)
+    if n==1 or n==14 or n==9 {
+        paint(s,SILK)
+        for i in 0 .. 3 {
+            a=(i-1)*64
+            b=z-152+(i-1)*(i-1)*21
+            block(s,p(x+a,182,b),p(x+a-k*15,346,b-16),p(23,0,8))
+        }
+    } else {
+        if e==2 { paint(s,IRON) }
+        fin(s,p(x-k*17,358,z-160),p(x,181,z-149),p(69,32,27))
+        paint(s,GOLD)
+        stud(s,p(x-k*16,332,z-185),17)
+    }
+    paint(s,COAT)
+    up(s,8)
+    section(s,p(x,178,z-8),130,144)
+    section(s,p(x-k*2,203,z-10),131,145)
+    endcap(s)
+    pivot(s,0,p(0,0,0))
+}
+
+fn torso(s,n,e) {
+    skirt(s,n,e)
+    paint(s,COAT)
+    up(s,16)
+    section(s,p(0,676,14),337,251)
+    section(s,p(0,786,-2),389,319)
+    section(s,p(0,902,-13),406,343)
+    section(s,p(0,1015,-10),397,333)
+    section(s,p(0,1170,11),376,268)
+    section(s,p(0,1295,25),333,240)
+    section(s,p(0,1389,22),212,154)
+    endcap(s)
+    # The two halves of the lapel cross above the buckle.
+    paint(s,lining(n,e))
+    block(s,p(-252,1292,-139),p(-102,1134,-269),p(38,0,24))
+    block(s,p(-103,1136,-266),p(50,1008,-342),p(38,0,22))
+    paint(s,HIDE)
+    if n==9 or n==4 { paint(s,GOLD) }
+    if n==12 or n==7 { paint(s,SILK) }
+    block(s,p(252,1292,-142),p(100,1125,-274),p(49,0,31))
+    block(s,p(101,1128,-275),p(-20,983,-355),p(48,0,24))
+    block(s,p(-20,985,-354),p(-157,811,-325),p(49,0,23))
+    if e!=2 {
+        paint(s,GOLD)
+        cord(s,p(64,1143,-308),p(-56,1000,-380),8)
+        cord(s,p(-56,1000,-380),p(-182,833,-339),8)
+    }
+    belt(s,n,e)
+    paint(s,lining(n,e))
+    up(s,12)
+    section(s,p(0,1208,32),295,237)
+    section(s,p(0,1286,21),362,282)
+    section(s,p(0,1358,30),328,240)
+    section(s,p(0,1398,17),286,173)
+    endcap(s)
+    paint(s,WOOL)
+    ball(s,p(0,614,326),p(90,75,83),8)
+}
+fn lining(n,e) {
+    if n==0 or n==11 { return RED }
+    if n==2 or n==12 or n==6 { return HIDE }
+    if n==1 or n==9 { return JADE }
+    if n==14 { return GOLD }
+    if n==3 or n==7 or n==8 { return SILK }
+    if n==5 { return CANE }
+    return BLUE
+}
+fn skirt(s,n,e) {
+    short = n==1 or n==9 or n==12 or e==1
+    y = 440+short*92-e*17
+    paint(s,lining(n,e))
+    up(s,24)
+    s[FOLD] = 22
+    section(s,p(0,y,7),514,411)
+    section(s,p(0,y+68,6),492,381)
+    paint(s,COAT)
+    section(s,p(0,674,4),449,341)
+    section(s,p(0,783,0),401,315)
+    endcap(s)
+    # A separate front fall edged with narrow silk.
+    paint(s,GOLD)
+    if n==8 or n==7 or n==3 { paint(s,WOOL) }
+    up(s,4)
+    s[PHASE]=128
+    section(s,p(-14,y-39,-403),188,34)
+    section(s,p(0,y+8,-397),221,38)
+    paint(s,lining(n,e))
+    section(s,p(0,760,-304),196,47)
+    endcap(s)
+    paint(s,COAT)
+    block(s,p(0,y+9,-426),p(0,761,-340),p(111,0,9))
+    paint(s,GOLD)
+    fin(s,p(0,y+130,-397),p(0,y+40,-427),p(49,5,23))
+    stud(s,p(0,y+125,-420),25)
+    if n==0 or n==6 or e==2 { lames(s,n,y) }
+}
+fn lames(s,n,y) {
+    # Two staggered rows of shaped lacquer tassets on the hips.
+    for j in 0 .. 2 {
+        for i in 0 .. 3 {
+            k=j*2-1
+            pivot(s,k*(77+i*63),p(0,0,0))
+            paint(s,STEEL)
+            if n==0 { paint(s,RED) }
+            block(s,p(0,y+72,-396),p(0,680,-353),p(74,0,29))
+            paint(s,CANE)
+            block(s,p(0,y+62,-397),p(0,y+85,-395),p(76,0,32))
+            paint(s,STEEL)
+            if n==0 { paint(s,RED) }
+            block(s,p(0,620,-390),p(0,755,-346),p(74,0,34))
+            paint(s,GOLD)
+            stud(s,p(0,674,-408),18)
+        }
+    }
+    pivot(s,0,p(0,0,0))
+}
+fn belt(s,n,e) {
+    paint(s,GOLD)
+    if n==13 { paint(s,BLUE) }
+    up(s,18)
+    section(s,p(0,707,3),416,337)
+    section(s,p(0,731,-1),426,350)
+    paint(s,HIDE)
+    if n==13 { paint(s,BLUE) }
+    section(s,p(0,814,-6),422,359)
+    paint(s,GOLD)
+    section(s,p(0,831,-6),411,354)
+    endcap(s)
+    paint(s,GOLD)
+    pipe(s,p(0,771,-346),p(0,771,-413),97)
+    paint(s,INK)
+    pipe(s,p(0,771,-406),p(0,771,-421),74)
+    paint(s,JADE)
+    if n==0 or n==6 or n==11 { paint(s,RED) }
+    stud(s,p(0,771,-423),53)
+    paint(s,GOLD)
+    for j in 0 .. 2 {
+        k = 2*j-1
+        stud(s,p(k*142,769,-339),18)
+        stud(s,p(k*237,769,-291),18)
+        stud(s,p(k*314,769,-237),18)
+    }
+}
+
+# Hands and carried goods use a single grip point. Its offset controls
+# elbow height and the compression of each sleeve.
+fn grip(n,e,k) {
+    if k>0 {
+        y=896+(n*97+e*131)%321
+        if e==1 { y=995+(n*23)%145 }
+        if n==5 { y=1070 }
+        return p(552+(n*73)%99,y,-407-(n*31+e*13)%125)
+    }
+    if e==3 { return p(-479-(n*41)%105,962+(n*37)%204,-492) }
+    if e==1 { return p(-482-(n*71)%166,900+(n*47)%274,-442-(n*3)%76) }
+    return p(-459-(n*53+e*41)%146,797+(n*42+e*17)%193,-423-(n*43)%115)
+}
+fn arm(s,n,e,k) {
+    a=p(k*350,1192,-7)
+    g=grip(n,e,k)
+    b=p(k*(509+(n*7)%53),835+(g[1]-850)/2,-73-(n*17)%71)
+    v=diff(b,a)
+    paint(s,FUR)
+    axis(s,a,b,10)
+    section(s,plus(a,times(v,-14,100)),161,171)
+    section(s,plus(a,times(v,38,100)),172,180)
+    section(s,b,136,145)
+    section(s,plus(b,times(v,19,100)),110,116)
+    endcap(s)
+    shoulder(s,n,e,k)
+    v=diff(g,b)
+    paint(s,FUR)
+    axis(s,b,g,10)
+    section(s,plus(b,times(v,-22,100)),87,97)
+    section(s,plus(b,times(v,8,100)),147,148)
+    section(s,plus(b,times(v,42,100)),135,139)
+    section(s,plus(b,times(v,85,100)),103,107)
+    endcap(s)
+    paint(s,lining(n,e))
+    if n==11 or n==6 { paint(s,HIDE) }
+    if e==2 { paint(s,STEEL) }
+    axis(s,b,g,10)
+    section(s,plus(b,times(v,21,100)),156,154)
+    section(s,plus(b,times(v,67,100)),125,128)
+    paint(s,GOLD)
+    if n==11 { paint(s,RED) }
+    section(s,plus(b,times(v,72,100)),128,130)
+    endcap(s)
+    paint(s,GOLD)
+    if n==11 or n==14 { paint(s,RED) }
+    pipe(s,plus(b,times(v,24,100)),plus(b,times(v,31,100)),159)
+    paint(s,COAT)
+    if n==11 { paint(s,RED) }
+    if e==2 { paint(s,IRON) }
+    cord(s,plus(plus(b,times(v,32,100)),p(132*k,0,0)),plus(plus(b,times(v,66,100)),p(110*k,0,0)),22)
+    paw(s,g,k)
+}
+fn paw(s,g,k) {
+    paint(s,FUR)
+    ball(s,plus(g,p(16*k,0,29)),p(114,133,98),8)
+    for j in 0 .. 4 {
+        o=plus(g,p(10*k,j*52-79,-38))
+        paint(s,FUR)
+        up(s,6)
+        section(s,plus(o,p(0,-31,3)),58,29)
+        section(s,o,88-j*3,55)
+        section(s,plus(o,p(0,31,3)),58,29)
+        endcap(s)
+        paint(s,STEEL)
+        fin(s,plus(o,p(-46*k,3,-31)),plus(o,p(-72*k,-10,-31)),p(12,4,7))
+    }
+    paint(s,FUR)
+    ball(s,plus(g,p(-71*k,68,-16)),p(50,68,65),6)
+}
+fn shoulder(s,n,e,k) {
+    x=k*396
+    z=-19
+    paint(s,COAT)
+    if n==12 or n==5 or n==2 or n==3 { paint(s,lining(n,e)) }
+    if e==1 { paint(s,HIDE) }
+    if e==2 or n==6 { paint(s,STEEL) }
+    up(s,10)
+    section(s,p(x+k*70,1015,z),163,198)
+    section(s,p(x+k*46,1145,z),184,211)
+    section(s,p(x,1274,z+7),163,188)
+    section(s,p(x-k*49,1321,z+20),97,121)
+    endcap(s)
+    paint(s,GOLD)
+    if n==11 { paint(s,RED) }
+    if n==3 or n==7 { paint(s,SILK) }
+    up(s,10)
+    section(s,p(x+k*75,1021,z),171,205)
+    section(s,p(x+k*65,1057,z),181,213)
+    endcap(s)
+    paint(s,lining(n,e))
+    if n==1 and k>0 { paint(s,JADE) }
+    if e==2 { paint(s,IRON) }
+    if e==3 { paint(s,COAT) }
+    up(s,10)
+    section(s,p(x+k*44,1154,z),210,232)
+    section(s,p(x+k*9,1272,z+11),184,208)
+    section(s,p(x-k*61,1347,z+47),114,130)
+    endcap(s)
+    paint(s,GOLD)
+    if n==11 { paint(s,RED) }
+    if n==10 or n==13 { paint(s,WOOL) }
+    stud(s,p(x+k*61,1201,-224),32)
+    if e==2 {
+        paint(s,GOLD)
+        stud(s,p(x+k*163,1190,-164),21)
+        stud(s,p(x+k*225,1183,-65),21)
+        paint(s,STEEL)
+        fin(s,p(x+k*99,1252,6),p(x+k*242,1372,46),p(89,16,87))
+    }
+}
+
+# Pole weapons use a house-specific rake. Deck weapons are cropped to
+# clear a low boom. Heavy sockets and counterweights arrive with Kilns.
+fn handle(n,e,y) {
+    g=grip(n,e,1)
+    h=y-g[1]
+    rake=62+(n*43+e*61)%116
+    if e==1 { rake+=76 }
+    if n==6 or n==4 or n==7 or n==13 { rake=78 }
+    return p(g[0]+h*rake/1000,y,g[2]+h*((n*71)%198-54)/1000)
+}
+fn weapon(s,n,e) {
+    if n==5 { bow(s,n,e) return 0 }
+    g=grip(n,e,1)
+    a=51+(n*23)%197
+    b=1702+(n*19)%174
+    if e==1 { a=g[1]-328 b=g[1]+322 }
+    if e==2 { a+=117 b+=72 }
+    if e==3 { a=342 b=1650+(n*29)%183 }
+    if n==6 { a+=122 }
+    r=31+6*(e==2)
+    paint(s,CANE)
+    if n==1 or n==9 { paint(s,JADE) }
+    if n==6 or n==12 { paint(s,HIDE) }
+    pipe(s,handle(n,e,a),handle(n,e,b+55),r)
+    paint(s,STEEL)
+    if n==1 { paint(s,GOLD) }
+    pipe(s,handle(n,e,a-24),handle(n,e,a+86),r+11)
+    paint(s,HIDE)
+    pipe(s,handle(n,e,g[1]-188),handle(n,e,g[1]+193),r+7)
+    paint(s,GOLD)
+    pipe(s,handle(n,e,g[1]-211),handle(n,e,g[1]-166),r+15)
+    pipe(s,handle(n,e,g[1]+175),handle(n,e,g[1]+201),r+15)
+    paint(s,STEEL)
+    pipe(s,handle(n,e,b-82),handle(n,e,b+71),r+17)
+    paint(s,GOLD)
+    pipe(s,handle(n,e,b-79),handle(n,e,b-38),r+26)
+    if e==2 {
+        paint(s,IRON)
+        fin(s,handle(n,e,a+9),handle(n,e,a-96),p(48,4,48))
+        paint(s,GOLD)
+        pipe(s,handle(n,e,b+8),handle(n,e,b+55),74)
+        for i in 0 .. 2 {
+            k=2*i-1
+            paint(s,RED)
+            fin(s,handle(n,e,b-56),plus(handle(n,e,b-281),p(k*86,0,0)),p(30,17,13))
+        }
+    }
+    if e==1 {
+        paint(s,GOLD)
+        pipe(s,handle(n,e,b-99),handle(n,e,b-60),104)
+    }
+    crown(s,n,e,handle(n,e,b+40))
+}
+fn crown(s,n,e,o) {
+    # The fifteen tool heads grew out of the work of their carriers.
+    h=362+92*(e==2)-96*(e==1)
+    paint(s,IRON)
+    if n==0 {
+        # Red Stair. A hooked glaive over a square gilt ferrule.
+        sweep(s,o,h,1)
+        paint(s,GOLD)
+        block(s,plus(o,p(-99,3,0)),plus(o,p(88,3,0)),p(47,0,46))
+        paint(s,RED)
+        stud(s,plus(o,p(0,3,-52)),46)
+        paint(s,GOLD)
+        fin(s,plus(o,p(-64,12,0)),plus(o,p(-149,142,0)),p(36,6,19))
+    }
+    if n==1 {
+        # Peach Ford splits a stalk into two blades with a cane node.
+        for j in 0 .. 2 {
+            k=2*j-1
+            paint(s,IRON)
+            leaf(s,plus(o,p(k*26,0,0)),h,k*81)
+            paint(s,GOLD)
+            stud(s,plus(o,p(k*36,64,-22)),22)
+        }
+        paint(s,CANE)
+        for i in 0 .. 3 {
+            d=89*i
+            cord(s,plus(o,p(-d/10,-d,0)),plus(o,p(-d/10,25-d,0)),49)
+        }
+    }
+    if n==2 {
+        # Temple brass hung on the lintel, two clappers for the ice.
+        paint(s,IRON)
+        leaf(s,o,h,16)
+        paint(s,CANE)
+        block(s,plus(o,p(-154,73,0)),plus(o,p(155,73,0)),p(20,0,29))
+        for i in 0 .. 2 {
+            k=i*2-1
+            bell(s,plus(o,p(k*128,34,0)),36)
+        }
+    }
+    if n==3 {
+        # Bundled rice heads on three short bent tines.
+        for j in 0 .. 3 {
+            k=j-1
+            v=plus(o,p(k*73,96,0))
+            paint(s,GOLD)
+            cord(s,o,v,22)
+            paint(s,IRON)
+            leaf(s,v,h-104-(k*k)*46,43)
+        }
+        paint(s,SILK)
+        fin(s,o,plus(o,p(-141,-208,15)),p(38,18,19))
+    }
+    if n==4 {
+        # Chain Mouth. Broad barge hook and floating link.
+        hook(s,o,1,h)
+        paint(s,GOLD)
+        hoop(s,plus(o,p(-78,7,0)),62,17)
+    }
+    if n==6 {
+        # Drop hammer with a split tooth beneath the poll.
+        paint(s,FUR)
+        block(s,plus(o,p(-172,99,0)),plus(o,p(157,99,0)),p(86,0,85))
+        paint(s,IRON)
+        block(s,plus(o,p(139,101,0)),plus(o,p(201,101,0)),p(112,0,112))
+        for j in 0 .. 2 {
+            a=plus(o,p(-145,64,(j*2-1)*53))
+            fin(s,a,plus(a,p(-72,-140,0)),p(43,13,27))
+        }
+        paint(s,GOLD)
+        block(s,plus(o,p(0,-28,0)),plus(o,p(0,217,0)),p(48,0,93))
+        paint(s,RED)
+        stud(s,plus(o,p(0,99,-98)),51)
+        paint(s,IRON)
+        fin(s,plus(o,p(0,199,0)),plus(o,p(0,h-37,0)),p(47,3,41))
+    }
+    if n==7 {
+        # Barbed diving fork with a nacre stop.
+        paint(s,IRON)
+        for j in 0 .. 2 {
+            k=j*2-1
+            a=plus(o,p(k*87,93,0))
+            cord(s,o,a,31)
+            fin(s,a,plus(o,p(k*78,h,0)),p(30,4,27))
+            fin(s,plus(o,p(k*78,h-100,0)),plus(o,p(k*141,h-197,0)),p(19,3,14))
+        }
+        paint(s,WOOL)
+        bead(s,plus(o,p(0,25,-35)),49)
+    }
+    if n==8 {
+        # White Bowl. Salt forms in opposing pyramids.
+        paint(s,IRON)
+        up(s,4)
+        round(s,o,37)
+        round(s,plus(o,p(0,129,0)),137)
+        paint(s,WOOL)
+        round(s,plus(o,p(0,h,0)),5)
+        endcap(s)
+        paint(s,GOLD)
+        block(s,plus(o,p(-94,1,0)),plus(o,p(94,1,0)),p(27,0,47))
+        paint(s,JADE)
+        stud(s,plus(o,p(0,132,-133)),35)
+    }
+    if n==9 {
+        # The hook of the orchard ripper turns inward.
+        hook(s,o,-1,h)
+        paint(s,GOLD)
+        bead(s,plus(o,p(31,-16,-43)),57)
+        paint(s,JADE)
+        leaf(s,plus(o,p(21,2,0)),127,96)
+    }
+    if n==10 {
+        # The spade has a flared iron lip and a central rib.
+        paint(s,STEEL)
+        up(s,6)
+        section(s,o,44,41)
+        section(s,plus(o,p(0,108,0)),125,48)
+        section(s,plus(o,p(0,h-99,0)),156,31)
+        paint(s,IRON)
+        section(s,plus(o,p(0,h-31,0)),149,18)
+        section(s,plus(o,p(0,h,0)),72,7)
+        endcap(s)
+        paint(s,IRON)
+        fin(s,plus(o,p(0,17,-31)),plus(o,p(0,h-72,-24)),p(37,8,22))
+    }
+    if n==11 {
+        # Long hewing adze. A broad silver edge follows the grain.
+        paint(s,STEEL)
+        axis(s,o,plus(o,p(100,0,0)),6)
+        section(s,plus(o,p(-131,80,0)),79,61)
+        section(s,plus(o,p(68,102,0)),63,45)
+        paint(s,IRON)
+        section(s,plus(o,p(169,80,0)),133,28)
+        section(s,plus(o,p(201,62,0)),176,10)
+        endcap(s)
+        paint(s,CANE)
+        block(s,plus(o,p(2,-22,0)),plus(o,p(2,193,0)),p(43,0,58))
+        paint(s,RED)
+        cord(s,plus(o,p(-58,29,-62)),plus(o,p(52,161,-62)),14)
+        paint(s,IRON)
+        fin(s,plus(o,p(-114,114,0)),plus(o,p(-150,h-58,0)),p(35,6,32))
+    }
+    if n==12 {
+        # A gold spindle. The two skirts of raw silk fly apart.
+        paint(s,GOLD)
+        up(s,8)
+        round(s,o,21)
+        round(s,plus(o,p(0,h/3,0)),85)
+        round(s,plus(o,p(0,h,0)),6)
+        endcap(s)
+        paint(s,WOOL)
+        pipe(s,plus(o,p(0,h/3-21,0)),plus(o,p(0,h/3+23,0)),89)
+        for i in 0 .. 2 {
+            k=i*2-1
+            fin(s,o,plus(o,p(k*119,-273,0)),p(23,26,12))
+        }
+    }
+    if n==13 {
+        # The flukes are set high to throw a line under a reef.
+        paint(s,IRON)
+        leaf(s,o,h,14)
+        for i in 0 .. 2 {
+            k=i*2-1
+            a=plus(o,p(k*148,97,0))
+            fin(s,o,a,p(42,26,28))
+            fin(s,a,plus(a,p(12*k,125,0)),p(45,3,21))
+        }
+        paint(s,BLUE)
+        pipe(s,o,plus(o,p(0,79,0)),55)
+    }
+    if n==14 {
+        # Three clove buds protecting a spear point.
+        leaf(s,o,h,21)
+        for j in 0 .. 3 {
+            k=j-1
+            a=plus(o,p(97*k,104+72*k*k,-41))
+            paint(s,CANE)
+            cord(s,o,a,21)
+            paint(s,RED)
+            bead(s,a,42)
+            paint(s,GOLD)
+            stud(s,plus(a,p(0,6,-34)),18)
+        }
+    }
+}
+fn leaf(s,a,h,x) {
+    up(s,4)
+    section(s,a,28,22)
+    section(s,plus(a,p(x/2,h/3,0)),52,34)
+    section(s,plus(a,p(x,h,0)),6,5)
+    endcap(s)
+}
+fn sweep(s,o,h,k) {
+    paint(s,STEEL)
+    up(s,6)
+    section(s,o,41,35)
+    section(s,plus(o,p(-12*k,h/3,0)),64,34)
+    paint(s,IRON)
+    section(s,plus(o,p(14*k,h*2/3,0)),79,28)
+    section(s,plus(o,p(68*k,h*5/6,0)),56,20)
+    section(s,plus(o,p(143*k,h,0)),4,5)
+    endcap(s)
+    paint(s,GOLD)
+    fin(s,plus(o,p(0,6,-31)),plus(o,p(8*k,h*2/3,-21)),p(17,4,11))
+}
+fn hook(s,o,k,h) {
+    paint(s,IRON)
+    a=plus(o,p(0,h*68/100,0))
+    b=plus(o,p(k*99,h*84/100,0))
+    c=plus(o,p(k*192,h*68/100,0))
+    fin(s,o,a,p(53,45,35))
+    fin(s,plus(a,p(0,-26,0)),b,p(53,47,38))
+    fin(s,plus(b,p(-19*k,14,0)),c,p(50,37,39))
+    fin(s,plus(c,p(-17*k,22,0)),plus(o,p(151*k,h/5,0)),p(43,5,36))
+    paint(s,STEEL)
+    fin(s,plus(o,p(-19*k,h/4,0)),plus(o,p(-108*k,h*2/3,0)),p(31,5,20))
+}
+fn bell(s,o,r) {
+    paint(s,GOLD)
+    up(s,6)
+    round(s,plus(o,p(0,-r,0)),r*3/2)
+    round(s,plus(o,p(0,-r/2,0)),r)
+    round(s,plus(o,p(0,r,0)),r*3/4)
+    endcap(s)
+    paint(s,CANE)
+    bead(s,plus(o,p(0,-r,0)),r*2/3)
+}
+fn hoop(s,o,r,t) {
+    a=plus(o,p(r,0,0))
+    for i in 1 .. 9 {
+        b=plus(o,p(r*cos(s,i*128)/16384,r*sin(s,i*128)/16384,0))
+        cord(s,a,b,t)
+        a=b
+    }
+}
+fn bow(s,n,e) {
+    # Two laminated recurves, string set off the cuff, ear caps.
+    g=grip(n,e,1)
+    h=821-121*(e==1)+90*(e==2)
+    paint(s,HIDE)
+    cord(s,plus(g,p(0,-156,0)),plus(g,p(0,156,0)),40)
+    for i in 0 .. 2 {
+        k=i*2-1
+        a=plus(g,p(0,k*139,0))
+        b=plus(g,p(65,k*h/3,0))
+        c=plus(g,p(44,k*h*5/9,0))
+        d=plus(g,p(-117,k*h*7/9,0))
+        f=plus(g,p(-131,k*h*9/10,0))
+        q=plus(g,p(-87,k*h,0))
+        paint(s,CANE)
+        fin(s,a,b,p(38,29,33))
+        fin(s,b,c,p(32,29,29))
+        paint(s,COAT)
+        fin(s,c,d,p(33,23,28))
+        paint(s,HIDE)
+        fin(s,d,f,p(24,20,23))
+        paint(s,GOLD)
+        fin(s,f,q,p(22,12,19))
+        cord(s,a,plus(a,p(0,k*31,0)),44)
+        paint(s,SILK)
+        cord(s,f,plus(g,p(-136,0,-23)),6)
+    }
+    paint(s,RED)
+    fin(s,plus(g,p(-94,h-16,0)),plus(g,p(-21,h-154,18)),p(16,31,11))
+}
+
+# The off hand tells the century at a distance.
+fn carry(s,n,e) {
+    g=grip(n,e,-1)
+    if e==0 or e==2 { shield(s,n,e,g) }
+    if e==1 { cutlass(s,n,g) }
+    if e==2 { harness(s,n) }
+    if e==3 { fieldglass(s,g) standard(s,n) }
+}
+fn shield(s,n,e,g) {
+    pivot(s,-22-(n*19)%34,g)
+    paint(s,HIDE)
+    pipe(s,plus(g,p(0,-157,0)),plus(g,p(0,166,0)),38)
+    for i in 0 .. 2 {
+        o=plus(g,p(0,(i*2-1)*146,0))
+        block(s,o,plus(o,p(0,0,-159)),p(22,0,27))
+    }
+    c=plus(g,p(0,0,-124))
+    w=297+(n*23)%59
+    h=301+(n*37)%83
+    if n==10 { w=391 h=409 }
+    if e==2 { w=256 h=384 }
+    paint(s,CANE)
+    if e==2 { paint(s,STEEL) }
+    countside=12
+    if e==2 { countside=6 }
+    if n==0 or n==8 { countside=8 }
+    axis(s,c,plus(c,p(0,0,-200)),countside)
+    if e==2 { s[PHASE]=256 }
+    section(s,c,w-32,h-32)
+    section(s,plus(c,p(0,0,-31)),w,h)
+    paint(s,GOLD)
+    if e==2 { paint(s,IRON) }
+    section(s,plus(c,p(0,0,-63)),w,h)
+    section(s,plus(c,p(0,0,-76)),w-36,h-36)
+    paint(s,COAT)
+    section(s,plus(c,p(0,0,-105)),139,143)
+    paint(s,BLUE)
+    section(s,plus(c,p(0,0,-119)),117,119)
+    endcap(s)
+    if e==0 {
+        paint(s,SILK)
+        for j in 0 .. 8 {
+            a=j*128
+            u=plus(c,p((w-58)*cos(s,a)/16384,(h-58)*sin(s,a)/16384,-68))
+            v=plus(c,p(132*cos(s,a)/16384,140*sin(s,a)/16384,-97))
+            block(s,u,v,p(11,0,18))
+        }
+        paint(s,GOLD)
+        for j in 0 .. 8 {
+            a=j*128
+            stud(s,plus(c,p((w-52)*cos(s,a)/16384,(h-52)*sin(s,a)/16384,-89)),21)
+        }
+    } else {
+        paint(s,GOLD)
+        fin(s,plus(c,p(0,133,-100)),plus(c,p(0,h-21,-81)),p(34,7,19))
+        fin(s,plus(c,p(0,-133,-100)),plus(c,p(0,28-h,-81)),p(34,7,19))
+    }
+    badge(s,n,plus(c,p(0,0,-125)))
+    pivot(s,0,p(0,0,0))
+}
+fn cutlass(s,n,g) {
+    # A ring pommel, crosswise guard and stout reef knife.
+    k=1
+    if n%3==0 { k= -1 }
+    a=plus(g,p(49,-k*212,0))
+    b=plus(g,p(-68,k*251,-9))
+    paint(s,HIDE)
+    pipe(s,a,b,43)
+    paint(s,GOLD)
+    hoop(s,plus(a,p(0,-k*46,0)),54,15)
+    d=plus(g,p(-61,201*k,-8))
+    block(s,plus(d,p(-112,-38*k,0)),plus(d,p(113,38*k,0)),p(21,0,45))
+    paint(s,IRON)
+    axis(s,d,plus(d,p(0,k*251,0)),6)
+    section(s,b,49,31)
+    section(s,plus(b,p(-59,k*151,0)),73,33)
+    section(s,plus(b,p(-155,k*309,0)),79,31)
+    section(s,plus(b,p(-244,k*388,0)),21,15)
+    endcap(s)
+    paint(s,STEEL)
+    fin(s,plus(b,p(0,0,-24)),plus(b,p(-136,k*279,-28)),p(24,8,12))
+    paint(s,COAT)
+    fin(s,plus(a,p(10,0,0)),plus(a,p(-131,-154,30)),p(16,36,14))
+}
+fn harness(s,n) {
+    # Deep embossed breastplate and narrow black rib, set over the coat.
+    paint(s,STEEL)
+    up(s,10)
+    section(s,p(0,863,-251),193,122)
+    section(s,p(0,958,-235),327,175)
+    section(s,p(0,1141,-153),349,177)
+    section(s,p(0,1213,-143),263,137)
+    endcap(s)
+    for i in 0 .. 2 {
+        paint(s,CANE)
+        k=2*i-1
+        block(s,p(0,887,-389),p(k*258,987,-338),p(18,0,21))
+        block(s,p(0,1116,-341),p(k*217,1212,-254),p(19,0,23))
+        paint(s,GOLD)
+        stud(s,p(171*k,1064,-337),26)
+    }
+    paint(s,IRON)
+    fin(s,p(0,1151,-338),p(0,903,-405),p(91,15,32))
+    paint(s,GOLD)
+    stud(s,p(0,1106,-379),52)
+}
+fn fieldglass(s,g) {
+    # A collar, three nested tubes and the quartz surface. The objective
+    # points out over the forepaw and the body rests against its thumb.
+    v=p(-312,158,-205)
+    paint(s,HIDE)
+    pipe(s,plus(g,times(v,-56,100)),plus(g,times(v,47,100)),58)
+    paint(s,GOLD)
+    pipe(s,plus(g,times(v,-64,100)),plus(g,times(v,-49,100)),69)
+    pipe(s,plus(g,times(v,33,100)),plus(g,times(v,78,100)),74)
+    paint(s,STEEL)
+    pipe(s,plus(g,times(v,61,100)),plus(g,v),88)
+    paint(s,GOLD)
+    pipe(s,plus(g,times(v,87,100)),plus(g,times(v,106,100)),109)
+    paint(s,INK)
+    pipe(s,plus(g,v),plus(g,times(v,110,100)),91)
+    paint(s,JADE)
+    pipe(s,plus(g,times(v,109,100)),plus(g,times(v,113,100)),74)
+    paint(s,WOOL)
+    stud(s,plus(plus(g,times(v,113,100)),p(22,42,-23)),17)
+    # Chart tubes, bound in hard leather on the walking side.
+    a=p(286,599,-309)
+    b=p(427,1085,-185)
+    paint(s,HIDE)
+    pipe(s,a,b,69)
+    paint(s,SILK)
+    pipe(s,b,plus(b,p(16,50,15)),56)
+    paint(s,GOLD)
+    pipe(s,a,plus(a,p(9,36,9)),75)
+    pipe(s,b,plus(b,p(-9,-37,-9)),75)
+}
+fn standard(s,n) {
+    # The field sign sails to the left. The long fork clears both ears.
+    a=p(-377,863,185)
+    b=p(-479,2278,256)
+    paint(s,CANE)
+    pipe(s,a,b,29)
+    paint(s,GOLD)
+    fin(s,b,plus(b,p(-16,158,0)),p(62,4,51))
+    paint(s,COAT)
+    axis(s,b,plus(b,p(-100,0,0)),4)
+    s[PHASE]=128
+    section(s,p(-450,2001,259),328,23)
+    section(s,p(-706,2027,278),307,23)
+    section(s,p(-858,2004,218),260,22)
+    endcap(s)
+    for i in 0 .. 2 {
+        k=i*2-1
+        paint(s,lining(n,3))
+        fin(s,p(-832,2004+86*k,225),p(-1022,1987+182*k,305),p(103,7,17))
+        paint(s,GOLD)
+        cord(s,p(-455,2001+231*k,259),p(-707,2027+217*k,278),14)
+        cord(s,p(-707,2027+217*k,278),p(-855,2004+183*k,218),13)
+    }
+    paint(s,GOLD)
+    pipe(s,p(-666,2016,267),p(-666,2016,204),146)
+    paint(s,BLUE)
+    pipe(s,p(-666,2016,208),p(-666,2016,186),126)
+    badge(s,n,p(-666,2016,181))
+}
+
+# Relief seals. Each is also a mnemonic for the local trade.
+fn badge(s,n,o) {
+    paint(s,GOLD)
+    if n==0 {
+        block(s,plus(o,p(0,-55,0)),plus(o,p(0,55,0)),p(56,0,19))
+        paint(s,INK)
+        block(s,plus(o,p(0,-37,-19)),plus(o,p(0,37,-19)),p(38,0,12))
+        paint(s,RED)
+        stud(s,plus(o,p(0,0,-33)),23)
+    }
+    if n==1 {
+        for i in 0 .. 2 {
+            k=i*2-1
+            fin(s,plus(o,p(k*26,24,0)),plus(o,p(k*7,-62,0)),p(39,9,18))
+            bead(s,plus(o,p(k*32,34,0)),32)
+        }
+        paint(s,JADE)
+        fin(s,plus(o,p(0,53,0)),plus(o,p(66,86,0)),p(21,4,12))
+    }
+    if n==2 {
+        bell(s,plus(o,p(0,19,0)),46)
+        paint(s,RED)
+        stud(s,plus(o,p(0,15,-44)),17)
+    }
+    if n==3 {
+        for i in 0 .. 3 {
+            k=i-1
+            fin(s,plus(o,p(k*45,49,0)),plus(o,p(0,-68,0)),p(16,6,12))
+            bead(s,plus(o,p(k*43,62-k*k*26,-7)),21)
+        }
+    }
+    if n==4 {
+        paint(s,IRON)
+        hoop(s,plus(o,p(-24,24,0)),43,14)
+        paint(s,GOLD)
+        hoop(s,plus(o,p(24,-24,-7)),43,14)
+    }
+    if n==5 {
+        block(s,plus(o,p(-71,0,0)),plus(o,p(71,0,0)),p(12,0,12))
+        for i in 0 .. 2 { bead(s,plus(o,p((i*2-1)*56,0,0)),29) }
+        paint(s,CANE)
+        stud(s,plus(o,p(0,0,-13)),27)
+    }
+    if n==6 {
+        paint(s,IRON)
+        block(s,plus(o,p(-68,38,0)),plus(o,p(68,38,0)),p(25,0,18))
+        fin(s,plus(o,p(0,42,0)),plus(o,p(0,-76,0)),p(45,21,22))
+        paint(s,RED)
+        stud(s,plus(o,p(0,36,-23)),20)
+    }
+    if n==7 {
+        hoop(s,o,72,11)
+        paint(s,WOOL)
+        bead(s,o,43)
+    }
+    if n==8 {
+        paint(s,WOOL)
+        fin(s,plus(o,p(0,-45,0)),plus(o,p(0,76,0)),p(80,4,32))
+        paint(s,GOLD)
+        block(s,plus(o,p(-78,-46,0)),plus(o,p(77,-46,0)),p(9,0,32))
+    }
+    if n==9 {
+        bead(s,plus(o,p(0,-21,0)),57)
+        paint(s,JADE)
+        for i in 0 .. 2 {
+            fin(s,plus(o,p(0,42,0)),plus(o,p((i*2-1)*76,78,0)),p(20,6,14))
+        }
+    }
+    if n==10 {
+        ball(s,plus(o,p(0,35,0)),p(43,57,27),6)
+        block(s,plus(o,p(0,12,0)),plus(o,p(0,-83,0)),p(10,0,12))
+    }
+    if n==11 {
+        block(s,plus(o,p(-9,57,0)),plus(o,p(-9,-82,0)),p(11,0,12))
+        paint(s,IRON)
+        fin(s,plus(o,p(-43,39,-9)),plus(o,p(65,39,-9)),p(16,43,12))
+    }
+    if n==12 {
+        fin(s,o,plus(o,p(0,87,0)),p(39,5,16))
+        fin(s,o,plus(o,p(0,-87,0)),p(39,5,16))
+        paint(s,WOOL)
+        pipe(s,plus(o,p(0,-16,0)),plus(o,p(0,16,0)),41)
+    }
+    if n==13 { whale(s,o,1) }
+    if n==14 {
+        for i in 0 .. 3 {
+            k=i-1
+            a=plus(o,p(k*50,63-k*k*32,0))
+            paint(s,GOLD)
+            cord(s,plus(o,p(0,-67,0)),a,9)
+            paint(s,RED)
+            bead(s,a,27)
+        }
+    }
+}
+fn whale(s,o,k) {
+    paint(s,WOOL)
+    a=plus(o,p(-33*k,-22,0))
+    b=plus(o,p(49*k,21,0))
+    fin(s,a,b,p(39,12,21))
+    bead(s,a,37)
+    fin(s,b,plus(b,p(39*k,33,0)),p(18,4,12))
+    fin(s,b,plus(b,p(-18*k,47,0)),p(18,4,12))
+}
+
+# The brow stays above the eye line. Thick rain cloth sits on the ears,
+# while the iron casques leave the outer ear free and cover the temple.
+fn headdress(s,n,e) {
+    if e==2 {
+        casque(s,n)
+    } else {
+        if n==0 or n==6 or n==7 or n==9 or n==12 { fillet(s,n,e) }
+        if n==1 or n==3 { reedhat(s,n,e) }
+        if n==2 or n==14 { hood(s,n,e) }
+        if n==4 or n==5 or n==10 or n==11 or n==13 { cap(s,n,e) }
+        if n==8 { saltcap(s,n,e) }
+    }
+    if n==0 { diadem(s,e) }
+    if n==1 { bamboo(s,e) }
+    if n==2 { felt(s,e) }
+    if n==3 { strawloop(s,e) }
+    if n==4 { barge(s,e) }
+    if n==5 { horse(s,e) }
+    if n==6 { furnace(s,e) }
+    if n==7 { pearls(s,e) }
+    if n==8 { veil(s,e) }
+    if n==9 { orchard(s,e) }
+    if n==10 { antlers(s,e) }
+    if n==11 { yard(s,e) }
+    if n==12 { moth(s,e) }
+    if n==13 { tide(s,e) }
+    if n==14 { clove(s,e) }
+}
+fn fillet(s,n,e) {
+    paint(s,lining(n,e))
+    if n==6 { paint(s,WOOL) }
+    if n==7 { paint(s,JADE) }
+    up(s,14)
+    section(s,p(0,1678,-61),305,259)
+    section(s,p(0,1730,-48),292,251)
+    endcap(s)
+    paint(s,COAT)
+    if n==6 { paint(s,INK) }
+    fin(s,p(-248,1702,34),p(-421,1522,178),p(43,22,17))
+    fin(s,p(-248,1702,35),p(-454,1668,161),p(31,22,17))
+}
+fn casque(s,n) {
+    paint(s,GOLD)
+    if n==6 { paint(s,WOOL) }
+    up(s,14)
+    section(s,p(0,1672,-53),327,302)
+    section(s,p(0,1710,-48),337,301)
+    paint(s,STEEL)
+    section(s,p(0,1815,-3),264,254)
+    section(s,p(0,1899,3),145,158)
+    paint(s,CANE)
+    section(s,p(0,1927,3),79,94)
+    endcap(s)
+    paint(s,IRON)
+    for i in 0 .. 2 {
+        k=2*i-1
+        fin(s,p(k*294,1714,-128),p(k*311,1426,-111),p(52,43,61))
+        fin(s,p(k*167,1711,-291),p(k*48,1903,-98),p(24,12,14))
+        paint(s,GOLD)
+        stud(s,p(k*298,1514,-173),26)
+        paint(s,IRON)
+    }
+    paint(s,GOLD)
+    pipe(s,p(0,1918,8),p(0,1985,8),65)
+    paint(s,COAT)
+    if n==0 or n==6 { paint(s,RED) }
+    up(s,8)
+    section(s,p(0,1974,8),38,43)
+    section(s,p(-21,2084,16),101,106)
+    section(s,p(-83,2141,61),99,128)
+    section(s,p(-201,2196,161),12,46)
+    endcap(s)
+}
+fn reedhat(s,n,e) {
+    # A reed brim lifted at the back so both rounded ears still project.
+    w=429
+    if n==3 { w=366 }
+    if e==1 { w+=67 }
+    paint(s,CANE)
+    if n==3 { paint(s,SILK) }
+    up(s,16)
+    section(s,p(0,1745,3),w-29,w-49)
+    paint(s,GOLD)
+    section(s,p(0,1763,3),w,w-24)
+    paint(s,SILK)
+    if n==3 { paint(s,WOOL) }
+    section(s,p(0,1858,53),w/2,w/2-19)
+    section(s,p(0,1932,94),71,67)
+    paint(s,COAT)
+    section(s,p(0,1962,94),45,41)
+    endcap(s)
+    paint(s,CANE)
+    for i in 0 .. 7 {
+        a=i*146+49
+        x=cos(s,a)
+        z=sin(s,a)
+        cord(s,p(x*w/16384,1766,3+z*(w-24)/16384),p(x*58/16384,1936,94+z*63/16384),6)
+    }
+}
+fn hood(s,n,e) {
+    paint(s,CANE)
+    if n==14 { paint(s,GOLD) }
+    up(s,14)
+    section(s,p(0,1356,66),332,198)
+    section(s,p(0,1510,65),371,241)
+    section(s,p(0,1682,-28),349,293)
+    section(s,p(0,1777,-4),282,246)
+    section(s,p(0,1846,16),185,176)
+    section(s,p(0,1891,47),63,73)
+    endcap(s)
+    # The fold follows the jaw on both sides and cups the ear base.
+    for i in 0 .. 2 {
+        k=2*i-1
+        paint(s,lining(n,e))
+        fin(s,p(k*289,1716,-69),p(k*348,1512,-14),p(68,44,95))
+        fin(s,p(k*345,1522,-17),p(k*241,1288,-164),p(55,66,53))
+        paint(s,COAT)
+        fin(s,p(k*136,1313,-221),p(k*367,1400,-77),p(43,38,26))
+    }
+}
+fn cap(s,n,e) {
+    paint(s,lining(n,e))
+    if n==11 { paint(s,COAT) }
+    up(s,14)
+    section(s,p(0,1689,-56),309,268)
+    section(s,p(0,1754,-24),292,246)
+    paint(s,COAT)
+    if n==5 { paint(s,CANE) }
+    if n==10 { paint(s,BLUE) }
+    section(s,p(0,1834,1),218,182)
+    section(s,p(0,1908,39),116,123)
+    endcap(s)
+}
+fn saltcap(s,n,e) {
+    paint(s,WOOL)
+    up(s,8)
+    section(s,p(0,1701,-49),319,302)
+    section(s,p(0,1756,-26),321,282)
+    paint(s,COAT)
+    section(s,p(0,1826,9),216,212)
+    paint(s,WOOL)
+    section(s,p(0,1981,25),52,77)
+    endcap(s)
+    paint(s,GOLD)
+    stud(s,p(0,1980,34),57)
+}
+fn diadem(s,e) {
+    # Low brass crown, twin cloud hooks and the seal of the spillway.
+    paint(s,GOLD)
+    for j in 0 .. 2 {
+        k=2*j-1
+        block(s,p(0,1701,-340),p(k*192,1724,-277),p(26,0,18))
+        fin(s,p(k*168,1717,-279),p(k*237,1838,-194),p(41,12,22))
+        fin(s,p(k*64,1721,-326),p(k*145,1801,-266),p(31,8,21))
+    }
+    block(s,p(0,1679,-344),p(0,1796,-307),p(63,0,22))
+    paint(s,RED)
+    stud(s,p(0,1741,-354),53)
+    if e!=2 {
+        paint(s,GOLD)
+        fin(s,p(0,1761,-287),p(0,1881,-177),p(43,15,18))
+        paint(s,RED)
+        bead(s,p(0,1873,-172),41)
+    }
+}
+fn bamboo(s,e) {
+    paint(s,JADE)
+    a=p(0,1958,95)
+    if e==2 { a=p(0,1930,0) }
+    fin(s,a,plus(a,p(106,153,77)),p(31,4,15))
+    fin(s,a,plus(a,p(133,57,0)),p(22,5,13))
+    paint(s,GOLD)
+    bead(s,a,52)
+}
+fn felt(s,e) {
+    paint(s,GOLD)
+    cord(s,p(-176,1723,-253),p(0,1683,-339),11)
+    cord(s,p(176,1723,-253),p(0,1683,-339),11)
+    paint(s,RED)
+    stud(s,p(0,1684,-337),36)
+    if e!=2 {
+        paint(s,CANE)
+        fin(s,p(0,1864,28),p(0,1919,223),p(69,9,41))
+        bell(s,p(0,1882,233),38)
+    }
+}
+fn strawloop(s,e) {
+    paint(s,SILK)
+    hoop(s,p(0,1828,337),169,34)
+    cord(s,p(-153,1768,321),p(-175,1269,223),36)
+    cord(s,p(153,1768,321),p(175,1269,223),36)
+    if e!=2 {
+        paint(s,COAT)
+        bead(s,p(0,1963,93),49)
+    }
+}
+fn barge(s,e) {
+    paint(s,GOLD)
+    block(s,p(-171,1711,-244),p(-139,1742,-273),p(35,0,37))
+    if e!=2 {
+        paint(s,BLUE)
+        block(s,p(0,1893,24),p(0,1976,102),p(104,0,96))
+        paint(s,GOLD)
+        block(s,p(-183,1936,122),p(183,1936,122),p(19,0,21))
+    }
+    paint(s,GOLD)
+    fin(s,p(-216,1720,-214),p(-372,1633,-117),p(23,21,22))
+    fin(s,p(-371,1641,-117),p(-356,1441,-177),p(24,13,17))
+}
+fn horse(s,e) {
+    paint(s,HIDE)
+    for i in 0 .. 2 {
+        k=i*2-1
+        fin(s,p(k*261,1805,-69),p(k*369,1522,-74),p(77,54,42))
+        paint(s,GOLD)
+        stud(s,p(k*339,1591,-111),24)
+        paint(s,HIDE)
+    }
+    if e!=2 {
+        paint(s,CANE)
+        pipe(s,p(0,1895,39),p(0,1959,46),85)
+        paint(s,WOOL)
+        fin(s,p(0,1954,46),p(-131,2092,148),p(61,32,68))
+        fin(s,p(-107,2075,131),p(-391,1961,223),p(55,7,49))
+    }
+}
+fn furnace(s,e) {
+    paint(s,STEEL)
+    for i in 0 .. 2 {
+        k=2*i-1
+        fin(s,p(k*182,1759,-121),p(k*136,1927,-102),p(56,31,59))
+        paint(s,IRON)
+        fin(s,p(k*136,1927,-102),p(k*62,1988,-110),p(31,11,28))
+        paint(s,STEEL)
+    }
+    paint(s,WOOL)
+    block(s,p(-141,1709,-307),p(141,1709,-307),p(23,0,9))
+    paint(s,RED)
+    stud(s,p(0,1738,-322),27)
+}
+fn pearls(s,e) {
+    paint(s,JADE)
+    cord(s,p(-118,1718,-281),p(0,1704,-333),14)
+    cord(s,p(118,1718,-281),p(0,1704,-333),14)
+    paint(s,WOOL)
+    for i in 0 .. 7 {
+        k=i-3
+        bead(s,p(k*56,1704+k*k*4,-337+k*k*9),28)
+    }
+    paint(s,JADE)
+    stud(s,p(0,1709,-363),36)
+    if e!=2 {
+        paint(s,JADE)
+        for j in 0 .. 3 {
+            k=j-1
+            fin(s,p(0,1820,-44),p(k*121,2015-k*k*53,21),p(43,7,17))
+        }
+        paint(s,WOOL)
+        bead(s,p(0,1967,-4),32)
+    }
+}
+fn veil(s,e) {
+    # The visor is cut away over the eyes. The cheeks retain their masks.
+    paint(s,INK)
+    for i in 0 .. 2 {
+        k=i*2-1
+        block(s,p(0,1635,-320),p(k*169,1659,-286),p(19,0,25))
+        fin(s,p(k*171,1653,-288),p(k*305,1600,-172),p(31,55,32))
+        fin(s,p(k*257,1600,-211),p(k*318,1393,-111),p(39,34,28))
+    }
+    paint(s,GOLD)
+    stud(s,p(0,1659,-329),26)
+}
+fn orchard(s,e) {
+    a=p(153,1752,-216)
+    paint(s,JADE)
+    fin(s,a,plus(a,p(177,63,13)),p(45,5,21))
+    fin(s,a,plus(a,p(34,187,58)),p(39,4,14))
+    fin(s,a,plus(a,p(123,149,17)),p(38,5,13))
+    paint(s,GOLD)
+    bead(s,a,59)
+    paint(s,RED)
+    stud(s,plus(a,p(9,1,-54)),19)
+}
+fn antlers(s,e) {
+    paint(s,SILK)
+    for i in 0 .. 2 {
+        k=i*2-1
+        a=p(k*138,1828,-53)
+        b=p(k*301,1916,-84)
+        c=p(k*432,2027,-46)
+        fin(s,a,b,p(41,28,33))
+        fin(s,b,c,p(29,17,24))
+        fin(s,c,p(k*463,2144,-17),p(18,4,16))
+        fin(s,b,p(k*283,2074,-69),p(22,5,16))
+        fin(s,p(k*392,1998,-54),p(k*371,2116,-48),p(18,4,16))
+    }
+    paint(s,WOOL)
+    stud(s,p(0,1737,-311),46)
+}
+fn yard(s,e) {
+    paint(s,RED)
+    fin(s,p(0,1727,-317),p(-252,1717,-178),p(42,27,21))
+    fin(s,p(0,1727,-317),p(252,1717,-178),p(42,27,21))
+    fin(s,p(231,1717,-181),p(409,1788,86),p(31,27,24))
+    fin(s,p(233,1715,-178),p(411,1578,73),p(34,21,21))
+    if e!=2 {
+        paint(s,RED)
+        pipe(s,p(0,1884,23),p(0,1948,32),73)
+        paint(s,SILK)
+        fin(s,p(0,1929,22),p(164,2118,83),p(49,9,34))
+        fin(s,p(8,1924,21),p(224,2031,119),p(48,11,42))
+    }
+}
+fn moth(s,e) {
+    paint(s,WOOL)
+    for i in 0 .. 2 {
+        k=i*2-1
+        fin(s,p(0,1742,-291),p(k*152,1942,-158),p(56,17,32))
+        fin(s,p(k*25,1759,-301),p(k*168,1811,-232),p(37,9,24))
+    }
+    paint(s,GOLD)
+    stud(s,p(0,1742,-309),51)
+    paint(s,RED)
+    stud(s,p(0,1744,-337),26)
+}
+fn tide(s,e) {
+    paint(s,BLUE)
+    fin(s,p(-35,1722,-281),p(-367,1877,-134),p(68,16,47))
+    fin(s,p(35,1722,-281),p(367,1877,-134),p(68,16,47))
+    paint(s,WOOL)
+    fin(s,p(-28,1742,-316),p(-319,1862,-170),p(14,7,16))
+    fin(s,p(28,1742,-316),p(319,1862,-170),p(14,7,16))
+    paint(s,GOLD)
+    cord(s,p(0,1731,-331),p(0,1732,-253),26)
+    stud(s,p(0,1731,-339),45)
+}
+fn clove(s,e) {
+    paint(s,RED)
+    block(s,p(-107,1704,-301),p(107,1704,-301),p(32,0,27))
+    for j in 0 .. 3 {
+        k=j-1
+        paint(s,CANE)
+        cord(s,p(0,1726,-314),p(k*92,1841-k*k*39,-251),14)
+        paint(s,RED)
+        bead(s,p(k*92,1841-k*k*39,-251),35)
+    }
+}
+fn dress(s,n,e) {
+    if e==1 or e==3 or n==2 or n==3 or n==10 or n==14 { mantle(s,n,e) }
+    if e==0 { tally(s,n) }
+    if e==1 { seacoat(s,n) }
+    if e==3 { travel(s,n) }
+    if n==0 { court(s,e) }
+    if n==1 { pad(s,e) }
+    if n==2 { pilgrim(s,e) }
+    if n==3 { reedcoat(s,e) }
+    if n==4 { ironcoat(s,e) }
+    if n==5 { quiver(s,e) }
+    if n==6 { apron(s,e) }
+    if n==7 { sheath(s,e,1) }
+    if n==8 { saltwrap(s,e) }
+    if n==9 { ferrysash(s,e) }
+    if n==10 { toggles(s,e) }
+    if n==11 { sailties(s,e) }
+    if n==12 { silkvest(s,e) }
+    if n==13 { reef(s,e) }
+    if n==14 { saffron(s,e) }
+}
+
+# Mantles are solid pleated sections. The two return edges are joined
+# cell by cell because the folded cross-section is concave.
+fn hem(s,a,reverse) {
+    for i in 0 .. 8 {
+        b=a+i
+        c=a+17-i
+        if reverse {
+            triangle(s,b,c,b+1)
+            triangle(s,b+1,c,c-1)
+        } else {
+            triangle(s,b,b+1,c)
+            triangle(s,b+1,c-1,c)
+        }
+    }
+}
+fn clothrow(s,o,r) {
+    a=s[VERTEX]+1
+    for i in 0 .. 18 {
+        k=i-4
+        d= -15
+        if i>=9 { k=13-i d=15 }
+        v=p(k*r[0]/4,0,d-k*k*r[2]/16+(k*k%2)*r[1])
+        point(s,plus(o,v))
+    }
+    if s[FIRST] { hem(s,a,0) s[FIRST]=0 }
+    else { skin(s,s[PRIOR],a) }
+    s[PRIOR]=a
+}
+fn mantle(s,n,e) {
+    # Surveyors cut their coats for walking. The broad waxed sea cape
+    # catches the wind at one corner and is edged with a sailmaker's tape.
+    w=533+(n*17)%56
+    y=391+n%4*47
+    l=0
+    if e==1 { w=724 y=277 l= -64-(n*19)%108 }
+    if e==3 { w=529 y=316 l=62 }
+    if e==2 { y=584 }
+    paint(s,COAT)
+    if e==3 { paint(s,GOLD) }
+    up(s,18)
+    clothrow(s,p(l,y,592),p(w,74,191))
+    clothrow(s,p(l,y+56,567),p(w-12,65,197))
+    paint(s,lining(n,e))
+    if e==1 { paint(s,SILK) }
+    if n==3 { paint(s,WOOL) }
+    if n==10 { paint(s,BLUE) }
+    clothrow(s,p(l/2,856,394),p(537,81,182))
+    clothrow(s,p(0,1155,278),p(485,61,182))
+    clothrow(s,p(0,1327,186),p(339,35,144))
+    hem(s,s[PRIOR],1)
+}
+fn tally(s,n) {
+    # Wooden ration tally and knotted cord.
+    paint(s,HIDE)
+    block(s,p(226,787,-304),p(265,677,-383),p(38,0,23))
+    paint(s,GOLD)
+    hoop(s,p(269,674,-397),46,12)
+    paint(s,lining(n,0))
+    if n==4 or n==10 or n==13 { paint(s,RED) }
+    fin(s,p(270,631,-397),p(308,487,-403),p(18,46,13))
+    paint(s,SILK)
+    block(s,p(263,631,-399),p(228,506,-421),p(13,0,11))
+}
+fn seacoat(s,n) {
+    for i in 0 .. 2 {
+        k=2*i-1
+        paint(s,SILK)
+        if n==3 { paint(s,WOOL) }
+        # Storm collar lashed over the shoulders.
+        fin(s,p(k*283,1287,-169),p(k*639,1077,-53),p(91,42,94))
+        block(s,p(k*304,1292,-177),p(k*115,1168,-274),p(62,0,32))
+        paint(s,CANE)
+        cord(s,p(k*298,1245,-216),p(k*108,1123,-318),13)
+        paint(s,GOLD)
+        stud(s,p(k*121,1142,-312),34)
+        paint(s,SILK)
+        cord(s,p(k*118,1149,-324),p(0,1099,-348),12)
+    }
+    paint(s,RED)
+    bead(s,p(0,1105,-341),43)
+    paint(s,HIDE)
+    up(s,14)
+    section(s,p(0,825,-15),421,354)
+    section(s,p(0,885,-15),417,363)
+    endcap(s)
+    paint(s,GOLD)
+    block(s,p(-41,853,-381),p(41,853,-381),p(21,0,14))
+}
+fn travel(s,n) {
+    # One field pouch and a spare roll on the belt, a double strap
+    # running behind the shoulder to the foot of the survey pole.
+    paint(s,HIDE)
+    block(s,p(-367,925,154),p(-319,1219,177),p(68,0,57))
+    block(s,p(-305,1217,182),p(-121,711,365),p(39,0,24))
+    block(s,p(-260,1215,198),p(171,724,345),p(27,0,17))
+    block(s,p(-234,562,-351),p(-225,777,-331),p(96,0,57))
+    paint(s,CANE)
+    block(s,p(-225,793,-345),p(-235,696,-365),p(100,0,65))
+    paint(s,GOLD)
+    stud(s,p(-243,708,-431),28)
+    paint(s,SILK)
+    pipe(s,p(-318,589,-421),p(-169,586,-447),44)
+    paint(s,RED)
+    pipe(s,p(-270,588,-427),p(-228,587,-433),47)
+    paint(s,GOLD)
+    stud(s,p(-223,596,-481),16)
+}
+fn court(s,e) {
+    # Ink and cinnabar, and the two knotted tails of an officer's sash.
+    paint(s,RED)
+    for j in 0 .. 2 {
+        k=j*2-1
+        fin(s,p(k*108,775,-331),p(k*187,432,-392),p(39,53,19))
+        paint(s,GOLD)
+        block(s,p(k*178,475,-396),p(k*184,448,-397),p(46,0,23))
+        paint(s,RED)
+    }
+    if e!=2 {
+        for j in 0 .. 2 {
+            k=j*2-1
+            paint(s,RED)
+            for i in 0 .. 3 {
+                x=(209+i*14)*k
+                block(s,p(x,885+i*67,-320+i*15),p(x,962+i*67,-308+i*15),p(85,0,21))
+            }
+            paint(s,GOLD)
+            for i in 0 .. 3 { stud(s,p((215+i*14)*k,908+i*68,-341+i*16),18) }
+        }
+        paint(s,GOLD)
+        pipe(s,p(0,1039,-362),p(0,1039,-405),66)
+        paint(s,RED)
+        block(s,p(0,992,-409),p(0,1085,-411),p(41,0,17))
+    }
+}
+fn pad(s,e) {
+    # A split green pad and its two rows of stitches.
+    paint(s,JADE)
+    for k in 0 .. 4 {
+        x=366+55*k
+        block(s,p(x,1164,-222+k*11),p(x-81,1348-k*16,-126),p(26,0,39))
+    }
+    paint(s,GOLD)
+    cord(s,p(334,1187,-269),p(546,1187,-221),12)
+    if e!=2 {
+        paint(s,HIDE)
+        block(s,p(-137,744,321),p(-217,1238,273),p(82,0,67))
+        paint(s,JADE)
+        for j in 0 .. 3 {
+            pipe(s,p(-81+j*56,651,348),p(-113+j*62,1353+j*37,301),29)
+        }
+        paint(s,SILK)
+        block(s,p(-192,808,353),p(78,798,353),p(18,0,39))
+        block(s,p(-192,1169,339),p(72,1161,339),p(22,0,39))
+    }
+}
+fn pilgrim(s,e) {
+    paint(s,GOLD)
+    bell(s,p(241,930,-337),39)
+    paint(s,CANE)
+    cord(s,p(255,1121,-253),p(239,974,-343),16)
+    if e!=2 {
+        for j in 0 .. 7 {
+            k=j-3
+            paint(s,CANE)
+            if j<6 {
+                t=k+1
+                cord(s,p(k*67,1030+11*k*k,-380+10*k*k),p(t*67,1030+11*t*t,-380+10*t*t),11)
+            }
+            if j%2==0 { paint(s,GOLD) }
+            bead(s,p(k*67,1030+11*k*k,-380+10*k*k),37)
+        }
+        paint(s,RED)
+        fin(s,p(0,1012,-388),p(6,902,-398),p(19,31,13))
+    }
+}
+fn reedcoat(s,e) {
+    # Split white reed tips drape over both upper arms.
+    for i in 0 .. 2 {
+        k=i*2-1
+        paint(s,WOOL)
+        for j in 0 .. 4 {
+            a=p(k*(331+j*57),1258-j*15,-198+26*j)
+            b=p(k*(378+j*69),1041-j*23,-231+34*j)
+            fin(s,a,b,p(31,22,23))
+        }
+    }
+}
+fn ironcoat(s,e) {
+    if e!=2 {
+        for i in 0 .. 2 {
+            k=2*i-1
+            for j in 0 .. 3 {
+                paint(s,STEEL)
+                block(s,p(k*224,897+j*88,-321+j*15),p(k*214,970+j*88,-314+j*24),p(87,0,23))
+                paint(s,IRON)
+                stud(s,p(k*231,948+j*88,-348+j*21),20)
+            }
+        }
+    }
+    paint(s,GOLD)
+    cord(s,p(311,1214,-178),p(361,923,-235),13)
+    cord(s,p(363,939,-235),p(291,788,-268),12)
+    fin(s,p(287,802,-274),p(399,584,-241),p(18,24,12))
+}
+fn quiver(s,e) {
+    # Bow case on a broad shoulder strap, fletching visible at the ear.
+    a=p(88,586,346)
+    b=p(401,1421,258)
+    paint(s,HIDE)
+    pipe(s,a,b,115)
+    paint(s,GOLD)
+    pipe(s,b,plus(b,p(17,44,-7)),121)
+    pipe(s,a,plus(a,p(17,44,-7)),123)
+    for j in 0 .. 4 {
+        t=plus(b,p(24+j*41,211+j*36,36-j*27))
+        paint(s,CANE)
+        cord(s,plus(b,p(j*37-78,-17,0)),t,13)
+        paint(s,RED)
+        if j%2==0 { paint(s,WOOL) }
+        fin(s,plus(t,p(-23,-85,0)),plus(t,p(9,25,0)),p(29,12,22))
+    }
+    paint(s,CANE)
+    block(s,p(-76,1243,-242),p(76,1243,-242),p(19,0,23))
+    bead(s,p(-74,1243,-251),31)
+    bead(s,p(74,1243,-251),31)
+}
+fn apron(s,e) {
+    paint(s,HIDE)
+    up(s,4)
+    s[PHASE]=128
+    section(s,p(0,333,-443),181,19)
+    section(s,p(0,369,-440),258,24)
+    section(s,p(0,741,-364),191,29)
+    endcap(s)
+    paint(s,CANE)
+    block(s,p(-173,381,-461),p(173,381,-461),p(21,0,14))
+    paint(s,IRON)
+    stud(s,p(0,457,-451),46)
+    if e!=2 {
+        # Three overlapping scales with cold rolled edges.
+        for j in 0 .. 3 {
+            paint(s,STEEL)
+            block(s,p(0,862+j*98,-391+j*33),p(0,967+j*98,-367+j*33),p(178-j*10,0,31))
+            paint(s,IRON)
+            block(s,p(-166+j*10,873+j*98,-421+j*33),p(166-j*10,873+j*98,-421+j*33),p(13,0,11))
+            paint(s,GOLD)
+            stud(s,p(0,923+j*98,-416+j*33),18)
+        }
+    }
+}
+fn sheath(s,e,high) {
+    o=p(154,769,-341)
+    if high { o=p(41,1088,-362) }
+    if e==2 { o=plus(o,p(0,0,-45)) }
+    paint(s,HIDE)
+    block(s,plus(o,p(-183,-118,0)),o,p(43,0,28))
+    paint(s,GOLD)
+    block(s,plus(o,p(-197,-124,0)),plus(o,p(-165,-104,0)),p(46,0,31))
+    block(s,plus(o,p(-37,63,0)),plus(o,p(34,-54,0)),p(16,0,31))
+    paint(s,BLUE)
+    pipe(s,o,plus(o,p(142,90,0)),28)
+    paint(s,IRON)
+    pipe(s,plus(o,p(122,76,0)),plus(o,p(153,97,0)),39)
+    if high and e!=2 {
+        paint(s,JADE)
+        cord(s,p(181,898,-358),p(313,1054,-166),9)
+        paint(s,WOOL)
+        for j in 0 .. 5 { bead(s,p(181+j*33,898+j*39,-358+j*48),24) }
+    }
+}
+fn saltwrap(s,e) {
+    paint(s,SILK)
+    for j in 0 .. 2 {
+        k=2*j-1
+        block(s,p(k*130,1231,-258),p(k*286,1043,-267),p(57,0,33))
+        paint(s,GOLD)
+        stud(s,p(k*267,1089,-297),26)
+        paint(s,SILK)
+    }
+    # A neatly folded second veil for the guest.
+    paint(s,BLUE)
+    for i in 0 .. 3 {
+        block(s,p(-217,709-i*57,-359),p(-204,769-i*57,-354),p(99,0,55))
+    }
+    paint(s,GOLD)
+    block(s,p(-211,786,-411),p(-212,597,-429),p(16,0,14))
+}
+fn ferrysash(s,e) {
+    paint(s,GOLD)
+    fin(s,p(301,1264,-146),p(512,1376,66),p(54,13,29))
+    fin(s,p(326,1254,-138),p(573,1203,25),p(55,36,33))
+    fin(s,p(328,1254,-115),p(694,1109,118),p(32,42,17))
+    fin(s,p(691,1111,113),p(804,947,223),p(41,56,17))
+    paint(s,RED)
+    bead(s,p(328,1263,-181),53)
+    if e!=2 {
+        paint(s,GOLD)
+        block(s,p(-196,756,-294),p(-338,491,-332),p(45,0,22))
+        paint(s,JADE)
+        fin(s,p(-328,501,-327),p(-449,611,-233),p(41,7,17))
+        paint(s,GOLD)
+        bead(s,p(-319,534,-347),61)
+    }
+}
+fn toggles(s,e) {
+    paint(s,WOOL)
+    for j in 0 .. 2 {
+        k=j*2-1
+        fin(s,p(k*241,1293,-213),p(k*503,1144,-217),p(83,57,38))
+        paint(s,SILK)
+        cord(s,p(k*164,1146,-316),p(k*208,1277,-191),19)
+        block(s,p(k*154,1112,-312),p(k*196,1190,-283),p(17,0,18))
+        fin(s,p(k*145,1156,-321),p(k*253,1181,-252),p(22,11,19))
+        paint(s,WOOL)
+    }
+}
+fn sailties(s,e) {
+    paint(s,RED)
+    for i in 0 .. 2 {
+        k=2*i-1
+        a=p(k*564,1047,-158)
+        bead(s,a,46)
+        fin(s,a,plus(a,p(k*123,56,104)),p(33,13,22))
+        fin(s,a,plus(a,p(k*104,-87,127)),p(34,19,22))
+        fin(s,plus(a,p(k*104,-87,127)),plus(a,p(k*119,-224,156)),p(21,31,12))
+    }
+}
+fn silkvest(s,e) {
+    paint(s,WOOL)
+    block(s,p(-264,1211,209),p(0,1001,366),p(27,0,21))
+    block(s,p(0,1001,366),p(219,736,387),p(27,0,22))
+    block(s,p(264,1211,209),p(0,1001,366),p(27,0,23))
+    block(s,p(0,1001,366),p(-219,736,387),p(27,0,23))
+    if e!=2 {
+        paint(s,HIDE)
+        for j in 0 .. 3 {
+            for i in 0 .. 2 {
+                k=i*2-1
+                ball(s,p(k*201,918+j*84,-309+j*14),p(99,72,35),6)
+            }
+        }
+        paint(s,GOLD)
+        for i in 0 .. 3 { stud(s,p(208,918+i*84,-343+i*14),22) }
+    }
+}
+fn reef(s,e) {
+    paint(s,BLUE)
+    up(s,14)
+    section(s,p(0,810,-11),421,360)
+    section(s,p(0,869,-11),426,366)
+    endcap(s)
+    sheath(s,e,0)
+    for i in 0 .. 2 {
+        k=i*2-1
+        whale(s,p(k*434,1218,-219),k)
+    }
+}
+fn saffron(s,e) {
+    paint(s,GOLD)
+    for i in 0 .. 2 {
+        k=i*2-1
+        fin(s,p(k*199,1319,-211),p(k*64,1177,-291),p(68,34,48))
+    }
+    paint(s,RED)
+    bead(s,p(0,1179,-309),52)
+    paint(s,CANE)
+    fin(s,p(0,1189,-304),p(-59,1057,-369),p(22,15,13))
+    fin(s,p(0,1189,-304),p(45,1045,-371),p(23,13,13))
+}

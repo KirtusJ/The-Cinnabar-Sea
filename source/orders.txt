@@ -1,0 +1,224 @@
+use marches
+const MUSTER=1
+const HOSPICE=2
+const BUY=3
+const SELL=4
+const CHART=5
+const FEED=6
+const DEFEND=7
+const LEAVE=8
+const SEAL=9
+const WALL=10
+const TRADE=11
+const PADDY=12
+const GIFTS=13
+const PACT=14
+const INVASION=15
+const WOO=16
+const LIBERATE=17
+const UNION=18
+const SCHEME=19
+const RECALL=20
+const SUBMIT=21
+const REVOKE=22
+const LEVY=23
+const EMBARGO=24
+data SHORES="Kite Sound|Isle of Eels|The Sleeping Mouth|Shoals of Glass|Winter Furnace|The Blue Scar|Six Lanterns|The Ebb Beyond"
+fn shore(k) {return split(SHORES,124)[k]}
+fn works(a) {return 1<<(a-WALL)}
+fn cashCost(g,i,a) {
+    r=g[1][i]
+    if a==MUSTER {return 14}
+    if a==HOSPICE {return 11}
+    if a==BUY {return 15}
+    if a==CHART {return 21+7*(not holdsPort(g,i))-skill(r,'N')*3}
+    if a==DEFEND {return 8}
+    if a==LEAVE {return 22+r[LOYAL]/3}
+    if a==SEAL {return 27}
+    if a==WALL {return 30}
+    if a==TRADE {return 32}
+    if a==PADDY {return 24}
+    if a==GIFTS {return 13}
+    if a==PACT {return 16}
+    if a==INVASION {return 22}
+    if a==WOO {return 34}
+    if a==UNION {return 90}
+    if a==SCHEME {return 21}
+    if a==EMBARGO {return 17}
+    return 0
+}
+fn riceCost(a) {
+    if a==MUSTER {return 15}
+    if a==HOSPICE {return 12}
+    if a==SELL {return 26}
+    if a==CHART {return 10}
+    if a==FEED {return 21}
+    if a==INVASION {return 19}
+    if a==SEAL {return 15}
+    return 0
+}
+fn allianceNeed(g,i,j) {
+    if foe(g,i)==j or foe(g,j)==i {return 70}
+    return 52
+}
+fn warLaw(g,i,p) {
+    j=g[2][p] r=g[1][i]
+    if i==j {return "Select a foreign district"}
+    if r[TARGET]!=NONE {return "A host is marching"}
+    if bound(g,i,j) {return "Release the court bond first"}
+    if accord(g,i,j) {return "End the pact first"}
+    if truce(g,i,j) {return join("Truce for ",decimal(truce(g,i,j))," years")}
+    if r[HOST]<24 {return "Muster at least 24 host"}
+    if r[PEACE]<32 {return "Need 32 peace"}
+    if departure(g,i,p)==NONE {return "Need a road or sea route"}
+    return ""
+}
+fn treatyLaw(g,i,a,p) {
+    j=g[2][p] r=g[1][i] z=g[1][j]
+    if i==j {return "Select a foreign district"}
+    if a==INVASION {return warLaw(g,i,p)}
+    if a==GIFTS and regard(g,i,j)>=100 {return "Already at 100 regard"}
+    if a==REVOKE and not accord(g,i,j) {return "No alliance"}
+    if a==PACT {
+        if accord(g,i,j)>0 {return "Already allied"}
+        if truce(g,i,j) {return "An armistice is in force"}
+        if r[TARGET]!=NONE and r[CLAIM]==j or z[TARGET]!=NONE and z[CLAIM]==i {return "Hostile forces on the road"}
+        if allyCount(g,i)>=3 or allyCount(g,j)>=3 {return "Three pacts per court"}
+        if regard(g,i,j)<allianceNeed(g,i,j) {return join("Need ",decimal(allianceNeed(g,i,j))," regard")}
+    }
+    if a==WOO {
+        if i!=crown(g) {return "Requires the imperial seat"}
+        if z[DUTY]!=4 {return "Already under charter"}
+        if regard(g,i,j)<70 {return "Need 70 regard"}
+        if g[0][AUTH]<50 {return "Need 50 authority"}
+        if z[HOST]>r[HOST]+20 {return "Their host refuses"}
+    }
+    if a==LIBERATE and (i!=crown(g) or z[DUTY]==4) {return "Select a subject of yours"}
+    if a==UNION {
+        if i!=crown(g) or not bonds(g,j) {return "Select your march or vassal"}
+        if g[0][AUTH]<72 {return "Need 72 authority"}
+        if r[FAME]<46 {return "Need 46 fame"}
+        if z[LOYAL]<83 or regard(g,i,j)<78 {return "Need 83 loyalty, 78 regard"}
+        if r[OFFER]>season(g) {return join("Council rests to ",decimal(r[OFFER]+684))}
+        if j==us(g) {return "A player holds this patent"}
+    }
+    if a==SCHEME and (z[DUTY]==0 or z[DUTY]==4 or i==crown(g)) {return "Select another subject"}
+    if a==SUBMIT and (r[DUTY]!=4 or j!=crown(g)) {return "Independent to crown only"}
+    if a==EMBARGO and accord(g,i,j)>0 {return "An ally has free passage"}
+    return ""
+}
+fn permits(g,i,a,p) {
+    r=g[1][i]
+    if season(g)>=200 {return "The account is closed"}
+    if not r[SIZE] {return "Court in exile"}
+    if i==us(g) and g[0][SEALS]==0 {return "No seals left this year"}
+    if r[INBOX] {return "Read the dispatch first"}
+    if a<=0 or a>24 or p<0 or p>=57 {return "Unknown order"}
+    if a==MUSTER and r[HOST]>=155 {return "Companies at capacity"}
+    if a==DEFEND and r[WARD]>1 {return "Watch is already posted"}
+    if a==CHART and r[VOYAGE] {return "The junk is at sea"}
+    if a==LEAVE and (r[DUTY]==0 or r[DUTY]==4) {return "No bond to break"}
+    if a==SEAL and r[DUTY]!=0 {return "Requires the imperial seat"}
+    if a==RECALL and r[TARGET]==NONE {return "No march under way"}
+    if a>=WALL and a<=PADDY {
+        if g[2][p]!=i {return "Select your own district"}
+        if g[3][p]&works(a) {return "Already built"}
+        if g[8][p]>season(g) {return "District still recovering"}
+    }
+    if a>=GIFTS and a!=RECALL and a!=LEVY {
+        veto=treatyLaw(g,i,a,p)
+        if len(veto) {return veto}
+    }
+    if r[VAULT]<cashCost(g,i,a) {return "Insufficient silver"}
+    if r[RICE]<riceCost(a) {return "Insufficient rice"}
+    return ""
+}
+fn signPact(g,i,j) {
+    doubleEntry(g,i,j,(225<<8)+15)
+    warm(g,i,j,7)
+    for k in 0 .. 2 {
+        r=g[1][i]
+        if k {r=g[1][j]}
+        moveBy(r,SWORN,1) moveBy(r,FAME,4)
+    }
+    if i==us(g) or j==us(g) {line(g,13,vec3(i,j,0))}
+}
+fn unionVote(g,i,j) {
+    r=g[1][i] z=g[1][j] n=z[SIZE]
+    for p in 0 .. 57 {if g[2][p]==j {annex(g,i,p)}}
+    sway(g,-26) calm(r,-15)
+    moveBy(r,FAME,-15) r[OFFER]=season(g)+17
+    for k in 0 .. 15 {if bonds(g,k) {esteem(g[1][k],-14)}}
+    line(g,14,vec3(i,j,n))
+}
+fn policy(g,i,a,p) {
+    j=g[2][p] r=g[1][i] z=g[1][j]
+    if a==GIFTS {
+        warm(g,i,j,21+3*skill(r,'R')) moveBy(z,VAULT,5)
+        if i==crown(g) {esteem(z,10)}
+        if j==crown(g) {esteem(r,7)}
+    } else if a==PACT {signPact(g,i,j)}
+    else if a==REVOKE {doubleEntry(g,i,j,225<<8) warm(g,i,j,-30)}
+    else if a==INVASION {
+        r[FROM]=departure(g,i,p) r[TARGET]=p r[DUE]=season(g)+1 r[CLAIM]=j
+        if bridge(g,r[FROM],p)==2 {r[DUE]+=1}
+        warm(g,i,j,-30)
+        line(g,15,vec3(i,j,p))
+    } else if a==WOO {
+        z[DUTY]=1 z[LOYAL]=74
+        if biome(j)==2 or j==5 {z[DUTY]=2}
+        sway(g,-7) line(g,16,vec3(i,j,z[DUTY]))
+    } else if a==LIBERATE {releaseBond(g,j)}
+    else if a==UNION {unionVote(g,i,j)}
+    else if a==SCHEME {
+        esteem(z,-21) sway(g,-3) warm(g,i,j,6)
+        if j==us(g) or crown(g)==us(g) {line(g,17,vec3(i,j,0))}
+    } else if a==SUBMIT {
+        r[DUTY]=3 r[LOYAL]=60 warm(g,i,j,23) moveBy(r,FAME,12)
+        line(g,16,vec3(j,i,3))
+    } else if a==EMBARGO {
+        moveBy(z,VAULT,-29) warm(g,i,j,-18) calm(z,-3) moveBy(r,FAME,3)
+        if j==us(g) {line(g,18,vec3(i,j,0))}
+    }
+}
+fn order(g,i,a,p) {
+    if len(permits(g,i,a,p)) {return 0}
+    r=g[1][i]
+    if i==us(g) {g[0][SEALS]-=1}
+    r[VAULT]-=cashCost(g,i,a) r[RICE]-=riceCost(a)
+    if a==MUSTER {moveBy(r,HOST,14+skill(r,'S')*4)}
+    else if a==HOSPICE {calm(r,14) moveBy(r,FAME,2)}
+    else if a==BUY {moveBy(r,RICE,28)}
+    else if a==SELL {moveBy(r,VAULT,16)}
+    else if a==CHART {r[VOYAGE]=3 if age(g)>=1 or skill(r,'N') {r[VOYAGE]=2}}
+    else if a==FEED {moveBy(r,FAME,6+skill(r,'R')*2) calm(r,3)}
+    else if a==DEFEND {r[WARD]=3}
+    else if a==LEAVE {releaseBond(g,i) calm(r,-9)}
+    else if a==SEAL {sway(g,13) calm(r,-3) moveBy(r,FAME,3)}
+    else if a>=WALL and a<=PADDY {
+        g[3][p]|=works(a) moveBy(r,BUILT,1) moveBy(r,FAME,2)
+    } else if a==RECALL {r[TARGET]=NONE moveBy(r,RICE,7)}
+    else if a==LEVY {moveBy(r,VAULT,20) calm(r,-9)}
+    else {policy(g,i,a,p)}
+    if i==us(g) {ambitions(g,i)}
+    return 1
+}
+fn landfall(g,i) {
+    r=g[1][i]
+    if not r[VOYAGE] {return 0}
+    r[VOYAGE]-=1
+    if r[VOYAGE] {return 0}
+    w=roll(g,i,358)%100
+    r[LASTSAIL]=season(g)+1 moveBy(r,SAIL,1)
+    fresh=r[SIGHT]<2+age(g)*2
+    if fresh {r[SIGHT]+=1}
+    if w<22-6*skill(r,'N')-age(g)*2 {
+        moveBy(r,HOST,-4) calm(r,-4)
+        if us(g)==i {line(g,19,vec3(i,r[SIGHT]-1,0))}
+    } else {
+        haul=25+age(g)*4+roll(g,i,397)%18+skill(r,'N')*5
+        moveBy(r,VAULT,haul) moveBy(r,FAME,4+fresh*6)
+        if us(g)==i {line(g,20,vec3(i,r[SIGHT]-1,haul))}
+    }
+    return 1
+}

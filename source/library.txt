@@ -1,0 +1,11 @@
+use base
+fn clean(s) {
+    n=len(s)
+    while n>0 and (s[n-1]==13 or s[n-1]==10) {n-=1}
+    return s[0:n]
+}
+fn main(a,b,c,d) {
+    writePart(join(clean(a),"\n",clean(b),"\n",clean(c)))
+    writePart(d)
+    return 0
+}

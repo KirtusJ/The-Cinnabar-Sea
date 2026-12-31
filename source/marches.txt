@@ -1,0 +1,217 @@
+use letterssea
+fn skill(r,c) {return gift(r,c)+(TALENTS[r[TRAIT]]==c)}
+fn bonds(g,i) {return status(g,i)==1 or status(g,i)==2}
+fn holdsPort(g,i) {
+    for j in 0 .. 15 {if waterHouse(j) and g[2][home(j)]==i {return 1}}
+    return 0
+}
+fn departure(g,i,p) {
+    for a in 0 .. len(g[5][p]) {
+        q=g[5][p][a]
+        if g[2][q]==i {return q}
+    }
+    if p==home(house(p)) and waterHouse(house(p)) and g[1][i][SIGHT]>=2 {
+        for j in 0 .. 15 {
+            if waterHouse(j) and g[2][home(j)]==i {return home(j)}
+        }
+    }
+    return NONE
+}
+fn bound(g,i,j) {
+    if bonds(g,i) and (bonds(g,j) or status(g,j)==0) {return 1}
+    return status(g,i)==0 and bonds(g,j)
+}
+fn support(g,j,attacker) {
+    n=0
+    for i in 0 .. 15 {
+        if i==attacker or not alive(g,i) or i==j {continue}
+        r=g[1][i]
+        if status(g,j)==0 and r[DUTY]==2 {n+=lo(10,r[HOST]/6)}
+        else if accord(g,i,j) and not accord(g,i,attacker) {n+=lo(11,r[HOST]/6)}
+        else if bonds(g,j) and r[DUTY]==0 and g[0][AUTH]>=55 {n+=7}
+    }
+    return n
+}
+fn arsenal(r) {
+    return r[HOST]*(56+lo(86,r[PEACE])/2)/100
+}
+fn breakwall(g,i,p) {
+    r=g[1][i]
+    s=arsenal(r)+skill(r,'W')*9+age(g)*3
+    if r[WARD] {s+=3}
+    if departure(g,i,p)!=NONE and bridge(g,departure(g,i,p),p)==2 {s-=12-3*skill(r,'N')}
+    return s+allyCount(g,i)*3
+}
+fn defense(g,i,p) {
+    j=g[2][p] r=g[1][j]
+    s=arsenal(r)*79/100+skill(r,'D')*8+support(g,j,i)
+    if r[WARD] {s+=14}
+    if g[3][p]&TOWER {s+=13+age(g)}
+    if p==r[CITY] {s+=8}
+    if biome(house(p))==2 or biome(house(p))==4 {s+=4}
+    if p==0 {s+=g[0][AUTH]/7}
+    if r[SIZE]>5 {s-=lo(21,(r[SIZE]-5)*2)}
+    return hi(s,7)
+}
+fn threats(g,i) {
+    n=0
+    for j in 0 .. 15 {
+        r=g[1][j]
+        if r[TARGET]!=NONE and g[2][r[TARGET]]==i {n+=1}
+    }
+    return n
+}
+fn releaseBond(g,i) {
+    if status(g,i)==0 {return 0}
+    r=g[1][i] r[DUTY]=4 r[LOYAL]=30
+    warm(g,i,crown(g),-16) sway(g,-5)
+    moveBy(r,FAME,6)
+    line(g,5,vec3(i,crown(g),0))
+    return 1
+}
+fn investSeat(g,j,i) {
+    for k in 0 .. 15 {
+        r=g[1][k]
+        if r[DUTY]!=4 {r[DUTY]=4 r[LOYAL]=34}
+    }
+    z=g[1][i]
+    z[DUTY]=0 z[CITY]=0 z[LOYAL]=100 g[0][AUTH]=32
+    moveBy(z,FAME,34)
+    line(g,6,vec3(j,i,0))
+}
+fn demise(g,i) {
+    r=g[1][i]
+    r[TARGET]=NONE r[INBOX]=0 r[DUTY]=4 r[VOYAGE]=0
+    for j in 0 .. 15 {doubleEntry(g,i,j,225<<8)}
+    line(g,7,vec3(i,0,0))
+}
+fn annex(g,i,p) {
+    j=g[2][p] r=g[1][i] z=g[1][j]
+    g[2][p]=i z[SIZE]-=1 r[SIZE]+=1
+    g[8][p]=season(g)+4
+    if p==0 {investSeat(g,j,i)}
+    if z[SIZE]==0 {demise(g,j)}
+    else if z[CITY]==p {
+        for q in 0 .. 57 {if g[2][q]==j {z[CITY]=q break}}
+        calm(z,-5)
+    }
+}
+fn resolve(g,i) {
+    a=g[1][i] p=a[TARGET]
+    if p==NONE or season(g)<a[DUE] {return 0}
+    a[TARGET]=NONE
+    j=g[2][p] b=g[1][j]
+    if j==i or j!=a[CLAIM] or g[2][a[FROM]]!=i or accord(g,i,j) or bound(g,i,j) or truce(g,i,j) {
+        line(g,8,vec3(i,j,p)) return 0
+    }
+    atk=breakwall(g,i,p)+roll(g,i,621)%31
+    def=defense(g,i,p)+roll(g,j,i+662)%31
+    win=atk>def
+    a[WARLAST]=season(g)+1 b[WARLAST]=season(g)+1
+    doubleEntry(g,i,j,(450<<8)+season(g)+6)
+    warm(g,i,j,-40)
+    if win {
+        moveBy(a,HOST,-(9+a[HOST]/6)) moveBy(b,HOST,-(6+b[HOST]/5))
+        moveBy(a,WON,1) moveBy(a,FAME,7) moveBy(b,LOST,1)
+        calm(a,-6) calm(b,-5) esteem(b,-6)
+        if b[DUTY]<=2 {sway(g,-5)}
+        if a[DUTY]==0 {sway(g,4)}
+        line(g,9,vec3(i,j,p))
+        annex(g,i,p)
+    } else {
+        moveBy(a,HOST,-(12+a[HOST]/5)) moveBy(b,HOST,-(5+b[HOST]/7))
+        moveBy(b,WON,1) moveBy(b,FAME,5) moveBy(a,LOST,1)
+        calm(a,-7) calm(b,3)
+        if a[DUTY]==0 {sway(g,-6)}
+        line(g,10,vec3(i,j,p))
+    }
+    return 1
+}
+fn district(g,i,code) {
+    n=0
+    for p in 0 .. 57 {if g[2][p]==i and g[3][p]&code and g[8][p]<=season(g) {n+=1}}
+    return n
+}
+fn houseIncome(g,i) {
+    r=g[1][i]
+    # First four estates pay in full, distant collectors keep a share.
+    base=2+lo(r[SIZE],5)+hi(0,r[SIZE]-5)/3
+    def=hi(0,(r[SIZE]-5)/2)
+    cash=base+skill(r,'T')*2+district(g,i,BAZAAR)*2+allyCount(g,i)-r[HOST]/40-def
+    rice=base+4+skill(r,'F')*3+district(g,i,IRRIGATE)*3-r[HOST]/9
+    if r[PEACE]<50 {cash-=3 rice-=3}
+    if r[PEACE]<24 {cash-=2 rice-=2}
+    if i==crown(g) {cash-=8 rice-=5}
+    return vec3(cash,rice,0)
+}
+fn due(g,i) {
+    s=status(g,i)
+    if s==1 {return vec3(1,1,0)}
+    if s==2 {return vec3(0,1,0)}
+    if s==3 and season(g)%3==0 {return vec3(2,0,0)}
+    return vec3(0,0,0)
+}
+fn net(g,i) {
+    m=houseIncome(g,i) f=due(g,i)
+    if i==crown(g) {
+        for j in 0 .. 15 {
+            levy=due(g,j)
+            m[0]+=levy[0] m[1]+=levy[1]
+        }
+    }
+    m[0]-=f[0] m[1]-=f[1]
+    return m
+}
+fn tally(g,i) {
+    r=g[1][i]
+    cut=net(g,i)
+    settle(r,VAULT,cut[0]) settle(r,RICE,cut[1])
+    r[INCOME]=lim(100+cut[0],0,255) r[STORES]=lim(100+cut[1],0,255)
+    if r[HOST]>55+r[SIZE]*7+skill(r,'S')*8 {moveBy(r,HOST,-3)}
+    if r[RICE]==0 {moveBy(r,HOST,-7)}
+    if r[HOST]<14+r[SIZE]*3 {moveBy(r,HOST,2)}
+    spend=0
+    if r[PEACE]>78 {spend=1}
+    if r[SIZE]>6 and roll(g,i,712)%3==0 {spend+=1+(r[SIZE]-6)/4}
+    if r[VAULT]==0 or r[RICE]==0 {spend+=3}
+    if roll(g,i,733)%7==0 {spend+=3}
+    calm(r,(r[PEACE]<64)+skill(r,'C')-spend)
+    if r[PEACE]<22 {
+        moveBy(r,HOST,-6) moveBy(r,FAME,-4)
+        if r[SIZE]>1 {
+            for p in 0 .. 57 {
+                j=house(p)
+                if g[2][p]==i and j!=i and alive(g,j) and p!=r[CITY] {
+                    line(g,11,vec3(i,j,p)) annex(g,j,p) calm(r,12) break
+                }
+            }
+        }
+    }
+    r[REIGN]+=1
+    if r[WARD] {r[WARD]-=1}
+}
+fn politics(g,i) {
+    r=g[1][i]
+    if r[DUTY]==0 {
+        q=0
+        if r[PEACE]<55 or r[VAULT]==0 or r[RICE]==0 {q-=3}
+        if r[PEACE]>=74 {q+=1}
+        if roll(g,i,32)%4==0 {q-=2}
+        sway(g,q)
+    } else if r[DUTY]!=4 {
+        drift=0
+        if g[0][AUTH]<45 {drift-=2}
+        if g[0][AUTH]>77 and regard(g,i,crown(g))>=56 {drift+=1}
+        if r[HOST]>royal(g)[HOST] {drift-=1}
+        if roll(g,i,712)%3==0 {drift-=1}
+        if r[DUTY]==2 and r[PEACE]>=65 {drift+=roll(g,i,33)%2}
+        if r[PEACE]<45 {drift-=1}
+        esteem(r,drift)
+    }
+    for j in 0 .. i {
+        if accord(g,i,j)>0 {
+            doubleEntry(g,i,j,(225<<8)+accord(g,i,j)-1)
+            if accord(g,i,j)==0 and (i==us(g) or j==us(g)) {line(g,12,vec3(i,j,0))}
+        }
+    }
+}

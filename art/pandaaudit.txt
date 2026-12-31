@@ -1,0 +1,275 @@
+# Read the gallery before import. A strip uses at most 24 points per
+# ring, so a compact edge store can retain the signed edge counts.
+# The contacts pass links closed shells by crossing triangle surfaces.
+fn p(x,y,z){ q=list(3) q[0]=x q[1]=y q[2]=z return q }
+fn num(a) {
+    b=find(a,'.',0)
+    f=number(a[b+1:b+4])
+    if a[0]=='-' {f= -f}
+    return number(a)*1000+f
+}
+fn vertex(s,row) {
+    a=find(row,' ',0)+1
+    b=find(row,' ',a)+1
+    i=s[0]
+    q=p(num(row)-(i%15-7)*2600,num(row[a:b])-i/15*2900,num(row[b:len(row)]))
+    if q[0]<-1080 or q[0]>1080 or q[1]<0 or q[1]>2500 or q[2]<-900 or q[2]>900 {stop("Invalid position in P",decimal(i))}
+    id=s[2]+1
+    s[2]=id
+    s[8][id]=i
+    s[3][id]=q
+    if q[1]==0 { s[11]=1 }
+    set4(s[4],id*4,id)
+}
+fn root(s,x){
+    while get4(s[4],x*4)!=x { x=get4(s[4],x*4) }
+    return x
+}
+fn edge(s,a,b){
+    if a==b {stop("Repeated index")}
+    if a<1 or b<1 or a>s[2] or b>s[2] {stop("Out of range face index")}
+    if s[8][a]!=s[0] or s[8][b]!=s[0] {stop("Face crosses objects")}
+    ra=root(s,a)
+    rb=root(s,b)
+    if ra<rb {set4(s[4],rb*4,ra)}
+    if rb<ra {set4(s[4],ra*4,rb)}
+    pos=a*64+b-a
+    m=1
+    if b<a {pos=b*64+a-b m=2}
+    if b-a>=64 or a-b>=64 {stop("Long face with index distance >64")}
+    if (s[1][pos]&m)!=0 {stop("Duplicate directed edge ",decimal(a)," ",decimal(b))}
+    s[1][pos]+=m
+}
+fn cross(a,b) { return p(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]) }
+fn sub(a,b) { return p(a[0]-b[0],a[1]-b[1],a[2]-b[2]) }
+fn tri(s,a,b,c){
+    x=s[3][a] y=s[3][b] z=s[3][c]
+    v=cross(sub(y,x),sub(z,x))
+    if v[0]==0 and v[1]==0 and v[2]==0 {
+        put("Zero area in ",decimal(s[0])," at ",decimal(a)," ",decimal(b)," ",decimal(c),"\n")
+        put(decimal(x[0])," ",decimal(x[1])," ",decimal(x[2]),", ",decimal(y[0])," ",decimal(y[1])," ",decimal(y[2]),", ",decimal(z[0])," ",decimal(z[1])," ",decimal(z[2]),"\n")
+        s[6]+=1
+    }
+    d=x[0]*v[0]+x[1]*v[1]+x[2]*v[2]
+    set8(s[5],a*8,get8(s[5],a*8)+d)
+    if s[10] {
+        t=s[7]*12
+        set4(s[9],t,a) set4(s[9],t+4,b) set4(s[9],t+8,c)
+    }
+    s[7]+=1
+}
+fn alt(s,a,b,c){
+    x=s[3][a] y=s[3][b] z=s[3][c]
+    v=cross(sub(y,x),sub(z,x))
+    if v[0]==0 and v[1]==0 and v[2]==0 { stop("Flat alternate ",decimal(a)," ",decimal(b)," ",decimal(c)) }
+}
+fn face(s,row) {
+    if count(row,' ')!=2 and count(row,' ')!=3 {stop("Face needs three or four vertices")}
+    if s[13]<0 or s[13]>12 {stop("Invalid material")}
+    a=number(row)
+    i=find(row,' ',0)+1
+    b=number(row[i:len(row)])
+    i=find(row,' ',i)+1
+    c=number(row[i:len(row)])
+    i=find(row,' ',i)+1
+    edge(s,a,b) edge(s,b,c)
+    tri(s,a,b,c)
+    if i<len(row) {
+        d=number(row[i:len(row)])
+        edge(s,c,d) edge(s,d,a)
+        alt(s,a,b,d)
+        alt(s,b,c,d)
+        tri(s,a,c,d)
+    } else { edge(s,c,a) }
+}
+fn audit(s){
+    for i in 0 .. s[2]*64+64 {
+        if s[1][i]!=0 and s[1][i]!=3 {stop("Boundary edge at ",decimal(i/64))}
+    }
+    for i in 1 .. s[2]+1 {
+        a=root(s,i)
+        if a!=i {set8(s[5],8*a,get8(s[5],8*a)+get8(s[5],8*i))}
+    }
+    shells=0
+    bad=0
+    for i in 1 .. s[2]+1 {
+        if root(s,i)==i {
+            shells+=1
+            if get8(s[5],8*i)<=0 {
+                if bad<17 {
+                    q=s[3][i]
+                    put("Bad volume at ",decimal(i)," ",decimal(get8(s[5],8*i))," ",decimal(q[0])," ",decimal(q[1])," ",decimal(q[2]),"\n")
+                }
+                bad+=1
+            }
+        }
+    }
+    put(decimal(s[0]+1)," figures ",decimal(s[2])," vertices ",decimal(s[7])," triangles ",decimal(shells)," shells ",decimal(bad)," negative or zero volumes ",decimal(s[6])," flat triangles\n")
+    if bad or s[6] {stop("Degenerate mesh")}
+}
+fn finish(s){
+    if s[0]<0 {return 0}
+    if not s[11] {stop("Missing ground contact on P",decimal(s[0]))}
+    total=s[7]-s[12]
+    if total<3500 or total>7000 {stop("Triangle budget on P",decimal(s[0]))}
+}
+fn main(obj,contacts){
+    s=list(14)
+    n=310000
+    s[0]= -1 s[1]=bytes(n*64) s[2]=0 s[3]=list(n) s[4]=bytes(n*4) s[5]=bytes(n*8) s[6]=0 s[7]=0
+    s[8]=bytes(n)
+    s[10]=kind(contacts)!=0
+    if s[10] { s[9]=bytes(7000*60*12) }
+    if obj[0:18]!="mtllib pandas.mtl\n" {stop("Bad material library")}
+    i=18
+    while i<len(obj) {
+        j=find(obj,10,i)
+        if obj[i:i+3]=="o P" {
+            finish(s)
+            s[0]+=1
+            s[11]=0 s[12]=s[7] s[13]= -1
+            if obj[i+3:j]!=decimal(100+s[0])[1:3] {stop("Out of order object")}
+        }
+        else if obj[i:i+2]=="v " { vertex(s,obj[i+2:j]) }
+        else if obj[i:i+2]=="f " { face(s,obj[i+2:j]) }
+        else if obj[i:i+8]=="usemtl M" {s[13]=number(obj[i+8:j])}
+        else { stop("Unsupported entry ",obj[i:j]) }
+        i=j+1
+    }
+    finish(s)
+    if s[0]!=59 {stop("Expected sixty objects")}
+    audit(s)
+    if s[10] {return checkparts(s)}
+    return 0
+}
+fn overlap(a,b){
+    for i in 0 .. 3 {
+        if a[i]>b[3+i]+1 or b[i]>a[3+i]+1 { return 0 }
+    }
+    for i in 8 .. 18 {
+        if a[i]>b[10+i]+1 or b[i]>a[10+i]+1 { return 0 }
+    }
+    return 1
+}
+fn box(q,id,unit){
+    b=list(29)
+    for i in 0 .. 3 { b[i]=q[i] b[3+i]=q[i] }
+    b[6]=id b[7]=unit
+    return b
+}
+fn include(b,i,u,v){
+    if v or u<b[i] { b[i]=u }
+    if v or u>b[i+10] { b[i+10]=u }
+}
+fn extend(b,q,v){
+    x=q[0] y=q[1] z=q[2]
+    include(b,8,x+y,v) include(b,9,x-y,v)
+    include(b,10,x+z,v) include(b,11,x-z,v)
+    include(b,12,y+z,v) include(b,13,y-z,v)
+    include(b,14,x+y+z,v) include(b,15,x+y-z,v)
+    include(b,16,x-y+z,v) include(b,17,x-y-z,v)
+}
+fn checkparts(s){
+    b=list(s[2]+1)
+    ids=list(15000) n=0
+    for i in 1 .. s[2]+1 {
+        k=root(s,i)
+        q=s[3][i]
+        if i==k { b[k]=box(q,k,s[8][k]) ids[n]=b[k] n+=1 }
+        else {
+            for j in 0 .. 3 {
+                if b[k][j]>q[j] { b[k][j]=q[j] }
+                if b[k][3+j]<q[j] { b[k][3+j]=q[j] }
+            }
+        }
+        extend(b[k],q,i==k)
+    }
+    for i in 0 .. s[7] { remember(s,b,i*12) }
+    for i in 0 .. n {
+        a=ids[i]
+        for j in i+1 .. n {
+            c=ids[j]
+            if a[7]!=c[7] {break}
+            if overlap(a,c) {
+                l=root(s,a[6]) r=root(s,c[6])
+                if l==r or not meets(a,c) {continue}
+                if r>l { set4(s[4],4*r,l) }
+                if l>r { set4(s[4],4*l,r) }
+            }
+        }
+    }
+    countbad=0
+    for i in 1 .. n {
+        a=ids[i]
+        if a[7]==ids[i-1][7] and root(s,a[6])==a[6] {
+            if countbad<90 {
+                put("P",decimal(a[7])," id ",decimal(a[6])," ")
+                for j in 0 .. 6 {put(decimal(a[j])," ")}
+                put("\n")
+            }
+            countbad+=1
+        }
+    }
+    put("Isolated shell groups ",decimal(countbad),"\n")
+    return countbad!=0
+}
+
+# Bounding intervals along thirteen directions cull distant pairs. Only
+# plausible shell pairs need a separating plane test for each triangle.
+fn dot(a,b) {return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+fn remember(s,b,at) {
+    index=get4(s[9],at)
+    shell=b[root(s,index)]
+    t=list(11)
+    for j in 0 .. 3 {
+        t[j]=s[3][get4(s[9],at+j*4)]
+        for k in 0 .. 3 {
+            val=t[j][k]
+            if j==0 or val<t[k+3] {t[k+3]=val}
+            if j==0 or val>t[k+6] {t[k+6]=val}
+        }
+    }
+    t[9]=shell[28]
+    t[10]=cross(sub(t[1],t[0]),sub(t[2],t[0]))
+    shell[28]=t
+}
+fn gap(a,b,n){
+    i=dot(a[0],n) j=i
+    k=dot(b[0],n) l=k
+    for v in 1 .. 3 {
+        m=dot(a[v],n)
+        if m<i {i=m} if m>j {j=m}
+        m=dot(b[v],n)
+        if m<k {k=m} if m>l {l=m}
+    }
+    return i>l or k>j
+}
+fn hit(a,b){
+    for i in 0 .. 3 {
+        if a[i+3]>b[i+6] or b[i+3]>a[i+6] {return 0}
+    }
+    if gap(a,b,a[10]) or gap(a,b,b[10]) {return 0}
+    for i in 0 .. 3 {
+        u=sub(a[i],a[(i+1)%3])
+        # Include in-plane axes for coplanar caps.
+        if gap(a,b,cross(u,a[10])) {return 0}
+        if gap(a,b,cross(sub(b[i],b[(i+1)%3]),b[10])) {return 0}
+        for j in 0 .. 3 {
+            v=sub(b[j],b[(j+1)%3])
+            if gap(a,b,cross(u,v)) {return 0}
+        }
+    }
+    return 1
+}
+fn meets(a,b) {
+    u=a[28]
+    while kind(u)!=0 {
+        v=b[28]
+        while kind(v)!=0 {
+            if hit(u,v) {return 1}
+            v=v[9]
+        }
+        u=u[9]
+    }
+    return 0
+}

@@ -1,0 +1,144 @@
+use orders
+# AI uses the same order function and checks as a human ruler.
+# Each office has a style and a local ambition. No dates prescribe war.
+fn construct(g,i,a) {
+    o=roll(g,i,74)%57
+    for j in 0 .. 57 {
+        p=(o+j)%57
+        if g[2][p]==i and not (g[3][p]&works(a)) and order(g,i,a,p) {return 1}
+    }
+    return 0
+}
+fn rivalBid(g,i) {
+    r=g[1][i] best=-100 bestP=NONE
+    for p in 0 .. 57 {
+        j=g[2][p]
+        if j==i or bound(g,i,j) or accord(g,i,j)>0 or truce(g,i,j) {continue}
+        if departure(g,i,p)==NONE {continue}
+        b=g[1][j]
+        score=breakwall(g,i,p)-defense(g,i,p)
+        if foe(g,i)==j {score+=21}
+        if house(p)==i {score+=25}
+        if p==0 {score+=13}
+        if b[SIZE]>7 {score+=7}
+        score+=roll(g,i,50+p)%19-regard(g,i,j)/3
+        if score>best {best=score bestP=p}
+    }
+    if bestP!=NONE and best>=2+lo(13,r[SIZE])*2-7*(r[INTENT]==1) {return order(g,i,INVASION,bestP)}
+    return 0
+}
+fn bargain(g,i,w) {
+    best=-100 b=NONE
+    if allyCount(g,i)>=3 {return 0}
+    for j in 0 .. 15 {
+        if j==i or not alive(g,j) or accord(g,i,j) or truce(g,i,j) or allyCount(g,j)>=3 {continue}
+        n=regard(g,i,j)/2+g[1][j][HOST]/8+roll(g,i,w+j)%27
+        if foe(g,i)==j or foe(g,j)==i {n-=38}
+        if n>best {best=n b=j}
+    }
+    if b==NONE {return 0}
+    p=g[1][b][CITY]
+    if order(g,i,PACT,p) {return 1}
+    return order(g,i,GIFTS,p)
+}
+fn courtship(g,i,w) {
+    r=g[1][i] n=-500 b=NONE
+    if g[0][AUTH]<69 and r[PEACE]>=43 and w%3 and order(g,i,SEAL,0) {return 1}
+    for j in 0 .. 15 {
+        if j==i or not alive(g,j) {continue}
+        z=g[1][j]
+        if bonds(g,j) and r[VAULT]>=90 and order(g,i,UNION,z[CITY]) {return 1}
+        x=z[LOYAL]+regard(g,i,j)+roll(g,i,97+j)%24
+        if z[DUTY]==4 {x=regard(g,i,j)+46}
+        if x>n {n=x b=j}
+    }
+    if b==NONE {return 0}
+    p=g[1][b][CITY]
+    if status(g,b)==4 and order(g,i,WOO,p) {return 1}
+    if w%9==0 and g[1][b][LOYAL]<39 {return order(g,i,LIBERATE,p)}
+    if regard(g,i,b)<86 or g[1][b][LOYAL]<83 {return order(g,i,GIFTS,p)}
+    return 0
+}
+fn ideaPlan(g,i) {
+    r=g[1][i]
+    if r[QDONE]>=3 {return 0}
+    which=number(aims(g,i,r[QDONE]))
+    if which==1 {return r[VAULT]<79 and r[PEACE]>68 and order(g,i,LEVY,0)}
+    if which==2 {return construct(g,i,PADDY)}
+    if which==3 {return order(g,i,MUSTER,0)}
+    if which==4 {return order(g,i,HOSPICE,0)}
+    if which==6 {return order(g,i,CHART,0)}
+    if which==7 {return construct(g,i,WALL+roll(g,i,122)%3)}
+    if which==8 {return bargain(g,i,107)}
+    if which==9 {return order(g,i,FEED,0)}
+    return 0
+}
+fn deliberate(g,i,k) {
+    r=g[1][i]
+    w=roll(g,i,155+k)%100
+    u=roll(g,i,296+k)
+    if threats(g,i) and not k {
+        if r[WARD]==0 and order(g,i,DEFEND,0) {return 1}
+        if order(g,i,MUSTER,0) {return 1}
+    }
+    if r[PEACE]<46 and order(g,i,HOSPICE,0) {return 1}
+    if r[RICE]<22 {
+        if r[VAULT]>=34 and construct(g,i,PADDY) {return 1}
+        if order(g,i,BUY,0) {return 1}
+    }
+    if r[VAULT]<17 and r[RICE]>69 {return order(g,i,SELL,0)}
+    if r[VAULT]<12 and r[PEACE]>60 and w<38 {return order(g,i,LEVY,0)}
+    if r[DUTY]!=0 and r[DUTY]!=4 and r[LOYAL]<42 and w<30+12*(r[INTENT]==1) and order(g,i,LEAVE,0) {return 1}
+    if r[HOST]<32 and order(g,i,MUSTER,0) {return 1}
+    if r[DUTY]==0 and w<32 and courtship(g,i,u) {return 1}
+    if w>=81 and r[QDONE]<3 and ideaPlan(g,i) {return 1}
+    if w<16+9*(r[INTENT]==1)+3*skill(r,'W') and r[TARGET]==NONE and r[HOST]>=33 and r[VAULT]>=22 and r[RICE]>=19 {
+        if rivalBid(g,i) {return 1}
+    }
+    if w>=17 and w<27+5*(r[INTENT]==3) and bargain(g,i,u) {return 1}
+    if w>=27 and w<37+7*(r[INTENT]==4) and order(g,i,CHART,0) {return 1}
+    if w>=37 and w<51 and construct(g,i,TRADE+(u%2)) {return 1}
+    if w>=51 and w<73 and r[HOST]<65+15*(r[INTENT]==1)+lo(6,r[SIZE])*3 and order(g,i,MUSTER,0) {return 1}
+    if w>=73 and w<78 and construct(g,i,WALL) {return 1}
+    if w==78 and r[DUTY]!=0 and r[VAULT]>50 {
+        rival=foe(g,i)
+        if alive(g,rival) and order(g,i,SCHEME,g[1][rival][CITY]) {return 1}
+    }
+    if w>=79 and w<87 and r[RICE]>=80 and order(g,i,FEED,0) {return 1}
+    if r[PEACE]<64 and order(g,i,HOSPICE,0) {return 1}
+    if r[VAULT]>155 and u%4==0 {return order(g,i,CHART,0)}
+    return 0
+}
+fn openingMail(g) {for i in 0 .. 15 {mail(g,i)}}
+fn pending(g) {return us(g)<15 and g[1][us(g)][INBOX]!=0}
+fn years(g) {
+    if season(g)>=200 or pending(g) {return 0}
+    a=roll(g,0,166)%15
+    for k in 0 .. 15 {
+        i=(k+a)%15
+        if not alive(g,i) or i==us(g) {continue}
+        deliberate(g,i,0)
+        if alive(g,i) and roll(g,i,201)%100<34 {deliberate(g,i,1)}
+    }
+    for i in 0 .. 15 {if alive(g,i) {tally(g,i) landfall(g,i) politics(g,i)}}
+    g[0][YEAR]+=1
+    g[0][SEALS]=2
+    for k in 0 .. 15 {
+        i=(k+a)%15
+        if alive(g,i) {resolve(g,i)}
+    }
+    if season(g)==200 {
+        for i in 0 .. 15 {
+            if alive(g,i) {ambitions(g,i)}
+            g[1][i][TARGET]=NONE
+        }
+        line(g,21,vec3(first(g),0,0))
+        return 1
+    }
+    if season(g)%50==0 {
+        for i in 0 .. 15 {grant(g[1][i],g[6][i][6+age(g)][0])}
+        line(g,22,vec3(age(g),0,0))
+    }
+    for i in 0 .. 15 {if alive(g,i) {ambitions(g,i) mail(g,i)}}
+    return 1
+}
