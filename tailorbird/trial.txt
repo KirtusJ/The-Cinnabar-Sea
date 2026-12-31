@@ -1,0 +1,46 @@
+use desktop
+# Separate entry for a disposable guest. Never run in the normal game.
+# The private scratch ledger is outside the four playable slots.
+fn trialNeed(ok,msg) {if not ok {log("FAIL ") log(msg) log("\n") stop(msg)}}
+fn trialRound(ctx) {
+    g=ctx[G] b=bind(g)
+    trialNeed(fileSave(g,9),"write")
+    z=fileRead(ctx[10],9)
+    trialNeed(kind(z)==3 and bind(z)==b,"disk round trip")
+    return z
+}
+fn main() {
+    ctx=initialize(host(5,12,"sea.pack",0))
+    trialNeed(birdOpen(ctx),"window")
+    ctx[PILL]=684
+    repaint(ctx) trialNeed(flip(ctx),"title")
+    d=inputRecord()
+    e=d[0] set4(e,0,768) set4(e,20,13)
+    trialNeed(dispatch(ctx,d,e) and ctx[MODAL]==60,"opening dispatch")
+    repaint(ctx) trialNeed(flip(ctx),"letter")
+    set4(e,20,49) trialNeed(dispatch(ctx,d,e) and not ctx[MODAL],"first ruling")
+    repaint(ctx) trialNeed(flip(ctx),"map")
+    set4(e,20,13)
+    trialNeed(dispatch(ctx,d,e) and season(ctx[G])==1 and pending(ctx[G]),"first winter")
+    z=trialRound(ctx)
+    log("CINNABAR PASS window, dispatch, map, first winter and pending save\n")
+    answer(z,0,0) loaded(ctx,z)
+    for t in 1 .. 200 {
+        if pending(ctx[G]) {action(ctx,600+t%2)}
+        trialNeed(stepYear(ctx),"winter")
+        ctx[QUICK]=0
+        if (t+1)%50==0 {log("CINNABAR winter ") log(decimal(t+1)) log("\n")}
+    }
+    trialNeed(season(ctx[G])==200 and ctx[MODAL]==61 and not years(ctx[G]),"end")
+    z=trialRound(ctx)
+    loaded(ctx,z)
+    commandKey(ctx,27) commandKey(ctx,98)
+    trialNeed(ctx[MODAL]==CASES and z[11][0],"letters")
+    commandKey(ctx,27) commandKey(ctx,121)
+    trialNeed(ctx[CLOSED]==200,"atlas")
+    repaint(ctx) trialNeed(flip(ctx),"last frame")
+    log("CINNABAR PASS 200 winters, completed ledger, letters and atlas\n")
+    delay(2000)
+    birdScreen(5,ctx[82][0],nil,nil)
+    return 0
+}

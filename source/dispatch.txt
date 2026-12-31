@@ -1,4 +1,4 @@
-use chronicle,scrolls
+use chronicle,scrolls,deskwords
 fn ideas(ctx) {
     g=ctx[G] i=ctx[OWNER] a=g[6][i] r=g[1][i]
     modalWindow(ctx,rect(279,58,882,784),join(title(g,i),"   /   ",a[5]))
@@ -239,7 +239,7 @@ fn gameMenu(ctx) {
     button(ctx,rect(510,327,420,48),4,"Return")
     button(ctx,rect(510,387,420,48),5,"Save and load")
     button(ctx,rect(510,447,420,48),6,"Almanac and controls")
-    button(ctx,rect(510,507,420,48),37,"Toggle full screen")
+    button(ctx,rect(510,507,420,48),37,theatreCaption())
     if ctx[STAGE] {button(ctx,rect(510,567,420,48),35,"Return to court selection")}
     else {button(ctx,rect(510,567,420,48),36,join("Change world seed     /     ",decimal(ctx[PILL])))}
     button(ctx,rect(510,627,420,48),38,"Quit to desktop")
@@ -247,7 +247,7 @@ fn gameMenu(ctx) {
 }
 fn storage(ctx) {
     modalWindow(ctx,rect(334,141,772,618),"The strongbox")
-    para(ctx,rect(370,230,688,1),"Three ledgers are kept beside the game in its working directory. The auto ledger is written at decade boundaries.",HAZE)
+    para(ctx,rect(370,230,688,1),ledgerCaption(),HAZE)
     for j in 0 .. 4 {
         y=307+j*87 z=ctx[STORE][j]
         s=join("Ledger ",decimal(j))

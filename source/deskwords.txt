@@ -1,0 +1,2 @@
+fn theatreCaption() {return "Toggle full screen"}
+fn ledgerCaption() {return "Three ledgers are kept beside the game in its working directory. The auto ledger is written at decade boundaries."}

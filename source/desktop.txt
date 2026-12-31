@@ -48,7 +48,7 @@ fn dispatch(ctx,d,e) {
 fn events(ctx,d) {
     e=d[0]
     for j in 0 .. 180 {
-        if not host(7,5,e) {return 1}
+        if not pollWindow(ctx,d,e) {return 1}
         old=ctx[SPEED]
         if not dispatch(ctx,d,e) {return 0}
         if old!=ctx[SPEED] {d[8]=counter()}

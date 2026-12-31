@@ -1,0 +1,47 @@
+# The Cinnabar Sea on Tailorbird OS
+
+**Courts of Smoke** · Spring 684 to winter 883 · Local single player
+
+This experimental, standalone VM build combines [The Cinnabar Sea at 482c91f](https://github.com/KirtusJ/The-Cinnabar-Sea/commit/482c91f8241b14f00df84e0e47447433b73112ae) with [Tailorbird OS 2.0.0 at 8af8269](https://github.com/KirtusJ/Tailorbird-OS/commit/8af82692479d54d6aa11be3a46fb4cc280439885). It boots straight into the normal Tailorbird desktop. The seal over two waves is the new launcher icon.
+
+## Play
+
+From a writable folder containing **Play.ps1**, **Cinnabar-Tailorbird.iso** and **Cinnabar-Tailorbird.iso.sha256**, run the following in PowerShell.
+
+~~~powershell
+.\Play.ps1
+~~~
+
+Use QEMU x86-64 with UEFI. The launcher looks for QEMU on PATH or in Program Files and finds the accompanying EDK2 firmware. To supply your own locations use `-Qemu` and `-Firmware`. It uses an emulated AVX2-capable CPU, 2 cores, 2 GiB, standard VGA, a virtio disk and no network. Allow a little time for the desktop and first globe to draw.
+
+1. Click inside the VM and press **Super** (Windows key), or click the bird in the top left. Type **Cinnabar** and press **Enter**.
+2. Click a banner, then press **Enter** to take its seal. Try **Hei** just east of Yun. Read **The Eighth Lock** before deciding what a rescue is worth.
+3. Use the wheel or **+ / −** to zoom and drag to pan. **F11** maximizes or restores the window. **Enter** closes the year, **Space** runs or pauses the clock, **Y** opens the atlas, **S** opens the strongbox, **Esc** returns. A campaign can be saved with a dispatch still pending.
+4. Save to a ledger and wait for confirmation. Quit to the desktop, then shut down from the bird menu. On the next launch press **S** at court selection to load your ledger. QEMU's default **Ctrl+Alt+G** releases the pointer.
+
+The launcher verifies the ISO on first use and creates **Cinnabar-World.img** next to it. This disk holds your campaigns. Back it up while the VM is off. Keep the same disk for the next session. To start a separate world, put the three launch files in a fresh folder. The three manual ledgers live under `/notes/Cinnabar-1.sav` through `/notes/Cinnabar-3.sav`. The decade ledger is `/notes/Cinnabar-0.sav`.
+
+**Use this image as a dedicated VM.** The 53,217,280-byte UEFI file fits the 64 MiB startup partition, but leaves insufficient space for the usual backup and staged update. Keep it separate from an installed system. Booting read-only as a CD or in snapshot mode can discard your saves. This build is meant for a private game disk. It has no bundled AI model or audio.
+
+## Build from the port branch
+
+Host prerequisites are PowerShell 7.2+, Git, tar, [Humboldt 32e42db](https://github.com/KirtusJ/Humboldt/tree/32e42db79d6a222f8ee434e8cf417022855d6b6c), the Canary compiler from the [game build instructions](../BUILD.md), and a clone of Tailorbird OS containing the revision above. Both the host Humboldt executable and the ELF `humboldt` are needed. On Windows keep `humboldt.exe` and `humboldt` together in the Humboldt checkout. Use a fresh output folder. The examples assume these repositories are siblings.
+
+~~~powershell
+./tailorbird/build.ps1 -Tailorbird ../Tailorbird-OS -Humboldt ../Humboldt -Canary ../canary.exe -Out ../Bird-build
+./tailorbird/Play.ps1 -Folder ../Bird-build
+~~~
+
+The script exports the pinned OS into the output folder, builds the original art and book, weaves the game with the Tailorbird adapter in place of the SDL adapter, and checks the Emperor code. It compiles the OS kernel and the combined Canary hall, checks each module and verifies a complete termination report. The upstream kernel digest is unchanged. A separately pinned hall digest accounts for Heliograph. Only the exported OS build receives that pin and the application manifest. The kernel, gate and hardware drivers are upstream code.
+
+For repeat builds add `-Modules ../Bird-build/os` to reuse the checked pair of Canary modules. The checks and digest pins still apply. Omit that option after changing renderer sources. Use `-Trial` with a different fresh output folder for a separate diagnostic ISO. Boot a copy as a writable raw virtio disk, capture the serial output and launch Cinnabar from the desktop. The trial writes a disposable slot 9. Its last success line is `CINNABAR PASS 200 winters, completed ledger, letters and atlas`.
+
+## Verification
+
+* The checks covered 209 kernel functions and 308 functions in the extended shared library. The native game is 255,963 bytes of Humboldt bytecode. The 29,310,304-byte pack rebuilt with the original game SHA-256 `C403B3740431A18CDB4668CF0E236DEBE4BC8F7EBC48EE1794CC0FE431B8AA7A`.
+* QEMU 11.2 TCG, 1280 × 800 desktop. The guest rendered the selectable globe, a close campaign view, a dispatch, a ledger and the atlas. The game draws internally at 1920 × 1080. The adapter fits the picture to the window with the native bilinear scaler and maps the pointer back through the same rectangle.
+* In the release image, a mouse click chose Hei. After a complete VM shutdown and restart, loading ledger 1 restored Liang at the unanswered spring 685 dispatch. Funding the widow's boat moved silver from 59 to 44 and peace from 66 to 76.
+* In the separate automated guest, the test resolved decisions and advanced all 200 winters. It checked round trips of pending and completed ledgers, opened the letters and rendered the last atlas. Its test entry skips waiting between winters.
+* The Linux application still builds, its Emperor code passes validation, and the original offscreen renderer produced a 1920 × 1080 opening frame. The interactive SDL version was not run in this pass.
+
+No physical install, performance guarantee or cross-machine save transfer was tested. Emulated rendering can take seconds, especially on a cold start. The player launcher uses the same QEMU configuration as the headless checks with a visible display and no test monitor.

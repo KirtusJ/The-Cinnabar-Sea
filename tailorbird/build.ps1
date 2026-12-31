@@ -1,0 +1,131 @@
+#requires -Version 7.2
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$Tailorbird,
+    [Parameter(Mandatory)][string]$Humboldt,
+    [Parameter(Mandatory)][string]$Canary,
+    [Parameter(Mandatory)][string]$Out,
+    [string]$Modules,
+    [switch]$Trial
+)
+# Host orchestration only. No original checkout is modified.
+$ErrorActionPreference='Stop'
+$rev='8af82692479d54d6aa11be3a46fb4cc280439885'
+$pin='BB9A8001EED21E6FA4C48AE9E031A4D6328B7A2B5079137EFC29387EFF175248'
+$game=Split-Path $PSScriptRoot -Parent
+$os=(Resolve-Path -LiteralPath $Tailorbird).Path.Replace('\','/')
+$homeHB=(Resolve-Path -LiteralPath $Humboldt).Path
+$elf=Join-Path $homeHB 'humboldt'
+$hb=if($IsWindows){Join-Path $homeHB 'humboldt.exe'}else{$elf}
+$cc=(Resolve-Path -LiteralPath $Canary).Path
+if($Modules){$Modules=(Resolve-Path -LiteralPath $Modules).Path}
+if(Test-Path -LiteralPath $Out){throw 'Use a fresh output directory.'}
+$dest=(New-Item -ItemType Directory -Path $Out).FullName
+$tree=(New-Item -ItemType Directory -Path "$dest/os").FullName
+$src=(New-Item -ItemType Directory -Path "$dest/src").FullName
+$limits=@('--memory','1000000000','--steps','15000000000')
+$sys=@('--read','.','--allow','programs','--allow','log','--memory','1800000000','--steps','1000000000000')
+function Invoke-BirdTool {
+    $exe,$other=$args
+    & $exe @other
+    if($LASTEXITCODE -ne 0){throw "$exe $($other[0]) failed ($LASTEXITCODE)"}
+}
+function Test-BirdModule([string]$name) {
+    Invoke-BirdTool $cc check "$name.canary"
+    $report=@(Invoke-BirdTool $cc show "$name.canary")
+    $report | Set-Content -Path "$dest/$name.says" -Encoding utf8
+    $total=[BitConverter]::ToUInt32([IO.File]::ReadAllBytes("$tree/$name.canary"),12)
+    $count=0
+    $open=$false
+    foreach($line in $report){
+        if($line -match 'may never end'){throw "Canary could not establish termination in $name"}
+        if($line -match '^fn '){
+            if($open){throw "Missing function report for $name"}
+            $open=$true
+        }
+        if($line -match '^  # [0-9]+ bytes, always ends(,|$)'){
+            if(!$open){throw "Extra function report for $name"}
+            $open=$false
+            $count++
+        }
+    }
+    if($open -or !$total -or $total -ne $count){throw "Incomplete checks for $name"}
+    Write-Host "$name checked all $count functions"
+}
+function Add-BirdLines([string]$file,[string]$rows){
+    $path=Join-Path $tree $file
+    [IO.File]::WriteAllText($path,([IO.File]::ReadAllText($path).TrimEnd()+"`n"+$rows.Trim()+"`n").Replace("`r",""))
+}
+$before=@($env:TEMP,$env:TMP,$env:TMPDIR)
+Push-Location $dest
+try {
+    $env:TEMP=$dest
+    $env:TMP=$dest
+    $env:TMPDIR=$dest
+    Invoke-BirdTool git -c "safe.directory=$os" -C $os archive -o "$dest/tree.tar" $rev -- . ':(exclude)tailorbird.iso' ':(exclude)acr'
+    Invoke-BirdTool tar -xf "$dest/tree.tar" -C $tree
+    Set-Location $game
+    Invoke-BirdTool $hb run source/glaze.txt --output "$dest/dyes" @limits
+    Invoke-BirdTool $hb run source/atlas.txt art/earth.hg art/cities.hg art/pandas.hg "$dest/dyes" --read art --output "$dest/models" @limits
+    Invoke-BirdTool $hb run source/library.txt catalog/basin.txt catalog/spine.txt catalog/tide.txt catalog/accounts.txt --read catalog --output "$dest/book"
+    Invoke-BirdTool $hb run source/bundle.txt "$dest/models" art/compass.bin art/letters.pack "$dest/book" --output "$tree/sea.pack" @limits
+    if((Get-FileHash "$tree/sea.pack").Hash -ne 'C403B3740431A18CDB4668CF0E236DEBE4BC8F7EBC48EE1794CC0FE431B8AA7A'){throw 'Unexpected main asset pack'}
+    Copy-Item source/*.txt $src
+    Copy-Item "$PSScriptRoot/*.txt" $src -Force
+    $entry=if($Trial){'=trial'}else{'=bird'}
+    Invoke-BirdTool $hb run source/weave.txt $entry --read $src --output "$tree/programs/cinnabar.txt"
+    Invoke-BirdTool $hb make "$tree/programs/cinnabar.txt" --output "$dest/cinnabar.hb"
+    Invoke-BirdTool $hb code "$dest/cinnabar.hb" "$dest/cinnabar.eh"
+    $ok=Invoke-BirdTool $hb run "$homeHB/src/eh02.hb" "$dest/cinnabar.eh"
+    if($ok -ne '1'){throw 'Emperor refused game code'}
+    Copy-Item "$PSScriptRoot/cinnabar.icon" "$tree/assets/icons/"
+    Add-BirdLines 'system.txt' @"
+program cinnabar programs/cinnabar.txt
+file cinnabar.icon assets/icons/cinnabar.icon
+file sea.pack sea.pack
+file programs/cinnabar.txt programs/cinnabar.txt
+"@
+    Add-BirdLines 'assets/apps.txt' 'cinnabar|The Cinnabar Sea|Grand strategy. Lead one of fifteen courts through two hundred harvests|files single|512'
+    Set-Location $tree
+    if($Modules){
+        foreach($file in 'kernel.canary','hall.canary'){
+            Copy-Item -LiteralPath "$Modules/$file" -Destination .
+        }
+    }else{
+        $kernel='layout frames own memory process sheets message say sha journal stalls end lend begin random devices rooms power event boot doors'.Split(' ') | ForEach-Object {"kernel/$_.txt"}
+        Invoke-BirdTool $cc make @kernel -o kernel.canary
+        $hall=@(
+            foreach($dir in 'hall','engine','macaw/kernels'){
+                Get-ChildItem "$dir/*.txt" -Name | Sort-Object -CaseSensitive | ForEach-Object {"$dir/$_"}
+            }
+            'lamp/loops.txt'
+            'lamp/rows.txt'
+            "$game/engine/render.txt"
+            "$game/engine/lens.txt"
+        )
+        Invoke-BirdTool $cc make @hall -o hall.canary
+    }
+    Test-BirdModule kernel
+    Test-BirdModule hall
+    Invoke-BirdTool $cc humboldt hall.canary $elf -o hall.humboldt --needs avx2
+    Invoke-BirdTool $hb run build.txt system.txt '=hall-sum' @sys --output "$dest/hall-sum"
+    if([Convert]::ToHexString([IO.File]::ReadAllBytes("$dest/hall-sum")) -ne $pin){throw 'Unexpected shared renderer. Review the source and contracts before pinning another hall.'}
+    $old='data APPROVED_HALL = 19 eb 2b 54 30 6d b3 ff 81 67 bd e0 9d e7 c2 e8 f4 7d 04 90 ee a3 34 9c dc 79 dd 35 b5 f7 3b 9b'
+    $new='data APPROVED_HALL = '+($pin.ToLowerInvariant() -replace '(..)(?=.)','$1 ')
+    $build=[IO.File]::ReadAllText("$tree/build.txt")
+    if(!$build.Contains($old)){throw 'The upstream hall pin has changed'}
+    [IO.File]::WriteAllText("$tree/build.txt",$build.Replace($old,$new))
+    $iso=if($Trial){'Cinnabar-Trial.iso'}else{'Cinnabar-Tailorbird.iso'}
+    Invoke-BirdTool $hb run build.txt system.txt @sys --output "$dest/$iso" 2> "$dest/build.log"
+    # Upstream's FAT32 layout. Check the directory size before handing off.
+    $image=[IO.File]::ReadAllBytes("$dest/$iso")
+    $efi=[BitConverter]::ToUInt32($image,(2048+32+2*1024)*512+1116)
+    if($efi -le 0 -or $efi -gt (131072-32-2048-4)*512){throw 'UEFI payload exceeds the startup partition'}
+    Write-Host "UEFI payload is $efi bytes"
+    $hash=(Get-FileHash "$dest/$iso").Hash
+    [IO.File]::WriteAllText("$dest/$iso.sha256","$hash  $iso`n")
+    Write-Host "$dest/$iso  $hash"
+}finally{
+    Pop-Location
+    $env:TEMP,$env:TMP,$env:TMPDIR=$before
+}

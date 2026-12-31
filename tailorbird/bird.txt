@@ -1,0 +1,18 @@
+use desktop
+# A native Tailorbird process. The checked hall supplies all Heliograph calls.
+fn main() {
+    pack=host(5,12,"sea.pack",0)
+    if kind(pack)!=2 {log("Cinnabar needs sea.pack.\n") return 9}
+    ctx=initialize(pack)
+    ctx[PILL]=1+counter()%9999 ctx[G]=court(ctx[10],0,ctx[PILL])
+    readSlots(ctx)
+    # Prepare the globe before exposing a new sheet to the compositor.
+    repaint(ctx)
+    if not birdOpen(ctx) {log("Cinnabar needs a desktop window.\n") return 10}
+    if not flip(ctx) {return 11}
+    d=inputRecord()
+    loop {
+        s=tick(ctx,d)
+        if s<=0 {birdScreen(5,ctx[82][0],nil,nil) return 0-s}
+    }
+}

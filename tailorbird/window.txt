@@ -1,0 +1,127 @@
+use folio
+# Tailorbird 2.0. The OS protocol lives here. The gesture and calendar
+# code consumes the same small input record as the Linux desktop.
+fn hz() {return 1000000000}
+fn counter() {return host(0,1)}
+fn delay(n) {host(5,23,counter()+n*1000000)}
+fn birdScreen(op,a,b,c) {return host(5,1 | 2<<8 | op<<16,a,b,c)}
+fn birdOpen(ctx) {
+    size=birdScreen(18,nil,nil,nil)
+    if kind(size)!=1 {return 0}
+    width=size&65535 height=(size>>16)&65535 scale=(size>>32)&255
+    w=lo(W,width-scale*2) h=lo(H,height-scale*18)
+    if w<=0 or h<=0 {return 0}
+    win=birdScreen(1,w | h<<16,"The Cinnabar Sea",nil)
+    if kind(win)!=1 {return 0}
+    sheet=birdScreen(2,win,nil,nil)
+    if kind(sheet)!=2 {return 0}
+    # Window id, screen-stride sheet, stride, client width and height,
+    # two filter rows and a flag for clearing the bars on resize.
+    a=arr(7,0) ctx[82]=a
+    a[0]=win a[1]=sheet a[2]=width a[3]=w a[4]=h a[5]=bytes(W*8)
+    return physical(ctx)
+}
+fn theatre(ctx) {
+    birdScreen(7,ctx[82][0],0,2)
+    return 1
+}
+fn physical(ctx) {
+    a=ctx[82] w=a[3] h=a[4]
+    if w<2 or h<2 or w>a[2] or h*a[2]*4>len(a[1]) {return 0}
+    dx=lo(W,lo(w,h*16/9)) dy=lo(H,lo(h,w*9/16))
+    b=bytes(16)
+    set4(b,0,(w-dx)/2) set4(b,4,(h-dy)/2)
+    set4(b,8,dx) set4(b,12,dy)
+    ctx[98]=b a[6]=1
+    return 1
+}
+# Bilinear sampling at pixel centres. Respect the screen stride in the
+# shared sheet even when the window is narrower than the desktop.
+const BIRD_ROW=1920*4
+fn birdStretch(a,f,at_,b) {
+    n=get4(b,8)*4 m=a[5][0:n*2]
+    k=BIRD_ROW*65536/n k=(k<<32) | (k/2-32768)
+    stepy=H*65536/get4(b,12)
+    v=stepy/2-32768
+    for y in 0 .. get4(b,12) {
+        p=(v>>16)*W*4
+        host(5,"scale_line",m[0:n],f[p:p+BIRD_ROW],k)
+        p=lo(p+BIRD_ROW,AREA-BIRD_ROW)
+        host(5,"scale_line",m[n:2*n],f[p:p+BIRD_ROW],k)
+        host(5,"scale_between",a[1][at_:at_+n],m,(v>>8)&255)
+        v+=stepy at_+=a[2]*4
+    }
+}
+fn flip(ctx) {
+    a=ctx[82] b=ctx[98] f=ctx[0]
+    w=a[3] h=a[4] line=a[2]*4
+    dst=a[1] dx=get4(b,8) dy=get4(b,12)
+    if w<2 or h<2 or w>a[2] or h*line>len(dst) {return 1}
+    if a[6] {
+        blank=bytes(w*4)
+        for i in 0 .. h {paste(dst,i*line,blank)}
+        a[6]=0
+    }
+    at_=get4(b,4)*line+get4(b,0)*4
+    if dx==W and dy==H {
+        for y in 0 .. H {paste(dst,at_,f[y*W*4:(y+1)*W*4]) at_+=line}
+    } else {
+        birdStretch(a,f,at_,b)
+    }
+    birdScreen(3,a[0],w<<32 | h<<48,0)
+    return 1
+}
+fn birdKey(raw) {
+    k=(raw>>8)&255 c=(raw>>16)&0xffffffff
+    if k==1 {return 27}
+    if k==28 {return 13}
+    if k==14 {return 8}
+    if k==15 {return 9}
+    if k==87 {return 1073741892}
+    if k==199 {return 1073741898}
+    if k==205 {return 1073741903}
+    if k==203 {return 1073741904}
+    if k==208 {return 1073741905}
+    if k==200 {return 1073741906}
+    if c>=65 and c<=90 {return c+32}
+    return c
+}
+fn pollWindow(ctx,d,e) {
+    raw=birdScreen(4,0,nil,nil)
+    if kind(raw)!=1 {return 0}
+    k=raw&255 x=(raw>>8)&65535 y=(raw>>24)&65535 n=(raw>>40)&255
+    set4(e,0,0) set4(e,12,0)
+    if k==1 {set4(e,0,768) set4(e,20,birdKey(raw))}
+    if k>=2 and k<=5 {
+        set4(e,0,1022+k)
+        e[16]=n&15
+        if e[16]==2 {e[16]=3} else if e[16]==3 {e[16]=2}
+        set4(e,20,signed(x,16)) set4(e,24,signed(y,16))
+        if k==5 {
+            # A wheel message carries its own position even before a move.
+            b=ctx[98]
+            d[6]=(signed(x,16)-get4(b,0))*W/hi(1,get4(b,8))
+            d[7]=(signed(y,16)-get4(b,4))*H/hi(1,get4(b,12))
+            set4(e,20,128-n) set4(e,24,0)
+        }
+    }
+    if k==6 and not n {set4(e,0,512) e[12]=13}
+    if k==7 and (x!=ctx[82][3] or y!=ctx[82][4]) {
+        ctx[82][3]=x ctx[82][4]=y d[1]=0
+        set4(e,0,512) e[12]=5
+    }
+    if k==8 {set4(e,0,256)}
+    if k==11 {d[1]=0 d[2]=0}
+    return 1
+}
+fn filePath(slot) {return join("/notes/Cinnabar-",decimal(slot),".sav")}
+fn fileSave(g,slot) {
+    if not intact(g) {return 0}
+    return kind(write(filePath(slot),bind(g)))!=0
+}
+fn fileRead(book,slot) {
+    b=read(filePath(slot))
+    if kind(b)!=2 {return 0}
+    if len(b)!=SHEET and len(b)!=40960 and len(b)!=32768 {return 0}
+    return unbind(book,b)
+}

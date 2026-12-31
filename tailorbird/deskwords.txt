@@ -1,0 +1,2 @@
+fn theatreCaption() {return "Maximize or restore    /    F11"}
+fn ledgerCaption() {return "Three ledgers are kept in /notes on this desktop. The automatic ledger is written at decade boundaries."}
