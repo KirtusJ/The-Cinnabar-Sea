@@ -1,6 +1,6 @@
 use council
 # An offline save is a fixed-length collection of application fields.
-const SHEET=40960
+const SHEET=57344
 fn fold(b) {
     sum=721
     for j in 16 .. len(b) {sum=(sum*31+b[j])&0xffffffff}
@@ -8,7 +8,7 @@ fn fold(b) {
 }
 fn bind(g) {
     b=bytes(SHEET)
-    paste(b,0,"SEA684.F")
+    paste(b,0,"SEA684.G")
     paste(b,32768,g[12])
     paste(b,16,g[0])
     for i in 0 .. 15 {paste(b,2064+128*i,g[1][i])}
@@ -22,20 +22,25 @@ fn bind(g) {
 fn intact(g) {
     for i in 0 .. 15 {if activeArmy(g,i) or g[12][RECENT+i]>season(g) {return 0}}
     if army(g,0,3)[HOST] or army(g,0,3)[TARGET]!=NONE {return 0}
-    if not validRoutes(g) or not validCompanies(g) {return 0}
+    if not validRoutes(g) or not validCompanies(g) or not validTides(g) or not validKilns(g) {return 0}
     b=g[0]
-    if b[YEAR]>200 or b[PERSON]>15 or b[SEALS]>2 or b[AUTH]>100 or b[HEAD]>=160 or b[ROWS]>160 {return 0}
+    if b[YEAR]>200 or b[PERSON]>15 or b[SEALS]>4 or b[AUTH]>100 or b[HEAD]>=160 or b[ROWS]>160 {return 0}
     for p in 0 .. 57 {if g[2][p]>14 or g[3][p]>7 {return 0}}
     for i in 0 .. 15 {
         r=g[1][i]
-        if not validTable(g,i) {return 0}
+        if not validTable(g,i) or not validIndustry(g,i) {return 0}
         for k in 0 .. 3 {if not recordReady(g,i,k) {return 0}}
         if g[12][i*24]>100 or g[12][i*24+1]>2 or g[12][i*24+2]>7 {return 0}
         for f in 0 .. company(g,i)[CO_TALLY] {
             z=rollSheet(g,i,f)
             pair=rollOfficers(g,i,f)
             if pair>=15 or pair%4==3 {return 0}
-            if i==us(g) and pair!=fieldNotes(g,f)[35]+4*fieldNotes(g,f)[36] {return 0}
+            if i==us(g) {
+                a=fieldMap(g,f)
+                if a[57] and a[57]!=z[17] {return 0}
+                for p in 0 .. 57 {if a[p]>14 {return 0}}
+                if pair!=fieldNotes(g,f)[35]+4*fieldNotes(g,f)[36] {return 0}
+            }
             if i==us(g) and (fieldNotes(g,f)[35]>2 or fieldNotes(g,f)[36]>3) {return 0}
             if z[0]>=15 or z[1]>=15 or z[16]>=57 or z[17]>200 or z[18]>=3 or z[19]>=3 {return 0}
         }
@@ -44,10 +49,11 @@ fn intact(g) {
         if alive(g,i) and g[2][r[CITY]]!=i {return 0}
         if (r[DUTY]==0)!=(crown(g)==i) {return 0}
         if r[TARGET]!=NONE and (r[TARGET]>56 or r[FROM]>56 or r[CLAIM]>14) {return 0}
-        if r[PEACE]>100 or r[LOYAL]>100 or r[INBOX]>80 or r[SENDER]>14 or r[FRIEND]>14 or r[SIGHT]>8 {return 0}
+        if r[PEACE]>100 or r[LOYAL]>100 or r[INBOX]>LASTLETTER or r[SENDER]>14 or r[FRIEND]>14 or r[SIGHT]>8 {return 0}
         if r[NAME]!=NONE and r[NAME]>=37 {return 0}
         for j in 0 .. 15 {if accord(g,i,j)!=accord(g,j,i) or regard(g,i,j)!=regard(g,j,i) {return 0}}
     }
+    if not validWars(g) or not validThrones(g) or not validShrines(g) or not validContenders(g) {return 0}
     return 1
 }
 fn validHistory(g) {
@@ -56,7 +62,7 @@ fn validHistory(g) {
         j=18*y
         if h[3600+y]>8 {return 0}
         if not h[j] {continue}
-        if y>season(g) or h[j]>80 or h[j+1]>1 or h[j+3]>14 or h[j+6]>4 or h[j+16]>4 or h[j+17]>14 {return 0}
+        if y>season(g) or h[j]>LASTLETTER or h[j+1]>1 or h[j+3]>14 or h[j+6]>4 or h[j+16]>4 or h[j+17]>14 {return 0}
         if h[j+2]!=NONE and h[j+2]>=37 or h[j+4]!=NONE and h[j+4]>=37 or h[j+15]!=NONE and h[j+15]>=37 {return 0}
     }
     h=g[10]
@@ -69,16 +75,21 @@ fn validHistory(g) {
     return 1
 }
 fn unbind(book,b) {
-    if len(b)!=SHEET and len(b)!=32768 {return 0}
-    if len(b)==SHEET and b[0:8]!="SEA684.F" and b[0:8]!="SEA684.E" or len(b)==32768 and b[0:8]!="SEA684.D" {return 0}
+    if len(b)!=SHEET and len(b)!=40960 and len(b)!=32768 {return 0}
+    if len(b)==SHEET and b[0:8]!="SEA684.G" {return 0}
+    if len(b)==40960 and b[0:8]!="SEA684.F" and b[0:8]!="SEA684.E" {return 0}
+    if len(b)==32768 and b[0:8]!="SEA684.D" {return 0}
+    if b[16+YEAR]>200 or b[16+PERSON]>15 {return 0}
     if fold(b)!=get4(b,8) {return 0}
     g=court(book,0,1)
     paste(g[0],0,b[16:2064])
     for i in 0 .. 15 {paste(g[1][i],0,b[2064+i*128:2192+i*128])}
     paste(g[2],0,b[3984:4041]) paste(g[3],0,b[4041:4098])
     paste(g[4],0,b[4098:4773]) paste(g[8],0,b[4773:4830]) paste(g[10],0,b[4830:28950]) paste(g[11],0,b[28950:32750])
-    if len(b)==SHEET {
-        paste(g[12],0,b[32768:40960])
+    for p in 0 .. 57 {if g[2][p]>14 {return 0}}
+    for i in 0 .. 15 {if g[1][i][CITY]>56 {return 0}}
+    if len(b)>=40960 {
+        paste(g[12],0,b[32768:len(b)])
     } else {
         setupRoutes(g) setupCompanies(g)
         for i in 0 .. 15 {
@@ -86,7 +97,7 @@ fn unbind(book,b) {
             g[12][24*i+3]=season(g)+1
         }
     }
-    if b[0:8]!="SEA684.F" {
+    if len(b)<SHEET and b[0:8]!="SEA684.F" {
         for i in 0 .. 15 {
             r=g[1][i]
             if r[CITY]>56 or staff(g,i,0)[CO_SEAT]>56 {return 0}
@@ -98,6 +109,11 @@ fn unbind(book,b) {
             # paper strength. It is historical, never part of totalHost.
             if alive(g,i) {checkPatrons(g,i)}
         }
+    }
+    if len(b)<SHEET {
+        paste(g[12],8192,bytes(16384))
+        if b[0:8]=="SEA684.F" {oldLeads(g) oldKilns(g)}
+        legacyWars(g) setupIndustry(g) setupThrones(g) restoreWitnesses(g) sealHistory(g)
     }
     if not validHistory(g) {return 0}
     if not intact(g) {return 0}

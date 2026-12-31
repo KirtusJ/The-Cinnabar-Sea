@@ -1,4 +1,4 @@
-use orders
+use orders,brush,contenders,tides,kilns
 # AI uses the same order function and checks as a human ruler.
 # Each office has a style and a local ambition. No dates prescribe war.
 fn construct(g,i,a) {
@@ -13,9 +13,23 @@ fn bordering(g,i,p) {
     for n in 0 .. len(g[5][p]) {if g[2][g[5][p][n]]==i {return 1}}
     return wharf(p) and g[1][i][SIGHT]>=2 and holdsPort(g,i)
 }
+# The captains can test a reported defence against each of three signals.
+# They cannot read a picket's standing order from beyond the road.
+fn glimpse(g,i,p) {
+    level=intel(g,i,p)
+    if level==2 {return breakwall(g,i,p)-defense(g,i,p)}
+    if not level {return -44}
+    v=0
+    for k in 0 .. 3 {
+        r=beforeSignal(g,i,p,posture(g,i)+k*3)
+        v+=r[0]-r[1]
+    }
+    return ((v+2406)/12)*4-800
+}
 fn raceScore(g,i,p) {
     m=activeArmy(g,i)
-    n=breakwall(g,i,p)-defense(g,i,p)
+    n=glimpse(g,i,p)
+    if n< -29 {return -999}
     if freeSupport(g,i)==fieldUnit(g,i)[HOST] {n-=18}
     if m and marchContact(g,i,departure(g,i,p))==1 {n+=11}
     if tired(g,i)>40 or fed(g,i)<30 {n-=20}
@@ -23,16 +37,17 @@ fn raceScore(g,i,p) {
 }
 fn rivalBid(g,i) {
     r=g[1][i] best=-100 bestP=NONE bestArmy=0
-    if season(g)>=199 or r[PEACE]<32 or threats(g,i) {return 0}
+    if season(g)>=199 or r[PEACE]<22 or threats(g,i) {return 0}
     # If the army of the court is away, prefer a short raid with a
     # second banner. Keep a reserve unless the court is gambling.
     for p in 0 .. 57 {
         j=g[2][p]
-        if j==i or bound(g,i,j) or accord(g,i,j)>0 or truce(g,i,j) or siegeBy(g,i,j) {continue}
+        if j==i or bound(g,i,j) or accord(g,i,j)>0 or truce(g,i,j) {continue}
         if not bordering(g,i,p) {continue}
         selectArmy(g,j,guardFor(g,j,p))
         base=21*(foe(g,i)==j)+25*(house(p)==i)+13*(p==0)+7*(g[1][j][SIZE]>7)
-        base+=roll(g,i,50+p)%19-regard(g,i,j)/3
+        base+=roll(g,i,50+p)%19-regard(g,i,j)/3+warBid(g,i,p)
+        base+=13*(p==heirloom(g,i))+12*affront(g,i,j)+blocBid(g,i,p)
         for m in 0 .. 3 {
             selectArmy(g,i,m)
             if len(warLaw(g,i,p)) {continue}
@@ -65,8 +80,10 @@ fn bargain(g,i,w) {
     if allyCount(g,i)>=3 {return 0}
     for j in 0 .. 15 {
         if j==i or not alive(g,j) or accord(g,i,j) or truce(g,i,j) or allyCount(g,j)>=3 {continue}
-        n=regard(g,i,j)/2+totalHost(g,j)/8+roll(g,i,w+j)%27
+        n=regard(g,i,j)/2+lo(14,g[1][j][SIZE]*2)+roll(g,i,w+j)%27
         if foe(g,i)==j or foe(g,j)==i {n-=38}
+        if atWar(g,i,j) or affront(g,i,j) {continue}
+        n-=compactStrain(g,i,j)/2
         if n>best {best=n b=j}
     }
     if b==NONE {return 0}
@@ -107,12 +124,27 @@ fn ideaPlan(g,i) {
     if which==9 {return order(g,i,FEED,0)}
     return 0
 }
+# Close a gate only when a working route feeds a belligerent. A buyer
+# gives up its own receipts, so it must have a deeper reserve to risk it.
+fn interdict(g,i,u) {
+    r=g[1][i]
+    if r[VAULT]<48 or r[RICE]<42 or not warCount(g,i) {return 0}
+    for h in 0 .. 15 {
+        j=(h+u)%15
+        if j!=i and alive(g,j) and atWar(g,i,j) and levyGate(g,i,j) {
+            if cargoBuyer(g,j)==i and r[VAULT]<81 {continue}
+            if not cargoState(g,j) and order(g,i,EMBARGO,g[1][j][CITY]) {return 1}
+        }
+    }
+    return 0
+}
 fn deliberate(g,i,k) {
     r=g[1][i]
     w=roll(g,i,155+k)%100
     u=roll(g,i,296+k)
     if threats(g,i) and not k {
         if r[WARD]==0 and order(g,i,DEFEND,0) {return 1}
+        if seekHire(g,i) {return 1}
         if (marching(g,i) or r[HOST]>42) and reserveLevy(g,i) {return 1}
         if order(g,i,MUSTER,0) {return 1}
     }
@@ -123,6 +155,9 @@ fn deliberate(g,i,k) {
     }
     if r[VAULT]<17 and r[RICE]>69 {return order(g,i,SELL,0)}
     if r[VAULT]<12 and r[PEACE]>60 and w<38 {return order(g,i,LEVY,0)}
+    if blocOrder(g,i,k) or splinter(g,i,k) or schoolingBid(g,i,k) or ambitionYear(g,i,w,k) {return 1}
+    if w<12+8*(r[INTENT]==3) and interdict(g,i,u) {return 1}
+    if k==1 and industryErrand(g,i) {return 1}
     if r[DUTY]!=0 and r[DUTY]!=4 and r[LOYAL]<42 and w<30+12*(r[INTENT]==1) and order(g,i,LEAVE,0) {return 1}
     # A one-district palace cannot finance an endless cycle of levies.
     # Establish a granary, look beyond the passes, then save for a union.
@@ -142,7 +177,7 @@ fn deliberate(g,i,k) {
     if w>=27 and w<37+7*(r[INTENT]==4) and order(g,i,CHART,0) {return 1}
     if w>=37 and w<51 and construct(g,i,TRADE+(u%2)) {return 1}
     if w>=45 and w<73 and r[HOST]>=43 and r[VAULT]>=41 and r[RICE]>=48 and reserveLevy(g,i) {return 1}
-    if w>=51 and w<73 and r[HOST]<65+15*(r[INTENT]==1)+lo(6,r[SIZE])*3 and order(g,i,MUSTER,0) {return 1}
+    if w>=51 and w<73 and r[HOST]<65+15*(r[INTENT]==1)+lo(11,r[SIZE])*3+12*(r[VAULT]>=122 and r[RICE]>=88) and order(g,i,MUSTER,0) {return 1}
     if w>=73 and w<78 and construct(g,i,WALL) {return 1}
     if w==78 and r[DUTY]!=0 and r[VAULT]>50 {
         rival=foe(g,i)
@@ -155,19 +190,31 @@ fn deliberate(g,i,k) {
 }
 fn openingMail(g) {for i in 0 .. 15 {mail(g,i)}}
 fn pending(g) {return us(g)<15 and g[1][us(g)][INBOX]!=0}
+fn policyYear(g,i) {
+    limit=seals(g,i)
+    used=0
+    for n in 0 .. limit {
+        if not alive(g,i) {return used}
+        if n and roll(g,i,200+n)%100>=48+26*(n==2)+18*(warCount(g,i)>0) {continue}
+        if deliberate(g,i,n) {used+=1}
+    }
+    if used<limit and alive(g,i) {industryDelegation(g,i,limit-used)}
+    return used
+}
 fn years(g) {
     if season(g)>=200 or pending(g) {return 0}
     a=roll(g,0,166)%15
+    if us(g)<15 and not alive(g,us(g)) {circulate(g,us(g))}
+    industryYear(g)
+    if us(g)<15 and alive(g,us(g)) and g[0][SEALS] {industryDelegation(g,us(g),g[0][SEALS])}
     for k in 0 .. 15 {
         i=(k+a)%15
-        if not alive(g,i) or i==us(g) {continue}
-        deliberate(g,i,0)
-        if alive(g,i) and roll(g,i,201)%100<34 {deliberate(g,i,1)}
+        if not alive(g,i) or i==us(g) or committed(g,i) {continue}
+        policyYear(g,i)
     }
     escortCouncil(g)
-    for i in 0 .. 15 {if alive(g,i) {tally(g,i) landfall(g,i) politics(g,i)}}
+    for i in 0 .. 15 {if alive(g,i) {tally(g,i) industryTally(g,i) landfall(g,i) politics(g,i)}}
     g[0][YEAR]+=1
-    g[0][SEALS]=2
     # The account counter has advanced. The battles still belong to the
     # closing winter and must carry its date in the public chronicle.
     g[0][WINTER]=1
@@ -181,7 +228,11 @@ fn years(g) {
         }
     }
     g[0][WINTER]=0
-    routeYear(g) standingYear(g)
+    routeYear(g) standingYear(g) warWinter(g)
+    for k in 0 .. 15 {i=(a+k)%15 if not alive(g,i) {exileYear(g,i)}}
+    imperialYear(g) contendersYear(g) tideYear(g) kilnYear(g)
+    for i in 0 .. 15 {if alive(g,i) {schoolYearly(g,i) schoolYear(g,i) checkMandates(g,i)}}
+    g[0][SEALS]=seals(g,us(g))
     if season(g)==200 {
         for i in 0 .. 15 {
             if alive(g,i) {ambitions(g,i)}
@@ -191,14 +242,14 @@ fn years(g) {
         return 1
     }
     if season(g)%50==0 {
-        for i in 0 .. 15 {grant(g[1][i],g[6][i][6+age(g)][0])}
         line(g,22,vec3(age(g),0,0))
     }
     # Read the player's mail after the court changes hands. An
     # imperial succession can withdraw a patent in the same winter.
     for i in 0 .. 15 {if alive(g,i) {ambitions(g,i)}}
-    for i in 0 .. 15 {if i!=us(g) and alive(g,i) {mail(g,i)}}
-    if us(g)<15 and alive(g,us(g)) {mail(g,us(g))}
+    for i in 0 .. 15 {if i!=us(g) {mail(g,i)}}
+    mobilize(g)
+    if us(g)<15 {mail(g,us(g))}
     imprint(g)
     return 1
 }

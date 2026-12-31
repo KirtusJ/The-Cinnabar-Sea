@@ -71,7 +71,11 @@ fn supperGift(g,i,k,j) {
 # The short register needs only an address and the two-bit troop type.
 # Archive a watch's patron in the high byte of the chronicle argument.
 fn supperTicket(g,i,b) {
-    if b[1]!=2 {return b[2]}
+    if b[1]!=2 {
+        j=i
+        if b[1]==3 {j=b[2] if i==j {j=17}}
+        return b[2]+256*officeGeneration(g,j)
+    }
     m=b[2]/64
     if not army(g,i,m)[HOST] {return b[2]+256*58}
     if m==2 and homeSeat(g,i,m)<57 {return b[2]+256*(1+homeSeat(g,i,m))}
@@ -113,7 +117,12 @@ fn serveMeal(g,i,k) {
     if i==us(g) {line(g,30,vec3(i,k,supperTicket(g,i,b)))}
 }
 fn supperLine(g,i,j,p) {
-    if j==0 {return split(COURT_REPLIES,124)[i]}
+    if j!=1 and p/256 {
+        if j==0 {return join(holder(g,i,p/256)," ",split(g[16][162+i],124)[3])}
+        if i==p%256 {return join(holder(g,17,p/256)," sent a dispatch home with a fresh cake tied to it.")}
+        return join(holder(g,p%256,p/256)," took a copy of the recipe back to ",title(g,p%256),".")
+    }
+    if j==0 {return split(g[16][6+i],124)[2]}
     if j==1 {
         name=companyTitle(i)
         if p/256==58 {name="The gate volunteers"}
@@ -125,19 +134,3 @@ fn supperLine(g,i,j,p) {
     if i==p {return "Eni sent a dispatch home with a fresh cake tied to it."}
     return join(g[13][p][2]," asked for a copy of the recipe to take back to ",title(g,p),".")
 }
-data COURT_REPLIES =
-"Jiawen sent the pickle jar up to the gallery. It came down empty.|"
-"Mian put the bench outside and fed the whole quay standing up.|"
-"Renshu fitted the youngest guest with a boot full of dumplings.|"
-"Sui let the bean finder sow the first row in the palace garden.|"
-"Rongsi won her wager by the length of one claw.|"
-"Ulu gave the duck to the cook. It now rides in the stockpot.|"
-"Seki got the pit crew singing all the way back down the shaft.|"
-"Nim handed out clay tails. The night boats rang like bells.|"
-"Oto gave the youngest heir the right wing in a paper twist.|"
-"Amei taught the choir to play a tune on the bitterest fruit.|"
-"Tavi carried the last of the soup to a cousin on the pass.|"
-"Semu paid the children's toll. Three buns made it to the table.|"
-"Peni ruled by a single spoonful in favor of the kitchen.|"
-"Omai drew his own peg twice and had to sing for his supper.|"
-"Lunu fed every nurse on the night shift. Nobody woke the cubs."

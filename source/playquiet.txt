@@ -1,0 +1,49 @@
+use folio
+# Can an exhausted court close a front that both sides have left idle?
+# Measure the actual terms available from the envoy, including the
+# other treasury's ability to take or pay an indemnity.
+fn quietFront(g,j,runs,s) {
+    i=us(g)
+    if not atWar(g,i,j) or siegeBy(g,i,j) or siegeBy(g,j,i) {
+        runs[j]=0 return 0
+    }
+    w=warPair(g,i,j)
+    if not w[1] {runs[j]=0 return 0}
+    idle=season(g)+1-w[1]
+    d=counterTerms(g,i,j) m=reception(g,i,d)
+    if m>=0 and not len(treatyObstacle(g,i,d)) {
+        runs[j]=0
+        if s[4] and warWear(g,i)>15 {s[5]+=signTerms(g,i,d)}
+        return 0
+    }
+    s[0]+=1 runs[j]+=1
+    if idle>=12 {s[1]+=1}
+    if idle>=24 {s[2]+=1}
+    if runs[j]<=s[3] {return 0}
+    s[3]=runs[j]
+    if s[3]>11 {
+        put("Longest ",decimal(s[3])," seed ",decimal(get4(g[0],YSEED))," y ",decimal(stamp(g))," ",title(g,i)," vs ",title(g,j)," wear ",decimal(warWear(g,i)))
+        put(" silver ",decimal(g[1][i][VAULT]),"/",decimal(g[1][j][VAULT])," demand ",decimal(treatySilver(d))," pressure ",decimal(m)," idle ",decimal(idle),"\n")
+    }
+}
+fn quietWorld(book,k,s) {
+    i=k%15 g=court(book,i,k) openingMail(g)
+    runs=arr(15,0)
+    for n in 0 .. 200 {
+        if pending(g) {answer(g,i,0)}
+        if alive(g,i) {
+            for j in 0 .. 15 {quietFront(g,j,runs,s)}
+            if s[4] {
+                for m in 0 .. seals(g,i) {if g[0][SEALS] {deliberate(g,i,m)}}
+            }
+        } else {runs=arr(15,0)}
+        if not years(g) {stop("Stall")}
+    }
+    s[6]+=alive(g,i)
+}
+fn main(buf,a,n,policy_) {
+    b=books(buf) s=arr(7,0) s[4]=number(policy_)
+    for k in number(a) .. number(a)+number(n) {quietWorld(b,k,s)}
+    put("Unsignable ",decimal(s[0])," after 12 ",decimal(s[1])," after 24 ",decimal(s[2])," max ",decimal(s[3])," signed ",decimal(s[5])," alive ",decimal(s[6]),"\n")
+    return 0
+}

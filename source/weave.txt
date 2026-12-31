@@ -1,5 +1,5 @@
 # A tiny source-level linker for Humboldt's one-byte constant pool.
-# Collect modules first and pack printable strings into one table.
+# Collect modules, then fill literal banks. Each offset fits a positive HB03 i16.
 # There is no generated control flow. Text with escapes is untouched.
 use base
 fn collect(ctx,file) {
@@ -20,12 +20,39 @@ fn collect(ctx,file) {
     ctx[2][n]=s[p:len(s)]
     return 0
 }
+# Reuse identical spans even after a bank rollover. Lookup collisions
+# compare the actual bytes, never just their bucket number.
+fn slotKey(ctx,s) {
+    k=0
+    for i in 0 .. len(s) {k=(k*131+s[i])&8191}
+    for i in 0 .. 8192 {
+        pos=ctx[8][k]
+        if not pos {return k}
+        if ctx[9][k]==s {
+            a=(pos-1)%32768
+            put("TT_",decimal((pos-1)/32768),"[",decimal(a),":",decimal(a+len(s)),"]")
+            return -1
+        }
+        k=(k+1)&8191
+    }
+    stop("Dictionary full")
+}
 fn lit(ctx,s) {
+    k=slotKey(ctx,s)
+    if k<0 {return 0}
     x=ctx[4] n=len(s)
-    if n+x>65000 {stop("Dictionary full")}
-    paste(ctx[3],x,s)
+    if n>32760 {stop("Literal larger than a bank")}
+    if n+x>32760 {
+        ctx[7][ctx[5]]=x
+        ctx[5]+=1
+        if ctx[5]>=8 {stop("Too many literal banks")}
+        ctx[6][ctx[5]]=bytes(32760)
+        ctx[4]=0 x=0
+    }
+    ctx[8][k]=1+x+32768*ctx[5] ctx[9][k]=s
+    paste(ctx[6][ctx[5]],x,s)
     ctx[4]+=n
-    put("TT_[",decimal(x),":",decimal(x+n),"]")
+    put("TT_",decimal(ctx[5]),"[",decimal(x),":",decimal(x+n),"]")
 }
 fn reline(ctx,s) {
     if len(s)<2 or s[0]=='#' or s[0]==34 or (len(s)>5 and s[0:5]=="data ") {put(s,"\n") return 0}
@@ -60,13 +87,17 @@ fn module(ctx,s) {
     }
 }
 fn main(root_) {
-    ctx=list(5)
-    ctx[0]=0 ctx[1]=list(100) ctx[2]=list(100) ctx[3]=bytes(65000) ctx[4]=0
+    ctx=list(10) ctx[8]=arr(8192,0) ctx[9]=list(8192)
+    ctx[0]=0 ctx[1]=list(200) ctx[2]=list(200) ctx[4]=0
+    ctx[5]=0 ctx[6]=list(8) ctx[6][0]=bytes(32760) ctx[7]=arr(8,0)
     collect(ctx,root_)
     for i in 0 .. ctx[0] {
         put("# module ",ctx[1][i],"\n")
         module(ctx,ctx[2][i])
     }
-    put("data TT_ = ",join("\x22",ctx[3][0:ctx[4]],"\x22\n"))
+    ctx[7][ctx[5]]=ctx[4]
+    for i in 0 .. ctx[5]+1 {
+        put("data TT_",decimal(i)," = ",join("\x22",ctx[6][i][0:ctx[7][i]],"\x22\n"))
+    }
     return 0
 }

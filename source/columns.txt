@@ -5,22 +5,37 @@ fn unitId(g,i) {
     if not activeArmy(g,i) {return 1000+i}
     return 1105+i+activeArmy(g,i)*15
 }
+# Collect the visible commands first. No later sprite can erase a count
+# or conceal the live hit area of a command printed earlier in the frame.
+fn unitTags(ctx) {
+    g=ctx[G]
+    for k in 0 .. 45 {
+        q=ctx[144][k]
+        if not q {continue}
+        i=k%15 saved=selectArmy(g,i,k/15)
+        unitMarker(ctx,q,i,fieldUnit(g,i)[TARGET]!=NONE)
+        selectArmy(g,i,saved)
+    }
+}
+fn tagRoom(ctx,x,y,w) {
+    for k in 0 .. 5 {
+        h=x+(w+12)/2*((k+1)/2)*(1-2*(k%2))
+        b=rect(h,y,w,26)
+        if h>=4 and h+w<1503 and stampFree(ctx,b) {return h}
+    }
+    return -1
+}
 fn unitMarker(ctx,q,i,war) {
     g=ctx[G] r=fieldUnit(g,i) f=ctx[8][0]
-    s=join(upper(title(g,i)),"  ",decimal(r[HOST]))
-    if activeArmy(g,i) {s=join(upper(commandName(g,i,activeArmy(g,i))),"  ",decimal(r[HOST]))}
-    else if f>=3040 {s=join(s,"   ",postureName(posture(g,i)))}
-    w=extent(ctx,s,0)+28 x=xp(q)-w/2 y=yp(q)+5
-    if x<4 or x+w>=1503 or y<127 or y>964 {return 0}
-    # Keep the zoom pad clear and prefer the first file of a crowded column.
-    if x<57 and y+26>866 {return 0}
-    for at_ in 0 .. ctx[NHITS] {
-        mark=get4(ctx[HITS],at_*12+8)
-        if mark>=1000 and mark<1015 or mark>=1120 and mark<1150 {
-            box=get8(ctx[HITS],at_*12)
-            if tall(box)==26 and x<xp(box)+wide(box) and x+w>xp(box) and mag(y-yp(box))<26 {return 0}
-        }
+    s=join(upper(title(g,i)),"  ",viewStrength(r[HOST],mapIntel(ctx,i)))
+    if mapIntel(ctx,i)==2 {
+        if activeArmy(g,i) {s=join(upper(commandName(g,i,activeArmy(g,i))),"  ",decimal(r[HOST]))}
+        else if f>=3040 {s=join(s,"   ",postureName(posture(g,i)))}
     }
+    w=extent(ctx,s,0)+28 x=xp(q)-w/2 y=yp(q)+5
+    if y<127 or y>964 {return 0}
+    x=tagRoom(ctx,x,y,w)
+    if x<0 {return 0}
     c=INK d=COPPER e=JADE
     if i==us(g) {c=0x12433f d=0xf5da90}
     if war {c=0x88291c d=0xeaa649}
@@ -29,11 +44,12 @@ fn unitMarker(ctx,q,i,war) {
     if ctx[HOVER]==unitId(g,i) {c=0xa44327}
     b=rect(x,y,w,26)
     pane(ctx,b,c,d)
-    slab(ctx,rect(x+1,y+23,(w-2)*fed(g,i)/100,2),e)
+    if mapIntel(ctx,i)==2 {slab(ctx,rect(x+1,y+23,(w-2)*fed(g,i)/100,2),e)}
     gem(ctx,at(x+11,y+11),5,crownink(i))
     label(ctx,pen(x+21,y+5,0),s,BONE)
     register(ctx,b,unitId(g,i))
 }
+fn mapIntel(ctx,i) {return ctx[136][i+15*activeArmy(ctx[G],i)]}
 fn musterSpot(ctx,i) {
     g=ctx[G] r=fieldUnit(g,i) k=barracks(g,i)
     if ctx[16]==64 {k=r[CITY]}
@@ -47,7 +63,8 @@ fn musterSpot(ctx,i) {
         b=ctx[6][r[FROM]] c=ctx[6][r[TARGET]]
         n=3+(bridge(g,r[FROM],r[TARGET])==2)
         d=lim(r[DUE]-season(g),1,n-1)
-        a=vec3(c[0]+(b[0]-c[0])*d/n,c[1]+(b[1]-c[1])*d/n,0)
+        w=1024*d+ctx[139]
+        a=vec3(c[0]+(b[0]-c[0])*w/(n*1024),c[1]+(b[1]-c[1])*w/(n*1024),0)
     }
     return a
 }
@@ -58,7 +75,7 @@ fn mapSprite(ctx,id,p,s) {
 }
 fn wing(ctx,i,q,size) {
     g=ctx[G] k=posture(g,i)
-    x=xp(q) y=yp(q) unit=i+15*age(g)+i*128
+    x=xp(q) y=yp(q) unit=i+15*tradition(g,i)+i*128
     dx=size*66/1024 dy=size*38/1024
     if k==1 {dx=dx*4/3 dy=2}
     if k==2 {dx=dx*2/3 dy=dy*2}
@@ -67,28 +84,35 @@ fn wing(ctx,i,q,size) {
 }
 fn armyFigure(ctx,i) {
     g=ctx[G] r=fieldUnit(g,i)
-    if not r[HOST] {return 0}
+    if not r[HOST] or not mapIntel(ctx,i) {return 0}
     m=musterSpot(ctx,i)
     v=ctx[8] a=xy(v,rise(ctx,m,113))
     if a[2]>=32700 or a[0]<-151 or a[0]>1657 or a[1]<126 or a[1]>1290 {return 0}
     q=at(a[0],a[1]) f=v[0] w=f*444/31000
     war=r[TARGET]!=NONE
     units=ctx[STAGE] and ctx[16]!=64 and ctx[MODE]!=4 and (f>=2460 or ctx[TAB]==4 or war)
+    if mapIntel(ctx,i)<2 {units*=2}
     size=f*(424+44*(i==chosen(ctx)))*26600/(a[2]*2700)
-    if units and f>=2680 and r[HOST]>=20 {size=size*8/10}
+    if units==1 and f>=2680 and r[HOST]>=20 {size=size*8/10}
     if activeArmy(g,i) {size=size*83/100}
     if ctx[MODE]==4 {size=size*3/5}
     shadow(ctx,q,size/16)
-    if units and f>=2680 and r[HOST]>=20 {wing(ctx,i,q,size)}
+    if war and ctx[139] {q=at(xp(q),yp(q)-mag((ctx[139]%256)-128)/40)}
+    if units==1 and f>=2680 and r[HOST]>=20 {wing(ctx,i,q,size)}
     if activeArmy(g,i)==1 {mapSprite(ctx,86+i+i*128,q,size)}
-    else {mapSprite(ctx,i+age(g)*15+i*128,q,size)}
+    else {mapSprite(ctx,i+tradition(g,i)*15+i*128,q,size)}
     if activeArmy(g,i)==2 {ring(ctx,at(xp(q),yp(q)-5),size/22,WARM)}
     if units {
-        register(ctx,rect(a[0]-w,a[1]-size/5,2*w,size/5+4),unitId(g,i))
-        unitMarker(ctx,q,i,war)
+        unitBounds(ctx,a,rect(0,0,w,size/5),unitId(g,i))
+        ctx[144][i+15*activeArmy(g,i)]=q
     } else if ctx[MODE]!=4 {
-        register(ctx,rect(a[0]-w,a[1]-size/5,2*w,size/5+4),201+i)
+        unitBounds(ctx,a,rect(0,0,w,size/5),201+i)
     }
+}
+fn unitBounds(ctx,a,b,id) {
+    x=hi(0,a[0]-wide(b)) y=hi(126,a[1]-tall(b))
+    w=lo(1506,a[0]+wide(b))-x h=lo(994,a[1]+4)-y
+    if w>0 and h>0 {register(ctx,rect(x,y,w,h),id)}
 }
 fn deployed(ctx,i) {
     g=ctx[G]
@@ -150,7 +174,7 @@ fn theAgent(ctx,k,anchor) {
     }
     if f<2350 or y<149 or y>962 {return 0}
     t=g[13][k][2]
-    if age(g)>0 {t=g[13][k][1]}
+    if k>=15 or tradition(g,k)>0 {t=g[13][k][1]}
     wd=extent(ctx,t,0)+24
     if x-wd/2<5 or x+wd/2>=1500 {return 0}
     b=rect(x-wd/2,y+2,wd,20)

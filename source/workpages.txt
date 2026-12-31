@@ -1,0 +1,88 @@
+use interface
+# Native receipts QA. Pass pack alone to run the checks. Pass pack,
+# house ID, heat and view to capture a synthetic crowded winter page.
+fn workTouch(ctx,id) {
+    a=ctx[HITS]
+    for j in 0 .. ctx[NHITS] {
+        if get4(a,12*j+8)!=id {continue}
+        r=get8(a,12*j) x=xp(r)+wide(r)/2 y=yp(r)+tall(r)/2
+        if hit(ctx,x,y)!=id {continue}
+        track(ctx,x,y)
+        if tap(ctx,x,y)!=id {stop("Changed target ",decimal(id))}
+        repaint(ctx) return 1
+    }
+    stop("Missing link ",decimal(id)," on page ",decimal(ctx[MODAL]))
+}
+fn workWinter(ctx,i,heat) {
+    g=court(ctx[10],i,825)
+    ctx[G]=g ctx[STAGE]=1 ctx[PICK]=home(i) ctx[TAB]=0
+    overview(ctx) centerAt(ctx,home(i)) popup(ctx,0)
+    if heat {
+        g[0][YEAR]=140
+        r=g[1][i] r[VAULT]=221 r[RICE]=120 r[FAME]=186 r[SIZE]=count(g[2],i)
+        b=estate(g,i)
+        for k in 0 .. 3 {
+            b[IX_LEVEL+k]=2 b[IX_BANK+k]=233
+            b[IX_SITE+k]=NONE
+        }
+        for p in 0 .. 57 {if g[2][p]==i {g[3][p]=7}}
+        for k in 0 .. 9 {teach(g,i,k,87+13*(k!=7))}
+        y=kilnRoll(g,i) y[KL_HEAT]=heat y[KL_STAGE]=4 y[KL_CAST]=6 y[KL_SCHOOL]=3
+    }
+    repaint(ctx)
+    return g
+}
+fn checkReceipt(g,i) {
+    v=receipts(g,i)
+    for j in 0 .. 2 {
+        n=0
+        for k in 1 .. 9 {n+=v[k][j]}
+        if n!=v[9][j] {stop("Unbalanced bill ",decimal(i))}
+    }
+}
+fn tryAccount(ctx,i) {
+    g=workWinter(ctx,i,0) b=estate(g,i)
+    prior=bind(g)
+    workTouch(ctx,19)
+    if ctx[MODAL]!=19 {stop("Did not reach accounts")}
+    checkReceipt(g,i)
+    workTouch(ctx,2111)
+    for n in 0 .. 9 {
+        workTouch(ctx,2120+n)
+        if ctx[PAGE]!=1+n or activeArmy(g,i) {stop("Reading the roll gave an order")}
+    }
+    workTouch(ctx,2110)
+    if prior!=bind(g) {stop("Inspection changed a winter")}
+    chosen_=(1+patron(g,i))%3
+    workTouch(ctx,2100+chosen_) workTouch(ctx,2100+(chosen_+1)%3)
+    if patron(g,i)!=chosen_ {stop("Bypassed nine-year term")}
+    workTouch(ctx,2105) workTouch(ctx,2107) workTouch(ctx,2108)
+    if b[IX_MATCH]!=2 or b[IX_WORK]!=5 {stop("Could not steer spending")}
+    if g[0][SEALS]!=2 or season(g) {stop("Charged seals for government")}
+    prior=bind(g)
+    w=unbind(ctx[10],prior)
+    if kind(w)!=3 or bind(w)!=prior {stop("Lost charter on load")}
+    workTouch(ctx,1430)
+    if ctx[MODAL]!=75 or ctx[PAGE]!=3 {stop("Did not reach schools")}
+    if prior!=bind(g) {stop("School preview changed the court")}
+    workTouch(ctx,4)
+}
+fn main(pack,who,heat,page) {
+    ctx=initialize(pack)
+    if kind(who)==2 {
+        g=workWinter(ctx,number(who),number(heat))
+        if number(page)==99 {b=kilnRoll(g,number(who)) b[KL_STAGE]=6 b[KL_DONE]=1}
+        workTouch(ctx,19)
+        if number(page)<10 and number(page) {workTouch(ctx,2111) workTouch(ctx,2119+number(page))}
+        bitmap(ctx[0])
+        return 0
+    }
+    for i in 0 .. 15 {tryAccount(ctx,i)}
+    g=workWinter(ctx,8,0)
+    action(ctx,126) repaint(ctx)
+    teach(g,8,1,40) repaint(ctx)
+    workTouch(ctx,2112)
+    if agentAt(g,8)!=7 or g[0][SEALS]!=1 {stop("District reader missing")}
+    put("All 15 courts. Balanced accounts, 135 arts selections, appointments held for nine years, school links, full charter reloads and the Dais reader in Miro.\n")
+    return 0
+}

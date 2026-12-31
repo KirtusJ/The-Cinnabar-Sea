@@ -62,7 +62,7 @@ fn cleanHands(ctx,d) {
     if bind(g)!=hold or ctx[MODAL] {stop("Release reached through a closed menu")}
     put("Inspection, crossed press, scroll, menu release, feast cancellation passed. Both forced faults detected.\n")
 }
-fn mobilize(ctx,d) {
+fn inspectArmyTab(ctx,d) {
     trialKey(ctx,'a') mousePress(ctx,d,208)
     g=ctx[G] r=g[1][8]
     mousePress(ctx,d,315)
@@ -98,9 +98,12 @@ fn mobilize(ctx,d) {
     if pending(g) {trialStory(ctx,0)}
     if not ctx[NOTICE] or r[TARGET]!=NONE {stop("Missing return")}
     hold=bind(g)
+    multi=staff(g,8,0)[CO_TALLY]>1 and staff(g,8,0)[CO_BOOK+8]==season(g)
+    if multi {mousePress(ctx,d,1042) if ctx[MODAL]!=REPORTS {stop("No fronts")}}
     mousePress(ctx,d,1100)
     if ctx[MODAL]!=CONTACT {stop("Return did not open")}
     trialKey(ctx,27)
+    if multi and ctx[MODAL]==REPORTS {trialKey(ctx,27)}
     if ctx[MODAL] or hold!=bind(g) {stop("Replay side effects")}
     trialLoad(ctx)
     put("Two paid fronts. Independent signal held, charter recalled separately, regular resolved, replay preserved save.\n")
@@ -123,7 +126,7 @@ fn main(pack) {
     repaint(ctx)
     trialCourt(ctx,8)
     cleanHands(ctx,d)
-    mobilize(ctx,d)
+    inspectArmyTab(ctx,d)
     thirdBanner(ctx,d)
     return 0
 }

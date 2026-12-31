@@ -1,4 +1,4 @@
-use letterssea,companies
+use letterssea,companies,armistice
 fn skill(r,c) {return gift(r,c)+(TALENTS[r[TRAIT]]==c)}
 fn bonds(g,i) {return status(g,i)==1 or status(g,i)==2}
 fn holdsPort(g,i) {
@@ -23,15 +23,42 @@ fn bound(g,i,j) {
     if bonds(g,i) and (bonds(g,j) or status(g,j)==0) {return 1}
     return status(g,i)==0 and bonds(g,j)
 }
-fn support(g,j,attacker) {
+# Politics ticks before the battle. A pact needs one more winter than
+# the march. At contact the ledger already contains the reduced terms.
+fn pactTurns(g,i,p) {
+    if g[0][WINTER] {return 0}
+    u=fieldUnit(g,i)
+    if u[TARGET]==p {return hi(0,u[DUE]-season(g))}
+    q=departure(g,i,p)
+    if q==NONE {return 0}
+    return 2+(bridge(g,q,p)==2)
+}
+fn support(g,j,attacker) {return supportAt(g,j,attacker,0)}
+fn supportAt(g,j,attacker,turns) {
     n=0
     for i in 0 .. 15 {
         if i==attacker or not alive(g,i) or i==j {continue}
         r=g[1][i]
+        aid=pledgeAt(g,i,j,attacker+16*turns)
+        if not aid or atWar(g,i,j) {continue}
         if status(g,j)==0 and r[DUTY]==2 {n+=lo(10,freeSupport(g,i)/6)}
-        else if accord(g,i,j) and not accord(g,i,attacker) {n+=lo(11,freeSupport(g,i)/6)}
+        else if accord(g,i,j)>turns and accord(g,i,attacker)<=turns {n+=lo(11,freeSupport(g,i)/6)}
         else if bonds(g,j) and r[DUTY]==0 and g[0][AUTH]>=55 {n+=7}
+        else if aid==2 {n+=lo(5,freeSupport(g,i)/10)}
     }
+    return n
+}
+fn swornAttack(g,i,p) {
+    turns=pactTurns(g,i,p)
+    j=g[2][p] n=palaceAidAt(g,i,p,turns)
+    for k in 0 .. 15 {
+        if accord(g,i,k)>turns and accord(g,j,k)<=turns and pledgeAt(g,k,i,j+16*turns) {n+=3}
+    }
+    return n
+}
+fn districtSupport(g,j,p) {
+    n=charterMight(g,j,p)
+    if occupiedBy(g,p)!=NONE {n+=3*riteBonus(g,j,p)}
     return n
 }
 fn arsenal(r) {
@@ -39,22 +66,25 @@ fn arsenal(r) {
 }
 fn breakwall(g,i,p) {
     r=g[1][i]
-    s=forcePower(g,i)+skill(r,'W')*9+age(g)*3
+    s=forcePower(g,i)+skill(r,'W')*9+powder(g,i)*3+tidePort(g,i,p)+kilnTower(g,i,p)
+    if activeArmy(g,i)==0 and fed(g,i)>=50 and tired(g,i)<35 and powder(g,i) {s+=ironSchool(g,i)*5}
+    if totalWar(g,i,g[2][p]) {s+=5}
     if r[WARD] {s+=3}
     gate_=marchGate(g,i,p)
     if gate_!=NONE and bridge(g,gate_,p)==2 {s-=12-3*skill(r,'N')}
-    return s+lineAttack(g,i,p)+allyCount(g,i)*3-hi(0,r[SIZE]-7)*2
+    return s+lineAttack(g,i,p)+swornAttack(g,i,p)-lo(12,hi(0,r[SIZE]-7))
 }
 fn rawDefense(g,i,p) {
     j=g[2][p] r=g[1][j]
-    s=forcePower(g,j)*79/100+skill(r,'D')*8+support(g,j,i)
+    s=forcePower(g,j)*79/100+skill(r,'D')*8+supportAt(g,j,i,pactTurns(g,i,p))+tidePort(g,j,p)+kilnTower(g,j,p)
     if r[WARD] {s+=14}
-    if g[3][p]&TOWER and g[8][p]<=season(g) {s+=13+age(g)}
+    if g[3][p]&TOWER and worksOpen(g,p) {s+=13+worksTrain(g,j)}
+    if activeArmy(g,j)<3 {s+=powder(g,j)*2}
     if p==r[CITY] {s+=8}
     if biome(house(p))==2 or biome(house(p))==4 {s+=4}
     if p==0 {s+=g[0][AUTH]/7}
     if r[SIZE]>5 {s-=lo(21,(r[SIZE]-5)*2)}
-    return s+lineDefense(g,i,p)+charterMight(g,j,p)
+    return s+lineDefense(g,i,p)+districtSupport(g,j,p)
 }
 fn defense(g,i,p) {return hi(rawDefense(g,i,p),7)}
 # Hypothetical signals use the exact attack and defense rules, including
@@ -77,7 +107,7 @@ fn threats(g,i) {
     for j in 0 .. 15 {
         for k in 0 .. 3 {
             u=army(g,j,k)
-            if u[TARGET]!=NONE and g[2][u[TARGET]]==i {n+=1}
+            if u[TARGET]!=NONE and g[2][u[TARGET]]==i and not concealed(g,j,k) {n+=1}
         }
     }
     return n
@@ -99,15 +129,19 @@ fn investSeat(g,j,i) {
     z[DUTY]=0 z[CITY]=0 z[LOYAL]=100 g[0][AUTH]=32
     moveBy(z,FAME,34)
     line(g,6,vec3(j,i,0))
+    succession(g,j,i)
 }
 fn demise(g,i) {
     r=g[1][i]
     r[TARGET]=NONE r[INBOX]=0 r[DUTY]=4 r[VOYAGE]=0
     for j in 0 .. 15 {doubleEntry(g,i,j,225<<8)}
     line(g,7,vec3(i,0,0))
+    withdrawWars(g,i)
+    outlawed(g,i)
 }
 fn annex(g,i,p) {
     j=g[2][p] r=g[1][i] z=g[1][j]
+    g[12][CLAIMANT+p]=0
     g[2][p]=i z[SIZE]-=1 r[SIZE]+=1
     g[8][p]=season(g)+4
     if p==0 {investSeat(g,j,i)}
@@ -143,10 +177,10 @@ fn warTable(g,i,p) {
     f=attackFactors(g,i,p) d=defenseFactors(g,i,p)
     q=bytes(40)
     set2(q,0,512+forcePower(g,i)) set2(q,2,512+forcePower(g,j)*79/100)
-    set2(q,4,512+skill(a,'W')*9+allyCount(g,i)*3)
-    set2(q,6,512+skill(b,'D')*8+support(g,j,i))
+    set2(q,4,512+skill(a,'W')*9+swornAttack(g,i,p))
+    set2(q,6,512+skill(b,'D')*8+supportAt(g,j,i,pactTurns(g,i,p)))
     for k in 0 .. 3 {set2(q,8+k*4,512+f[k]) set2(q,10+k*4,512+d[k])}
-    set2(q,20,512) set2(q,22,512+charterMight(g,j,p))
+    set2(q,20,512) set2(q,22,512+districtSupport(g,j,p))
     x=breakwall(g,i,p) y=defense(g,i,p)
     for k in 0 .. 6 {x-=weight(q,k*2) y-=weight(q,k*2+1)}
     set2(q,24,512+x) set2(q,26,512+y)
@@ -154,10 +188,23 @@ fn warTable(g,i,p) {
     q[34]=1 q[35]=activeArmy(g,i) q[36]=activeArmy(g,j)
     q[37]=homeSeat(g,i,activeArmy(g,i))
     if activeArmy(g,j)!=3 {q[38]=homeSeat(g,j,activeArmy(g,j))}
+    q[39]=levyBook(g,i)[9+activeArmy(g,i)]+8*powder(g,i)+32*powder(g,j)
+    if posture(g,i)==1 and ambush(g,i,p,1) {q[39]|=2}
+    if posture(g,j)==1 and ambush(g,j,p,0) {q[39]|=4}
     return q
 }
+# After officer IDs, before the supper register. A battle may precede
+# a cession or a second fight in the very same winter.
+fn fieldMap(g,n) {
+    t=6760+58*n
+    return g[12][t:t+58]
+}
 fn keepTable(g,i,p) {
-    for n in 0 .. 3 {paste(fieldNotes(g,3-n),0,fieldNotes(g,2-n))}
+    for n in 0 .. 3 {
+        paste(fieldNotes(g,3-n),0,fieldNotes(g,2-n))
+        paste(fieldMap(g,3-n),0,fieldMap(g,2-n))
+    }
+    a=fieldMap(g,0) paste(a,0,g[2]) a[57]=season(g)
     paste(fieldNotes(g,0),0,warTable(g,i,p))
 }
 fn rollSheet(g,i,n) {
@@ -197,22 +244,29 @@ fn resolve(g,i) {
         line(g,8,vec3(i,j,p)) return 0
     }
     old=selectArmy(g,j,guardFor(g,j,p))
+    beginWar(g,i,p)
     atk=breakwall(g,i,p)+roll(g,i,621+activeArmy(g,i)*1009)%31
     def=defense(g,i,p)+roll(g,j,i+662+activeArmy(g,j)*1021)%31
     win=atk>def
     fieldRecord(g,i,j,vec3(atk,def,p))
+    bivouac=barracks(g,i)
     fieldLoss(g,i,p,win)
+    warLoss(g,i,p,win)
     selectArmy(g,j,old)
     a[WARLAST]=season(g)+1 b[WARLAST]=season(g)+1
-    doubleEntry(g,i,j,(450<<8)+season(g)+6)
     warm(g,i,j,-40)
     if win {
         moveBy(a,WON,1) moveBy(a,FAME,7) moveBy(b,LOST,1)
         calm(a,-6) calm(b,-5) esteem(b,-6)
         if b[DUTY]<=2 {sway(g,-5)}
         if a[DUTY]==0 {sway(g,4)}
-        battleReport(g,i,p,vec3(atk,def,0))
-        annex(g,i,p)
+        if levyBook(g,i)[9+activeArmy(g,i)] {
+            b_=company(g,i) b_[CO_SEAT]=bivouac
+            pillage(g,i,p)
+        } else {
+            battleReport(g,i,p,vec3(atk,def,0))
+            occupy(g,i,p)
+        }
     } else {
         moveBy(b,WON,1) moveBy(b,FAME,5) moveBy(a,LOST,1)
         calm(a,-7) calm(b,3)
@@ -223,7 +277,7 @@ fn resolve(g,i) {
 }
 fn district(g,i,code) {
     n=0
-    for p in 0 .. 57 {if g[2][p]==i and g[3][p]&code and g[8][p]<=season(g) {n+=1}}
+    for p in 0 .. 57 {if g[2][p]==i and g[3][p]&code and worksOpen(g,p) {n+=1}}
     return n
 }
 fn wind(g,i) {
@@ -237,16 +291,17 @@ fn wind(g,i) {
 }
 fn houseIncome(g,i) {
     r=g[1][i]
-    # First four estates pay in full, distant collectors keep a share.
-    base=2+lo(r[SIZE],5)+hi(0,r[SIZE]-5)/3
-    def=hi(0,(r[SIZE]-5)/2)
+    # Districts outside the first circuit keep one share in three.
+    # The local shrine and occupying army account for their own receipts.
+    n=integrated(g,i)
+    base=2+n-hi(0,n-4)/3
     markets=district(g,i,BAZAAR) dikes=district(g,i,IRRIGATE)
     sold=lo(markets,2)*2+hi(0,markets-2)/2
     grown=lo(dikes,2)*3+hi(0,dikes-2)
     rot=hi(0,r[RICE]-80)/21
     fees=hi(0,r[VAULT]-105)/23
-    cash=base+skill(r,'T')*2+sold+allyCount(g,i)-payStrength(g,i)/24-def-fees-age(g)/2
-    rice=base+4+skill(r,'F')*3+grown-rationStrength(g,i)/8-rot-def-age(g)/2
+    cash=base+skill(r,'T')*2+sold+allyCount(g,i)-payStrength(g,i)/24-fees-garrisonCost(g,i)
+    rice=base+4+skill(r,'F')*3+grown-rationStrength(g,i)/8-rot-garrisonRice(g,i)
     storm=wind(g,i)
     if storm==2 {rice-=hi(7,21-dikes*4) cash-=8}
     if storm==1 {rice-=7 cash-=3}
@@ -258,9 +313,11 @@ fn houseIncome(g,i) {
         cash+=6-8 rice-=4
         if g[0][AUTH]>=70 {cash+=2}
     }
-    return vec3(cash,rice,0)
+    m=arr(5,0) m[0]=cash m[1]=rice
+    return m
 }
 fn due(g,i) {
+    if blocFree(g,i) {return vec3(0,0,0)}
     s=status(g,i)
     if s==1 {return vec3(1,1,0)}
     if s==2 {return vec3(0,1,0)}
@@ -277,14 +334,17 @@ fn net(g,i) {
     }
     x=transit(g,i)
     m[0]+=x[0]-f[0] m[1]+=x[1]-f[1] m[2]=x[2]
+    industryIncome(g,i,m) rulingYield(g,i,m)
     return m
 }
 fn tally(g,i) {
     r=g[1][i]
     cut=net(g,i)
+    college=throne(g,i) college[TENDERS]=termCost(g,i)
+    industryFees(g,i,cut)
     settle(r,VAULT,cut[0]) settle(r,RICE,cut[1]) moveBy(r,HOST,cut[2])
     r[INCOME]=lim(100+cut[0],0,255) r[STORES]=lim(100+cut[1],0,255)
-    if r[HOST]>55+r[SIZE]*7+skill(r,'S')*8 {moveBy(r,HOST,-3)}
+    if r[HOST]-contractMen(g,i)>55+r[SIZE]*7+skill(r,'S')*8+(12+r[SIZE])*(projectRank(g,i,2)>0) {moveBy(r,HOST,-3)}
     if r[RICE]==0 {moveBy(r,HOST,-7)}
     for k in 1 .. 3 {
         a=army(g,i,k)
@@ -293,7 +353,7 @@ fn tally(g,i) {
         if k==1 and agentTrust(g,i)<25 {moveBy(a,HOST,-2)}
         if not a[HOST] {a[TARGET]=NONE}
     }
-    if r[HOST]<14+r[SIZE]*3 {moveBy(r,HOST,2)}
+    if r[HOST]<14+r[SIZE]*3 and manpower(g,i)>=2 {moveBy(r,HOST,2) enlist(g,i,-2)}
     spend=0
     if r[PEACE]>78 {spend=1}
     if wind(g,i)==2 {
@@ -318,7 +378,6 @@ fn tally(g,i) {
         }
     }
     r[REIGN]+=1
-    if r[WARD] {r[WARD]-=1}
 }
 fn politics(g,i) {
     r=g[1][i]

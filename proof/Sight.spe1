@@ -1,0 +1,13 @@
+SPE1
+SPO1 Z court close
+ge court
+ge 14 court -
+ge close
+ge 200 close -
+goal ge 24463 21440 close 15 * + court + -
+at 0 0
+scale 14
+term 126
+term 15 0 3
+term 14 1
+term 15 1 3

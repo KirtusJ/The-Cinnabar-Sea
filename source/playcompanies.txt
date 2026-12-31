@@ -146,17 +146,21 @@ fn ranksExercise(book) {
 fn flankExercise(book) {
     g=court(book,7,56) b=company(g,7)
     p=home(13)
+    a=estate(g,7) a[IX_ART+4]=0 a[IX_ART+5]=0 a[IX_ART+8]=0
     zero=formation(g,7,p,10)
     g[0][YEAR]=50
+    if formation(g,7,p,10)!=zero {barracksFail(g,7,"Port knowledge without pilots")}
+    a[IX_ART+4]=100
     if formation(g,7,p,10)!=zero+2 {barracksFail(g,7,"Port knowledge")}
     g[0][YEAR]=150
+    a[IX_ART+8]=100
     if formation(g,7,p,10)!=zero+5 {barracksFail(g,7,"Chart knowledge")}
     b[0]=40 b[1]=25 b[2]=35
     score=formation(g,7,p,10)
-    g[0][YEAR]=0
+    g[0][YEAR]=0 a[IX_ART+4]=0 a[IX_ART+8]=0
     if score!=formation(g,7,p,10)+2 {barracksFail(g,7,"Too few scouts")}
     hold=formation(g,7,p,9)
-    g[0][YEAR]=100
+    g[0][YEAR]=100 a[IX_ART+5]=100
     if formation(g,7,p,9)!=hold+2 {barracksFail(g,7,"Kiln equipment")}
     g[3][p]=TOWER g[8][p]=104
     if groundFile(g,p,0)!=2 {barracksFail(g,7,"Occupied tower active")}
@@ -319,7 +323,11 @@ fn saltChallenge(book,choice,muster,signal) {
          decimal(r[HOST])," host, ",decimal(r[VAULT])," silver, ",decimal(r[PEACE])," peace / ")
     if not years(g) or not validCompanies(g) {barracksFail(g,i,"Missing winter")}
     contactExercise(g,i)
-    put(lastField(g,i),"\n")
+    b=staff(g,i,0)
+    for n in 0 .. b[CO_TALLY] {
+        if b[CO_BOOK+8*n+2]==p and rollSheet(g,i,n)[0]==i {put(fieldReport(g,i,n),"\n") return 1}
+    }
+    put("No contact at ",locale(g,p),"\n")
 }
 
 fn auditCompanyYear(g,s) {
@@ -372,7 +380,7 @@ fn exerciseArmy(book,seed,s) {
     if season(g)!=200 or years(g) {barracksFail(g,0,"Calendar overrun")}
 }
 fn armyNumbers(s) {
-    put("Age | fights | taken | Hold | Flank | Breach | H won | F won | B won | active winters | frontier | camp orders | low supply | drill sum | attacker losses | defender losses | final survivors\n")
+    put("Age | fights | attacker wins | Hold | Flank | Breach | H won | F won | B won | active winters | frontier | camp orders | low supply | drill sum | attacker losses | defender losses | final survivors\n")
     for j in 0 .. 4 {
         put(epoch(j))
         for k in 0 .. 16 {put(" | ",decimal(s[16*j+k]))}

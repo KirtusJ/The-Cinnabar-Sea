@@ -1,0 +1,9 @@
+Winter 813  elapsed 141401 ms  decisions 3  engagements 2  pauses 69s  districts 13
+Winter 823  elapsed 280609 ms  decisions 6  engagements 4  pauses 137s  districts 15
+Winter 833  elapsed 426589 ms  decisions 9  engagements 6  pauses 212s  districts 16
+Winter 843  elapsed 626908 ms  decisions 12  engagements 12  pauses 341s  districts 18
+Winter 853  elapsed 780238 ms  decisions 15  engagements 15  pauses 423s  districts 19
+Winter 863  elapsed 982152 ms  decisions 18  engagements 21  pauses 553s  districts 20
+Winter 873  elapsed 1159848 ms  decisions 20  engagements 26  pauses 658s  districts 18
+Winter 883  elapsed 1365239 ms  decisions 24  engagements 32  pauses 791s  districts 12
+Complete Orun  elapsed 1365659 ms, including 791 seconds for reading and orders.

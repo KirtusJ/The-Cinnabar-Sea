@@ -1,0 +1,28 @@
+Front trials pass
+Living court years 94295 attacks 6276 wins 2907 first age 908 survivors 366
+Marching 6903 threatened 6608 multiple incoming 363 threatened while marching 359
+Armies in transit 6039 / 622 / 331 sea 1218 changed ownership 0
+Nonempty rolls 94068 / 71809 / 62416 secondary camp orders 9654 signals 1094
+Two or more rolls 86432 all three 47779 multiple rolls with noncapital posting 69283
+At least two marches 89 triple marches 0 campaigns with parallel expeditions 36
+Battles launched by slot 5441 / 545 / 290 first age 857 / 51 / 0 beyond record limit 0 no guard 605
+Available defenders at warning 4419 / 836 / 769 / 584 with force abroad 27 / 138 / 151 / 43
+Confirmed defenders 4129 / 795 / 747 coincident dice resolved by register 388
+Empire alive 6691 under 22 rice 1116 over 98 silver 328 more than one district 4478 survivors 18
+First age parallel 1 capital warnings with no guard 49
+Seat   /   marches in transit   /   noncourt   /   parallel court-years
+0  226  16  0
+1  588  94  8
+2  427  71  8
+3  569  76  6
+4  347  49  7
+5  475  58  2
+6  602  83  9
+7  224  37  1
+8  391  41  3
+9  510  35  2
+10  400  32  3
+11  859  198  25
+12  607  70  4
+13  437  57  7
+14  330  36  4

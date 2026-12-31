@@ -1,0 +1,268 @@
+# The silver display opens this folio. Orders from the estate itself
+# and actions made on the map always use the same checks.
+fn estateName(k) {return split("Water clans|Quay guilds|Banner lords",124)[k]}
+fn trustName(k) {return split("The Long Granary|Hall of Impressions|Bronze Arsenal",124)[k]}
+fn artName(k) {return split("Chain pumps|Block printing|Tempered steel|Household rolls|Star pilots|Fire pots|Matchlocks|Field cannon|Land survey",124)[k]}
+fn masterAdvice(i) {
+    if i==0 {return "At Red Stair a clerk can drown a town. His first lesson is to walk down there and learn the names."}
+    if i==1 {return "Plant the first peach on the riverbank. The raft crews will carry its stones halfway to the mines."}
+    if i==2 {return "Lift that heel. See the frost inside? You can lose a pass for want of a dry pair of boots."}
+    if i==3 {return "Keep the best grain out of the pot. Our children ought to know what a field of it looks like."}
+    if i==4 {return "Give a diver all the time he asks for to check a knot. My brother taught me that. We buried his coat."}
+    if i==5 {return "Count the troughs between here and Grey Hoof. There. Now you know how far the best rider can go."}
+    if i==6 {return "We ink the roof props. A boy with a lamp can read how far the mountain moved while he was at supper."}
+    if i==7 {return "I sell a shell once. I can sell the way across a reef every morning until the reef moves."}
+    if i==8 {return "My cousins take their wages in salt. So I carve a small door in each block. One door, one winter's rent."}
+    if i==9 {return "Orange peel all over the lower landing. Good. The pilot brought every boat through."}
+    if i==10 {return "Leave the school door on loose pins. We will need it for a litter when the first ice breaks."}
+    if i==11 {return "I buy the longest pines for the quay. The shipwright buys the crooked ones. Try growing a rib straight."}
+    if i==12 {return "Take the oath in silk. When the flood takes your farm, the clerk can wring out your deed."}
+    if i==13 {return "Pull a pilot's peg. His family stands surety for your cargo, even when it comes up in the nets."}
+    return "We teach figures with the pepper cakes. Six to a crew. Five back from the river. Who is missing?"
+}
+fn worksAddress(g,i,p) {
+    if localWorks(g,p) {return trustName(localWorks(g,p)-1)}
+    for k in 0 .. 3 {
+        if estate(g,i)[IX_SITE+k]==p {return join(estateName(k)," plan ",wordAt("irrigation markets defenses",k))}
+    }
+    return "Estate plans and accounts"
+}
+fn readerLink(ctx,g,i,j) {
+    a=agentAt(g,i)
+    if a!=NONE {
+        para(ctx,rect(1058,585,346,0),join("Our reader is in ",title(g,a)," until ",decimal(684+estate(g,i)[IX_TILL]),"."),JADE)
+        return 0
+    }
+    rule=readRule(g,i,j)
+    if len(rule) {para(ctx,rect(1058,583,346,0),join("Readers    /    ",rule),HAZE) return 0}
+    button(ctx,rect(1058,574,349,41),2112,"Send a reader    /    1 seal, 16 silver")
+    if ctx[HOVER]==2112 {ctx[HELP]=g[20][115]}
+}
+fn industryLine(g,c,j,k) {
+    if c==90 {return join(estateName(j)," paid for ",wordAt("canals stalls walls",j)," at ",locale(g,k),".")}
+    if c==91 {return join(trustName(j)," received its charter at ",locale(g,k),".")}
+    if c==92 {
+        if k {return join(artName(j)," taught in our workshops. The last model came from ",title(g,k-1),".")}
+        return join(artName(j)," taught in our workshops. The pupils now teach their masters.")
+    }
+    if c==93 {return join("A reader has taken a room in ",title(g,j),". Troop returns go in the lining of her coat.")}
+    if c==94 {return join(title(g,j)," caught a reader for ",title(g,k)," copying the muster roll. Regard fell by 15.")}
+    return ""
+}
+fn receipts(g,i) {
+    r=g[1][i] v=list(10)
+    v[0]=vec3(r[VAULT],r[RICE],0) v[1]=houseIncome(g,i)
+    v[2]=armyDebit(g,i)
+    v[3]=vec3(-garrisonCost(g,i),-garrisonRice(g,i),0)
+    v[4]=transit(g,i) v[5]=due(g,i)
+    if i==crown(g) {
+        for j in 0 .. 15 {d=due(g,j) v[5][0]-=d[0] v[5][1]-=d[1]}
+    }
+    v[6]=vec3(0,0,0) v[7]=vec3(0,0,0) rulingYield(g,i,v[7])
+    v[9]=net(g,i) v[8]=vec3(-v[9][3],-v[9][4],0)
+    for k in 0 .. 2 {
+        v[1][k]-=v[2][k]+v[3][k] v[5][k]=-v[5][k]
+        v[6][k]=v[9][k]-v[8][k]-v[7][k]
+        for j in 1 .. 6 {v[6][k]-=v[j][k]}
+    }
+    return v
+}
+fn autumnPage(ctx,g,i) {
+    v=receipts(g,i)
+    label(ctx,pen(176,148,3),join(wordAt("Fair Rain Flood Sun",wind(g,i)),"   /   ",yearText(g)),WARM)
+    right(ctx,pen(546,151,0),"SILVER",WARM) right(ctx,pen(643,151,0),"RICE",WARM)
+    names=split(g[20][116],124)
+    for k in 0 .. 10 {
+        y=182+25*k+8*(k==9)
+        label(ctx,pen(176,y,1),names[k],BONE)
+        for j in 0 .. 2 {
+            s=decimal(v[k][j]) ink=PAPER
+            if k {s=plus(v[k][j]) ink=HAZE if v[k][j]>0 {ink=JADE} if v[k][j]<0 {ink=HOT}}
+            right(ctx,pen(546+97*j,y,1),s,ink)
+        }
+    }
+    hair(ctx,at(176,405),467,EDGE)
+    para(ctx,rect(176,452,470,0),g[20][117],HAZE)
+}
+fn clerkPage(ctx,b) {
+    label(ctx,pen(176,527,3),"Delegate spare seals",WARM)
+    right(ctx,pen(643,530,0),"IN THIS ORDER",HAZE)
+    for j in 0 .. 3 {
+        y=561+j*42 on=b[IX_WORK]&(1<<j)
+        tabWash(ctx,rect(167,y-5,485,37),2106+j,0)
+        c=HAZE
+        if on {gem(ctx,at(186,y+13),6,JADE) c=BONE}
+        else {ring(ctx,at(186,y+13),5,HAZE)}
+        label(ctx,pen(207,y+3,1),split("Trade rice in a shortage|Post watch when threatened|Sail for uncharted shores",124)[j],c)
+        right(ctx,pen(643,y+4,0),wordAt("OFF ON",on!=0),c)
+    }
+    g=ctx[G] i=us(g)
+    label(ctx,pen(176,695,0),join("28 rice    /    Buy for ",decimal(grainAsk(g,i))," silver    /    Sell for ",decimal(grainBid(g,i))),WARM)
+    label(ctx,pen(176,719,0),"Each remaining seal gives two shares to your estate.",HAZE)
+}
+# Hovering an estate reads its most recent winter receipt. Simultaneous
+# works have distinct counters. Neither their buyer nor the figures move.
+fn estateReport(g,b,k) {
+    a=estateSlip(b,k)
+    if not a[0] {return "No assistance paid yet. Funds stay on deposit until a household needs them."}
+    s=join("Winter ",decimal(683+a[0]),"    /    ",trustName(k),"    /    ")
+    if k==0 {return join(s,plus(a[1])," peace     ",plus(a[2])," rice")}
+    if k==2 {return join(s,plus(a[1])," reserves     ",plus(-a[2])," wear")}
+    s=join(s,plus(a[1])," trust")
+    if a[3] {s=join(s,"     ",plus(a[2])," regard with ",title(g,a[3]-1))}
+    return s
+}
+fn investmentPage(ctx,g,i,k) {
+    b=estate(g,i) y=210+100*k rank=b[IX_LEVEL+k]
+    on=b[IX_MARK]==k
+    tabWash(ctx,rect(706,y-9,570,90),2100+k,0)
+    c=WARM if on {c=LIGHT}
+    if on {circle(ctx,at(736,y+16),19,RUST) ring(ctx,at(736,y+16),19,COPPER)}
+    warrantMark(ctx,at(736,y+16),PADDY-k,c)
+    label(ctx,pen(763,y+3,3),estateName(k),c)
+    right(ctx,pen(1257,y+5,0),join(decimal(b[IX_POWER+k]),"% influence"),c)
+    p=b[IX_SITE+k] cost=greatPrice(rank)
+    s=join(trustName(k),"   /   ",decimal(rank)," of 3")
+    if rank==3 {cost=42 s=split("Relief for the hungry|Gifts to trading partners|Veterans and recruits",124)[k]}
+    if p==NONE or g[2][p]!=i {p=investSite(g,i,k)}
+    if p!=NONE {
+        s=join(wordAt("Canals Market Watchtower",k)," at ",locale(g,p))
+        cost=localPrice(k)
+    }
+    if rank==3 and p==NONE and estateSlip(b,k)[0]==season(g) and season(g) {
+        s=join(s,"    /    Paid")
+    }
+    label(ctx,pen(763,y+32,1),s,BONE)
+    right(ctx,pen(1257,y+34,0),join(decimal(b[IX_BANK+k])," / ",decimal(cost)," shares"),HAZE)
+    meter(ctx,rect(763,y+60,494,3),b[IX_BANK+k]*100/cost,JADE)
+}
+fn charterPage(ctx,g,i,b) {
+    label(ctx,pen(717,148,3),"Grant first refusal",WARM)
+    s="Choose for nine years"
+    if season(g)<b[IX_TERM] {s=join("Bound until ",decimal(684+b[IX_TERM]))}
+    right(ctx,pen(1264,151,1),s,JADE)
+    label(ctx,pen(717,176,0),"Give one estate first claim on grants, land and apprentices.",HAZE)
+    for k in 0 .. 3 {investmentPage(ctx,g,i,k)}
+    y=kilnRoll(g,i)
+    if y[KL_STAGE] {
+        heat=y[KL_HEAT]
+        c=JADE if heat>=75 {c=HOT}
+        s=join(kilnHeatBand(heat),"   /   ",decimal(heat)," heat")
+        if not kilnForge(g,i) {s="Yard idle"}
+        if y[KL_DONE] {s="Masterwork" c=LIGHT}
+        label(ctx,pen(717,492,1),join("Kiln    /    ",kilnSchoolName(y[KL_SCHOOL])),WARM)
+        right(ctx,pen(1264,492,1),join(s,"    /    ",quantity(y[KL_CAST],"casting")),c)
+    }
+    label(ctx,pen(717,527,3),"Public subscription",WARM)
+    for j in 0 .. 3 {
+        x=709+186*j u=b[IX_MATCH]==j
+        hot(ctx,rect(x,560,182,37),2103+j,u)
+        mid(ctx,pen(x+91,569,1),wordAt("Retain Match Underwrite",j),BONE)
+    }
+    q=b[IX_MATCH]
+    if ctx[HOVER]>=2103 and ctx[HOVER]<=2105 {q=ctx[HOVER]-2103}
+    s=split(g[20][118],124)[q]
+    para(ctx,rect(717,615,550,1),s,BONE)
+    para(ctx,rect(717,685,550,0),join(g[20][119],"    ",decimal(industryLegacy(g,i))),HAZE)
+}
+fn artUse(k) {
+    return split("Lift water above the canals. Gain one rice each year.|Copy incoming lessons faster. Two more shores can be charted.|Supply hardened tools to the train, improving army logistics.|Find omissions in the tax rolls. Raise one silver plus one per eight districts.|Cross in two winters. Two more shores can be charted.|Equip the army with its first powder weapons.|Put powder into the hands of the rank and file.|Take field guns on campaign. The crews need fire pots first.|Two more shores can be charted. Put title to the land in the hands of the state.",124)[k]
+}
+fn knowledgePage(ctx,g,i,b) {
+    label(ctx,pen(176,147,3),"Apprentices and masters",WARM)
+    label(ctx,pen(176,181,0),"Select a craft to inspect its teachers and uses.",HAZE)
+    chosen_=lim(ctx[PAGE]-1,0,8)
+    for j in 0 .. 9 {
+        y=217+j*55
+        hot(ctx,rect(167,y,487,52),2120+j,j==chosen_)
+        label(ctx,pen(187,y+8,1),artName(j),BONE)
+        s=join(decimal(b[IX_ART+j])," / 100")
+        if b[IX_GAIN+j] {s=join(s,"  (",plus(b[IX_GAIN+j]),")")}
+        if b[IX_ART+j]==100 {s=join("Mastered ",decimal(683+b[IX_CERT+j]))}
+        right(ctx,pen(633,y+8,1),s,JADE)
+        meter(ctx,rect(187,y+36,446,3),b[IX_ART+j],WARM)
+    }
+    k=chosen_ j=b[IX_HAND+k]
+    label(ctx,pen(717,147,4),artName(k),LIGHT)
+    para(ctx,rect(717,194,535,1),artUse(k),BONE)
+    label(ctx,pen(717,278,0),"LAST FOREIGN LESSON",WARM)
+    s="Home workshops alone"
+    if j {s=join(title(g,j-1),"   /   ",split("Home|Reader|Freight|Alliance|Campaign",124)[b[IX_FROM+k]])}
+    label(ctx,pen(717,302,2),s,BONE)
+    label(ctx,pen(717,357,0),"LOCAL PATRONS",WARM)
+    label(ctx,pen(717,381,2),estateName("012012220"[k]-48),BONE)
+    last=selectArmy(g,i,1)
+    circle(ctx,at(1165,342),89,0x224343)
+    ring(ctx,at(1165,342),89,COPPER)
+    portrait(ctx,i,at(1165,343),212)
+    selectArmy(g,i,last)
+    mid(ctx,pen(1165,446,1),g[13][i][2],JADE)
+    rail(ctx,717,492,544)
+    label(ctx,pen(717,521,3),g[13][i][1],WARM)
+    para(ctx,rect(717,560,539,1),masterAdvice(i),BONE)
+    q=agentAt(g,i)
+    s=g[20][120]
+    if q!=NONE {s=join("Our reader works in ",title(g,q)," until ",decimal(684+b[IX_TILL]),". Discovery would cost 15 regard.")}
+    para(ctx,rect(717,663,539,1),s,JADE)
+}
+fn industryPage(ctx) {
+    g=ctx[G] i=us(g) b=estate(g,i)
+    modalWindow(ctx,rect(134,54,1172,788),join("Public accounts   /   ",title(g,i)))
+    button(ctx,rect(719,73,181,37),2110+(65536*(ctx[PAGE]==0)),"Revenue and deeds")
+    button(ctx,rect(910,73,119,37),2111+(65536*(ctx[PAGE]>0)),"Nine arts")
+    button(ctx,rect(1040,73,127,37),1430,"Education")
+    slab(ctx,rect(677,147,1,586),EDGE)
+    if ctx[PAGE] {
+        knowledgePage(ctx,g,i,b)
+        s=join(decimal(literacy(g,i)),g[20][121])
+        mid(ctx,pen(720,780,1),s,HAZE)
+    } else {
+        autumnPage(ctx,g,i) clerkPage(ctx,b) charterPage(ctx,g,i,b)
+        estateFoot(ctx,g,i,b)
+    }
+    rail(ctx,176,754,1088)
+}
+fn estateFoot(ctx,g,i,b) {
+    j=ctx[HOVER]-2100
+    yard=kilnRoll(g,i)
+    if yard[KL_STAGE] and not yard[KL_DONE] and (j<0 or j>=9 or j>=3 and j<6) {
+        mid(ctx,pen(720,766,1),g[20][122],JADE)
+        mid(ctx,pen(720,796,0),"White pour at 75. Above 90 the flue can crack, costing 4 peace and 25 heat.",WARM)
+        return 0
+    }
+    if j>=0 and j<3 {
+        s=split(g[20][123],124)[j]
+        if b[IX_LEVEL+j]==3 {
+            mid(ctx,pen(720,765,0),s,HAZE)
+            mid(ctx,pen(720,793,1),estateReport(g,b,j),JADE)
+            return 0
+        }
+    } else if j>=6 and j<9 {
+        s=split(g[20][124],124)[j-6]
+    } else if yard[KL_DONE] {
+        s=split(g[20][125],124)[yard[KL_SCHOOL]]
+    } else {
+        s=join("Freight    /    ",routeStatus(g,i),"      Private works    ",decimal(b[IX_DEEDS]),"      Court grants    ",decimal(get2(b,IX_SHARES)),"      Delegated orders    ",decimal(b[IX_WRITS]))
+    }
+    mid(ctx,pen(720,780,1),s,JADE)
+}
+fn industryAction(ctx,id) {
+    g=ctx[G] i=us(g)
+    if id==2112 {
+        if ctx[MODAL] or ctx[TAB]!=1 or not sendReader(g,i,chosen(ctx)) {return 0}
+        ctx[TOAST]="Our reader will send their muster rolls."
+    }
+    if id==2111 {popup(ctx,19) ctx[PAGE]=1}
+    if ctx[MODAL]==19 {
+        if id==2110 {ctx[PAGE]=0}
+        if id>=2120 and id<=2128 {ctx[PAGE]=id-2119}
+        if alive(g,i) and season(g)<200 and not pending(g) {
+            b=estate(g,i)
+            if id>=2100 and id<2103 {setDeed(g,i,id-2100)}
+            if id>=2103 and id<2106 {b[IX_MATCH]=id-2103}
+            if id>=2106 and id<2109 {b[IX_WORK]=b[IX_WORK]^(1<<(id-2106))}
+        }
+    }
+    ctx[READY]=1
+    return 1
+}

@@ -1,0 +1,4 @@
+Over target on 56 at 4036 / input 34 / draw 42406 / present 2046 us
+Over target on 59 at 2482 / input 35 / draw 13317 / present 4208 us
+SDL mouse and wheel at 1920x1080. Eased lens 1069 to 6674. Frames in flight 270/270.
+Wheel frames 240 us. mean 8771 p50 8359 p95 11108 p99 15348 max 44487 within 60 Hz 238 >=100 ms 0

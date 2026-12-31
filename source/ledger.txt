@@ -1,4 +1,4 @@
-use land,banners
+use land,banners,customs,industry,armistice,thrones
 # Permanent state is a transparent register. The pack contains immutable
 # tables and studio assets. Nothing in a save can patch those tables.
 const YEAR=0
@@ -62,7 +62,7 @@ data THRONES="Mei Tuolu Bao Ening Shan Jun Liri Ku Wen Oma Qian Lai Han Sola Yao
 fn season(g) {return g[0][YEAR]}
 fn stamp(g) {return season(g)+684}
 fn age(g) {return lo(3,season(g)/50)}
-fn epoch(a) {return wordAt("Sluices Soundings Kilns Free-Charts",a)}
+fn epoch(a) {if a==3 {return "High Seals"} return wordAt("Sluices Soundings Kilns",a)}
 fn us(g) {return g[0][PERSON]}
 fn crown(g) {return g[2][0]}
 fn royal(g) {return g[1][crown(g)]}
@@ -159,10 +159,13 @@ fn imprint(g) {
         b[n+57+j]=r[CITY] b[n+72+j]=r[DUTY] b[n+87+j]=lo(255,totalHost(g,j)) b[n+102+j]=r[FAME]
     }
     b[n+117]=g[0][AUTH] b[n+118]=first(g)
+    sealHistory(g)
 }
 fn court(book,player,seed) {
-    g=list(16) g[10]=bytes(24120) g[11]=bytes(3800)
-    g[12]=bytes(8192) g[13]=book[2][0] g[14]=book[2][1] g[15]=book[2][2]
+    g=list(22) g[10]=bytes(24120) g[11]=bytes(3800)
+    g[12]=bytes(24576) g[13]=book[2][0] g[14]=book[2][1] g[15]=book[2][2]
+    g[16]=book[2][3] g[17]=book[2][4] g[18]=book[2][5] g[19]=book[2][6]
+    g[20]=book[2][7] g[21]=book[2][8]
     g[0]=bytes(2048) g[1]=list(15) g[2]=bytes(57) g[3]=bytes(57) g[4]=bytes(675)
     g[5]=list(57) g[6]=book[0] g[7]=book[1] g[8]=bytes(57) g[9]=points()
     set4(g[0],YSEED,seed) g[0][PERSON]=player g[0][SEALS]=2 g[0][AUTH]=72
@@ -171,6 +174,7 @@ fn court(book,player,seed) {
     for i in 0 .. 15 {opening(g,i)}
     for i in 0 .. 15 {g[12][24*i]=number(g[13][i][6]) g[12][24*i+3]=2+roll(g,i,271)%2}
     setupRoutes(g) setupCompanies(g) setupRetinues(g)
+    setupWars(g) setupIndustry(g) setupThrones(g)
     line(g,1,vec3(player,0,0)) imprint(g)
     return g
 }
@@ -195,13 +199,28 @@ fn books(b) {
     for j in 0 .. 105 {
         if number(tales[j][1])!=j%7 {stop("Bad path")}
     }
-    return vec3(a,other,vec3(groups,tales,guests))
+    registries=list(9)
+    registries[0]=groups registries[1]=tales registries[2]=guests
+    registries[3]=split(readPart(b,p),10)
+    registries[4]=catalog(readPart(b,p),15,7)
+    registries[5]=split(readPart(b,p),10)
+    registries[6]=catalog(readPart(b,p),12,7)
+    registries[7]=split(readPart(b,p),10)
+    registries[8]=catalog(readPart(b,p),14,7)
+    if len(registries[7])<156 {stop("Missing almanac leaves")}
+    for i in 0 .. 15 {
+        target=number(registries[4][i][1])
+        if target>=57 or target<0 or house(target)==i {stop("A claim without a foreign district")}
+    }
+    return vec3(a,other,registries)
 }
 fn aims(g,i,j) {return g[6][i][10+j]}
 fn progress(g,i,k) {
     r=g[1][i]
     if k==10 {return season(g)}
-    if k==11 {return age(g)+1}
+    if k==11 {return tradition(g,i)+1}
+    # A generation can improve established land even when every field is built.
+    if k==7 {return r[BUILT]+projectRank(g,i,0)+projectRank(g,i,1)+projectRank(g,i,2)}
     return r["\x07\x00\x01\x02\x03\x09\x0a\x0b\x0c\x04"[k]]
 }
 fn ambitions(g,i) {
@@ -219,7 +238,7 @@ fn legacy(g,i) {
     r=g[1][i]
     if r[SIZE]==0 {return 0}
     return r[SIZE]*10+r[PEACE]+r[FAME]+r[QDONE]*42+r[SIGHT]*18+allyCount(g,i)*16+
-      r[BUILT]*2+r[WON]*2+r[VAULT]/8+r[RICE]/12+(crown(g)==i)*g[0][AUTH]
+      r[BUILT]*2+r[WON]*2+r[VAULT]/8+r[RICE]/12+(crown(g)==i)*g[0][AUTH]+industryLegacy(g,i)+dynastyLegacy(g,i)
 }
 fn first(g) {
     id=0

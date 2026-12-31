@@ -1,0 +1,49 @@
+use helms,interface
+# The budgets below are explicit human factors assumptions, not measured
+# readers. Map orders can use running time. Private mail always pauses it.
+fn readWords(g,i) {
+    if not pending(g) {return 0}
+    n=0
+    for k in 0 .. 4 {
+        t=note(g,i,g[1][i][INBOX],k)
+        for p in 0 .. len(t) {
+            if t[p]>32 and (not p or t[p-1]<=32) {n+=1}
+        }
+    }
+    return n
+}
+fn pauses(g,i,a,quick) {
+    s=0 w=readWords(g,i)
+    if w {
+        a[0]+=1 a[1]+=w
+        if quick {s+=2+(w+3)/6} else {s+=5+(w+1)/3}
+    }
+    if threats(g,i) or lastOrders(g,i) {
+        a[2]+=1
+        s+=20-12*quick
+    }
+    if pactAlarm(g)==1 {s+=6-3*quick}
+    if season(g) and company(g,i)[CO_BOOK]==season(g) {
+        a[3]+=1
+        s+=12-7*quick
+    }
+    if season(g) and season(g)%10==0 {
+        a[4]+=1
+        s+=18-10*quick
+    }
+    return s
+}
+fn voyageClock(b,seed,i,mode) {
+    g=court(b,i,seed) openingMail(g)
+    a=arr(7,0) d=arr(7,0) s=arr(256,0)
+    for y in 0 .. 200 {
+        a[5]+=pauses(g,i,a,0)
+        d[5]+=pauses(g,i,d,1)
+        conduct(g,mode,s)
+        if not years(g) or season(g)!=y+1 {stop("Skipped winter")}
+    }
+    if years(g) {stop("After 883")}
+    put(decimal(seed)," ",title(g,i)," ",decimal(mode))
+    for k in 0 .. 6 {put(" ",decimal(a[k]))}
+    put(" ",decimal(d[5])," ",decimal(a[5]+yearDelay(2)*200)," ",decimal(d[5]+yearDelay(4)*200)," ",decimal(s[222])," ",decimal(g[1][i][SIZE]),"\n")
+}

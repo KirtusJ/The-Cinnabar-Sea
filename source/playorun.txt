@@ -1,0 +1,39 @@
+use helms
+# 7..26 reverse just the first through twentieth mail decision of policy 6.
+# Optional regression on the Four Points companion, slot one.
+# Each branch reopens a copy of the same 120th close. Keep the player's
+# 121 earlier snapshots intact while the new eighty are being written.
+fn mailFork(g,m,s) {
+    i=us(g)
+    if m>6 and pending(g) {
+        n=roll(g,i,7503)%2
+        if s[247]==m-7 {n=1-n}
+        s[247]+=1
+        if not answer(g,i,n) {stop("Decision")}
+    }
+    conduct(g,lo(m,6),s)
+}
+fn resumeOrun(book,page,m) {
+    g=unbind(book,page)
+    if kind(g)!=3 or us(g)!=5 or season(g)!=120 {stop("Use Orun at the opening of 804")}
+    i=us(g) s=arr(256,0) top=0 count_=0
+    for y in 120 .. 200 {
+        mailFork(g,m,s)
+        if not years(g) or season(g)!=y+1 {stop("Wrong winter")}
+        a=bind(g)
+        if len(a)!=57344 or a[4830:19350]!=page[4830:19350] {stop("Older deed overwritten")}
+        z=unbind(book,a)
+        if kind(z)!=3 or bind(z)!=a {stop("Slot changed on reload")}
+        g=z
+        for p in 0 .. 57 {if g[10][y*120+p]!=g[2][p] {count_+=1}}
+        top=hi(top,g[1][i][SIZE])
+    }
+    if years(g) {stop("Extra year")}
+    put(decimal(m)," ",decimal(top)," ",decimal(g[1][i][SIZE])," ",decimal(legacy(g,i))," ",title(g,first(g))," ",decimal(legacy(g,first(g)))," ",decimal(count_)," ",decimal(len(bind(g))),"\n")
+}
+fn main(buf,page) {
+    put("policy peak held legacy winner best transfers bytes\n")
+    b=books(buf)
+    for m in 1 .. 27 {resumeOrun(b,page,m)}
+    return 0
+}

@@ -1,0 +1,26 @@
+Winter 684 at speed 1 lasted 25156 ms.
+Winter 693  elapsed 88807 ms  decisions 4  engagements 0  pauses 0s  districts 4
+Winter 703  elapsed 159843 ms  decisions 7  engagements 0  pauses 0s  districts 4
+Winter 713  elapsed 232656 ms  decisions 10  engagements 0  pauses 0s  districts 4
+Winter 723  elapsed 303903 ms  decisions 13  engagements 0  pauses 0s  districts 4
+Winter 733  elapsed 375350 ms  decisions 15  engagements 0  pauses 0s  districts 4
+Winter 734 at speed 2 lasted 13099 ms.
+Winter 743  elapsed 453922 ms  decisions 18  engagements 0  pauses 0s  districts 4
+Winter 753  elapsed 525680 ms  decisions 22  engagements 0  pauses 0s  districts 4
+Winter 763  elapsed 596862 ms  decisions 25  engagements 1  pauses 0s  districts 4
+Winter 773  elapsed 669295 ms  decisions 28  engagements 1  pauses 0s  districts 5
+Winter 783  elapsed 740683 ms  decisions 32  engagements 3  pauses 0s  districts 6
+Winter 784 at speed 3 lasted 10120 ms.
+Winter 793  elapsed 815412 ms  decisions 36  engagements 6  pauses 0s  districts 8
+Winter 803  elapsed 886622 ms  decisions 38  engagements 10  pauses 0s  districts 9
+Winter 813  elapsed 957619 ms  decisions 41  engagements 11  pauses 0s  districts 9
+Winter 823  elapsed 1029199 ms  decisions 45  engagements 15  pauses 0s  districts 11
+Winter 833  elapsed 1100324 ms  decisions 47  engagements 17  pauses 0s  districts 12
+Winter 834 at speed 4 lasted 7446 ms.
+Winter 843  elapsed 1172880 ms  decisions 50  engagements 22  pauses 0s  districts 13
+Winter 853  elapsed 1243913 ms  decisions 53  engagements 27  pauses 0s  districts 13
+Winter 863  elapsed 1315290 ms  decisions 56  engagements 30  pauses 0s  districts 15
+Winter 873  elapsed 1386362 ms  decisions 58  engagements 35  pauses 0s  districts 17
+Winter 883  elapsed 1457386 ms  decisions 61  engagements 39  pauses 0s  districts 18
+Complete Orun  elapsed 1457536 ms, including 0 seconds for reading and orders.
+Planned running time 1427 seconds. Final legacy 1241.

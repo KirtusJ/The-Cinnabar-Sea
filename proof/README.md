@@ -58,3 +58,13 @@ The isolated story replay takes every choice path and saves after each ruling. T
 ## Army records in Banners at Supper
 
 Run `lean proof/Commands.lean` with Lean 4.19. [These four lemmas](Commands.lean) cover the arithmetic used by `army` and `keepRoll`. The 30 auxiliary records occupy disjoint 80-byte intervals below the local defense area. The ordered pair of formation numbers fits in four bits and decodes uniquely, including the fallback defender. This proof models the index formulas. [Save and battle tests](../checks/FrontTrials.md) check how the running game uses them.
+
+## Courts of Smoke
+
+Run `lean proof/Registers.lean` and `lean proof/Peace.lean` from the project root. In Lean 4.19 the first file checks fourteen statements, the second eleven. The printed dependencies distinguish computation from proofs using the standard axioms. No user axioms are needed.
+
+[Registers](Registers.lean) covers the packet imports, their disjoint remapped identifiers, the school, intelligence and ferry addresses, the four 58-byte contact maps and timer arithmetic. It also checks the equivalence of a positive remaining pact duration and a contact date strictly before the printed expiry winter. [Peace](Peace.lean) checks pair symmetry and storage, the payer's bound, exchange, tower terms, quiet offers and the signature boundary.
+
+[The Splendida claim](Sight.spo1) bounds the last sight record for fifteen courts at closes 0–200. [Its certificate](Sight.spe1) accompanies a [negative control](Phantom.spo1) with an extra close. [The counterexample](Phantom.spx1) uses court 14 at close 201.
+
+These statements address the index and arithmetic models only. [The runtime trials](../checks/SmokeReview.md) cover the actual order, display, disk and combat paths.

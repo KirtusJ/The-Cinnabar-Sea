@@ -1,0 +1,517 @@
+use folio
+# Adverse cases bypass the council only to force particular topologies
+# and contact results. The cohort below issues ordinary legal orders.
+fn peaceFail(g,s) {
+    stop("Settlement audit at ",decimal(stamp(g))," seed ",decimal(get4(g[0],YSEED))," / ",s)
+}
+fn peaceReload(book,g) {
+    b=bind(g) v=unbind(book,b)
+    if kind(v)!=3 or bind(v)!=b {peaceFail(g,"Round trip")}
+    return v
+}
+fn falseTerms(g,i,d) {
+    before=bind(g)
+    if signTerms(g,i,d) or bind(g)!=before {peaceFail(g,"An illegal draft changed the world")}
+}
+fn brassCase(book,j,raid_) {
+    g=court(book,8,684)
+    i=8 p=home(j)
+    a=g[1][i] a[HOST]=141
+    if not order(g,i,INVASION,p) or not atWar(g,i,j) {peaceFail(g,"Launch")}
+    falseTerms(g,i,blankTerms(j))
+    if canRaiseWar(g,i,j) {peaceFail(g,"Levy enthusiasm without contact")}
+    if raid_ {b=levyBook(g,i) b[9]=1}
+    g=peaceReload(book,g)
+    g[0][YEAR]=2 g[0][WINTER]=1
+    if not resolve(g,i) {peaceFail(g,"No battle")}
+    g[0][WINTER]=0
+    if not atWar(g,i,j) or truce(g,i,j) {peaceFail(g,"Truce without a signature")}
+    if not g[1][i][WON] or fieldNotes(g,0)[39]%2!=raid_ {peaceFail(g,"Return omitted the objective")}
+    if not validWars(g) {peaceFail(g,"Invalid war account")}
+    return peaceReload(book,g)
+}
+fn negotiatedCase(book) {
+    g=brassCase(book,7,0)
+    i=8 j=7 p=home(j) a=g[1][i] b=g[1][j]
+    if g[2][p]!=i or occupiedBy(g,p)!=j or not totalWar(g,i,j) {peaceFail(g,"Wrong capital occupation")}
+    if garrisonCost(g,i)!=2 or garrisonRice(g,i)!=2 {peaceFail(g,"Garrison not paid once")}
+    if canRaiseWar(g,i,j) {peaceFail(g,"Second general call")}
+    d=blankTerms(j) d[8]=1
+    falseTerms(g,i,d)
+    d[8]=0 d[p]=2 g[3][p]=0
+    falseTerms(g,i,d)
+    g[3][p]=TOWER+BAZAAR
+    a[VAULT]=11 b[VAULT]=50 d[57]=0
+    falseTerms(g,i,d)
+    d[57]=3 d[58]=1
+    if not signTerms(g,i,d) {peaceFail(g,"Returned stronghold refused")}
+    if g[2][p]!=j or occupiedBy(g,p)!=NONE or g[3][p]!=BAZAAR {peaceFail(g,"Demolition damaged market")}
+    if a[VAULT]!=31 or b[VAULT]!=30 {peaceFail(g,"Indemnity did not conserve coin")}
+    if atWar(g,i,j) or truce(g,i,j)!=8 or garrisonCost(g,i)!=-1 or garrisonCost(g,j)!=-1 {peaceFail(g,"Passage or truce")}
+    if not len(treatyLaw(g,i,EMBARGO,p)) {peaceFail(g,"Embargo during safe passage")}
+    falseTerms(g,i,d)
+    g=peaceReload(book,g)
+    if order(g,i,INVASION,p) {peaceFail(g,"Attack during peace")}
+    g[0][YEAR]+=8
+    if truce(g,i,j) or garrisonCost(g,i) {peaceFail(g,"Stale merchant passes")}
+}
+fn lootCase(book) {
+    g=brassCase(book,7,1)
+    p=home(7)
+    if g[2][p]!=7 or occupiedBy(g,p)!=NONE or not sacked(g,p) {peaceFail(g,"A raid annexed the target")}
+    if g[2][barracks(g,8)]!=8 or g[1][8][SIZE]!=4 or entry(g,0)[1]!=31 {peaceFail(g,"A raider never came home")}
+    if not canRaiseWar(g,8,7) or not raiseWar(g,8,7) {peaceFail(g,"Failed escalation")}
+    b=bind(g)
+    if raiseWar(g,8,7) or b!=bind(g) {peaceFail(g,"Unlimited levies")}
+}
+fn swapCase(book) {
+    g=court(book,8,17)
+    for k in 1 .. 4 {annex(g,6,25+k) annex(g,6,29+k)}
+    beginWar(g,8,25)
+    w=warPair(g,8,7) w[1]=1 w[5]=9
+    g[12][CLAIMANT+25]=9 g[12][CLAIMANT+29]=8
+    d=blankTerms(7)
+    d[25]=1
+    falseTerms(g,8,d)
+    d[29]=1
+    if not signTerms(g,8,d) {peaceFail(g,"Simultaneous exchange")}
+    if g[1][8][CITY]!=25 or g[1][7][CITY]!=29 or not alive(g,8) or not alive(g,7) {peaceFail(g,"False exile")}
+    peaceReload(book,g)
+}
+fn empireCase(book) {
+    g=court(book,8,205)
+    annex(g,0,home(2))
+    beginWar(g,8,0)
+    w=warPair(g,8,0) w[1]=1 w[5]=3
+    occupy(g,8,0)
+    if crown(g)!=8 or not totalWar(g,8,0) {peaceFail(g,"No occupation of throne")}
+    d=blankTerms(0) d[0]=1
+    if not signTerms(g,8,d) or crown(g)!=0 or g[1][0][CITY]!=0 {peaceFail(g,"No return of throne")}
+    peaceReload(book,g)
+}
+fn largeCase(book) {
+    g=court(book,8,301)
+    for p in 1 .. 25 {annex(g,7,p)}
+    beginWar(g,8,1)
+    w=warPair(g,8,7) w[1]=1 w[5]=24
+    for p in 1 .. 25 {occupy(g,8,p)}
+    if occupationCount(g,8)!=24 {peaceFail(g,"Artificial conquest limit")}
+    if not signTerms(g,8,blankTerms(7)) {peaceFail(g,"Blanket peace limit")}
+    if occupationCount(g,8) or g[1][8][SIZE]!=28 {peaceFail(g,"Invisible territory cap")}
+    peaceReload(book,g)
+    g=court(book,8,302)
+    beginWar(g,8,25)
+    for p in 25 .. 29 {occupy(g,8,p)}
+    if alive(g,7) or atWar(g,8,7) or occupationCount(g,8) {peaceFail(g,"Ghost after conquest")}
+    peaceReload(book,g)
+}
+fn imperialUnionCase(book) {
+    # A territorial vote cannot preempt a third court's treaty rights.
+    g=court(book,1,23)
+    warm(g,0,2,100) esteem(g[1][2],100)
+    r=royal(g) r[FAME]=155 r[VAULT]=200 sway(g,100)
+    p=home(2)+1 q=home(8)+1
+    beginWar(g,8,p)
+    w=warPair(g,8,2) w[1]=1 w[4]=1
+    occupy(g,8,p)
+    before=bind(g)
+    if order(g,0,UNION,home(2)) or before!=bind(g) {peaceFail(g,"Union erased subject claim")}
+    occupy(g,2,p)
+    occupy(g,2,q)
+    if occupiedBy(g,q)!=8 {peaceFail(g,"Missing third-party claim")}
+    before=bind(g)
+    if order(g,0,UNION,home(2)) or before!=bind(g) {peaceFail(g,"Union erased outsider's claim")}
+    d=blankTerms(8) d[q]=1
+    if not signTerms(g,2,d) {peaceFail(g,"Failed release before union")}
+    beginWar(g,0,home(7))
+    if not order(g,0,UNION,home(2)) or alive(g,2) or not atWar(g,0,7) {peaceFail(g,"Unrelated war blocked union")}
+    peaceReload(book,g)
+}
+fn exileClaimCase(book) {
+    g=court(book,8,302) i=8 p=home(i)
+    beginWar(g,7,p)
+    for k in 0 .. 4 {occupy(g,7,p+k)}
+    b=throne(g,i) b[RETURNING]=0
+    if alive(g,i) or warCount(g,i) or manpower(g,i) or not canRise(g,i,p) {peaceFail(g,"Exile account")}
+    b[ORDERED]=p+1 b[TRUSTEE]=7
+    beginWar(g,6,p)
+    w=warPair(g,6,7) w[1]=1 w[4]=1
+    occupy(g,6,p)
+    if canRise(g,i,p) or landExile(g,i) or occupiedBy(g,p)!=7 or g[2][p]!=6 {peaceFail(g,"Landing erased occupation")}
+    d=blankTerms(7) d[p]=1
+    if not signTerms(g,6,d) {peaceFail(g,"Wrong claimant after aborted landing")}
+    g[0][YEAR]+=1
+    if not canRise(g,i,p) {peaceFail(g,"No right of return after peace")}
+    investExile(g,i,p)
+    if not alive(g,i) or occupiedBy(g,p)!=NONE or not manpower(g,i) or warCount(g,i) {peaceFail(g,"Restored court retained a claim")}
+    peaceReload(book,g)
+}
+fn quietCase(book) {
+    g=court(book,8,903)
+    beginWar(g,7,30)
+    w=warPair(g,8,7) w[1]=1 w[2]=1 w[4]=6
+    occupy(g,7,30)
+    a=army(g,7,0) a[VAULT]=200 g[1][8][VAULT]=25
+    d=blankTerms(7) d[58]=1
+    falseTerms(g,8,d)
+    g[0][YEAR]=40
+    d[58]=0
+    falseTerms(g,8,d)
+    d[58]=1 d[57]=3
+    falseTerms(g,8,d)
+    d[57]=2 d[30]=1
+    falseTerms(g,8,d)
+    d[30]=0 a[TARGET]=29 a[CLAIM]=8
+    falseTerms(g,8,d)
+    a[TARGET]=NONE
+    d[57]=1
+    if reception(g,8,d)<0 {peaceFail(g,"Generosity invalidated trade")}
+    d[57]=2
+    if not signTerms(g,8,d) or g[2][30]!=7 or occupiedBy(g,30)!=NONE {peaceFail(g,"Quiet borders could not agree trade")}
+    peaceReload(book,g)
+}
+fn manpowerCase(book) {
+    g=court(book,8,90)
+    r=g[1][8] n=manpower(g,8) a=r[HOST]
+    if not order(g,8,MUSTER,29) or n-manpower(g,8)!=r[HOST]-a {peaceFail(g,"Free muster")}
+    save=bind(g)
+    if order(g,8,MUSTER,29) or bind(g)!=save {peaceFail(g,"Duplicate muster")}
+    g[0][YEAR]+=1 g[0][SEALS]=2
+    r[VAULT]=132
+    if not hireBand(g,8) or hireBand(g,8) or contractMen(g,8)!=20 {peaceFail(g,"Hire spam")}
+    contractLoss(g,8,19)
+    r[HOST]-=19
+    n=r[HOST]-contractMen(g,8)
+    r[VAULT]=0
+    payBand(g,8)
+    if r[HOST]!=n or contractMen(g,8) or entry(g,0)[1]!=36 {peaceFail(g,"Arrears had no teeth")}
+    r[VAULT]=132
+    if hireBand(g,8) {peaceFail(g,"Rehired mutineers")}
+    g[0][YEAR]+=9
+    if not hireBand(g,8) {peaceFail(g,"Closed contract market")}
+    g[0][YEAR]+=5
+    payBand(g,8)
+    if contractMen(g,8) or r[HOST]!=n {peaceFail(g,"Unlimited hired service")}
+    peaceReload(book,g)
+}
+fn scoutCase(book) {
+    g=court(book,7,100)
+    i=8 j=7 p=home(j)
+    if not order(g,i,INVASION,p) {peaceFail(g,"Surprise launch")}
+    b=staff(g,i,0) b[0]=35 b[1]=40 b[2]=25 b[CO_POST]=1
+    if commandIntel(g,i,0) or threats(g,j) or watchSender(g,j)!=NONE {peaceFail(g,"Hidden march revealed")}
+    z=throne(g,j) z[SPYCITY]=i z[SPYEND]=4
+    if commandIntel(g,i,0)!=2 or not threats(g,j) {peaceFail(g,"Agent saw the march but failed to warn us")}
+    z[SPYEND]=0 z[SPYCITY]=0
+    g[0][YEAR]=1
+    if commandIntel(g,i,0)!=2 or watchSender(g,j)!=i {peaceFail(g,"No final warning")}
+    mobilize(g)
+    if not committed(g,i) {peaceFail(g,"Silent last reaction")}
+    save=bind(g) mobilize(g)
+    if bind(g)!=save {peaceFail(g,"Two budgets in one winter")}
+    g=peaceReload(book,g)
+    if not committed(g,i) {peaceFail(g,"Lost committed marker")}
+}
+fn badWarSave(book,g) {
+    if kind(unbind(book,bind(g)))==3 {peaceFail(g,"Invalid war ledger accepted")}
+}
+fn riderCase(book) {
+    g=court(book,8,684) i=8 p=25
+    if marchOrder(g,i,1) or not order(g,i,INVASION,p) {peaceFail(g,"Scout order in camp")}
+    f=tired(g,i) z=g[0][SEALS]
+    if intel(g,i,p)==2 or not marchOrder(g,i,1) or tired(g,i)!=f+8 or intel(g,i,p)!=2 {peaceFail(g,"Scouts failed")}
+    b=bind(g)
+    if marchOrder(g,i,0) or marchOrder(g,i,2) or bind(g)!=b {peaceFail(g,"Two road orders")}
+    if not fieldOrder(g,i,p,(posture(g,i)+1)%3) or g[0][SEALS]!=z {peaceFail(g,"No free signal")}
+    g=peaceReload(book,g)
+    if intel(g,i,p)!=2 or not order(g,i,RECALL,p) {peaceFail(g,"No scout memory")}
+    g[0][YEAR]+=1 g[0][SEALS]=2
+    g[1][i][VAULT]=65 g[1][i][RICE]=70
+    if not order(g,i,INVASION,p) or intel(g,i,p)==2 {peaceFail(g,"Scouts leaked into next march")}
+    if not marchOrder(g,i,0) or not levyBook(g,i)[9] {peaceFail(g,"No change of objective")}
+    g[0][YEAR]+=1
+    if not marchOrder(g,i,0) or levyBook(g,i)[9] {peaceFail(g,"No return to occupation")}
+    g=court(book,8,684)
+    if not order(g,i,INVASION,p) {peaceFail(g,"Convoy launch")}
+    a=staff(g,i,0)
+    a[CO_TIRE]=5 a[CO_RICE]=70
+    if marchOrder(g,i,2) {peaceFail(g,"Convoy waste")}
+    a[CO_TIRE]=30 a[CO_RICE]=30 a[0]=35 a[1]=40 a[2]=25 a[CO_POST]=1
+    r=g[1][i] m=r[RICE]
+    if not concealed(g,i,0) or not marchOrder(g,i,2) or concealed(g,i,0) {peaceFail(g,"Invisible wagons")}
+    if fed(g,i)!=52 or tired(g,i)!=22 or r[RICE]!=m-12 {peaceFail(g,"Bad grain account")}
+    g=peaceReload(book,g)
+    g[0][YEAR]+=1
+    if marchOrder(g,i,2) {peaceFail(g,"Convoy spam")}
+}
+fn guardCase(book) {
+    g=brassCase(book,7,0)
+    w=warPair(g,8,7)
+    w[11]=57 badWarSave(book,g) w[11]=25
+    w[0]=222 badWarSave(book,g) w[0]=1
+    g[12][CLAIMANT+25]=24 badWarSave(book,g)
+    g[12][CLAIMANT+25]=9 badWarSave(book,g)
+    g[12][CLAIMANT+25]=8
+    b=levyBook(g,8) b[1]=110 badWarSave(book,g)
+    b[1]=25 b[2]=24 badWarSave(book,g)
+    b[2]=0 b[5]=9 badWarSave(book,g)
+    b[5]=0 b[12]=58 badWarSave(book,g)
+    b[12]=0 b[15]=8 badWarSave(book,g)
+}
+fn firingCase(book) {
+    g=court(book,8,78)
+    p=25 i=8 j=7
+    g[3][p]=TOWER
+    g[8][p]=0
+    a=kilnRoll(g,i) b=kilnRoll(g,j)
+    a[KL_SCHOOL]=2 a[KL_CAST]=6
+    if kilnTower(g,i,p) {peaceFail(g,"Cast siege gun with no powder")}
+    teach(g,i,5,100)
+    a[KL_CAST]=0 b[KL_CAST]=0
+    x=breakwall(g,i,p) y=defense(g,i,p)
+    a[KL_CAST]=6 b[KL_CAST]=6
+    if breakwall(g,i,p)-x!=4 or defense(g,i,p)-y!=2 {peaceFail(g,"Tower effects uncapped or missing")}
+    a[KL_SCHOOL]=3
+    if breakwall(g,i,p)!=x {peaceFail(g,"Civil glass used in a gun")}
+    g[8][p]=1
+    if kilnTower(g,i,p) or kilnTower(g,j,p) {peaceFail(g,"Fire through a closed tower")}
+    g[0][YEAR]=1 g[0][WINTER]=1
+    if kilnTower(g,i,p) or kilnTower(g,j,p) {peaceFail(g,"Winter boundary restored castings")}
+}
+fn watchCase(book) {
+    g=brassCase(book,7,0) p=25
+    # An occupied tower could wake up only at resolution when YEAR
+    # advanced by one, then go back to sleep at the next warWinter.
+    g[3][p]=TOWER
+    g[8][p]=season(g)+1
+    prior=rawDefense(g,7,p) terrain=groundFile(g,p,0)
+    g[0][WINTER]=1 g[0][YEAR]+=1
+    if worksOpen(g,p) or rawDefense(g,7,p)!=prior or groundFile(g,p,0)!=terrain {peaceFail(g,"Tower sprang up at contact")}
+    g[0][WINTER]=0
+    if worksOpen(g,p) {peaceFail(g,"Tower open during occupation")}
+    g=peaceReload(book,g)
+    if not signTerms(g,8,blankTerms(7)) or not worksOpen(g,p) {peaceFail(g,"Tower stayed closed after peace")}
+    g=court(book,8,45)
+    if not order(g,8,DEFEND,29) {peaceFail(g,"Watch refused")}
+    for k in 0 .. 3 {
+        tally(g,8)
+        if g[1][8][WARD]!=3-k {peaceFail(g,"Watch expired before contact")}
+        g[0][YEAR]+=1 warWinter(g)
+    }
+    if g[1][8][WARD] {peaceFail(g,"Watch outlasted contract")}
+}
+fn raisedWorksCase(book) {
+    g=court(book,8,684)
+    if not order(g,8,INVASION,25) {peaceFail(g,"No gate")}
+    g[0][YEAR]=1
+    b=estate(g,7) b[IX_SITE+2]=25 b[IX_BANK+2]=90
+    if not closingSiege(g,25) or investYear(g,7,2) or b[IX_BANK+2]<90 or g[3][25]&TOWER {peaceFail(g,"Late private tower")}
+    if not order(g,8,RECALL,25) or closingSiege(g,25) or not investYear(g,7,2) or not (g[3][25]&TOWER) {peaceFail(g,"Private tower never resumed")}
+}
+fn affinityCase(book) {
+    g=court(book,8,684) i=8 j=7 k=9
+    before=support(g,j,i)
+    doubleEntry(g,k,j,(225<<8)+8)
+    aided=support(g,j,i)
+    if aided<=before {peaceFail(g,"No defense pact")}
+    g[12][RIVALS]=1 a=throne(g,k) b=throne(g,i) c=throne(g,j)
+    b[40]=1 a[40]=1 c[40]=2
+    if support(g,j,i)!=before {peaceFail(g,"Field aid crossed rival leagues")}
+    doubleEntry(g,k,j,225<<8)
+    a[40]=2
+    if support(g,j,i)<=before {peaceFail(g,"No aid between league members")}
+    g=brassCase(book,7,0)
+    z=shrine(g,8) z[1]=0
+    n=districtSupport(g,8,25)
+    z[1]=2
+    if districtSupport(g,8,25)!=n-3 {peaceFail(g,"Displaced worshippers backed an imposed altar")}
+    z[1]=1
+    if districtSupport(g,8,25)!=n+3 {peaceFail(g,"No support under open rolls")}
+}
+# Compare the same march at dispatch, on its last open spring, and
+# in the opposing commander's actual return. No state snapshots used
+# by the political model are substituted for actual contact records.
+fn observeMarch(g,i,k,pred) {
+    a=army(g,i,k) p=a[TARGET]
+    if p==NONE {pred[0]=NONE return 0}
+    j=g[2][p]
+    before=selectArmy(g,i,k) other=selectArmy(g,j,guardFor(g,j,p))
+    if pred[0]!=p or pred[1]!=a[DUE] {
+        pred[0]=p pred[1]=a[DUE]
+        pred[2]=defense(g,i,p)
+        pred[6]=activeArmy(g,j) pred[7]=fieldUnit(g,j)[HOST]
+        pred[8]=g[1][j][WARD] pred[9]=warTable(g,i,p)
+    }
+    if a[DUE]==season(g)+1 {
+        pred[3]=defense(g,i,p) pred[4]=breakwall(g,i,p)
+        pred[5]=committed(g,j)
+        pred[10]=g[1][j][WARD] pred[11]=warTable(g,i,p)
+    }
+    selectArmy(g,i,before) selectArmy(g,j,other)
+}
+fn observeContact(g,i,pred,s) {
+    b=staff(g,i,0)
+    for n in 0 .. b[CO_TALLY] {
+        r=rollSheet(g,i,n)
+        if r[17]!=season(g) or r[0]!=i {continue}
+        p=b[CO_BOOK+8*n+2]
+        k=rollOfficers(g,i,n)%4
+        a=pred[k]
+        if a[0]!=p or a[1]!=season(g) {peaceFail(g,"March was not observed")}
+        logForecast(r,a,s)
+        if get2(r,14)-256-r[11]-a[2]>=17 {explainChange(r,a,s,fieldNotes(g,n))}
+        if get2(r,14)-256-r[11]-a[3]>=17 {
+            put("Late reinforcement at ",locale(g,p),", seed ",decimal(get4(g[0],YSEED)),", winter ",decimal(stamp(g)-1),"\n")
+            compareTable(a[11],fieldNotes(g,n))
+        }
+        a[0]=NONE
+    }
+}
+fn explainChange(r,a,s,f) {
+    s[342]+=a[6]==3 and f[36]!=3
+    s[343]+=a[6]!=3 and f[36]!=3 and a[6]!=f[36]
+    s[344]+=not a[8] and a[10]
+    s[345]+=a[6]==f[36] and r[3]>a[7]
+    for k in 0 .. 7 {s[346+k]+=weight(f,2*k+1)-weight(a[9],2*k+1)}
+}
+fn compareTable(first_,last_) {
+    put("Guard ",decimal(first_[36])," > ",decimal(last_[36]),". Delta by row ")
+    for k in 0 .. 7 {put(decimal(weight(last_,k*2+1)-weight(first_,k*2+1))," ")}
+    put("\n")
+}
+fn logForecast(r,a,s) {
+    initial=a[2] final=a[3]
+    x=get2(r,12)-256-r[10] y=get2(r,14)-256-r[11]
+    s[0]+=1 s[1]+=y-initial s[2]+=y-final
+    s[3]+=mag(y-final)
+    s[4]+=y-initial>=17 s[5]+=y-final>=17
+    s[6]+=not a[5]
+    s[7]+=mag(x-a[4])
+    s[8]+=a[4]-a[3]>30
+    s[9]+=a[4]-a[3]>30 and x+r[10]<=y+r[11]
+    s[10]+=x+r[10]>y+r[11]
+    s[27+lim(y-initial,0,130)]+=1
+    s[158+lo(130,mag(y-final))]+=1
+}
+fn signPolicy(g,i,s) {
+    for j in 0 .. 15 {
+        if not atWar(g,i,j) or siegeBy(g,i,j) or siegeBy(g,j,i) {continue}
+        if not warPair(g,i,j)[1] {continue}
+        d=blankTerms(j)
+        if roll(g,i,5834+j)%3==0 and not totalWar(g,i,j) {
+            s[11]+=raiseWar(g,i,j) continue
+        }
+        if s[353] {
+            d=counterTerms(g,i,j)
+            if treatySilver(d)>=0 and signTerms(g,i,d) {s[12]+=1 continue}
+            if warWear(g,i)>22 {s[13]+=signTerms(g,i,d)}
+            continue
+        }
+        d[58]=warWear(g,i)>10
+        if signTerms(g,i,d) {s[12]+=1 continue}
+        if warWear(g,i)>22 {s[13]+=signTerms(g,i,counterTerms(g,i,j))}
+    }
+}
+fn sampleYear(g,i,s) {
+    if pending(g) {answer(g,i,roll(g,i,1632)%2)}
+    if not alive(g,i) {return 0}
+    signPolicy(g,i,s)
+    for n in 0 .. seals(g,i) {
+        if not g[0][SEALS] {break}
+        if threats(g,i) {deliberate(g,i,n) continue}
+        if not n and g[1][i][HOST]>=42 and rivalBid(g,i) {continue}
+        deliberate(g,i,n)
+    }
+    for k in 0 .. 3 {
+        if army(g,i,k)[TARGET]==NONE {continue}
+        before=selectArmy(g,i,k)
+        n=roll(g,i,6701+k)%4
+        if n<3 and marchOrder(g,i,n) {s[24+n]+=1}
+        selectArmy(g,i,before)
+    }
+}
+fn pressureEconomy(g,s) {
+    for j in 0 .. 15 {
+        if not alive(g,j) {continue}
+        r=g[1][j] n=290+12*(warCount(g,j)>0)+24*(season(g)>150)
+        s[n]+=1 s[n+1]+=r[VAULT] s[n+2]+=r[RICE] s[n+3]+=manpower(g,j) s[n+4]+=warWear(g,j)
+        s[n+5]+=not r[VAULT] s[n+6]+=not r[RICE] s[n+7]+=r[VAULT]==250 s[n+8]+=r[RICE]==250
+        s[n+9]+=manpower(g,j)<10 s[n+10]+=warWear(g,j)>=40 s[n+11]+=totalHost(g,j)
+    }
+}
+fn fiscalReport(s,n) {
+    q=s[n]
+    if not q {return 0}
+    put("Sample ",decimal((n-290)/12)," living years ",decimal(q)," mean coin ",decimal(s[n+1]/q)," rice ",decimal(s[n+2]/q)," reserves ",decimal(s[n+3]/q)," wear ",decimal(s[n+4]/q)," host ",decimal(s[n+11]/q),"\n")
+    put("Empty silver / rice ",decimal(s[n+5])," / ",decimal(s[n+6]),", full ",decimal(s[n+7])," / ",decimal(s[n+8]),", reserves <10 ",decimal(s[n+9]),", wear 40+ ",decimal(s[n+10]),"\n")
+}
+fn readTreaties(g,i,start,s) {
+    for k in 0 .. (160+g[0][HEAD]-start)%160 {
+        e=entry(g,k) c=e[1]
+        if c>=31 and c<=38 {s[14+c-31]+=1}
+        if c==33 and e[8]!=2 {s[22]+=1}
+        if c==33 and e[9] {s[23]+=1}
+        if c==33 and get2(e,2)==i {
+            s[338]+=1 s[339]+=e[8]>2 s[340]+=e[8]<2 s[341]+=e[9]
+        }
+    }
+}
+fn studyContacts(book,seed,s) {
+    i=seed%15 g=court(book,i,seed)
+    openingMail(g)
+    prediction=list(3)
+    for k in 0 .. 3 {prediction[k]=list(12) prediction[k][0]=NONE}
+    for n in 0 .. 200 {
+        start=g[0][HEAD]
+        sampleYear(g,i,s)
+        for k in 0 .. 3 {observeMarch(g,i,k,prediction[k])}
+        if not years(g) {peaceFail(g,"Calendar stopped")}
+        observeContact(g,i,prediction,s)
+        pressureEconomy(g,s)
+        readTreaties(g,i,start,s)
+        if not validWars(g) {peaceFail(g,"Invalid account in sample campaign")}
+        if n%25==24 {g=peaceReload(book,g)}
+    }
+}
+fn forecastChange(s,n,p) {
+    sum=0
+    for k in 0 .. 131 {
+        sum+=s[n+k]
+        if 100*sum>=p*s[0] {return k}
+    }
+    return 130
+}
+fn contactSummary(s) {
+    put("Player attacks ",decimal(s[0]),", wins ",decimal(s[10]),", missing commitments ",decimal(s[6]),"\n")
+    put("Defense change total from launch ",decimal(s[1]),", from final signal ",decimal(s[2]),", final absolute delta ",decimal(s[3]),"\n")
+    put("Defense +17 or more after launch ",decimal(s[4]),", after final signal ",decimal(s[5]),", attack final absolute delta ",decimal(s[7]),"\n")
+    put("Certain if held now ",decimal(s[8]),", later lost ",decimal(s[9]),"\n")
+    put("Player escalations ",decimal(s[11]),", signatures ",decimal(s[12]),", counteroffers ",decimal(s[13]),"\n")
+    put("Raids ",decimal(s[14]),", returns ",decimal(s[15]),", treaties ",decimal(s[16]),", total wars ",decimal(s[17]),", hires ",decimal(s[18]),", mutinies ",decimal(s[19]),", offers ",decimal(s[20]),"\n")
+    put("Payments ",decimal(s[22]),", merchant passes ",decimal(s[23]),"\n")
+    put("Player treaties ",decimal(s[338])," received ",decimal(s[339]),", paid ",decimal(s[340]),", passes ",decimal(s[341]),"\n")
+    put("Player changes of objective ",decimal(s[24]),", scouts ",decimal(s[25]),", convoys ",decimal(s[26]),"\n")
+    put("Defense gain from launch P50 / 75 / 90 ",decimal(forecastChange(s,27,50))," / ",decimal(forecastChange(s,27,75))," / ",decimal(forecastChange(s,27,90)),"\n")
+    put("Absolute defense shift after orders P50 / 75 / 90 ",decimal(forecastChange(s,158,50))," / ",decimal(forecastChange(s,158,75))," / ",decimal(forecastChange(s,158,90)),"\n")
+    put("Defense rises 17+. Empty to guarded ",decimal(s[342]),", switched companies ",decimal(s[343]),", new watches ",decimal(s[344]),", same company more troops ",decimal(s[345]),"\n")
+    put("Sum of differences by table row ")
+    for k in 0 .. 7 {put(decimal(s[346+k])," ")}
+    put("\n")
+}
+fn main(buf,a,n,policy_) {
+    book=books(buf)
+    negotiatedCase(book) lootCase(book)
+    swapCase(book) empireCase(book) largeCase(book)
+    imperialUnionCase(book) exileClaimCase(book) quietCase(book)
+    manpowerCase(book) scoutCase(book) guardCase(book) watchCase(book)
+    raisedWorksCase(book) affinityCase(book) riderCase(book) firingCase(book)
+    put("PASS diplomacy, occupied exchanges, 24 cessions, Red Stair, raids, contracts, concealment and adverse saves\n")
+    if kind(a)==2 and kind(n)==2 {
+        s=arr(354,0)
+        if kind(policy_)==2 {s[353]=number(policy_)}
+        for k in number(a) .. number(a)+number(n) {studyContacts(book,k,s)}
+        contactSummary(s)
+        for n_ in 0 .. 4 {fiscalReport(s,290+12*n_)}
+    }
+    return 0
+}

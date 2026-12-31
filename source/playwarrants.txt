@@ -1,0 +1,448 @@
+use folio
+# Exposure and hand-off census. Control trials run this exact simulation.
+fn warrantRequire(g,s) {
+    put("FAIL seed ",decimal(get4(g[0],YSEED))," close ",decimal(season(g)),"   ")
+    stop(s)
+}
+fn warrantReload(g,book) {
+    page=bind(g) fresh=unbind(book,page)
+    if kind(fresh)!=3 {warrantRequire(g,"unreadable")}
+    if bind(fresh)!=page {warrantRequire(g,"round trip")}
+    return fresh
+}
+fn recordCrisis(g,a,v) {
+    a[0]+=1
+    if a[88]<season(g) {a[88]=season(g)}
+    for i in 1 .. 4 {
+        j=blocHouse(g,i)
+        if j!=blocChief(g,i) or blocFounder(g,i)=="" {warrantRequire(g,"invalid founding signature")}
+        if j==vec3(4,2,11)[i-1] {a[10+i]+=1}
+        a[40+15*(i-1)+j]+=1
+    }
+    if blocCount(g)==0 {
+        a[1]+=1 a[2]+=season(g)
+        if blocHouse(g,1)==4 and blocFounder(g,1)==g[6][4][3] {a[17]+=1}
+    }
+    if v {
+        put("  ",decimal(stamp(g)),":")
+        for k in 1 .. 4 {put(" ",blocFounder(g,k),"/",title(g,blocHouse(g,k)))}
+    }
+}
+fn afterCrisis(g,a,v) {
+    k=blocResult(g) j=blocVictor(g)
+    a[3]+=1 a[4+k]+=1
+    if k==4 and not blocConcession(g) {a[9]+=1}
+    if blocConcession(g) {a[13+blocConcession(g)]+=1}
+    if v {put(" -> ",decimal(blocMemory(g,0)[0])," ",blocTitle(k),"/",title(g,j)," (",decimal(blocConcession(g)),")")}
+}
+fn warrantYear(g,a) {
+    if not validContenders(g) {warrantRequire(g,"petition register")}
+    if blocAge(g) {
+        a[4]+=1
+        for i in 0 .. 15 {
+            if not alive(g,i) {continue}
+            p=blocSupport(g,i)
+            if p {a[18]+=1}
+            if blocRole(g,i) and atWar(g,i,crown(g)) {a[19]+=1}
+            for j in 1 .. p {if atWar(g,i,blocChief(g,j)) {a[20]+=1}}
+        }
+    }
+    if not alive(g,0) {a[21]+=1}
+    h=blocVictor(g)
+    if h!=NONE and palaceThreat(g,h) {
+        a[85]+=1
+        if palaceAid(g,h,0) {a[86]+=1}
+        for z in 0 .. 3 {u=army(g,h,z) if u[TARGET]==0 and u[DUE]==season(g)+1 {a[87]+=1}}
+    }
+    if blocInForce(g,1) and blocVictor(g)!=crown(g) and not atWar(g,crown(g),blocVictor(g)) and g[0][AUTH]<80 {a[22]+=1}
+    for i in 0 .. 15 {if blocFree(g,i) {a[23]+=1}}
+    if blocGround(g,0) {a[24]+=1}
+    if g[1][0][SIZE]>1 {a[25]+=1}
+    for i in 0 .. 15 {
+        if alive(g,i) {a[26]+=1}
+        if status(g,i)==4 and alive(g,i) {a[27]+=1}
+    }
+}
+fn warrantObserve(book,seed,a,v) {
+    g=court(book,15,seed)
+    openingMail(g)
+    if v {put("\n#",decimal(seed))}
+    for y in 0 .. 200 {
+        c=crown(g) n=blocCount(g) alive_=alive(g,0)
+        if not years(g) {warrantRequire(g,"observer advance")}
+        warrantYear(g,a)
+        if c!=crown(g) {
+            a[28]+=1
+            if season(g)>150 {a[89]+=1}
+            if season(g)==200 {a[90]+=1}
+            if v {put(" [",decimal(683+season(g))," seat ",title(g,crown(g)),"]")}
+        }
+        if alive_ and not alive(g,0) {a[29]+=1}
+        if not alive_ and alive(g,0) {a[30]+=1}
+        if blocAge(g)==1 {recordCrisis(g,a,v)}
+        if n!=blocCount(g) {afterCrisis(g,a,v)}
+        if season(g)%25==0 {g=warrantReload(g,book)}
+    }
+    if season(g)!=200 or years(g) {warrantRequire(g,"final clock")}
+    a[31]+=crown(g)==0 a[32]+=alive(g,0)
+    a[33]+=restored(g,0)
+    a[34]+=first(g)==0 a[35]+=blocAge(g)>0
+    a[36]+=blocCount(g)==0
+    a[37]+=blocCount(g)==1
+    a[38]+=blocCount(g)>=2
+    a[39]+=blocCount(g)>=4
+}
+fn warrantPrint(a) {
+    put("\nOpening / campaigns / summed first winter / settled / active years\n")
+    for k in 0 .. 5 {put(decimal(a[k])," ")}
+    put("\nGuard / Oath / Pine / council / of which dissolved\n")
+    for k in 5 .. 10 {put(decimal(a[k])," ")}
+    put("\nHei / Lin / Vel / concessions Guard Oath Pine / first Liang\n")
+    for k in 11 .. 18 {put(decimal(a[k])," ")}
+    put("\nMember winters / leader wars with crown / enemy chief encounters / exiled Yun / receipts / free ports / exile boost / Yun large / living / independent\n")
+    for k in 18 .. 28 {put(decimal(a[k])," ")}
+    put("\nTransfers / Yun expelled / returned / Yun ends on throne / alive / restored / wins / open crisis\n")
+    for k in 28 .. 36 {put(decimal(a[k])," ")}
+    put("\nWorlds with 0 / 1 / 2+ / 4+ settlements\n")
+    for k in 36 .. 40 {put(decimal(a[k])," ")}
+    put("\nHostile office / with reserves / columns due / last opening winter / last age transfers / 883 transfers\n")
+    for k in 85 .. 91 {put(decimal(a[k])," ")}
+    put("\nOpening leaders in house order (Yun to Ami)\n")
+    for k in 0 .. 3 {
+        for i in 0 .. 15 {put(decimal(a[40+15*k+i])," ")}
+        put("\n")
+    }
+}
+# Counterfactual courts isolate the effect of a single decision. None
+# of the manipulated examples enter the observational sample.
+fn stagedWarrants(book,i,k) {
+    g=court(book,i,41)
+    r=g[1][i]
+    a=r[VAULT] p=r[FAME]
+    if blocTension(g) {warrantRequire(g,"opening crisis without a cause")}
+    if not crownOrder(g,i,1441+k,0) or blocPursuit(g,i)!=k or a-18!=r[VAULT] or p-8!=r[FAME] or g[0][SEALS]!=1 {warrantRequire(g,"commission price")}
+    page=bind(g)
+    if crownOrder(g,i,1441+k,0) or page!=bind(g) {warrantRequire(g,"duplicate campaign")}
+    g[0][YEAR]=1 g[0][SEALS]=2
+    if not blocOpen(g) or blocRole(g,i)!=k or blocHouse(g,k)!=i or blocFounder(g,k)!=prince(g,i) {warrantRequire(g,"nominated office")}
+    return warrantReload(g,book)
+}
+fn warrantsCorrupt(g,book) {
+    q=stools(g) h=q[2]
+    q[2]=q[1]
+    if kind(unbind(book,bind(g)))==3 {warrantRequire(g,"duplicate office")}
+    q[2]=h h=q[4] q[4]=101
+    if kind(unbind(book,bind(g)))==3 {warrantRequire(g,"score overflow")}
+    q[4]=h h=q[33] q[33]=38
+    if kind(unbind(book,bind(g)))==3 {warrantRequire(g,"impossible founder")}
+    q[33]=h h=q[31] q[31]=q[30]
+    if kind(unbind(book,bind(g)))==3 {warrantRequire(g,"duplicate founder")}
+    q[31]=h w=throne(g,0) w[42]=season(g)+25
+    if kind(unbind(book,bind(g)))==3 {warrantRequire(g,"illegal term")}
+    w[42]=0
+    if not validContenders(g) {warrantRequire(g,"repair")}
+}
+fn electorTrial(book) {
+    g=stagedWarrants(book,4,1)
+    warrantsCorrupt(g,book)
+    a=blocChief(g,1) b=blocChief(g,2) i=0
+    if canBlocChoose(g,a,2) {warrantRequire(g,"leader switching camps")}
+    signPact(g,i,a)
+    s=blocScore(g,1) v=regard(g,i,a)
+    if not blocChoice(g,i,1) or blocScore(g,1)!=s+5 or regard(g,i,a)!=v+8 {warrantRequire(g,"support")}
+    if pledgeSupport(g,i,a,b)!=2 or pledgeSupport(g,i,b,a)!=0 {warrantRequire(g,"troops aiding the wrong camp")}
+    if not blocChoice(g,i,0) or not accord(g,i,a) or blocScore(g,1)!=s {warrantRequire(g,"honorable withdrawal")}
+    if not blocChoice(g,i,1) {warrantRequire(g,"re-entry")}
+    v=regard(g,i,a) r=g[1][i] f=r[FAME]
+    if not blocBreak(g,i,2) or accord(g,i,a) or blocSupport(g,i)!=2 or f-9!=r[FAME] or regard(g,i,a)!=hi(0,v-30) or not affront(g,a,i) {warrantRequire(g,"broken pact")}
+    if canBlocChoose(g,i,1) {warrantRequire(g,"instant forgiveness")}
+    for n in 1 .. 15 {
+        if not blocRole(g,n) and canBlocChoose(g,n,2) {blocChoice(g,n,2)}
+        if blocLobby(g,2)==7 {break}
+    }
+    if blocLobby(g,2)!=7 {warrantRequire(g,"broad delegation")}
+    page=bind(g)
+    if blocBreak(g,i,3) or page!=bind(g) {warrantRequire(g,"false betrayal")}
+    if not blocChoice(g,i,0) {warrantRequire(g,"neutrality")}
+    if canBlocChoose(g,i,0) {warrantRequire(g,"empty order")}
+    g=warrantReload(g,book)
+}
+fn courtPressureTrial(book) {
+    g=stagedWarrants(book,4,1)
+    a=blocFounder(g,1) r=g[1][4]
+    r[NAME]=7
+    if a==prince(g,4) or a!=blocFounder(g,1) {warrantRequire(g,"founder's name drift")}
+    r[VAULT]=180 r[RICE]=110 r[PEACE]=90
+    s=blocScore(g,1)
+    if not crownOrder(g,4,1442,0) or r[VAULT]!=164 or r[RICE]!=102 or blocScore(g,1)!=s+3 {warrantRequire(g,"funding")}
+    page=bind(g)
+    if crownOrder(g,4,1442,0) or bind(g)!=page {warrantRequire(g,"second funding order")}
+    wing_=NONE
+    for h in 7 .. 15 {
+        if status(g,h)==4 and canBlocChoose(g,h,1) {wing_=h break}
+    }
+    if wing_==NONE or not blocChoice(g,wing_,1) {warrantRequire(g,"no volunteer")}
+    if blocLobby(g,1)!=5 {warrantRequire(g,"small delegation")}
+    blocWeight(g,1,200) blocWeight(g,2,35)
+    if blocScore(g,1)!=100 {warrantRequire(g,"influence cap")}
+    g[0][YEAR]+=1 g[0][SEALS]=2 g[0][AUTH]=49
+    contendersYear(g)
+    if blocResult(g)!=1 or blocVictor(g)!=4 or blocAge(g) or entry(g,0)[0]+684!=685 or blocMemory(g,0)[0]!=685 or blocSignatory(g,0)!=prince(g,4) {warrantRequire(g,"protectorate")}
+    r[NAME]=2
+    if blocSignatory(g,0)!=wordAt(THRONES,7) {warrantRequire(g,"changed settlement name")}
+    m=vec3(0,0,0) n=vec3(0,0,0)
+    blocRent(g,4,m) blocRent(g,0,n)
+    if m[0]<=0 or m[0]!=-n[0] {warrantRequire(g,"unbalanced regency toll")}
+    k=lo(5,freeSupport(g,wing_)/10)
+    if not k or palaceAid(g,4,0)!=k or swornAttack(g,4,0)!=k or palaceAid(g,4,11)!=0 {warrantRequire(g,"only the stair")}
+    signPact(g,4,wing_)
+    if palaceAid(g,4,0) or swornAttack(g,4,0)!=3 {warrantRequire(g,"double-counting soldier")}
+    g[0][AUTH]=90
+    if palaceAid(g,4,0) or palaceOrder(g,4) or blocRent(g,4,m) {warrantRequire(g,"toll or attack after recovery")}
+    g[0][AUTH]=36
+    if not palaceOrder(g,4) or bonds(g,4) or r[TARGET]!=NONE {warrantRequire(g,"defect before marching")}
+    if accord(g,4,0) {warrantRequire(g,"unexpected pact")}
+    # Deliberately leave the imperial guard short of men.
+    r[HOST]=119 r[RICE]=130 r[PEACE]=100 settleRoll(g,4)
+    king=royal(g) king[HOST]=4
+    for k in 1 .. 3 {u=army(g,0,k) u[HOST]=0}
+    v=r[VAULT]
+    if not palaceOrder(g,4) or r[TARGET]!=0 or not atWar(g,4,0) or v-r[VAULT]!=cashCost(g,4,INVASION) or r[RICE]!=130-riceCost(INVASION) {warrantRequire(g,"legal funded war for Red Stair")}
+    if crown(g)!=0 or r[DUE]<=season(g) {warrantRequire(g,"coup without a battle")}
+}
+fn armyTrial(book) {
+    g=stagedWarrants(book,11,3)
+    j=blocChief(g,1)
+    if not blocChoice(g,13,3) {warrantRequire(g,"port pledge")}
+    g[0][YEAR]=3
+    if not due(g,13)[0] {warrantRequire(g,"tribute before compact")}
+    blocFinish(g,3,1)
+    if not blocFree(g,13) or due(g,13)[0] or blocFree(g,7) or g[1][13][DUTY]!=3 {warrantRequire(g,"tariff franchise")}
+    if blocConcession(g)!=1 or blocLastRole(g,j)!=1 {warrantRequire(g,"clerk concession")}
+    g[0][YEAR]=21
+    if blocFree(g,13) or not due(g,13)[0] {warrantRequire(g,"expired franchise")}
+    g=stagedWarrants(book,2,2)
+    annex(g,4,0)
+    if alive(g,0) or not blocChoice(g,0,2) or blocGround(g,0)!=7 {warrantRequire(g,"exile testimony")}
+    v=exileSupport(g,0)
+    blocFinish(g,2,3)
+    if exileSupport(g,0)!=lo(100,v+27) or blocGround(g,0)!=12 or alive(g,0) or crown(g)==0 {warrantRequire(g,"unearned restoration")}
+}
+fn crisisTrial(book) {
+    g=stagedWarrants(book,2,2)
+    for t in 0 .. 5 {
+        g[0][YEAR]+=1 g[0][AUTH]=86 king=royal(g) king[PEACE]=78 contendersYear(g)
+    }
+    if blocResult(g)!=4 or not blocConcession(g) {warrantRequire(g,"unheard settlement")}
+    for t in 0 .. 6 {
+        g[0][YEAR]+=1
+        if not blocOpen(g) {warrantRequire(g,"next meeting")}
+        blocFinish(g,1+t%3,0)
+    }
+    if blocCount(g)!=7 or blocMemory(g,4)[0]!=691 or blocMemory(g,5)[2]!=NONE {warrantRequire(g,"history window")}
+    g=warrantReload(g,book)
+    # Lose every title to a port. The third delegation must not appear.
+    z=court(book,4,41)
+    for i in 0 .. 15 {
+        if waterHouse(i) {annex(z,0,home(i))}
+    }
+    page=bind(z)
+    if blocOpen(z) or bind(z)!=page {warrantRequire(z,"fictitious maritime court")}
+}
+fn lateCourtTrial(book) {
+    g=stagedWarrants(book,4,1)
+    g[0][YEAR]=199
+    q=stools(g)
+    q[0]=7 q[4]=100 q[5]=63 q[6]=21
+    # Give the lock to a third party on the last winter, as annex()
+    # does for an earned victory. A vote must not displace the captor.
+    g[0][YEAR]=200
+    annex(g,5,0)
+    contendersYear(g)
+    if crown(g)!=5 or blocMemory(g,0)[0]!=883 or blocVictor(g)!=4 or blocFounder(g,1)!=g[6][4][3] {warrantRequire(g,"final separation of offices")}
+    page=bind(g)
+    if years(g) or crownOrder(g,4,1442,0) or page!=bind(g) {warrantRequire(g,"silent year 884")}
+    if not validContenders(g) {warrantRequire(g,"final state")}
+}
+# This is a controlled law test. The rightful court has abundant aid
+# and the occupier has already let the gates go. Let the actual landing,
+# failed intercession and coronation orders determine their own effects.
+fn sponsorsTrial(book) {
+    g=stagedWarrants(book,2,2)
+    g[0][PERSON]=0
+    annex(g,4,0)
+    if not lostStair(g) or not blocChoice(g,0,2) {warrantRequire(g,"loss of dynasty")}
+    j=NONE
+    for i in 5 .. 15 {
+        if not blocRole(g,i) and blocChoice(g,i,2) {j=i break}
+    }
+    if j==NONE {warrantRequire(g,"second sponsor")}
+    g[0][YEAR]=7
+    q=stools(g) q[0]=7
+    r=g[1][0] r[VAULT]=52
+    petitioners(g,0,100)
+    warm(g,0,2,95) warm(g,0,j,95)
+    blocFinish(g,2,1)
+    z=g[1][4] z[PEACE]=2 z[WARD]=0 g[0][AUTH]=12
+    if alive(g,0) or not crownOrder(g,0,1421,0) {warrantRequire(g,"send court")}
+    g[0][YEAR]+=1 g[0][SEALS]=2
+    if not landExile(g,0) or crown(g)!=0 or restored(g,0) {warrantRequire(g,"return without coronation")}
+    if investiture(g,0) or sponsorsOfYun(g)!=2 {warrantRequire(g,"two free witnesses")}
+    if crownOrder(g,0,1413,0) {warrantRequire(g,"weak restoration")}
+    g[0][AUTH]=62 r[PEACE]=52
+    warm(g,0,j,-100)
+    if sponsorsOfYun(g)!=1 or crownOrder(g,0,1413,0) {warrantRequire(g,"one sponsor")}
+    warm(g,0,j,36)
+    t=r[VAULT]
+    if not crownOrder(g,0,1413,0) or not restored(g,0) or r[VAULT]!=t-39 {warrantRequire(g,"restoration")}
+    if crownOrder(g,0,1413,0) {warrantRequire(g,"twice crowned")}
+    annex(g,j,0)
+    if restored(g,0) or sponsorsOfYun(g) {warrantRequire(g,"old coronation after loss")}
+}
+fn warrantChecks(book) {
+    sponsorsTrial(book)
+    electorTrial(book)
+    courtPressureTrial(book)
+    armyTrial(book)
+    crisisTrial(book)
+    lateCourtTrial(book)
+    put("PASS commissions, kingmakers, promise limits, allegiance, civil war, tolls, exile, settlement and memory\n")
+}
+# A paired measure of agency, not a tournament. The two petitioners
+# take identical approaches to letters, relief and reserve training.
+# One also spends real orders and treasure on a public campaign.
+fn warrantTry(g,i,a) {
+    if not blocAge(g) {
+        if blocPursuit(g,i) or not alive(g,i) or g[1][i][VAULT]<43 {return 0}
+        for n in 0 .. 3 {
+            k=1+(i+n)%3
+            if crownOrder(g,i,1441+k,0) {a[0]+=1 return 1}
+        }
+        return 0
+    }
+    k=blocSupport(g,i)
+    if not k and i==crown(g) and crownOrder(g,i,1441,0) {a[1]+=1 return 1}
+    if k {
+        if g[1][i][VAULT]>=34 and g[1][i][RICE]>=34 and crownOrder(g,i,1441+k,0) {a[2]+=1 return 1}
+        return 0
+    }
+    for n in 0 .. 3 {
+        if crownOrder(g,i,1442+(i+n)%3,0) {a[3]+=1 return 1}
+    }
+    return 0
+}
+fn warrantPlayer(book,i,seed,a) {
+    g=court(book,i,seed) openingMail(g)
+    for y in 0 .. 200 {
+        r=g[1][i]
+        if pending(g) {
+            id=r[INBOX] opt=y%2
+            if id>=131 and id<=159 {opt=0 a[4]+=1}
+            if not answer(g,i,opt) {warrantRequire(g,"mail")}
+        }
+        if a[15] {warrantTry(g,i,a)}
+        if alive(g,i) {
+            if r[PEACE]<53 {order(g,i,HOSPICE,0)}
+            if r[HOST]<40 {order(g,i,MUSTER,0)}
+        } else {
+            if exileSupport(g,i)<90 {crownOrder(g,i,1420,0)}
+            if groundSupport(g,i,home(i))>=78 {crownOrder(g,i,1421,home(i))}
+        }
+        old=blocCount(g)
+        if not years(g) or not validContenders(g) {warrantRequire(g,"player winter")}
+        if blocAge(g)==1 {
+            a[5]+=1
+            if blocRole(g,i) {a[6]+=1}
+        }
+        if blocCount(g)>old {
+            a[7]+=1
+            if blocLastRole(g,i)==blocResult(g) {a[8]+=1}
+            if blocLast(g,i)==blocResult(g) {a[9]+=1}
+            if blocConcession(g) and blocLast(g,i)==blocConcession(g) {a[10]+=1}
+        }
+        if season(g)%25==0 {g=warrantReload(g,book)}
+    }
+    a[11]+=alive(g,i)
+    a[12]+=first(g)==i
+    a[13]+=g[1][i][SIZE]
+    a[14]+=1
+}
+fn warrantPaired(book,seed,n) {
+    put("Stand / unity / fund / pledge / hearings / openings / founders / settlements / chair wins / side wins / concessions / survive / first / lands / runs / campaign flag\n")
+    for public_ in 0 .. 2 {
+        a=arr(16,0) a[15]=public_
+        for s in seed .. seed+n {
+            for i in 0 .. 15 {warrantPlayer(book,i,s,a)}
+        }
+        for j in 0 .. 16 {put(decimal(a[j])," ")}
+        put("\n")
+    }
+    return 0
+}
+# The Lattice jobs consume one row per chair, first reply and result.
+# The hearings themselves are selected by the live event engine.
+fn warrantPin(book,k,choice,outcome) {
+    g=court(book,0,625) g[0][YEAR]=80
+    if not blocOpen(g) {warrantRequire(g,"letters without backers")}
+    i=blocChief(g,k) g[0][PERSON]=i
+    id=writCase(g,i)
+    put(decimal(130+k),",",decimal(id),",2,")
+    r=g[1][i] r[INBOX]=id
+    if not answer(g,i,choice) {warrantRequire(g,"first hearing")}
+    q=stools(g) g[0][YEAR]+=8 q[0]+=8
+    id=writCase(g,i)
+    put(decimal(135+2*k+choice),",",decimal(id),",2,")
+    r[INBOX]=id
+    if not answer(g,i,1-choice) {warrantRequire(g,"second hearing")}
+    victory=k minor=0
+    if outcome {victory=1+k%3}
+    if outcome==1 {minor=k}
+    if not blocFinish(g,victory,minor) {warrantRequire(g,"settlement")}
+    g[0][YEAR]+=1
+    put(decimal(145+k+3*outcome),",",decimal(writCase(g,i)),",2\n")
+}
+fn warrantPins(book) {
+    for k in 1 .. 4 {
+        for choice in 0 .. 2 {for outcome in 0 .. 3 {warrantPin(book,k,choice,outcome)}}
+    }
+    return 0
+}
+
+# The expedition register separates a coronation after total dispossession
+# from a renewal. Supplying a date emits a raw spectator snapshot instead.
+fn warrantHost(g) {if exileHost(g,0)==NONE {return "-"} return title(g,exileHost(g,0))}
+fn warrantTrace(book,n,z,s) {
+    for seed in n .. n+z {
+        g=court(book,15,seed) openingMail(g)
+        if s and seed==n {
+            if s<684 or s>884 {stop("expected spring 684..884")}
+            for y in 0 .. s-684 {if not years(g) {stop("advance")}}
+            put(bind(warrantReload(g,book)))
+            return 0
+        }
+        left=0
+        for y in 0 .. 200 {
+            old=crown(g) sent=throne(g,0)[ORDERED] oath=restored(g,0)
+            if not years(g) {stop("observer")}
+            if not validContenders(g) {warrantRequire(g,"claim trace")}
+            if not alive(g,0) {left=1}
+            if left and not oath and restored(g,0) and crown(g)==0 {put("RESTORED ",decimal(seed)," winter ",decimal(683+season(g)),"\n")}
+            if old!=crown(g) or oath!=restored(g,0) or sent or throne(g,0)[ORDERED] {
+                put("#",decimal(seed)," w",decimal(683+season(g))," palace ",title(g,crown(g))," Yun ",prince(g,0)," lands ",decimal(g[1][0][SIZE])," host ",warrantHost(g)," ground ",decimal(groundSupport(g,0,0))," Oath ",decimal(blocGround(g,0))," sent ",decimal(throne(g,0)[ORDERED])," authority ",decimal(g[0][AUTH])," sponsors ",decimal(sponsorsOfYun(g))," reinstated ",decimal(restored(g,0))," ",electionLaw(g,0),"\n")
+            }
+        }
+    }
+    return 0
+}
+fn main(b,s,n,v) {
+    book=books(b) a=arr(128,0)
+    if number(v)==3 {return warrantPins(book)}
+    if number(v)==4 {return warrantTrace(book,number(s),number(n),0)}
+    if number(v)==5 {return warrantTrace(book,number(s),1,number(n))}
+    warrantChecks(book)
+    if not number(n) {return 0}
+    if number(v)==2 {return warrantPaired(book,number(s),number(n))}
+    for seed in number(s) .. number(s)+number(n) {warrantObserve(book,seed,a,number(v))}
+    warrantPrint(a)
+    return 0
+}

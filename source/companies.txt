@@ -23,8 +23,8 @@ fn companyTitle(i) {
 fn corpsName(k) {return wordAt("Guards Scouts Pioneers",k)}
 fn postureName(k) {return wordAt("Hold Flank Breach",k)}
 fn postHint(k) {
-    if not k {return "Checks Flank and saves lives. From Kilns, 35% guards add 2 on attack."}
-    if k==1 {return "Catches Breach. +2 attacking ports from Soundings, +3 with 30% scouts from Free Charts."}
+    if not k {return "Checks Flank and saves lives. Powder adds 2 on attack with 35% guards."}
+    if k==1 {return "Checks Breach. Scout rough land for ambushes. Pilots help at ports."}
     return "Pioneers break Hold and storm towers. Breach costs lives and exposes you to Flank."
 }
 fn drillHint(i) {
@@ -69,7 +69,7 @@ fn adjustedRoll(g,i,slot,entry_) {
     if head<=b[CO_ROLL] or v<=entry_ {return v}
     return entry_+(v-entry_)*b[CO_ROLL]/head
 }
-fn quality(g,i) {return adjustedRoll(g,i,CO_DRILL,25)}
+fn quality(g,i) {return adjustedRoll(g,i,CO_DRILL,25+3*scholarship(g,i))}
 fn fed(g,i) {return adjustedRoll(g,i,CO_RICE,50)}
 fn settleRoll(g,i) {
     b=company(g,i)
@@ -228,7 +228,7 @@ fn marchContact(g,i,p) {
 }
 fn companyGift(g,i,p,x) {
     z=biome(house(p)) works_=g[3][p] sea=wharf(p)
-    if g[8][p]>season(g) {works_=0}
+    if not worksOpen(g,p) {works_=0}
     if i==0 {return 4*(g[1][i][CITY]==p and g[0][AUTH]>=50)}
     if i==1 {return 4*(z==1 or (works_&IRRIGATE)!=0)}
     if i==2 {return 5*(z==2)}
@@ -253,7 +253,7 @@ fn companyGift(g,i,p,x) {
     return 0
 }
 fn groundFile(g,p,x) {
-    if g[3][p]&TOWER and g[8][p]<=season(g) {return x*2}
+    if g[3][p]&TOWER and worksOpen(g,p) {return x*2}
     z=biome(house(p))
     if z==1 or z==2 or z==5 {return 1}
     if z==3 or z==4 {return 2}
@@ -262,6 +262,11 @@ fn groundFile(g,p,x) {
 # The same three terms supply the preview and the rolls. A signal has
 # one counter, and a branch trained for the ground can rescue a mismatch.
 # Pack candidate, enemy and offensive role as a short integer.
+fn ambush(g,i,p,x) {
+    if activeArmy(g,i)==3 or companyShare(g,i,1)<35 or not biome(house(p)) {return 0}
+    if x {return not g[1][g[2][p]][WARD]}
+    return barracks(g,i)==p
+}
 fn formation(g,i,p,signal) {
     own=signal%3 opp=(signal/3)%3 x=signal/9
     b=company(g,i) ground=groundFile(g,p,x)
@@ -270,13 +275,14 @@ fn formation(g,i,p,signal) {
     if (opp+1)%3==own {result-=4}
     if own==0 {
         result+=2-4*x
-        if x and age(g)>=2 and b[0]>=35 {result+=2}
+        if x and powder(g,i) and b[0]>=35 {result+=2}
     }
     if own==2 {result+=4*x-2}
     if own==1 {
         result+=1
-        if x and age(g)>=1 and wharf(p) {result+=2}
-        if x and age(g)>=3 and b[1]>=30 {result+=3}
+        if x and knows(g,i,4) and wharf(p) {result+=2}
+        if x and knows(g,i,8) and b[1]>=30 {result+=3}
+        if ambush(g,i,p,x) {result+=6}
     }
     return result
 }
@@ -297,7 +303,7 @@ fn posting(g,i,p,x) {
     }
     if not x and fieldUnit(g,i)[TARGET]!=NONE {result=-lo(25,fieldUnit(g,i)[HOST]/4)}
     if activeArmy(g,i)==1 {return result+houseDrill(g,i,p,x)}
-    if activeArmy(g,i)==2 {return result+7*(not x and p==homeSeat(g,i,2))+3*(not x and (g[3][p]&TOWER)!=0)-4*x}
+    if activeArmy(g,i)==2 {return result+7*(not x and p==homeSeat(g,i,2))+3*(not x and (g[3][p]&TOWER)!=0 and worksOpen(g,p))-4*x}
     return result+companyGift(g,i,p,x)
 }
 fn scaleFiles(g,i,v) {
@@ -355,6 +361,7 @@ fn keepField(g,i,j,report) {
     b[n+4]=drop b[n+5]=report[2]/256
     b[n+6]=posture(g,i) b[n+7]=posture(g,j)
     if activeArmy(g,i)==3 {return 0}
+    if not activeArmy(g,i) {contractLoss(g,i,drop)}
     settleRoll(g,i) b=company(g,i)
     if not activeArmy(g,i) {g[12][RECENT+i]=season(g)}
     if activeArmy(g,i) {b[CO_BOOK]=season(g) b[CO_TALLY]=1}
@@ -375,7 +382,9 @@ fn fieldReport(g,i,n) {
     b=staff(g,i,0)
     if n<0 or n>=b[CO_TALLY] {return ""}
     a=CO_BOOK+n*8
-    return join(decimal(683+b[a]),"  ",split("Stopped at|Took|Lost|Held",124)[b[a+3]]," ",locale(g,b[a+2])," / ",title(g,b[a+1])," / ",
+    action_=split("Stopped at|Took|Lost|Held",124)[b[a+3]]
+    if i==us(g) and (fieldNotes(g,n)[39]&1) and (b[a+3]==1 or b[a+3]==2) {action_="Raid at"}
+    return join(decimal(683+b[a]),"  ",action_," ",locale(g,b[a+2])," / ",title(g,b[a+1])," / ",
       postureName(b[a+6])," v ",postureName(b[a+7])," / lost ",decimal(b[a+4])," to ",decimal(b[a+5]))
 }
 fn lastField(g,i) {return fieldReport(g,i,0)}
@@ -404,7 +413,7 @@ fn rationFlow(g,i) {
     if cargoState(g,i) {gain-=9}
     if c==q {gain+=3}
     else if not hasRoad(g,i,c,q) {gain-=14}
-    if g[8][q]<=season(g) {
+    if worksOpen(g,q) {
         if g[3][q]&IRRIGATE {gain+=5}
         if g[3][q]&BAZAAR {gain+=3}
     }
@@ -417,7 +426,7 @@ fn fieldSupply(g,i) {
     if r[RICE]<hi(12,totalHost(g,i)/4) {return "Low national rice stores"}
     if cargoState(g,i) {return "Caravans disrupted"}
     if fieldUnit(g,i)[TARGET]!=NONE {return "Living on march rations"}
-    if g[8][q]>season(g) {return "Captured depots closed"}
+    if not worksOpen(g,q) {return "Captured depots closed"}
     if g[3][q]&IRRIGATE {return "Paddies supply the depot"}
     if g[3][q]&BAZAAR {return "Market feeds the depot"}
     if q==r[CITY] {return "Capital granary"}
@@ -459,9 +468,14 @@ fn chooseSignal(g,i,p,attacker) {
     x=i==attacker other=attacker
     if x {other=g[2][p]}
     best=-100 order_=posture(g,i)
+    vision=p
+    if not x and fieldUnit(g,other)[FROM]<57 {vision=fieldUnit(g,other)[FROM]}
+    scouts=intel(g,i,vision)==2
     for k in 0 .. 3 {
-        score=formation(g,i,p,k+3*posture(g,other)+9*x)
-        if i==us(g) {
+        signal=posture(g,other)
+        if not scouts {signal=k}
+        score=formation(g,i,p,k+3*signal+9*x)
+        if i==us(g) and scouts {
             score-=formation(g,other,p,posture(g,other)+3*k+9*(not x))
             score=score*3+(posture(g,i)==k)
         } else {score+=roll(g,i,4812+k)%7+(posture(g,i)==k)}
@@ -480,6 +494,7 @@ fn companyCouncil(g,i,watch) {
     r=g[1][i] h=barracks(g,i) u=fieldUnit(g,i)
     if u[TARGET]!=NONE {
         j=g[2][u[TARGET]]
+        marchCouncil(g,i,u[TARGET])
         old=selectArmy(g,j,guardFor(g,j,u[TARGET]))
         chooseSignal(g,i,u[TARGET],i)
         selectArmy(g,j,old)
@@ -503,7 +518,7 @@ fn companyCouncil(g,i,watch) {
     if die<11 and quality(g,i)<78 {return fieldOrder(g,i,h,7)}
     if die<16 {
         k=groundFile(g,h,0)
-        if r[INTENT]==1 or (age(g)>=2 and roll(g,i,4834)%3==0) {k=2}
+        if r[INTENT]==1 or (powder(g,i) and roll(g,i,4834)%3==0) {k=2}
         if companyShare(g,i,k)<45 {return fieldOrder(g,i,h,3+k)}
     }
     if die>94 and h!=homeSeat(g,i,activeArmy(g,i)) {return fieldOrder(g,i,homeSeat(g,i,activeArmy(g,i)),6)}

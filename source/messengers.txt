@@ -2,26 +2,19 @@ use companies
 # A standing company keeps two bundles of field letters. Both the place and
 # opposing command are fixed at first contact. A recall can save lives but
 # does not undo a loan or the obligation to take a frightened family home.
-data FIELD_POST =
-"Knots in the dark|A charcoal burner has tied knots of grass along the path. One turn means water, two a stretch of bad ground. Our scouts have reached the first knot with three turns. The burner walks into camp carrying two empty purses. One is for his sister on the other side.|a Pay for both guides|b Take his son as a guide|"
-"The third turning|A girl with soot on her muzzle has brought the missing entry from the field book. Three turns means a place to leave the wounded. Her mother kept our pay and spent the whole of it on blankets. The girl wants to serve in the scouts.|c Pay her a teacher's wage|d Put the page in the annals|"
-"A boy with a bell|A boy came in today with a little bell of fired clay. It makes no sound. The scouts know him by it. They hung it on his belt so he could not slip into the brush while he was leading them. He asks for a different belt this time.|e Discharge the guides|f Give him a rank|"
-"Lights above the ford|The families on the near bank have put paper lanterns on their roofs. Across the water another line of lights has just appeared. Our watch captain thinks the two villages are signaling. A laundress says it is the night the dead come home.|g Keep a double watch|h Open the granary as shelter|"
-"The second watch|For three springs the night guard has claimed a second ration. Our captain says he doubled the watch, as instructed. A blind veteran taps the night roster with a claw. His name appears once for each eye, in two very different hands.|i Set him over the accounts|j Recover the rations|"
-"Rice in the rafters|The last families have taken down their screens in the public storehouse. Brooms wear out. Children find the old grains wedged in the rafters. There is a school up there now, with a sack for a door and thirty little ink pots.|k Grant the upper floor|l Reopen the full store"
 data FIELD_TERMS =
 "-9 silver   +15 supply   -8 fatigue|+7 drill   -6 peace|-10 silver   +12 drill|+7 fame   -5 fatigue|+10 peace   -5 host|+9 host   -7 silver|-9 silver   +3 years watch|-16 rice   +9 peace   +9 supply|-7 silver   +8 drill   +6 fame|+19 rice   -5 peace|-12 silver   +11 fame|+20 rice   -3 peace"
-fn fieldLetter(g,i,id,k) {return split(FIELD_POST,124)[(id-75)*4+k]}
+fn fieldLetter(g,i,id,k) {return split(g[16][id-75],124)[k]}
 fn postBag(g,i,q) {n=2304+i*16+q*8 return g[12][n:n+8]}
 fn billet(g,i,id) {return postBag(g,i,id>=78)}
 fn callUp(g,i) {
     r=g[1][i] y=season(g)
-    if y<2 or y>=50 {return 0}
+    if y<2 {return 0}
     for q in 0 .. 2 {
         b=postBag(g,i,q)
         if b[0] and b[0]<=2 and y>=b[1] {return 75+3*q+b[0]}
     }
-    if y>=46 or r[WITNESS]+1>=y {return 0}
+    if r[WITNESS]+1>=y {return 0}
     b=postBag(g,i,1)
     if not b[0] {
         key=threatKey(g,i,NONE)

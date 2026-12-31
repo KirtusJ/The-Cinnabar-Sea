@@ -1,0 +1,35 @@
+diff --git a/wake/estD/source/playmarket.txt b/wake/estA/source/playmarket.txt
+index 2bf2d24..7072f82 100644
+--- a/wake/estD/source/playmarket.txt
++++ b/wake/estA/source/playmarket.txt
+@@ -193,15 +193,6 @@ fn grantDue(g,i,k) {
+     if r[PEACE]<38 {n-=1}
+     return n
+ }
+-fn checkRealized(g,i,k,d) {
+-    s=estateSlip(estate(g,i),k)
+-    if s[0]!=season(g)+1 or s[1]!=d[0] or s[2]!=d[1] or not (s[1] or s[2]) {
+-        stop("Incorrect realized service gains")
+-    }
+-    target=0
+-    if k==1 and d[1] {target=cargoBuyer(g,i)+1}
+-    if s[3]!=target {stop("Incorrect counterparty")}
+-}
+ fn oneService(g,i,k,a) {
+     b=estate(g,i) capital=b[IX_BANK+k] rank=b[IX_LEVEL+k]
+     v=beforeService(g,i,k)
+@@ -215,13 +206,12 @@ fn oneService(g,i,k,a) {
+     if rank!=3 or deeds!=b[IX_DEEDS] or b[IX_SITE+k]!=NONE or budget<42 {return 0}
+     if after==lo(250,budget) {
+         a[139+k]+=1
+-        if estateSlip(b,k)[0]==season(g)+1 {stop("Receipt for held service")}
++        if v[0]+v[1]<0 {stop("Bad state")}
+         return 0
+     }
+     if after!=lo(250,budget)-42 {stop("Service price")}
+     w=beforeService(g,i,k)
+     a[142+2*k]+=w[0]-v[0] a[143+2*k]+=w[1]-v[1]
+-    checkRealized(g,i,k,vec3(w[0]-v[0],w[1]-v[1],0))
+     n=w[0]+w[1]-v[0]-v[1]
+     if n<0 or n>v[2] {stop("Service exceeded offer")}
+     if not n {a[136+k]+=1}

@@ -4,8 +4,8 @@ use interface
 fn feastFail(g,msg) {stop("Banquet ",title(g,us(g))," ",decimal(stamp(g))," / ",msg)}
 fn readPlace(ctx,i) {
     g=ctx[G] j=silkGuest(g,i)
-    if extent(ctx,split(COURSES,124)[i],5)>900 {feastFail(g,"Title wide")}
-    if para(ctx,rect(225,524,990,2),split(TABLE_TALES,124)[i],0)>604 {feastFail(g,"Story deep")}
+    if extent(ctx,split(g[20][105],124)[i],5)>900 {feastFail(g,"Title wide")}
+    if para(ctx,rect(225,524,990,2),feastTale(g,i),0)>604 {feastFail(g,"Story deep")}
     for k in 0 .. 3 {
         if extent(ctx,honorGuest(g,i,j,k),3)>254 {feastFail(g,"Guest wide")}
         if extent(ctx,upper(feastEffect(g,i,j,k)),0)>282 {feastFail(g,"Effect wide")}
@@ -233,9 +233,10 @@ fn shotTests(ctx) {
         g=court(ctx[10],i,684) ctx[G]=g
         j=silkGuest(g,i)
         paste(prior,0,blank)
+        ctx[120]=0
         for a in 0 .. 4 {
-            g[0][YEAR]=a*50
-            ctx[120]=0
+            school=throne(g,i)
+            school[SCHOOL]=a
             paste(ctx[0],0,blank)
             camera=join(ctx[3][0:44])
             banquetArt(ctx,i,j)
@@ -244,12 +245,14 @@ fn shotTests(ctx) {
             if fresh==prior {feastFail(g,"No new guard model")}
             paste(prior,0,fresh)
             paste(ctx[0],0,blank)
+            g[0][YEAR]=(g[0][YEAR]+50)%200
+            if supperKey(ctx,i,j)!=ctx[120] {feastFail(g,"Calendar changed the guard")}
             banquetArt(ctx,i,j)
             if fresh!=ctx[0][0:AREA] {feastFail(g,"Cache differs from fresh composition")}
         }
     }
     shift(ctx,0,0)
-    put("60 age and court compositions. Cache matched, camera retained.\n")
+    put("60 tradition and court compositions. Cache matched across ages, camera retained.\n")
 }
 fn placeSizes(ctx,i) {
     g=court(ctx[10],i,684) j=silkGuest(g,i) c=company(g,i)
@@ -317,7 +320,7 @@ fn letterShots(ctx) {
     hits=0
     for i in 0 .. 15 {
         g=court(ctx[10],i,684) ctx[G]=g
-        for id in 1 .. 81 {
+        for id in 1 .. LASTLETTER+1 {
             if not mentionsFeast(i,id) {continue}
             hits+=1
             before=bind(g)
@@ -331,9 +334,9 @@ fn letterShots(ctx) {
             if snap!=ctx[0][0:AREA] {feastFail(g,"Letter cache differs")}
         }
     }
-    if hits!=21 or dinnerLetter(ctx,0,1) {stop("Wrong set of letters")}
+    if hits!=51 or dinnerLetter(ctx,0,1) {stop("Wrong set of letters")}
     shift(ctx,0,0)
-    put("7 banquet letters across 21 court and event combinations. No ledger or lens change.\n")
+    put("7 banquet letters across 51 court and event combinations. No ledger or lens change.\n")
 }
 fn main(pack) {
     ctx=initialize(pack)

@@ -1,0 +1,10 @@
+use passageclock
+fn main(buf,v,n,m) {
+    b=books(buf)
+    put("seed player mode letters words warningYears battles retreats normalPause rushPause normalSeconds rushSeconds exileYears districts\n")
+    for k in 0 .. number(n) {
+        seed=number(v)+k
+        voyageClock(b,seed,(seed-1)%15,number(m))
+    }
+    return 0
+}

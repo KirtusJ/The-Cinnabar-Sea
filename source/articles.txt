@@ -1,0 +1,215 @@
+# The draft stays on the writing desk. The seal alone changes the world.
+# 0..56 keep, return, or return without a tower. 57 is a cash step
+# (two is even). 58 opens the trade gates. 59 names the other court.
+fn blankTerms(j) {
+    d=bytes(60) d[57]=2 d[59]=j return d
+}
+fn contested(g,i,j,p) {
+    return g[2][p]==i and occupiedBy(g,p)==j or g[2][p]==j and occupiedBy(g,p)==i
+}
+fn restitution(g,p,d) {
+    if d[p] and occupiedBy(g,p)!=NONE {return occupiedBy(g,p)}
+    return g[2][p]
+}
+fn treatySilver(d) {return (d[57]-2)*20}
+fn ceaseYears(d) {return 4+4*d[58]}
+fn treatyPressure(g,i,j) {
+    w=warPair(g,i,j) k=i>j
+    edge=5*(w[4+k]-w[5-k])+(w[7-k]-w[6+k])/5
+    edge+=lim((totalHost(g,i)-totalHost(g,j))/9,-10,10)
+    edge+=warWear(g,j)/4-warWear(g,i)/6
+    for p in 0 .. 57 {
+        if contested(g,i,j,p) {edge+=(3+3*(p==home(i) or p==home(j)))*(2*(g[2][p]==i)-1)}
+    }
+    if siegeBy(g,j,i) {edge-=7}
+    # A court in the field needs more persuading than one whose
+    # levy has spent a winter waiting to go home.
+    return edge+lo(18,2*(season(g)+1-w[1]))-4-5*w[2]
+}
+fn giveBack(g,p,s) {
+    return 9+3*wharf(p)+4*seatHeld(p)+3*((g[3][p]&TOWER)!=0)-6*(s==2)
+}
+fn seatHeld(p) {return p==home(house(p))}
+fn reception(g,i,d) {
+    j=d[59] z=treatyPressure(g,i,j)-6*(d[57]-2)+2*d[58]
+    plain=d[57]<=2 and d[58]
+    for p in 0 .. 57 {
+        if d[p] {
+            if g[2][p]!=i {plain=0}
+            z+=giveBack(g,p,d[p])*(2*(g[2][p]==i)-1)
+        }
+    }
+    # Years of an empty road make open markets on the current lines
+    # more attractive. This cannot prise loose a district or a coin.
+    if z<0 and plain and not siegeBy(g,i,j) and not siegeBy(g,j,i) {
+        w=warPair(g,i,j)
+        if w[1] {z=lo(0,z+2*hi(0,season(g)+1-w[1]-5-4*w[2]))}
+    }
+    return z
+}
+fn treatyObstacle(g,i,d) {
+    j=d[59]
+    if not atWar(g,i,j) or season(g)>=200 or not alive(g,i) or not alive(g,j) {return "These courts have no open dispute."}
+    if not warPair(g,i,j)[1] {return "The banners have yet to meet."}
+    if d[57]>4 or d[58]>1 {return "The terms are invalid."}
+    v=treatySilver(d)
+    x=g[1][i][VAULT]+v y=g[1][j][VAULT]-v
+    if x<0 or y>250 {return "We cannot pay that sum into their treasury."}
+    if y<0 or x>250 {return "They cannot pay that sum into ours."}
+    n=g[1][i][SIZE] m=g[1][j][SIZE]
+    for p in 0 .. 57 {
+        if not d[p] {continue}
+        if not contested(g,i,j,p) or d[p]>2 or d[p]==2 and not (g[3][p]&TOWER) {return "This district is outside the dispute."}
+        if g[2][p]==i {n-=1 m+=1} else {n+=1 m-=1}
+    }
+    if not n or not m {return "Exile takes the last gate by force."}
+    return ""
+}
+fn breakCamp(g,i,j) {
+    for k in 0 .. 3 {
+        u=army(g,i,k)
+        if u[TARGET]!=NONE and u[CLAIM]==j {u[TARGET]=NONE}
+    }
+}
+fn enactTerms(g,i,d) {
+    j=d[59] w=warPair(g,i,j)
+    a=g[1][i] b=g[1][j]
+    v=treatySilver(d) years_=ceaseYears(d)
+    a[VAULT]+=v b[VAULT]-=v
+    breakCamp(g,i,j) breakCamp(g,j,i)
+    old=crown(g)
+    # Exchange all keys together. Two courts might each have their
+    # opponent's single remaining city. Neither should go into exile
+    # for one iteration nor lose an unrelated charter on the way.
+    for p in 0 .. 57 {
+        if not contested(g,i,j,p) {continue}
+        k=g[2][p] l=occupiedBy(g,p)
+        g[12][CLAIMANT+p]=0
+        if not d[p] {continue}
+        g[1][k][SIZE]-=1 g[1][l][SIZE]+=1 g[2][p]=l
+        g[8][p]=season(g)+1
+        if d[p]==2 {g[3][p]&=6}
+        line(g,32,vec3(k,l,p))
+    }
+    if old!=crown(g) {investSeat(g,old,crown(g))}
+    for n in 0 .. 2 {
+        k=i if n {k=j}
+        r=g[1][k]
+        if g[2][r[CITY]]!=k {
+            for p in 0 .. 57 {if g[2][p]==k {r[CITY]=p break}}
+        }
+        relieveWar(g,k,9)
+    }
+    for k in 0 .. 15 {if alive(g,k) {checkPatrons(g,k)}}
+    paste(w,0,bytes(12))
+    doubleEntry(g,i,j,(450<<8)+season(g)+years_)
+    if d[58] {w[9]=season(g)+years_}
+    warm(g,i,j,5+10*d[58])
+    line(g,33,vec3(i,j,years_))
+    e=entry(g,0) e[8]=d[57] e[9]=d[58]
+    return 1
+}
+fn signTerms(g,i,d) {
+    if len(treatyObstacle(g,i,d)) or reception(g,i,d)<0 {return 0}
+    return enactTerms(g,i,d)
+}
+fn changeTerms(g,p,d) {
+    d[p]=(d[p]+1)%(2+((g[3][p]&TOWER)!=0))
+}
+# A garrison across the sea may be worth less to a depleted court
+# than a pass and a chest of silver. A home gate is never expendable.
+fn keyWorth(g,i,p) {
+    r=g[1][i]
+    if house(p)==i or p==0 or p==r[CITY] {return 100}
+    v=4*wharf(p)+3*(customIndex(p)==customIndex(home(i)))+2*riteBonus(g,i,p)
+    v+=3*(r[INTENT]==1)-3*(r[INTENT]==3)-warWear(g,i)/15
+    v+=2*((g[3][p]&IRRIGATE)!=0)+2*((g[3][p]&BAZAAR)!=0)
+    v-=6*(not hasRoad(g,i,r[CITY],p))+3*(r[RICE]<30)+3*(r[VAULT]<35)
+    return v
+}
+fn askRestitution(g,i,d) {
+    j=d[59]
+    for p in 0 .. 57 {
+        if g[2][p]!=j or occupiedBy(g,p)!=i {continue}
+        d[p]=1
+        if len(treatyObstacle(g,i,d)) or reception(g,i,d)<0 {d[p]=0}
+    }
+}
+fn askPayment(g,i,d) {
+    for k in 0 .. 2 {
+        if d[57]>=4 {break}
+        d[57]+=1
+        if len(treatyObstacle(g,i,d)) or reception(g,i,d)<0 {d[57]-=1 break}
+    }
+}
+fn victorTerms(g,i,j) {
+    d=blankTerms(j) r=g[1][i]
+    w=warPair(g,i,j)
+    d[58]=r[INTENT]==3 or warWear(g,i)>40 or w[8]>0
+    for p in 0 .. 57 {
+        if g[2][p]!=i or occupiedBy(g,p)!=j or keyWorth(g,i,p)>=1 {continue}
+        if g[1][j][VAULT]<20 and hasRoad(g,i,r[CITY],p) {continue}
+        d[p]=1+((g[3][p]&TOWER)!=0 and foe(g,i)==j)
+        if len(treatyObstacle(g,i,d)) {d[p]=0} else {d[58]=1}
+    }
+    askRestitution(g,i,d)
+    askPayment(g,i,d)
+    return d
+}
+# The envoy first tries to get our own keys back. If we cannot keep
+# today's lines, spend silver before giving up a district.
+fn counterTerms(g,i,j) {
+    d=blankTerms(j)
+    if not warPair(g,i,j)[1] {return d}
+    if reception(g,i,d)<0 {d[58]=1}
+    if reception(g,i,d)>=0 {
+        askRestitution(g,i,d) askPayment(g,i,d) return d
+    }
+    for k in 0 .. 2 {
+        if reception(g,i,d)>=0 {return d}
+        d[57]-=1
+        if len(treatyObstacle(g,i,d)) {d[57]+=1 break}
+    }
+    for p in 0 .. 57 {
+        if g[2][p]!=i or occupiedBy(g,p)!=j {continue}
+        if reception(g,i,d)>=0 {break}
+        d[p]=1
+        if len(treatyObstacle(g,i,d)) {d[p]=0}
+    }
+    return d
+}
+fn clearWar(g,i,j) {
+    paste(warPair(g,i,j),0,bytes(12))
+    breakCamp(g,i,j) breakCamp(g,j,i)
+    for p in 0 .. 57 {if contested(g,i,j,p) {g[12][CLAIMANT+p]=0}}
+}
+fn parley(g,i,j) {
+    w=warPair(g,i,j)
+    if not w[0] {return 0}
+    if bound(g,i,j) or accord(g,i,j) or truce(g,i,j) {clearWar(g,i,j) return 0}
+    if siegeBy(g,i,j) or siegeBy(g,j,i) {return 0}
+    if not w[1] {clearWar(g,i,j) return 0}
+    if season(g)>=200 {return 0}
+    idle=season(g)+1-w[1]
+    if i==us(g) or j==us(g) {
+        if w[10] and w[10]+7>season(g)+1 {return 0}
+        if i==us(g) {j_=j} else {j_=i}
+        d=counterTerms(g,us(g),j_)
+        if reception(g,us(g),d)>=0 {
+            w[10]=season(g)+1
+            line(g,37,vec3(j_,us(g),w[11]))
+        }
+        return 0
+    }
+    leader=i other=j
+    if treatyPressure(g,i,j)<treatyPressure(g,j,i) {leader=j other=i}
+    a=g[1][leader] b=g[1][other]
+    canPress=a[RICE]>=27 and a[VAULT]>=26 and totalHost(g,leader)>=55 and warWear(g,leader)<55
+    appetite=2+4*w[2]+2*(foe(g,leader)==other)+2*(a[INTENT]==1)
+    if canPress and idle<appetite and (w[2] or b[SIZE]<3 or roll(g,leader,5814+other)%4) {return 0}
+    if idle<1+2*w[2] and warWear(g,leader)<60 {return 0}
+    d=victorTerms(g,leader,other)
+    if signTerms(g,leader,d) {return 1}
+    if idle>6 {return signTerms(g,leader,counterTerms(g,leader,other))}
+    return 0
+}

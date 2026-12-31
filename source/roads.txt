@@ -24,9 +24,9 @@ fn residentPanel(ctx) {
     impression(ctx,86+i+128*i,at(1587,1030),540)
     label(ctx,pen(1160,916,0),upper(allegianceName(cargoGuild(g,i))),WARM)
     label(ctx,pen(1159,941,1),a[1],BONE)
-    label(ctx,pen(1160,968,0),join(a[2],"    /    ",a[7]),HAZE)
+    label(ctx,pen(1160,968,0),join(residentName(g,i),"    /    ",a[7]),HAZE)
     ink=JADE if cargoState(g,i) {ink=HOT}
-    label(ctx,pen(1160,1005,0),join(decimal(agentTrust(g,i))," TRUST   /   ",upper(wayProblem(cargoState(g,i)))),ink)
+    label(ctx,pen(1160,1005,0),join(decimal(agentTrust(g,i))," TRUST   /   ",upper(routeStatus(g,i))),ink)
 }
 fn deskDuty(g,k) {
     if k<15 {return join(allegianceName(cargoGuild(g,k)),"  /  ",locale(g,cargoOrigin(g,k)))}
@@ -58,25 +58,35 @@ fn deskRoute(ctx,k) {
     label(ctx,pen(x,497,3),s,WARM)
     if k>=15 {
         para(ctx,rect(x,543,654,1),a[9],BONE)
-        para(ctx,rect(x,620,661,1),split("Starving villages call the Kitchens upriver. The medicine boat buys rice or brings a request to surrender its cargo.|A divided garrison draws the bell captain. He can call for recruits or put a watch at your disposal.|The post follows armies. Couriers bring field letters and hard decisions about which road should carry them.|These runners favor a busy bazaar. Their salt might pay a tax or win you an ally among the sweepers.|The examiner takes the old tribute roads. Tenants make a second roll, on which an empty house may still have a name.",124)[k-15],HAZE)
-        if season(g)>=50 {label(ctx,pen(x,712,1),"The next generation carries the tools of the first company.",WARM)}
+        para(ctx,rect(x,620,661,1),split(g[20][141],124)[k-15],HAZE)
+        if officeGeneration(g,k) {label(ctx,pen(x,712,1),join("Founder    /    ",a[2],"         Current holder    /    ",residentName(g,k)),WARM)}
         return 0
     }
     col=JADE if cargoState(g,k) {col=HOT}
-    right(ctx,pen(1289,498,1),join(decimal(agentTrust(g,k))," trust    /    ",wayProblem(cargoState(g,k))),col)
+    right(ctx,pen(1289,498,1),join(decimal(agentTrust(g,k))," trust    /    ",routeStatus(g,k)),col)
     purpose=a[9]
     if cargoBuyer(g,k)!=number(a[8]) {purpose=join("Original charter    /    ",purpose)}
     para(ctx,rect(x,536,674,1),purpose,BONE)
     para(ctx,rect(x,588,677,0),cargoRouteText(g,i),WARM)
     n=transit(g,k)
-    label(ctx,pen(x,637,1),join(contractName(cargoLaw(g,k)),"     /     ",plus(n[0])," silver     ",plus(n[1])," rice     ",plus(n[2])," regulars"),JADE)
+    own=g[2][cargoOrigin(g,k)] transit_=contractName(cargoLaw(g,k))
+    if own!=k and homeFreight(g,k) {transit_=join(transit_," via ",title(g,own))}
+    label(ctx,pen(x,637,1),join(transit_,"     /     ",plus(n[0])," silver     ",plus(n[1])," rice     ",plus(n[2])," regulars"),JADE)
     para(ctx,rect(x,675,676,0),join(guildRule(cargoGuild(g,k)),"   ",cargoEffect(k)),HAZE)
     if ctx[STAGE] and us(g)==k {
         reason=escortRule(g,k)
         s="6 silver, 4 rice. +5 trust, +6 army supply on delivery."
         if len(reason) {s=reason}
-        label(ctx,pen(x,736,0),s,WARM)
-        button(ctx,rect(1111,720,176,41),1063|((2+2*(len(reason)>0))<<16),"Escort this year")
+        label(ctx,pen(x,718,0),s,WARM)
+        button(ctx,rect(1111,705,176,36),1063|((2+2*(len(reason)>0))<<16),"Escort this year")
+        f=serviceText(g,k) s=serviceRule(g,k) col=HAZE
+        if not len(s) {
+            s=join("+",decimal(serviceGain(g,k,0))," ",f[1],"    /    -18 trust    /    Once per holder")
+            if not shrine(g,k)[2] {s=join(s,". Reopens charter.")}
+            col=JADE hot(ctx,rect(1091,746,196,36),1067,0)
+        }
+        label(ctx,pen(x,755,0),s,col)
+        right(ctx,pen(1279,755,1),f[0],col)
     }
     return 0
 }
@@ -104,12 +114,15 @@ fn roadPage(ctx) {
     ring(ctx,at(737,335),119,COPPER)
     impression(ctx,86+k+(k%15)*128,at(737+ctx[72],434+ctx[73]),1080)
     register(ctx,rect(616,214,243,242),1062)
-    name=a[2]
-    if season(g)>=50 {name=join("Founding portrait    /    ",name)}
-    label(ctx,pen(887,207,2),name,BONE)
-    label(ctx,pen(887,242,0),upper(a[3]),WARM)
-    para(ctx,rect(887,274,404,1),a[10],BONE)
-    para(ctx,rect(887,380,404,1),join("\x22",a[11],"\x22"),WARM)
+    role=upper(a[3]) sketch=a[10] words=a[11]
+    if officeGeneration(g,k) {
+        role=join(role,"    /    FOUNDER ",upper(a[2]))
+        b=split(g[16][142+k],124) sketch=b[1] words=b[2]
+    }
+    label(ctx,pen(887,207,2),residentName(g,k),BONE)
+    label(ctx,pen(887,242,0),role,WARM)
+    para(ctx,rect(887,274,404,1),sketch,BONE)
+    para(ctx,rect(887,380,404,1),join("\x22",words,"\x22"),WARM)
     deskRoute(ctx,k)
     button(ctx,rect(613,789,207,45),1062,"Inspect figure")
     button(ctx,rect(831,789,216,45),1061,"Locate on map")
@@ -137,4 +150,5 @@ fn roadChoice(ctx,id) {
         }
     }
     if id==1063 and k==us(g) and ctx[STAGE] {escortCargo(g,k)}
+    if id==1067 and k==us(g) and k<15 and ctx[STAGE] {callHouse(g,k)}
 }

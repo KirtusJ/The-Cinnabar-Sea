@@ -42,3 +42,10 @@ An edge records a possible dependency. The graph assigns no probability to that 
 ## Banners at Supper
 
 [Patrons](24-Sponsors.txt), [captains](25-Captains.txt) and [presentation](26-Ribbons.txt) track the changes to the rules and to the controls that call them. The [release pin](27-Release.txt) ties the delivered build to the [observed campaigns](FrontTrials.md), [court tests](CourtUI.md), [guest choices](Banquet.md) and [release review](SupperReview.md). The full walk seeds both the households and the first bowls. The missing opening buyers are nodes 240, 245, 247, 251 and 253. A reachable command still needs its patron, troops and a legal order in an actual game.
+
+## Courts of Smoke
+
+* [28. Grounding](28-Ground.txt) records which failures the supplied campaign accounts could actually establish. The [old census](smoke-before-40.txt) and [first integrated rules](smoke-assembly-40.txt) differ enough to require a fresh cohort.
+* [29. Statutes](29-Statutes.txt) caught an overcorrection in the defense of Red Stair. [30. The bell](30-Bell.txt) and [31. Heat](31-Heat.txt) followed both sets of rulings into their old boundary years. See [the four graph controls](../design/Tides.md#testing-the-alternatives) and [the school returns](StoryPaths.md).
+* [32. Markets](32-Market.txt) traced charter access, civilian passes and public spending. [33. Reports](33-Reports.txt) followed the Iro findings across politics, battle order, the atlas, color and treaty thresholds. [34. Deeds](34-Deeds.txt) links the 201 observations and the replay pages to tests of interaction and storage.
+* [35. Linux](35-Linux.txt) closes the integration review. See [the campaign evidence](SmokeReview.md) for what has been measured. A clean graph edge makes no claim about the player's experience.

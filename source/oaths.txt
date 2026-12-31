@@ -35,7 +35,7 @@ fn sealCharter(g,i,j) {
 }
 fn validOffer(g,i) {
     r=g[1][i] j=r[SENDER] k=r[REQUEST]
-    if not k or j>=15 or season(g)>r[EXPIRY] or not alive(g,j) or i==j {return 0}
+    if not k or j>=15 or season(g)>r[EXPIRY] or not alive(g,j) or i==j or atWar(g,i,j) {return 0}
     z=g[1][j]
     if k==57 {
         if truce(g,i,j) or accord(g,i,j) or allyCount(g,i)>=3 or allyCount(g,j)>=3 {return 0}
@@ -59,10 +59,9 @@ fn grantAnswer(g,i,opt) {
 fn envoy(g,i,id,k) {
     r=g[1][i] j=r[SENDER]
     if id==57 {
-        if not k {return "The Two Brass Cups"}
-        if k==1 {return join(prince(g,j)," of ",title(g,j)," sends two nesting cups and a note. \"Drink from the small one. I have already drunk from the other. For fifteen years our guards can do the same at either watch fire.\" They keep a royal army of ",decimal(g[1][j][HOST]),".")}
-        if k==2 {return "R Drink to the pact"}
-        return "V Return both cups"
+        t=split(g[16][127+j],124)
+        if k==1 {return join("From ",prince(g,j)," of ",title(g,j),". ",t[1])}
+        return t[k]
     }
     if id==58 {
         if not k {return "A Silk Patent"}
@@ -99,13 +98,20 @@ fn outcomes(g,i,k,opt) {
     }
     if k>=60 and k<=62 {
         r[FOSTER]=3
-        if k==60 and not opt {sway(g,-8)}
+        if k==60 and not opt {
+            loss=lo(8,g[0][AUTH])
+            sway(g,-8)
+            if loss and i!=us(g) and us(g)==crown(g) {line(g,77,vec3(crown(g),i,loss))}
+        }
         if k==60 and opt {warm(g,i,j,15)}
         if k==61 and not opt {calm(r,7)}
         if k==61 and opt {calm(r,-8)}
         if k==62 and not opt {grant(r,'R') r[PROTEGE]=5}
         if k==62 and opt {grant(r,'T') r[PROTEGE]=1}
     }
+}
+fn printHost(g,i,j) {
+    return i!=j and alive(g,j) and not atWar(g,i,j) and knows(g,j,1)
 }
 fn fosterage(g,i) {
     r=g[1][i]
@@ -115,12 +121,12 @@ fn fosterage(g,i) {
         if alive(g,r[FRIEND]) {return 60}
         return 62
     }
-    if not r[FOSTER] and season(g)<=164 {
+    if not r[FOSTER] {
         j=foe(g,i)
-        if not alive(g,j) {
-            for n in 0 .. 15 {if alive(g,n) and n!=i {j=n break}}
+        if not printHost(g,i,j) {
+            for n in 0 .. 15 {if printHost(g,i,n) {j=n break}}
         }
-        if alive(g,j) {r[FRIEND]=j return 59}
+        if printHost(g,i,j) {r[FRIEND]=j return 59}
     }
     return 0
 }

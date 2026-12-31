@@ -1,0 +1,84 @@
+use interface
+# Modern hearing checks. The two user-provided F ledgers are optional inputs.
+fn tideRead(b,f) {
+    if kind(f)!=2 {return 0}
+    g=unbind(b,f)
+    if kind(g)!=3 {stop("Cannot import SEA684.F")}
+    i=us(g) n=0
+    for y in 0 .. 200 {
+        if g[11][18*y]>=160 {
+            put(decimal(684+y),"    ",letterCopy(g,y,0),"\n")
+            n+=1
+        }
+    }
+    if bind(unbind(b,bind(g)))!=bind(g) {stop("G storage changed after import")}
+    put("Import   ",title(g,i),"    year ",decimal(stamp(g)),"    stage ",decimal(tideRoll(g,i)[TD_STAGE]),"    archived ",decimal(n),"\n")
+    while season(g)<200 {
+        if pending(g) {answer(g,i,0)}
+        if not years(g) {stop("Clock failed after import")}
+    }
+    if not intact(g) {stop("Broken at final close")}
+}
+fn tryBell(b,path,hits) {
+    i=4
+    g=court(b,i,path+2)
+    r=g[1][i]
+    if tideHearing(g,i) {stop("Found without pilots")}
+    g[0][YEAR]=99
+    teach(g,i,4,100)
+    for h in 0 .. 5 {
+        a=tideRoll(g,i)
+        g[0][YEAR]=hi(season(g),a[TD_DUE])
+        id=tideHearing(g,i)
+        if id<160 or id>171 or tideStageOf(id)!=h+1 {stop("Wrong stage")}
+        r[INBOX]=id
+        hits[id-160]+=1
+        original=note(g,i,id,1)
+        if not answer(g,i,(path>>h)&1) {stop("Ignored decision")}
+        if not intact(g) or not validHistory(g) {stop("Did not store ",decimal(id))}
+        pilot=a[TD_PARTNER]
+        a[TD_PARTNER]=(pilot+1)%15
+        if letterCopy(g,season(g),1)!=original {stop("Rewritten pilot")}
+        a[TD_PARTNER]=pilot
+    }
+    k=tideEnding(g,i)
+    if k!=1+((path/2)%2)*(1+path%2) {stop("Wrong final charter")}
+    if tideHearing(g,i) or season(g)<119 {stop("Premature ending")}
+    hits[11+k]+=1
+    if k==2 and intel(g,i,home(11))!=2 {stop("Pilot knowledge missing")}
+    if k==3 and tidePort(g,i,home(i))<2 {stop("Chain lost")}
+    if k==1 and tideProfit(g,i)<5 {stop("Compact lost")}
+    a=tideRoll(g,i)
+    a[TD_MARKS]=6
+    if kind(unbind(b,bind(g)))==3 {stop("Mark corruption accepted")}
+}
+fn tryBar(b) {
+    i=4 g=court(b,i,71)
+    r=g[1][i] a=tideRoll(g,i) tb=tideBasin(g)
+    tb[TD_PHASE]=2 r[VOYAGE]=1
+    if soundShoals(g,i) {stop("Spent without permission")}
+    a[TD_MODE]=1 d=tideRisk(g,i)
+    if not soundShoals(g,i) or d<=tideRisk(g,i) or soundShoals(g,i) {stop("Bar double fee")}
+    teach(g,i,4,100)
+    if not tideHearing(g,i) {stop("No bar")}
+    j=tidePartner(g,i) r[INBOX]=160 answer(g,i,0)
+    g[0][YEAR]=a[TD_DUE]
+    g[2][home(j)]=i
+    if tideHearing(g,i) {stop("Lost pilots still sailed")}
+    g[0][YEAR]+=4
+    if not tideHearing(g,i) or tidePartner(g,i)==j {stop("Stranded survey")}
+}
+fn main(buf,f,k) {
+    b=books(buf)
+    hits=arr(15,0)
+    for j in 0 .. 32 {tryBell(b,j,hits)}
+    tryBar(b)
+    put("Five decisions beginning in 783   ")
+    for j in 0 .. 15 {
+        if not hits[j] {stop("Missed node")}
+        put(decimal(hits[j])," ")
+    }
+    put("\n")
+    tideRead(b,f) tideRead(b,k)
+    return 0
+}

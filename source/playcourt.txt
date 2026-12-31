@@ -99,6 +99,9 @@ fn warnProbe(ctx) {
     g=ctx[G] i=us(g)
     a=army(g,7,1)
     a[TARGET]=home(i) a[CLAIM]=i a[HOST]=28 a[DUE]=2
+    a[FROM]=home(7)
+    if concealed(g,7,1) and watchSender(g,i)==7 {stop("Hidden flank leaked")}
+    a[DUE]=season(g)+1
     if watchSender(g,i)!=7 or watchHost(g,i)!=28 {stop("Wrong sender")}
     repaint(ctx)
     touchMark(ctx,29)
@@ -129,11 +132,11 @@ fn envoyProbe(ctx) {
     a=army(g,j,1)
     before=rider(g,i,57)
     a[HOST]+=3
-    if rider(g,i,57)==before or note(g,i,57,1)!=text {stop("Pact displayed the wrong scope")}
+    if rider(g,i,57)!=before or note(g,i,57,1)!=text or not len(before) {stop("Pact leaked a foreign muster")}
     if not answer(g,i,1) {stop("Pact could not be declined")}
     g[1][j][HOST]+=5 a[HOST]=0
     if deposition(g,g[11][0:18])!=text {stop("Letter changed after a muster")}
-    put("Pact rider tracks total troops. Archived regular army count survives later muster.\n")
+    put("Pact terms stay private. Archived offer survives later muster.\n")
 }
 fn main(pack,mode_) {
     ctx=initialize(pack) ctx[PICK]=home(8) begin(ctx)

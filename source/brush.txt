@@ -1,0 +1,126 @@
+use dominions
+# Reading is commoner than office. A district keeps its benches after
+# annexation. Only a settled place can actually send up students.
+fn courseName(law) {
+    return split("Family tutors|Open classrooms|Blind examinations|Imperial colleges",124)[law]
+}
+fn collegeDecree(g,i) {
+    return crown(g)==i and examLaw(g,i)==3 and g[0][AUTH]>=50 and throne(g,i)[HONEST]>=60
+}
+fn termCost(g,i) {
+    t=examLaw(g,i)
+    if not t or g[1][i][VAULT]<6 {return 0}
+    return t+(t==3)
+}
+fn schoolLaw(g,i,k) {
+    b=throne(g,i) r=g[1][i]
+    if not alive(g,i) {return "The school rolls stayed behind"}
+    if k==b[TUITION] {return "In force"}
+    if b[NEWLAW]>season(g) {return join("Review in ",decimal(b[NEWLAW]+684))}
+    if k==3 {
+        if i!=crown(g) {return "Only the holder of Red Stair"}
+        if examLaw(g,i)!=2 or b[HONEST]<60 {return "Keep the examinations at 60 integrity"}
+        if g[0][AUTH]<58 {return "Restore 58 imperial authority"}
+        if not b[ACADEMIES] or not knows(g,i,1) {return "Need an exam hall and printing"}
+    }
+    if k==2 and not (i==0 or knows(g,i,3) or b[SCHOOLROAD]!=NONE) {return "Requires registers or a palace graduate"}
+    if k==2 and literacy(g,i)<22 {return "Need 22% readers"}
+    if r[VAULT]<12+8*k {return join("Need ",decimal(12+8*k)," silver")}
+    return ""
+}
+fn setCourse(g,i,k) {
+    if k<0 or k>3 or len(schoolLaw(g,i,k)) {return 0}
+    r=g[1][i] b=throne(g,i)
+    r[VAULT]-=12+8*k b[TUITION]=k b[NEWLAW]=season(g)+12
+    if k>=2 {calm(r,-4) examiner(g,i,8)}
+    else {leanOn(g,i,6) calm(r,3)}
+    if not k {examiner(g,i,-10)}
+    return 1
+}
+fn schoolingBid(g,i,k) {
+    r=g[1][i] b=throne(g,i)
+    if k or b[NEWLAW]>season(g) or r[VAULT]<52 or roll(g,i,8214)%8 {return 0}
+    if b[TUITION]==3 {return 0}
+    if crown(g)==i and setCourse(g,i,3) {return 1}
+    if i!=crown(g) and b[TUITION]>=2 and (agentTrust(g,i)<34 or r[PEACE]<47 or r[SIZE]<4 and b[WRIT]==1 and not b[SCHOOLROAD]) {
+        return setCourse(g,i,1)
+    }
+    if b[TUITION]<2 and (i==0 or i==4 or i==6 or i==12 or r[SIZE]>=7 or b[SCHOOLROAD]!=NONE or b[WRIT]==2 or b[ACADEMIES] and r[SIZE]>=4) and setCourse(g,i,2) {return 1}
+    if not b[TUITION] and (patron(g,i)!=2 or agentTrust(g,i)>=58) and setCourse(g,i,1) {return 1}
+    return 0
+}
+fn newBench(g,i) {
+    b=throne(g,i)
+    a=NONE best=0
+    for p in 0 .. 57 {
+        if g[2][p]!=i or occupiedBy(g,p)!=NONE or g[8][p]>season(g) {continue}
+        t=schoolSite(g,p)
+        if t==2 or t==1 and b[TUITION]<2 {continue}
+        n=7+roll(g,p,8223)%14+10*(p==g[1][i][CITY])+6*((g[3][p]&BAZAAR)!=0)
+        if not t {n+=11}
+        else if not b[ACADEMIES] {n+=24}
+        else {continue}
+        if n>best {best=n a=p}
+    }
+    if a==NONE {b[PUPILS]=38 return 0}
+    g[12][SCHOOLBASE+a]+=1 b[PUPILS]=0 b[LASTSCHOOL]=a
+    countSchools(g,i)
+    if i==us(g) {line(g,50,vec3(i,schoolSite(g,a),a))}
+    return 1
+}
+fn schoolExchange(g,i) {
+    b=throne(g,i) h=crown(g)
+    if b[SCHOOLROAD]!=NONE and (not collegeDecree(g,b[SCHOOLROAD]) or atWar(g,i,b[SCHOOLROAD])) {b[SCHOOLROAD]=NONE}
+    if i==h or not collegeDecree(g,h) or atWar(g,i,h) or b[TUITION]==0 {return 0}
+    if not (accord(g,i,h) or status(g,i)<4 or cargoBuyer(g,i)==h or safePassage(g,i,h)) {return 0}
+    if roll(g,i,8230)%5 {return 0}
+    head=throne(g,h)
+    head[VISITORS]=lo(250,head[VISITORS]+1)
+    if b[SCHOOLROAD]!=h and (i==us(g) or h==us(g)) {line(g,51,vec3(i,h,0))}
+    b[SCHOOLROAD]=h
+    b[SCHOLARS]=lo(100,b[SCHOLARS]+2)
+    teach(g,i,3,4) examiner(g,i,1)
+    warm(g,i,h,2)
+    if status(g,i)<4 {esteem(g[1][i],1)}
+}
+fn paceTo(b,k,target,step) {
+    if b[k]<target {b[k]=lo(target,b[k]+step)}
+    else if b[k]>target {b[k]-=1}
+}
+fn classYear(g,i,fee) {
+    b=throne(g,i) t=b[TUITION] r=g[1][i]
+    sites=lo(24,24*b[TUTORS]/hi(1,r[SIZE]))
+    # Pupils enter different courses. Copying a petition does not
+    # imply the ability to compare three versions of the Rites.
+    crowd=11+sites+11*knows(g,i,1)+16*(t==1)+4*(t>=2)+4*(r[PEACE]>=63)
+    rich=59+sites+8*knows(g,i,1)+6*(t==0)
+    if t and not fee {crowd=12 rich=46}
+    if r[PEACE]<34 or not r[RICE] {crowd-=9 rich-=9}
+    if roll(g,i,8224)%3 or t==1 {paceTo(b,READERS,lim(crowd,3,86),1)}
+    if roll(g,i,8225)%3 {paceTo(b,FAMILIES,lo(99,rich),1)}
+    d=24+13*(t==1)+40*(t>=2)+7*(t==3)+6*knows(g,i,3)+7*(agentTrust(g,i)>=60)
+    if r[PEACE]<40 or t and not fee {d-=20}
+    paceTo(b,HONEST,d,1)
+    cadres=lo(95,7+literacy(g,i)/2+10*b[ACADEMIES]+12*(t>=2)+6*knows(g,i,3))
+    paceTo(b,SCHOLARS,cadres,1)
+    # Share of appointments actually filled by verified examination.
+    graduates=lo(b[HONEST],b[SCHOLARS]+10)
+    if t<2 {graduates=0}
+    paceTo(b,SERVANTS,graduates,3)
+    if b[SERVANTS]>=55 and r[PEACE]<65 and not (season(g)%3) {calm(r,1)}
+}
+fn schoolYearly(g,i) {
+    r=g[1][i] b=throne(g,i)
+    countSchools(g,i)
+    if b[TUITION]==3 and i!=crown(g) {b[TUITION]=2}
+    fee=b[TENDERS]
+    classYear(g,i,fee)
+    if r[PEACE]>30 and r[RICE] {
+        n=1+2*fee+2*knows(g,i,1)+2*(localWorks(g,r[CITY])==2)
+        if agentTrust(g,i)>=60 {n+=1}
+        b[PUPILS]=lo(100,b[PUPILS]+n)
+        if b[PUPILS]>=100 {newBench(g,i)}
+    }
+    schoolExchange(g,i)
+    if b[SERVANTS]>=60 {b[CREDITS]=lo(250,b[CREDITS]+1)}
+}

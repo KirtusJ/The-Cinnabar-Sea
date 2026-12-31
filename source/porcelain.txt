@@ -47,6 +47,15 @@ fn keyline(ctx) {
         mapChip(ctx,246,0xdbae56,"Truce") mapChip(ctx,361,0xa52c29,"Rival")
         mapChip(ctx,474,0x728c8c,"Other courts")
     }
+    if ctx[STAGE] {
+        g=ctx[G] i=us(g) s="Mandate    C" peace="Peace    P"
+        if not alive(g,i) {s="Exile    C"}
+        if warCount(g,i) {peace=join("Peace    ",decimal(warCount(g,i)),"    P")}
+        button(ctx,rect(804,92,159,29),1400,s)
+        if warCount(g,i) and envoyFront(g,i)!=NONE {
+            button(ctx,rect(974,92,152,29),1319|(3<<16),"Peace offer    P")
+        } else {button(ctx,rect(974,92,152,29),1300,peace)}
+    } else {button(ctx,rect(839,92,277,29),1401,"A Guide to the Low Water")}
     button(ctx,rect(1138,92,136,28),76,"Orbit    /    O")
     button(ctx,rect(1285,92,200,28),8,join(wordAt("Allegiance Houses Terrain Treaties Trade",ctx[MODE]),"     /     Tab"))
 }
@@ -66,11 +75,11 @@ fn zoomPad(ctx) {
 }
 fn fact(g,i) {
     d=status(g,i)
-    if d==0 {return "Holds Red Stair and collects the levies. Losing this district dissolves the court."}
-    if d==1 {return "Owes Yun 1 silver and 1 rice each year. Cannot attack the crown or its bound houses."}
-    if d==2 {return "Owes Yun 1 rice each year and troops in defense of Red Stair. Bound to the court."}
-    if d==3 {return "Pays Yun 2 silver every third year. Free to sign pacts and attack any court."}
-    return "Calls Yun a parent in letters only. No obligations, no vassal ties, no levies."
+    if d==0 {return g[20][136]}
+    if d==1 {return g[20][137]}
+    if d==2 {return g[20][138]}
+    if d==3 {return g[20][139]}
+    return g[20][140]
 }
 fn courtFrame(ctx) {
     tone(ctx,rect(1026,0,414,1080),0x1d393a,0x081721)

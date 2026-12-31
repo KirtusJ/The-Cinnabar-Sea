@@ -65,7 +65,7 @@ fn bannerName(g,i,k) {
 fn unitName(g,i) {return bannerName(g,i,activeArmy(g,i))}
 fn commandName(g,i,k) {
     if k==0 {return prince(g,i)}
-    if k==1 {return g[13][i][2]}
+    if k==1 {return residentName(g,i)}
     return wordAt("Suo Ren Tuli Poh Hanri Ni Anki Fen Ruru Jinbi Daru Ulan Hezi Xun Tien",i)
 }
 fn homeSeat(g,i,k) {
@@ -123,7 +123,7 @@ fn setupRetinues(g) {
 fn renewFort(g,i) {
     if sponsor(g,i,2) {return 0}
     for p in 0 .. 57 {
-        if g[2][p]==i and g[3][p]&TOWER and g[8][p]<=season(g) {
+        if g[2][p]==i and g[3][p]&TOWER and worksOpen(g,p) {
             outfit(g,i,2,p)
             return 1
         }
@@ -163,9 +163,11 @@ fn nextThreat(g,i,place,covered) {
         if i==j {continue}
         for k in 0 .. 3 {
             r=army(g,j,k) p=r[TARGET]
-            if p==NONE or g[2][p]!=i or place!=NONE and p!=place {continue}
+            if p==NONE or g[2][p]!=i or place!=NONE and p!=place or concealed(g,j,k) {continue}
             if kind(covered)==2 and covered[p] {continue}
-            value=600*(p==g[1][i][CITY])+r[HOST]-260*(r[DUE]-season(g))
+            count_=r[HOST]
+            if r[DUE]>season(g)+1 and intel(g,i,r[FROM])<2 {count_=(count_+9)/20*20}
+            value=600*(p==g[1][i][CITY])+count_-260*(r[DUE]-season(g))
             if value>best {key=j+k*15 best=value}
         }
     }
@@ -209,11 +211,11 @@ fn houseDrill(g,i,p,x) {
     if t<25 {return -7}
     v=1+(t>=55)*2
     if kind_==0 {return v+4*(not x)}
-    if kind_==1 {return v+4*((g[3][p]&BAZAAR)!=0 or p==cargoOrigin(g,i))}
-    if kind_==2 {return v+4*((g[3][p]&TOWER)!=0)}
+    if kind_==1 {return v+4*((g[3][p]&BAZAAR)!=0 and worksOpen(g,p) or p==cargoOrigin(g,i))}
+    if kind_==2 {return v+4*((g[3][p]&TOWER)!=0 and worksOpen(g,p))}
     if kind_==3 {return v+4*(wharf(p) or biome(house(p))==3)}
     if kind_==4 {return v+4*(not x and g[2][p]==i)}
-    return v+4*(p==cargoOrigin(g,i) or (g[3][p]&IRRIGATE)!=0)
+    return v+4*(p==cargoOrigin(g,i) or (g[3][p]&IRRIGATE)!=0 and worksOpen(g,p))
 }
 fn vassalHint(g,i) {
     return split("Vassal levy. +4 on defense.|Town militia. +4 at markets or home.|Craft guild. +4 at a tower.|Night crews. +4 at ports or coasts.|Listeners. +4 defending our land.|Family guard. +4 at home or on paddies.",124)[cargoGuild(g,i)]
@@ -242,7 +244,7 @@ fn recordReady(g,i,k) {
         if not bridge(g,a[FROM],a[TARGET]) {return 0}
         for slot in 0 .. k {
             other=army(g,i,slot)
-            if other[TARGET]!=NONE and other[CLAIM]==a[CLAIM] {return 0}
+            if other[TARGET]==a[TARGET] {return 0}
         }
         if a[DUE]<=season(g) or a[DUE]>200 or g[2][a[FROM]]!=i or g[2][a[TARGET]]!=a[CLAIM] {return 0}
     }

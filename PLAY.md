@@ -1,14 +1,31 @@
-# The Cinnabar Sea · Field guide
+# The Cinnabar Sea · Courts of Smoke
 
-Start `./Cinnabar` from a writable folder on an x86-64 Linux desktop with SDL2. Click a name on the globe or use the arrows beside a portrait. Inspect the court's four ideas and three missions before committing. The default world seed is 684. The Settings menu lets you change the seed before the game begins.
+A field guide for a single player on an x86-64 Linux desktop. Run `./Cinnabar` in a writable folder with SDL2 available. Change the world seed in Settings before choosing a court. Seed 684 is a good place to start.
 
 ## The first two winters
 
-Try Yun first if you like diplomacy. Choose **Feed the border posts** to strengthen the host at the expense of grain. Choose **Pay the captains first** to put money in the treasury while public peace slips. Each choice also changes relations. A ruling uses no seal.
+Choose **Dais** on the west coast. Notice the household at the bottom of the desk. Oto has the keys to the salt store and pays the Small Heirs. In spring you have 53 under arms. Only 28 of them answer directly to Asho.
 
-Select **Treaties**, choose a vassal and send a gift. Watch your remaining seals in the lower right. Return to **Court** and decide whether you can afford a feast. Hover over an order for its terms. A dim order explains what is missing. Click the figures along the top to see the breakdown of your annual income.
+Read both warrants. Make a ruling. Press **A**, then select **Nacre Steps** in Miro. A range in the War Council is the price of ignorance. A bad crossing can leave Oto defending Sour Lake without you.
 
-Press **Enter** once. Read the petition for your own house. Someone will be back in six to nine years to collect on the answer. For now, keep an eye on rice. The bigger the host, the more expensive a bad harvest becomes.
+Try one of these openings.
+
+* **Take the coast.** Muster the Veils, station them at Guest Rim and send them to Nacre Steps. In the second spring check the enemy signal, your rice, and any other column coming down from the north. You may still recall, change your aim to a raid, run supplies or press on.
+* **Pay the households.** Hold a feast and give Oto the first bowl. Open the accounts with **T**. Decide who gets first refusal on public funds for nine winters. The next harvest can go to soldiers or to a private work you will never need to commission.
+
+If you prefer the court at the center, take **Yun**. Follow the chain from open classrooms to anonymous examinations and try to seat a college at Red Stair before the first serious dispute over the succession. **Kha** rewards a commander who can keep a trained body of matchlock troops together.
+
+## The clock
+
+Enter closes one winter. Space starts or pauses the clock. The four sets of chevrons choose **25, 13, 10 or 7 seconds** per unpaused year. The numbers across the desk choose tabs. The countdown stops when a decision needs you. A battle marked **winter 685** resolves when you close 685.
+
+Use the second speed for a campaign with time to consider the letters. Use the fourth to press ahead. The reading and campaigning examples we tested allow roughly an hour and a half and three quarters of an hour respectively. Reading pace, exile and the number of battles make a considerable difference. There is no deadline for answering a letter.
+
+## Your seals
+
+Spend two national orders a year at first. At nine integrated districts you can issue a third. High decree adds one more. A government in exile has one. Watch the arguments under each dimmed order. You can answer correspondence without a seal.
+
+In **T**, tell the clerk how to use spare orders. A hungry court can buy a lot of 28 rice at the posted price. Below 19 silver, with more than 68 rice, the clerk may sell a lot instead. Next comes a watch if threatened, then an optional voyage to an uncharted shore. Each remaining order offers two private shares to the chosen estate.
 
 ## Read the map
 
@@ -22,15 +39,39 @@ Press **Enter** once. Read the petition for your own house. Someone will be back
 
 The opening map groups vassals by color. Tribute ports and independents keep their own colors and distinct marks. **Tab** cycles allegiance, individual house colors, terrain, treaties and trade. On the treaty view green identifies you, jade an ally, red your historic rival and gold a truce. At distant zoom a name can cover a small district. Zoom in or cycle with the district arrows.
 
-## The other fourteen courts
+The map remembers a flag at a distance. Look closer to see who can report strength. A rough count has a tilde. Your own and allied rolls are open. A nearby report may be incomplete. A good approach through difficult country can hide a column until its final winter. An agent can find it earlier. The live atlas observes the same limits. After the verdict, you can inspect the record in full.
 
-Every court can exchange gifts, sign pacts, build defenses, open routes or prepare for war. Regard is mutual. Loyalty measures a house's obligations to the imperial seat. Check both before trying to unite two houses.
+## One empire, several futures
 
-- A pact lasts 15 years. A court has room for three. A courier may bring you a pact or a charter for a decision. Refusing costs up to 12 regard.
-- Imperial charters require an independent partner, at least 70 regard and 50 authority. A host over 20 stronger than yours can refuse.
-- To unite an eligible vassal or march, reach 72 authority, 46 fame, 83 loyalty and 78 regard. Save 90 silver. Large houses, recent unions and the protection of a human player's seat can prevent a union.
-- If you are a subject, choose the imperial seat under **Treaties** to see the price of freedom. Loyalty makes leaving expensive. A tributary can wage war without leaving.
-- Capturing Red Stair breaks the existing contracts and seats the conqueror. A defeated house moves its court if it still has land. In exile you may watch the remaining years.
+**C** opens the seal. The first page brings an old claim into the present. An ancestral gate can be yours by treaty, or recognized by someone who still holds it. For most houses you need your seat and at least three home districts. Each court can earn its own new title. Compare its requirements with the three original promises in **M** and the four open mandates in **C**.
+
+A high seal permits an imperial charter at 70 regard and 50 authority. A house whose forces exceed yours by more than twenty can refuse. A union needs a bound march or vassal at peace, 83 loyalty, 78 regard, 72 authority, 46 fame and 90 silver. Before uniting, the emperor can hold at most 11 districts and the subject at most 6. The council needs thirty winters to recover. Disinherited friends can become enemies. A rival cannot annex your player court by union.
+
+A pact runs for fifteen annual accounts. Each court has three places. Read **Treaties** for the exact winter. A pact made in spring 684 expires before the battle of winter 698. It can help through winter 697. A ribbon by the clock names the ally one year in advance. The clock stops for your last spring together. Click the ribbon to visit the embassy. If several expire together it opens the list.
+
+The council excludes allies whose pacts will expire before contact. A third party sworn to both sides can remain neutral. New alliances, broken oaths and troops leaving home can still change the reckoning. Tributaries retain their foreign policy. In Allegiance, imperial red travels with the throne. An independent Yun that has lost it wears violet. Houses always shows the ancestral colors.
+
+**Claimants** follows the contest for the imperial seal. Liang of Hei has an army and a list of appointments. Lin offers refuge to the dispossessed. Vel can keep the ports together under a common compact. Leaders can die or be displaced. An empty chair can end a contest. You may petition, back another claimant or seek terms as the throne. Securing Red Stair and taking the imperial oath are separate achievements. Yun can lose its seat, come home and be recognized again.
+
+## Where the money goes
+
+**T** shows the current forecast. A shortfall can cost order and soldiers. A full storehouse can waste food. Public grants respect room in the chosen estate's purse. Silver fills it before rice. A change of patron binds you for nine winters. You can change the rate of subscription independently.
+
+| Give first refusal to | On the land | At full strength |
+|---|---|---|
+| Water clans | Canals and the Long Granary | Relief and grain for hungry districts |
+| Quay guilds | Markets and the Hall of Impressions | Repair trust and relations with a customer |
+| Banner lords | Watchtowers and the Bronze Arsenal | Replenish manpower and ease war wear |
+
+Each estate chooses its sites. A tower on the way up can be delayed by a siege. Hover over a mature foundation for its latest payment and actual gain. A fund with no useful delivery saves its 42 shares. Fame above 122 can attract endorsements. These count toward legacy even when the purse fills.
+
+### Who gets to learn
+
+Look under **C → Education**. School buildings belong to districts. Literacy, the proportion of posts filled on merit and examination integrity belong to the court. Open classrooms can prepare candidates. Blind examinations can change who gets the appointments. An imperial college requires an examination hall, printing, authority of 58 and integrity of 60. A damaged imperial administration can lose its influence over visiting scholars.
+
+In **T → Nine arts**, follow a craft back to the workshop, scholar or foreign example that advanced it. Printing, star pilots and surveying open pairs of chart places after the original two. Select a reachable foreign district and send a reader when your printers know enough. The reader studies a rival's rolls and techniques for up to ten years. Exposure costs 15 regard.
+
+Each district carries a tradition and a faith through changes of government. **District** tells you what is practiced there. The Bowl of Names, Open Door, Second Tide and Low Fire respond differently to a common altar. A local register, an open roll and a court altar distribute the cost of allegiance differently.
 
 ## A place at the table
 
@@ -48,62 +89,79 @@ Press **A** to find your selected command. Use **[** and **]** or choose a name 
 | Chartered force | The resident household, guild, free city or other patron holds the purse. Losing its seat dissolves this army. Recover the seat and pay to muster again. Low trust can block orders. |
 | Tower watch | Select your own district, choose the watch and build a tower if needed. Muster the watch separately. It excels at defending its home. A posted watch keeps it there. |
 
-Each active company has its own free signal and one camp order per year. Your captains read the opposing formation and choose a signal themselves. Override it to commit to a tactic for the march. A manual signal leaves both national seals intact.
+Each active company has its own free signal and one camp order per year. Your captains read the opposing formation and choose a signal themselves. Override it to commit to a tactic for the march. A manual signal costs no national seal.
 
 - **Hold** checks Flank. Your guards close up and casualties fall.
 - **Flank** catches Breach. Bring scouts for high ground, woodland and steppe.
 - **Breach** breaks Hold. Pioneers can take a tower, at a price in lives.
-- Use **+** beside a branch to transfer troops to it. You can also spend a camp order to drill, refit or march the garrison to a friendly district. Station at the gate before you set out. You get one signal even on the road, but no camp order until you return.
 
-Zoom close enough to read the place names. Click a company's flag to follow it or a district to set your target. When a signal is available the small figures beneath the three orders compare your chances against the enemy's current formation. Hover to see expected losses in both outcomes. A watch, fresh troops or an answering signal can change everything before contact. An army abroad cannot defend at home. Connected troops respond automatically. If no one can reach the district, local defenses and outside support can still hold.
+Use a camp order to shift troops between branches, drill, refit or station a garrison. A captain on the road still has choices. Scouting costs fatigue. A supply run costs 12 rice, eases fatigue and can give away a hidden march. Raiders take what they can carry and leave. An army going for possession stays to be paid.
 
-Select a foreign district. **War council** compares the two hosts, the ground, posted watches, works and help from other courts. It counts all 961 pairs of rolls at current strength. Each side adds 0–30. Ties favor the defender.
+The **Army** map gives visible fronts a winter date. A broken gold ring means a later winter. A solid vermilion ring means this one. If several columns converge, the first arrival takes precedence. The date is also a link to the district. Click an incoming warning to lead the defense. Each army fights at most once that winter.
 
-A march takes two winters over land. A sea crossing takes three and requires two charts plus a port at both ends. The clock stops to warn you of an approaching enemy. Click the warning to visit the threatened district. Click again to cycle threats on other roads. An army can be recalled. Its claim fails if it loses the starting district, the target changes hands or a treaty intervenes.
+War Council compares forces, terrain, towers, support, supply and formation. The two sides each add 0–30. The defense wins ties. The odds describe the 961 roll pairs for the forces known or projected. Fresh reinforcements, allies, an earlier clash or a different formation can change them. Look for **Orders in** before the last signal. Even there, another battle can take your captain away.
 
-The result appears in the bottom strip. Choose **Replay** to watch it or **Returns** to inspect several battles. **Battle records** keeps the last four engagements across all your commands. The left column belongs to the attacker. Each company's seven entries add up to its power before the roll. Read the letter from the ranks on the right. Press **Space** to replay, **Enter** to return, or **Visit the district** to inspect the new border. If two battles happened in the same winter, check both returns.
+The Copper Nails bring 20 hired troops to the court army for 36 silver and a seal. Their term ends after five winters. You owe their upkeep, and there is a wait before a new contract. Watch recruits and war wear. A depleted levy can leave the streets dangerous. A paid watch has to be in place before a surprise becomes a battle.
 
-### A first war on seed 684
+**Battle records** keeps the last four engagements. Read the two accounts beside the return. Space replays it. Enter goes back. A battle depicts a decision already made in the field.
 
-Choose **Dais** and open Army. Muster, click Guest Rim, station there and select Nacre Steps in Miro. Check War council, return to Field orders and send the host. Close the year. In spring 685, pay for the feast uphill and muster again. Now compare Hold and Breach. Make a save before you signal. Close the year, read your mail and watch the return. Try waiting a year before the invasion and check your rear at Sour Lake.
+## A peace you can live with
 
-### A second front on the same seed
+Open **P**. A waiting envoy takes priority. Otherwise select the opposing district before opening negotiations. Use **Next front** to switch enemies. A draft can be edited without committing a seal or advancing the year.
 
-Start again as **Dais**. Select Nacre Steps and send the Veils. Choose **The Small Heirs**, pick Ladder Bend in Pel and send Oto. Neither has good odds in this opening. Consider leaving Oto to guard Sour Lake instead. If you send both, look at the two independent approach lines. Next spring you can recall either one without disturbing the other.
+1. Click a disputed district on the chart or in the list. Keep the current occupation as a cession, give the keys back, or pull down a tower before withdrawing. Check the proposed holder on the map.
+2. Adjust silver and merchant passes. **Envoy's draft** asks first for your lost districts. **Holdings now** restores the current lines. Read the other side's answer before signing.
+3. Decide if another campaign is worth it. Each occupation costs one silver and two rice a winter. Four winters of truce become eight with merchant passes. Each side earns one silver a year and its merchants can cross the other's gates. After a long lull an undemanding trade peace can end a war between stationary armies.
 
-## Where the stores come from
+Regular battles do not impose a fresh truce. You can hold several occupations or press through the last district and send a court abroad. **Total war** requires a second confirmation. You gain 18 reserves, lose six peace and take five wear. The enemy gets 12 reserves and loses two peace. Both pay one silver a winter and gain five attack. Read the answer before deciding that more war will improve it.
 
-Press **R**. Each household has a ward, a good to sell and a customer. A charter vassal inside a court can raise troops. A free city collects tolls. Outlaws can feed you cheaply or let a consignment go missing. These are local powers inside the fifteen states. They have no separate foreign policy. Click a name to inspect its patron, follow the route and see why a shipment failed. Click **Escort this year** on your own account to spend six silver and four rice on the carriers. Look under **Freight and tolls** in the accounts.
+## Letters from home
 
-In Sluices, your local representative can return three times. The first two decisions determine which settlement reaches you. The last decides who may use the road. Your answers affect trust and the terms of future deliveries. When the customer is gone, see whose banner now flies over its old warehouse. Five unlanded companies follow need and opportunity between the courts. Look for their visits under **Trade**.
+Losing your last district leaves you in command of a government in exile. Open **C**. Seek protection, sell a plate, print the names of missing households or dispatch a landing party. The standing print instruction uses a spare seal below 85 support while keeping 26 silver. It never chooses a landing.
 
-## The sea and the calendar
+**Council** offers three ways to wait. Household boats save donations. A school trades lessons with a protector and can reopen a school at home. Night ferries send runners to a chosen shore. Twelve runners bring exact reports. A watch can uncover them. Each change binds you for seven winters and dismantles the old network. A pupil who offers to carry the seal is offering the same dangerous bargain.
 
-Each age opens two more distant anchorages. **Sail** lets you send a junk and visit the far side of the planet. A landlocked court can hire carriers to reach a harbor at extra cost. The pilot's book fills as you chart new waters. Returning cargo, losses and special letters are recorded separately. A voyage can bring silver even when you know every route in the age.
+Look for a district where the guard has gone to war or the town has lost faith in the new court. You need 60 support and 26 silver. A failed return costs 23 support and four winters to regroup. A change of holder can turn the fleet back with a partial refund. An imperial protector may require a charter. Others may become allies. A landed player can also back a dispossessed house from its ancestral ground.
 
-| Years | Age | Look for |
-| --- | --- | --- |
-| 684–733 | Sluices | The frontier and coastal crews competing for one harvest |
-| 734–783 | Soundings | New sailing tables and shorter return passages |
-| 784–833 | Kilns | Furnace fittings, glass and stronger towers |
-| 834–883 | Free Charts | Printed routes, surveyors and the final two anchorages |
+## The shipping season
 
-## Lasting credit
+**R** follows a charter from the first quay to its current customer. An escort costs six silver and four rice. A disputed road, an unsettled occupation or a closed gate can still interrupt the journey. Pay attention to the named keeper. A pact or safe passage can reopen a lost wharf to civilian traffic. Your troops gain no right to garrison it.
 
-At the close of 883 the leading living house wins. Add peace, fame, 10 per district, 42 per promise kept, 18 per chart, 16 per current pact, two per work completed and two per battle won. Add whole eighths of silver and twelfths of rice. The imperial seat adds its authority. Earlier victories and construction still count if the land later changes hands.
+Rice quotes move with weather, stocks, the customer and a working route. Losing freight widens the spread between buying and selling from three to seven silver. A court that holds a settled stop on a route may spend 17 silver to close it for three winters, seize up to 19 from its rival and lose 18 regard. An alliance or protected passage lifts the barrier.
 
-The public chronicle rolls over after 160 entries. Your private letters cover the whole campaign. The historical atlas records the opening and all 200 closes. Select a point on the colored ribbon or play the winters in sequence. The atlas is a political record. It does not rewind your live game.
+Under **Sail**, authorize soundings before a return in red fog. The pilot spends eight silver and six rice only on an eligible return. Depth marks outlast a voyage. Watch for Mabu and the sunken bell. A house of secret pilots, shared tables and a chained harbor have different consequences at sea and ashore.
+
+## Four ages
+
+| Winters | Age | What to watch |
+|---|---|---|
+| 684–733 | Sluices | Two warrants against one harvest. The first households come to collect. |
+| 734–783 | Soundings | Rival tables of the sea floor. A chart can reach the wrong workshop. |
+| 784–833 | Kilns | The choice of patron can determine who risks a white pour. |
+| 834–883 | High Seals | Surveys, artillery and districts that still expect a say. |
+
+These dates name the histories. A school, a letter or a fleet already on its way keeps going. Fire pots, matchlocks and field cannon depend on accumulated knowledge. A functioning foundry with a rival can hear the Bell-Metal Charter. Clans favor a cooler fire. Guilds hold the temper. The Banner lords run the risk of a cracked flue for a hotter pour.
+
+## The winter of 883
+
+The house with the highest legacy among the landed courts leads the histories. Each district counts for ten, each original promise for 42 and each mandate for 17. The roll also counts peace, fame, charts, pacts, authority at the seat, works, victories, stored silver and rice, private foundations, public endorsements, formed titles, laws, education and restoration. The verdict records the fate of the empire separately from your household's last letter. You can still read that letter in exile.
+
+**Y** opens the historical atlas. Click any district. A narrow strip above the land chart follows its owners. The deeds on the right show up to four changes through the year you are viewing. Click a deed to jump to that winter or a year on the chart to move farther back. These are titles at winter close. A temporary occupying army can leave without changing a deed. Closing the atlas restores your map and selection.
+
+The private archive covers the campaign. The public chronicle retains 160 entries. **Y** shows all 201 atlas states, including the opening. Browsing the atlas leaves the live campaign alone.
 
 ## At the keyboard
 
 | Action | Control |
 | --- | --- |
 | Start selected court or end one year | Enter |
-| Run or pause | Space, or the three speed buttons |
+| Run or pause | Space, or the four chevron groups |
 | Pan and zoom | Drag, arrows, wheel, + or − |
 | Return to the basin | Home |
 | Map colors | Tab |
 | Court, district, treaties, sail, army | 1–5 |
+| Mandate, peace, accounts | C, P, T |
+| Cycle independent commands | [ and ] |
 | Find the army or open the road register | A or R |
 | Turn the globe one eighth | O |
 | Replay an engagement or return to court | Space or Enter in a battle report |
@@ -119,6 +177,6 @@ The public chronicle rolls over after 160 entries. Your private letters cover th
 
 ## Keeping a game
 
-The game writes `Cinnabar-1.sav` through `Cinnabar-3.sav` to the working directory. The decade ledger `Cinnabar-0.sav` updates every tenth account before the final winter. Make a manual save before quitting, including after the verdict if you want to keep your last atlas. Each file holds one 40 KiB account. Both 32 KiB First Edition and 40 KiB Roads and Regiments saves open here. New records initialize on import. An expedition whose starting district or target has changed hands stands down. An older version cannot read the new format. Save into a new slot to keep a copy for the old game. Use separate folders for different players or campaigns you want to archive.
+The game writes `Cinnabar-1.sav` through `Cinnabar-3.sav` to the working directory. The decade ledger `Cinnabar-0.sav` updates every tenth account before the final winter. Make a manual save before quitting, including after the verdict if you want to keep your last atlas. Each file holds one 56 KiB account, the same in 684 and 883. The three manual slots and one automatic slot together take 224 KiB of file data. Browsing district deeds reads the existing atlas. It writes nothing to disk. Earlier 32 and 40 KiB accounts can be imported. New records initialize on import. An expedition whose starting district or target has changed hands stands down. An older version cannot read the new format. Save into a new slot to keep a copy for the old game. Use separate folders for different players or campaigns you want to archive.
 
 Press **F11** for a borderless view. The picture is 1920 × 1080. Other aspect ratios have margins so the seals and lower controls remain visible. The application needs no network. It has no audio. The bundled `--self-test` exercises display and disk access and writes `cinnabar-selftest.sav` in its working directory. It leaves the four campaign files alone.

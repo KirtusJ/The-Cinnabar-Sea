@@ -1,0 +1,306 @@
+use companies
+# Neon's Lead and Tide. Keep the original 16-byte stride for reading F.
+const TD_BASE=7500
+const TD_STRIDE=16
+const TD_BASIN=7740
+const TD_STAGE=0
+const TD_BRANCH=1
+const TD_DUE=2
+const TD_MARKS=3
+const TD_PARTNER=4
+const TD_SOUNDED=5
+const TD_PATH=6
+const TD_VOYAGES=7
+const TD_ENDING=8
+const TD_FOGCLEAR=9
+const TD_NEXTID=10
+const TD_PHASE=0
+const TD_UNTIL=1
+const TD_OPENED=2
+const TD_CLOSED=3
+const TD_RESCUE=11
+const TD_MODE=12
+
+data TIDE_PHASES="Slack Water|Reversing Wind|Red Shoal Fog"
+data TIDE_ENDINGS="Unsettled|Open Soundings|Secret Pilots|Harbor of Chains"
+
+fn tideRoll(g,i) {
+    n=TD_BASE+i*TD_STRIDE
+    return g[12][n:n+TD_STRIDE]
+}
+fn tideBasin(g) {return g[12][TD_BASIN:TD_BASIN+20]}
+fn tidePhase(g) {
+    return tideBasin(g)[TD_PHASE]
+}
+fn tidePhaseName(k) {return split(TIDE_PHASES,124)[k%3]}
+fn tideEndingName(k) {return split(TIDE_ENDINGS,124)[k%4]}
+fn depthMarks(g,i) {return tideRoll(g,i)[TD_MARKS]}
+fn tideEnding(g,i) {return tideRoll(g,i)[TD_ENDING]}
+
+# A live court at a working wharf must be prepared to take the lines.
+fn tideHost(g,j) {
+    if not alive(g,j) {return 0}
+    for k in 0 .. 15 {
+        p=home(k)
+        if waterHouse(k) and g[2][p]==j and worksOpen(g,p) and not sacked(g,p) {return 1}
+    }
+    return 0
+}
+fn newPilot(g,i) {
+    best=NONE score=-1000
+    for j in 0 .. 15 {
+        if j==i or atWar(g,i,j) or not tideHost(g,j) {continue}
+        v=regard(g,i,j)/2+15*(accord(g,i,j)>0)+roll(g,i,7450+j)%29+10*(cargoBuyer(g,i)==j)
+        if v>score {score=v best=j}
+    }
+    return best
+}
+fn tidePartner(g,i) {return tideRoll(g,i)[TD_PARTNER]}
+fn validTides(g) {
+    tb=tideBasin(g)
+    if tb[TD_PHASE]>2 or tb[TD_OPENED]>1 or tb[TD_CLOSED]>1 {return 0}
+    for i in 0 .. 15 {
+        b=tideRoll(g,i) id=b[TD_NEXTID]
+        if b[TD_STAGE]>5 or b[TD_BRANCH]>3 or b[TD_MARKS]>5 or b[TD_PARTNER]>=15 or b[TD_ENDING]>3 or b[TD_MODE]>1 {return 0}
+        if id and (id<160 or id>171 or tideStageOf(id)!=b[TD_STAGE]+1) {return 0}
+        if b[TD_STAGE]==5 and not b[TD_ENDING] {return 0}
+        if g[1][i][INBOX]>=160 and g[1][i][INBOX]<=171 and (not id or id!=g[1][i][INBOX] or b[TD_PARTNER]==i) {return 0}
+    }
+    return 1
+}
+# F shipped with neither voyage dispatches nor war codes above 30.
+# Neon's F has both. Remap the ink in all three places exactly once.
+fn oldLeads(g) {
+    if not tideBasin(g)[TD_OPENED] {return 0}
+    for i in 0 .. 15 {
+        b=tideRoll(g,i) r=g[1][i]
+        if b[TD_NEXTID]>=81 and b[TD_NEXTID]<=92 {b[TD_NEXTID]+=79}
+        if r[INBOX]>=81 and r[INBOX]<=92 {r[INBOX]+=79}
+    }
+    for y in 0 .. 200 {
+        x=y*18
+        if g[11][x]>=81 and g[11][x]<=92 {g[11][x]+=79}
+    }
+    for n in 0 .. g[0][ROWS] {
+        e=entry(g,n)
+        if e[1]==4 and get2(e,4)>=81 and get2(e,4)<=92 {e[4]+=79}
+        if e[1]>=31 and e[1]<=33 {e[1]+=29}
+    }
+    return 1
+}
+fn tideYear(g) {
+    tb=tideBasin(g)
+    if season(g)>=tb[TD_UNTIL] {
+        tb[TD_PHASE]=(tb[TD_PHASE]+1+roll(g,0,7411)%2)%3
+        tb[TD_UNTIL]=season(g)+2+roll(g,0,7413)%3
+    }
+}
+fn tideFogClear(g,i) {return tideRoll(g,i)[TD_FOGCLEAR]>season(g)+1}
+fn tideRisk(g,i) {
+    r=g[1][i] b=tideRoll(g,i)
+    fog=tidePhase(g)==2 and b[TD_MARKS]<3 and not tideFogClear(g,i)
+    return hi(2,24-4*(kilnSchool(g,i)==3 and kilnCastings(g,i)>=3)-6*skill(r,'N')-chartReach(g,i)-2*b[TD_MARKS]-8*(tidePhase(g)==1)+10*fog+4*(b[TD_ENDING]==3))
+}
+fn tideProfit(g,i) {
+    return depthMarks(g,i)+7*(tidePhase(g)==1)+5*(tideEnding(g,i)==1)
+}
+fn tidePort(g,i,p) {
+    if not wharf(p) {return 0}
+    k=tideEnding(g,i)
+    return depthMarks(g,i)/2+2*(k==3 and g[2][p]==i)+(k==2)
+}
+fn tideCadets(g,i,d) {
+    teach(g,i,4,d)
+    j=tidePartner(g,i)
+    if tideEnding(g,i)==1 and alive(g,j) and not atWar(g,i,j) {
+        teach(g,j,4,d) warm(g,i,j,2)
+    }
+}
+fn tideLandfall(g,i,ok) {
+    b=tideRoll(g,i)
+    b[TD_VOYAGES]=lo(200,b[TD_VOYAGES]+1)
+    if ok and b[TD_MARKS]<5 {b[TD_MARKS]+=1}
+    if ok {tideCadets(g,i,1)}
+}
+# A paid crew goes out just before a risky return. Never pay on a safe sea.
+fn soundShoals(g,i) {
+    r=g[1][i] b=tideRoll(g,i)
+    if r[VOYAGE]!=1 or tidePhase(g)!=2 or b[TD_MARKS]>=3 or tideFogClear(g,i) {return 0}
+    if r[VAULT]<8 or r[RICE]<6 or (i==us(g) and not b[TD_MODE]) {return 0}
+    if i!=us(g) and (r[VAULT]<32 or r[RICE]<24) {return 0}
+    r[VAULT]-=8 r[RICE]-=6 b[TD_SOUNDED]=season(g)+1 b[TD_FOGCLEAR]=season(g)+5 b[TD_MARKS]+=1
+    moveBy(r,FAME,2)
+    if i==us(g) {line(g,63,vec3(i,0,0))}
+    return 1
+}
+fn tideOpening(g,i) {
+    r=g[1][i]
+    if not r[SAIL] and not holdsPort(g,i) {return 0}
+    return artSkill(g,i,4)+3*lo(7,r[SAIL])+literacy(g,i)/3+12*blocFree(g,i)>=78
+}
+fn tideHearing(g,i) {
+    if not alive(g,i) {return 0}
+    b=tideRoll(g,i)
+    if b[TD_STAGE]>=5 or season(g)<b[TD_DUE] {return 0}
+    if not b[TD_NEXTID] {
+        if not tideOpening(g,i) {return 0}
+        b[TD_NEXTID]=160 b[TD_PARTNER]=i
+    }
+    j=b[TD_PARTNER]
+    if j==i or not tideHost(g,j) or atWar(g,i,j) {
+        if j!=i and not b[TD_RESCUE] {b[TD_RESCUE]=1 b[TD_DUE]=season(g)+4 return 0}
+        k=newPilot(g,i)
+        if k==NONE {return 0}
+        if j!=i and i==us(g) {line(g,64,vec3(i,j,k))}
+        b[TD_PARTNER]=k b[TD_RESCUE]=0
+    }
+    tb=tideBasin(g)
+    if not tb[TD_OPENED] {tb[TD_OPENED]=1 line(g,60,vec3(i,0,0))}
+    return b[TD_NEXTID]
+}
+fn subPartner(s,name) {
+    k=find(s,126,0)
+    if k>=len(s) {return s}
+    return join(s[0:k],name,subPartner(s[k+1:len(s)],name))
+}
+
+fn tideLetterFor(g,id,k,partner) {
+    raw=g[19][id-160][1+k]
+    return subPartner(raw,title(g,partner))
+}
+
+fn tideLetter(g,i,id,k) {
+    return tideLetterFor(g,id,k,tidePartner(g,i))
+}
+
+fn tideTerms(g,i,id,k) {
+    return g[19][id-160][5+k]
+}
+
+fn tideStageOf(id) {
+    if id==160 {return 1}
+    if id<=162 {return 2}
+    if id<=165 {return 3}
+    if id<=168 {return 4}
+    return 5
+}
+
+fn tideRider(g,i,id) {
+    if id==169 {return "An open table adds 5 silver to each cargo. Your partner learns from successful landfalls."}
+    if id==170 {return "Secret pilots add one point at any port and identify foreign troops on the waterfront."}
+    if id==171 {return "Chains add two points to port defence. The narrows cost four points of wreck risk."}
+    if id==161 or id==162 {return "A public hearing opens the charts. Keep the tables for your pilots, or levy the chain for a defended harbor."}
+    return join(tidePhaseName(tidePhase(g)),"   /   Pilot house of ",title(g,tidePartner(g,i)),". An attack on that court suspends the hearing.")
+}
+fn gainMark(b,n) {b[TD_MARKS]=lim(b[TD_MARKS]+n,0,5)}
+fn boostDrill(g,i,d) {
+    prev=selectArmy(g,i,0)
+    if fieldUnit(g,i)[HOST] {settleRoll(g,i) fileChange(company(g,i),CO_DRILL,d)}
+    selectArmy(g,i,prev)
+}
+
+fn tideApplyA(g,i,id,opt) {
+    r=g[1][i] b=tideRoll(g,i) j=tidePartner(g,i)
+    if id==160 {
+        if not opt {settle(r,VAULT,-10) gainMark(b,1) moveBy(r,FAME,5)}
+        else {moveBy(r,VAULT,12) calm(r,5) settle(r,FAME,-3)}
+    } else if id==161 {
+        if not opt {settle(r,VAULT,-8) gainMark(b,1) if j!=i {warm(g,i,j,14)}}
+        else {settle(r,RICE,-10) gainMark(b,1) moveBy(r,VAULT,12)}
+    } else if id==162 {
+        if not opt {settle(r,VAULT,-6) calm(r,6) if j!=i {warm(g,i,j,12)}}
+        else {moveBy(r,VAULT,18) calm(r,-5) r[WARD]=hi(3,r[WARD])}
+    } else if id==163 {
+        if not opt {settle(r,RICE,-12) gainMark(b,1) moveBy(r,FAME,10) if j!=i {warm(g,i,j,10)}}
+        else {moveBy(r,VAULT,16) gainMark(b,1) if j!=i {warm(g,i,j,-12)}}
+    } else if id==164 {
+        if not opt {settle(r,VAULT,-12) gainMark(b,1) boostDrill(g,i,10)}
+        else {calm(r,6) moveBy(r,HOST,8) settle(r,FAME,-6)}
+    } else {
+        if not opt {moveBy(r,RICE,22) calm(r,6) settle(r,VAULT,-8)}
+        else {moveBy(r,VAULT,24) calm(r,-7) if j!=i {warm(g,i,j,-10)}}
+    }
+}
+
+fn tideApplyB(g,i,id,opt) {
+    r=g[1][i] b=tideRoll(g,i) j=tidePartner(g,i)
+    if id==166 {
+        if not opt {settle(r,VAULT,-10) calm(r,10) moveBy(r,FAME,8) gainMark(b,1)}
+        else {settle(r,RICE,-8) moveBy(r,FAME,10) if j!=i {warm(g,i,j,14)}}
+    } else if id==167 {
+        if not opt {settle(r,RICE,-14) moveBy(r,HOST,12) gainMark(b,1)}
+        else {settle(r,VAULT,-16) gainMark(b,1) boostDrill(g,i,12)}
+    } else if id==168 {
+        if not opt {settle(r,VAULT,-14) calm(r,10) gainMark(b,1)}
+        else {moveBy(r,VAULT,20) moveBy(r,HOST,10) calm(r,-7)}
+    } else if id==169 {
+        if not opt {calm(r,12) moveBy(r,FAME,12) gainMark(b,1) if j!=i {warm(g,i,j,15)}}
+        else {moveBy(r,VAULT,18) moveBy(r,FAME,10) gainMark(b,1)}
+    } else if id==170 {
+        if not opt {moveBy(r,VAULT,26) boostDrill(g,i,10) gainMark(b,1)}
+        else {moveBy(r,HOST,14) moveBy(r,FAME,8) gainMark(b,1)}
+    } else {
+        if not opt {moveBy(r,HOST,12) r[WARD]=hi(3,r[WARD]) moveBy(r,VAULT,10)}
+        else {calm(r,12) moveBy(r,RICE,18) moveBy(r,FAME,10)}
+    }
+}
+
+fn tideAdvance(g,i,id,opt) {
+    b=tideRoll(g,i) y=season(g)
+    b[TD_PATH]=id-160
+    if id==160 {
+        b[TD_STAGE]=1 b[TD_NEXTID]=161+opt
+        b[TD_DUE]=y+5+roll(g,i,7461)%3
+    } else if id==161 {
+        b[TD_STAGE]=2 b[TD_BRANCH]=1+opt b[TD_NEXTID]=163+opt
+        b[TD_DUE]=y+7+roll(g,i,7462)%3
+    } else if id==162 {
+        b[TD_STAGE]=2 b[TD_BRANCH]=1+2*opt b[TD_NEXTID]=163+2*opt
+        b[TD_DUE]=y+7+roll(g,i,7463)%3
+    } else if id<=165 {
+        b[TD_STAGE]=3 b[TD_NEXTID]=id+3
+        b[TD_DUE]=y+8+roll(g,i,7464)%3
+    } else if id<=168 {
+        b[TD_STAGE]=4 b[TD_NEXTID]=id+3
+        b[TD_DUE]=y+7+roll(g,i,7465)%3
+    } else {
+        b[TD_STAGE]=5 b[TD_NEXTID]=0 b[TD_ENDING]=id-168 tideCadets(g,i,6)
+        if i==us(g) {line(g,61,vec3(i,tidePartner(g,i),b[TD_ENDING]))}
+    }
+}
+
+fn tideAnswer(g,i,id,opt) {
+    r=g[1][i]
+    if id<=165 {tideApplyA(g,i,id,opt)}
+    else {tideApplyB(g,i,id,opt)}
+    tideAdvance(g,i,id,opt)
+    r[INBOX]=0
+    if i==us(g) {line(g,4,vec3(i,id,opt))}
+    return 1
+}
+
+fn tideAI(g,i,id) {
+    r=g[1][i] w=roll(g,i,7480+id)%100
+    if id==160 {return r[VAULT]<22 or w>=56}
+    if id==161 {return r[VAULT]<16 or w>=54}
+    if id==162 {return r[VAULT]<14 or r[PEACE]>68 and w>=45}
+    if id==163 {return r[RICE]<24 or w>=60}
+    if id==164 {return r[VAULT]<18 or r[HOST]<45 and w>=45}
+    if id==165 {return r[RICE]>60 and r[PEACE]>65 and w>=52}
+    if id==166 {return r[VAULT]<16 or w>=50}
+    if id==167 {return r[RICE]<24 or r[VAULT]>=35 and w>=52}
+    if id==168 {return r[VAULT]<20 or r[PEACE]>70 and w>=55}
+    if id==169 {return r[PEACE]>85 and w>=45}
+    if id==170 {return r[HOST]<55 and w>=40}
+    return r[PEACE]<72 or r[RICE]<35
+}
+
+
+fn tideChronicle(g,e) {
+    c=e[1] i=get2(e,2) j=get2(e,4) p=get2(e,6)
+    if c==60 {return "The reversing wind turns offshore. Captains hang brass leads from every prow."}
+    if c==61 {return join(title(g,i)," signed with ",title(g,j)," under the articles of the ",tideEndingName(p),".")}
+    if c==62 {return join(title(g,i)," left ",decimal(j)," depth marks in the pilots' hall.")}
+    if c==63 {return "The crew dropped the lead in red fog. Eight silver and six rice paid."}
+    return join("The pilots of ",title(g,p)," took over the interrupted survey from ",title(g,j),".")
+}

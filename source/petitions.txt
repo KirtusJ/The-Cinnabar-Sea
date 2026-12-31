@@ -16,7 +16,7 @@ fn card(ctx,x,y,a) {
     if extent(ctx,s,0)>153 {
         if a==CHART {s="New charts or cargo"}
         if a==SEAL {s="+13 rule, -3 peace"}
-        if a==PACT {s="Joint defense, 15 yr"}
+        if a==PACT {s=join("Ends ",decimal(stamp(g)+14))}
         if a==WOO {s="Bind, -7 authority"}
         if a==UNION {s="Unite, -26 authority"}
         if a==SCHEME {s="-21 loyalty to throne"}
@@ -60,18 +60,55 @@ fn aid(ctx,msg) {
     col=HAZE if len(ctx[HELP]) {col=LIGHT}
     para(ctx,rect(1059,729,345,0),s,col)
 }
+fn mendicant(ctx,g,i) {
+    b=throne(g,i) h=exileHost(g,i) p=foothold(g,i)
+    label(ctx,pen(1058,279,0),"THE HOUSEHOLD IN EXILE",WARM)
+    s="Travelling alone"
+    if h!=NONE {s=join("At the court of ",title(g,h))}
+    label(ctx,pen(1058,320,3),s,BONE)
+    pairText(ctx,377,"Home support",percentInk(exileSupport(g,i)))
+    meter(ctx,rect(1058,405,346,4),exileSupport(g,i),JADE)
+    pairText(ctx,436,locale(g,home(i)),join("Held by ",title(g,g[2][home(i)])))
+    if p!=NONE {pairText(ctx,471,"Best landing",locale(g,p))}
+    s=g[20][126]
+    if b[RETURNING]>season(g) {s=join("The boats can sail again in ",decimal(684+b[RETURNING]),". Seek a sympathetic host or raise a subscription.")}
+    if b[ORDERED] {s=join("A flotilla is bound for ",locale(g,b[ORDERED]-1),". Word will arrive this winter.")}
+    para(ctx,rect(1058,522,345,1),s,PAPER)
+    button(ctx,rect(1058,637,346,39),1400,"Open the travelling court")
+    button(ctx,rect(1058,687,346,39),1405,join("Council    /    ",benchName(flotilla(g,i)[0])))
+    aid(ctx,g[20][127])
+}
+# One timely lead. Visiting a desk never signs the order.
+fn counselLead(g,i) {
+    r=g[1][i]
+    if season(g)>=200 {return vec3(1161,"Read the last winter","The final account is sealed.")}
+    if threats(g,i) {return vec3(1040,"Rally the guard","The road watchers have seen an army.")}
+    if marching(g,i) {return vec3(1040,"Go to the columns","Scout, change the objective or run grain.")}
+    if warCount(g,i) {return vec3(1300,"Read the peace offers","Review the keys before the envoys leave.")}
+    if not len(electionLaw(g,i)) {return vec3(1405,"Take the oath at Red Stair","Your witnesses and silver are ready.")}
+    if not len(foundLaw(g,i)) {return vec3(1400,join("A seal for ",annal(g,i,2)),"The stewards recognize the old claim.")}
+    if not len(serviceRule(g,i)) {return vec3(1080+i,serviceText(g,i)[0],join(residentName(g,i)," will ask for 18 trust."))}
+    if blocAge(g) {return vec3(1440,"Hear the rival petitions","An office can outlast a single ruler.")}
+    if not len(schoolLaw(g,i,3)) {return vec3(1430,"Open the imperial colleges","Invite the children of foreign houses.")}
+    if cargoState(g,i) {return vec3(1080+i,join("Follow ",residentName(g,i)),join("The route to ",locale(g,cargoPort(g,i))," needs help."))}
+    if r[SIGHT]<chartReach(g,i) and not r[VOYAGE] {return vec3(403,join("Passage to ",shore(r[SIGHT])),"A crew can go out under the new tables.")}
+    if not formed(g,i) {return vec3(1400,join("Our claim to ",locale(g,heirloom(g,i))),"The old rolls name a second homeland.")}
+    return vec3(19,"Where spare seals go","Clerks and the estates use unspent orders.")
+}
 fn courtPage(ctx) {
     g=ctx[G] i=us(g) r=g[1][i]
     circle(ctx,at(1138,168),77,0x1b3d40)
     ring(ctx,at(1138,168),77,COPPER)
     portrait(ctx,i,at(1138,170),202)
     register(ctx,rect(1054,84,168,163),18)
-    label(ctx,pen(1235,105,3),prince(g,i),BONE)
-    label(ctx,pen(1236,137,1),join(talent(r[TRAIT]),"    /    Year ",decimal(r[REIGN]+1)),WARM)
-    label(ctx,pen(1236,164,0),quantity(r[SIZE],"district"),JADE)
-    label(ctx,pen(1236,185,0),join(decimal(legacy(g,i))," legacy"),HAZE)
-    button(ctx,rect(1235,217,171,28),16,"Court and ideas")
+    label(ctx,pen(1235,95,3),prince(g,i),BONE)
+    label(ctx,pen(1236,121,1),join(talent(r[TRAIT]),"    /    Year ",decimal(r[REIGN]+1)),WARM)
+    label(ctx,pen(1236,146,0),quantity(r[SIZE],"district"),JADE)
+    label(ctx,pen(1236,166,0),join(decimal(legacy(g,i))," legacy"),HAZE)
+    button(ctx,rect(1235,189,171,28),16,"Court and ideas")
+    button(ctx,rect(1235,220,171,28),19|(3<<16),"Estates and arts")
     rail(ctx,1058,260,350)
+    if not alive(g,i) {mendicant(ctx,g,i) return 0}
     label(ctx,pen(1059,277,0),"COURT ORDERS",WARM)
     right(ctx,pen(1406,277,0),"One seal each",HAZE)
     warrant(ctx,303,MUSTER) warrant(ctx,345,DEFEND)
@@ -92,11 +129,16 @@ fn courtPage(ctx) {
         if r[DUTY]>0 and r[DUTY]<4 {
             pairText(ctx,688,"Our loyalty",decimal(r[LOYAL]))
             meter(ctx,rect(1058,712,349,4),r[LOYAL],JADE)
-        } else {pairText(ctx,691,companyTitle(i),quantity(r[HOST],"troop"))}
+        } else {
+            t=quantity(r[HOST],"troop")
+            if totalHost(g,i)>r[HOST] {t=join(decimal(r[HOST])," of ",quantity(totalHost(g,i),"troop"))}
+            pairText(ctx,691,companyTitle(i),t)
+        }
     }
-    hint="Muster calls the royal army. Press A to give orders to other armies."
-    if watchSender(g,i)!=NONE {hint="An enemy is on the road. Post a watch and muster before the battle."}
-    aid(ctx,hint)
+    if len(ctx[HELP]) {aid(ctx,"") return 0}
+    a=counselLead(g,i)
+    button(ctx,rect(1058,730,348,31),a[0],a[1])
+    mid(ctx,pen(1232,769,0),a[2],HAZE)
 }
 fn provinceTop(ctx) {
     g=ctx[G] p=ctx[PICK] j=chosen(ctx) r=g[1][j]
@@ -106,7 +148,7 @@ fn provinceTop(ctx) {
     label(ctx,pen(1058,92,0),lab,JADE)
     right(ctx,pen(1407,92,0),wordAt("LOWLAND WOODLAND PEAKS COAST VOLCANIC STEPPE",biome(house(p))),HAZE)
     label(ctx,pen(1057,119,4),upper(locale(g,p)),BONE)
-    label(ctx,pen(1058,157,1),join(title(g,j),"    /    ",prince(g,j),"    /    ",decimal(r[SIZE])," held"),WARM)
+    label(ctx,pen(1058,157,1),join(title(g,j),"    /    ",custom(p),"    /    ",faith(p)),WARM)
     button(ctx,rect(1058,192,44,30),25,"<")
     button(ctx,rect(1109,192,155,30),27,"Center district")
     button(ctx,rect(1271,192,84,30),15,"Ideas")
@@ -118,28 +160,36 @@ fn roadNames(g,p) {
     for k in 0 .. len(ns) {if k {a=join(a,", ")} a=join(a,locale(g,ns[k]))}
     return a
 }
-fn forceText(g,i) {return join(quantity(totalHost(g,i),"troop"),"   /   ",decimal(g[1][i][PEACE])," peace")}
+fn forceText(g,i) {
+    d=seatSight(g,i)
+    if not d {return "No report"}
+    if d<2 {return join(viewStrength(totalHost(g,i),d)," troops")}
+    return join(quantity(totalHost(g,i),"troop"),"   /   ",decimal(g[1][i][PEACE])," peace")
+}
 fn districtWorks(ctx,g,i,p) {
-    label(ctx,pen(1059,338,0),"LOCAL ORDERS",WARM)
-    right(ctx,pen(1406,338,0),"One seal each",HAZE)
-    warrant(ctx,363,WALL)
-    warrant(ctx,405,TRADE)
-    warrant(ctx,447,PADDY)
-    warrant(ctx,489,DEFEND)
+    label(ctx,pen(1059,337,0),"DIRECT COMMISSIONS",WARM)
+    right(ctx,pen(1406,337,0),"One seal each",HAZE)
+    warrant(ctx,359,WALL)
+    warrant(ctx,401,TRADE)
+    warrant(ctx,443,PADDY)
+    warrant(ctx,485,DEFEND)
     if enemyAt(g,p)!=NONE {
-        button(ctx,rect(1058,543,349,39),763|(2<<16),"Incoming army    /    War council")
+        button(ctx,rect(1058,532,349,38),763|(2<<16),"Incoming army    /    War council")
     } else {
-        s=join("Royal army stationed at ",locale(g,barracks(g,i)),".")
-        if g[1][i][TARGET]!=NONE {s=join("Royal army marching on ",locale(g,g[1][i][TARGET]),".")}
-        para(ctx,rect(1058,548,346,0),s,BONE)
+        button(ctx,rect(1058,532,349,38),19,worksAddress(g,i,p))
     }
-    s="Conquest leaves works idle for four years."
-    if g[8][p]>season(g) {s=join("Works idle until ",decimal(684+g[8][p])," under occupation.")}
-    para(ctx,rect(1058,587,346,0),s,HAZE)
+    s=ordinance(g,i)
+    if riteBonus(g,i,p) {s=join(s,"    /    ",plus(riteBonus(g,i,p))," silver from rites")}
+    if schoolSite(g,p) {s=join(s,"    /    School")}
+    if g[8][p]>season(g) {s=join("Works idle until ",decimal(684+g[8][p]),".")}
+    if sacked(g,p) {s="The workshops have been sacked."}
+    if occupiedBy(g,p)!=NONE {s=join("Held from ",title(g,occupiedBy(g,p)),". Press P to negotiate.")}
+    para(ctx,rect(1058,580,346,0),s,HAZE)
 }
 fn approach(ctx,g,i,p) {
     q=departure(g,i,p) j=chosen(ctx)
     for k in 0 .. 3 {
+        if not intel(g,i,p) {label(ctx,pen(1058,334,0),"No news of military works.",HAZE) break}
         c=HAZE fill=LAC
         if g[3][p]&(1<<k) {c=JADE fill=0x24544c}
         x=1074+119*k
@@ -155,9 +205,9 @@ fn approach(ctx,g,i,p) {
     if a==RECALL {pairText(ctx,405,"Marching on",locale(g,r[TARGET]))}
     else if q!=NONE {
         was=selectArmy(g,j,guardFor(g,j,p))
-        v=chances(breakwall(g,i,p),defense(g,i,p))
+        v=attackRange(g,i,p)
         selectArmy(g,j,was)
-        pairText(ctx,405,"Chance of victory",rollRate(v))
+        pairText(ctx,405,"Likely outcome",v)
     }
     pair(ctx,445,a,GIFTS)
     button(ctx,rect(1058,529,170,38),402,join("Treat with ",title(g,j)))
@@ -169,22 +219,23 @@ fn approach(ctx,g,i,p) {
         why="Two years by road. The defender can still reinforce."
         if bridge(g,q,p)==2 {why="Three years by sea. The defender can still reinforce."}
     }
-    para(ctx,rect(1058,588,345,0),why,WARM)
+    readerLink(ctx,g,i,j)
+    if len(why) and not len(ctx[HELP]) {ctx[HELP]=why}
 }
 fn provincePage(ctx) {
     g=ctx[G] p=ctx[PICK] j=chosen(ctx) i=us(g)
     provinceTop(ctx)
     pairText(ctx,254,join(title(g,j)," in arms"),forceText(g,j))
-    pairText(ctx,287,"Royal army",join(companyTitle(j),"    ",decimal(g[1][j][HOST])))
+    para(ctx,rect(1058,284,346,0),communion(g,j,p),HAZE)
     if i==j {districtWorks(ctx,g,i,p)}
     else {approach(ctx,g,i,p)}
     rail(ctx,1058,628,350)
     label(ctx,pen(1058,645,0),"ROADS & FERRIES",WARM)
     para(ctx,rect(1058,668,345,0),roadNames(g,p),BONE)
-    s="Press A to inspect your armies. Roads and ferries carry troops as well as freight."
+    s=g[20][128]
     if i!=j {
         s=join("The royal army is ",companyTitle(i),". Press A to command another army.")
-        if g[1][i][TARGET]!=NONE {s="Recall brings your royal army home and recovers up to 7 rice. Press A for other armies."}
+        if g[1][i][TARGET]!=NONE {s=g[20][129]}
     }
     aid(ctx,s)
 }
@@ -199,16 +250,18 @@ fn treatyPage(ctx) {
             y=176+n*38
             hot(ctx,rect(1057,y,352,34),501+k,accord(g,i,k)>0)
             label(ctx,pen(1069,y+8,1),title(g,k),BONE)
-            label(ctx,pen(1152,y+9,0),lawName(status(g,k)),HAZE)
+            if accord(g,i,k) {label(ctx,pen(1152,y+9,0),join("Ends ",decimal(stamp(g)+accord(g,i,k)-1)),WARM)}
+            else {label(ctx,pen(1152,y+9,0),lawName(status(g,k)),HAZE)}
             right(ctx,pen(1395,y+9,0),join(decimal(regard(g,i,k))," regard"),WARM)
             n+=1
         }
-        aid(ctx,"Members of your defense pact are highlighted. Regard is mutual.")
+        aid(ctx,"Highlighted allies leave before battle in the winter shown. Regard is mutual.")
         return 0
     }
     provinceTop(ctx) z=g[1][j]
     pairText(ctx,254,"Regard",join(decimal(regard(g,i,j))," / 100"))
-    pairText(ctx,282,"Relations",join(decimal(accord(g,i,j))," yr pact    ",decimal(truce(g,i,j))," yr truce"))
+    if accord(g,i,j) {pairText(ctx,282,"Pact ends",join("Before winter ",decimal(stamp(g)+accord(g,i,j)-1)))}
+    else {pairText(ctx,282,"Relations",join("No pact    ",decimal(truce(g,i,j))," yr truce"))}
     if status(g,j)==4 {pairText(ctx,310,"Foreign policy","Independent")}
     else if j==crown(g) {pairText(ctx,310,"Imperial authority",decimal(g[0][AUTH]))}
     else {pairText(ctx,310,"Loyalty to seat",decimal(z[LOYAL]))}
@@ -226,7 +279,20 @@ fn treatyPage(ctx) {
     button(ctx,rect(1057,554,352,39),401,"Inspect district and war forecast")
     button(ctx,rect(1057,603,352,39),23,"Choose a different court")
     para(ctx,rect(1058,665,344,0),join("Their historic rival is ",title(g,foe(g,j)),". A pact needs ",decimal(allianceNeed(g,i,j))," mutual regard."),WARM)
-    aid(ctx,"Gifts raise regard. Select the imperial seat to change your own status.")
+    hint="Gifts raise regard. Select the imperial seat to change your own status."
+    if accord(g,i,j) and compactStrain(g,j,i)>=27 {
+        hint=join("Pact at risk. ",title(g,j)," disputes ",locale(g,lostRights(g,j,i)),". A larger host alone will not settle this.")
+    }
+    if ctx[HOVER]==300+UNION and not len(permits(g,i,UNION,ctx[PICK])) {
+        x=NONE n=0
+        for k in 0 .. 15 {
+            t=bitterUnion(g,i,j,k)
+            if t>n {n=t x=k}
+        }
+        if n {ctx[HELP]=join("Lose 15 fame and peace. -14 loyalty. ",title(g,x)," protests hardest. Up to ",decimal(n)," regard at stake.")}
+    }
+    if atWar(g,i,j) {hint=g[20][130]}
+    aid(ctx,hint)
     return 0
 }
 fn voyagePage(ctx) {
@@ -237,18 +303,26 @@ fn voyagePage(ctx) {
     pair(ctx,216,CHART,SELL)
     if r[VOYAGE]==1 {pairText(ctx,313,"At sea","Due this year")}
     else if r[VOYAGE] {pairText(ctx,313,"At sea",join(decimal(r[VOYAGE])," years to return"))}
-    else {pairText(ctx,313,"Current charts",join(decimal(r[SIGHT])," of ",decimal(2+age(g)*2)," available"))}
+    else {pairText(ctx,313,"Current charts",join(decimal(r[SIGHT])," of ",decimal(chartReach(g,i))," available"))}
     for j in 0 .. 8 {
-        y=351+j*38
-        color=HAZE s=epoch(j/2)
+        y=349+j*32
+        color=HAZE s="Unsurveyed"
         if j<r[SIGHT] {color=JADE s="Charted"}
-        else if j<2+age(g)*2 {color=WARM s="Open"}
-        hot(ctx,rect(1054,y-8,353,34),700+j,ctx[STAR]==j+1)
+        else if j<chartReach(g,i) {color=WARM s="Open"}
+        hot(ctx,rect(1054,y-7,353,31),700+j,ctx[STAR]==j+1)
         gem(ctx,at(1066,y+8),5,color)
         label(ctx,pen(1083,y,1),shore(j),BONE) right(ctx,pen(1395,y,0),s,color)
     }
-    para(ctx,rect(1058,664,348,0),"Two charts let port holders strike other ports. Each age opens two more routes.",WARM)
-    aid(ctx,"A wreck costs 4 regulars and 4 peace. Soundings still reach home. Cargo earns silver and fame.")
+    pairText(ctx,610,tidePhaseName(tidePhase(g)),join(decimal(tideRisk(g,i)),"% wreck risk"))
+    v=join(decimal(depthMarks(g,i))," / 5 marks")
+    if tideEnding(g,i) {v=tideEndingName(tideEnding(g,i))}
+    pairText(ctx,641,v,join("+",decimal(tideProfit(g,i))," silver"))
+    s="Hire in fog"
+    if tideRoll(g,i)[TD_MODE] {s="Pilots hired"}
+    if depthMarks(g,i)<3 {button(ctx,rect(1058,680,164,33),1160,s)}
+    else {label(ctx,pen(1061,690,1),"Fog charted",JADE)}
+    button(ctx,rect(1230,680,176,33),2111,"The nine arts")
+    aid(ctx,g[20][131])
 }
 fn inspector(ctx) {
     courtSwitch(ctx)

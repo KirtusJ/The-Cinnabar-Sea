@@ -1,0 +1,135 @@
+# Aggregate the space-delimited output of playmarket. All counts are
+# integer. Percentage fields in display mode 1 are in hundredths of a
+# percentage point. Other ratios are in hundredths of the stated unit.
+fn fields(buf,c) {
+    n=len(buf)
+    while n>0 and (buf[n-1]==10 or buf[n-1]==13 or buf[n-1]==32) {n-=1}
+    v=buf[0:n] f=list(1+count(v,c)) p=0
+    for k in 0 .. len(f) {
+        t=find(v,c,p) q=t
+        if q>p and v[q-1]==13 {q-=1}
+        f[k]=v[p:q] p=t+1
+    }
+    return f
+}
+fn blank() {
+    v=list(162)
+    for j in 0 .. 162 {v[j]=0}
+    return v
+}
+fn rowAt(v) {
+    if len(v)!=166 {stop("Column count ",decimal(len(v)))}
+    a=blank()
+    for n in 0 .. 162 {
+        if n+4>=len(v) {break}
+        word=v[n+4]
+        if word[0]==45 {a[n]=-number(word[1:len(word)])}
+        else {a[n]=number(word)}
+    }
+    if a[16]!=a[17]+a[18]+a[19]+a[20]+a[21]+a[22]+a[23]+a[24]+a[25] {stop("Lost cargo")}
+    if a[85]+a[86]+a[87]!=a[38] or a[38]>a[37] {stop("Deed count")}
+    if a[73]+a[75]+a[77]+a[79]!=a[51] {stop("Missing forecast")}
+    if a[19]!=a[94]+a[95]+a[96] or a[17]<a[97] {stop("Failed delivery accounting")}
+    if a[109]!=a[110]+a[111]+a[112] or a[37]!=a[38]+a[120]+a[121]+a[122] {stop("Failed investment accounting")}
+    if a[107]!=a[1]-a[103]+a[105] or a[108]!=a[2]-a[104]+a[106] {stop("Failed net settlement")}
+    # A union after a clerk has traded can retire the buyer before tally.
+    # Clerk stamps are sampled only at tally. Trade receipts survive.
+    gone=a[90]+a[92]-a[35]
+    if gone<0 or gone>0 and gone>a[51]-a[0] {stop("Failed delegation count")}
+    if a[109]!=a[136]+a[137]+a[138]+a[150]+a[151] {stop("Unreconciled services")}
+    if a[109]!=a[159]+a[160]+a[161] or a[63]!=a[157] {stop("Unreconciled costs")}
+    if a[115]+a[154]!=a[158] {stop("Unreconciled deposits")}
+    return a
+}
+fn merge(t,a) {
+    for n in 0 .. 162 {
+        if n==61 or n==62 or n==65 or n==66 {continue}
+        t[n]+=a[n]
+    }
+}
+fn finalRoll(t,a) {
+    t[61]+=a[61] t[62]+=a[62] t[65]+=a[65] t[66]+=a[66]
+}
+fn ratio(x,y,m) {
+    if y==0 {return -1}
+    if x<0 {return -ratio(-x,y,m)}
+    return (x*m+y/2)/y
+}
+fn pct(a,b) {return ratio(a,b,10000)}
+fn rate(a,b) {return ratio(a,b,100)}
+fn metrics(a) {
+    s=blank()
+    s[0]=a[0] s[1]=a[109] s[2]=a[150]+a[151] s[3]=a[109]-s[2]
+    s[4]=pct(s[3],s[1]) s[5]=pct(a[150],s[1])
+    s[6]=s[3]*42 s[7]=a[139]+a[140]+a[141]
+    s[8]=a[148] s[9]=a[149]
+    s[10]=a[159] s[11]=a[160] s[12]=a[161]
+    s[13]=a[136] s[14]=a[137] s[15]=a[138]
+    s[16]=a[139] s[17]=a[140] s[18]=a[141]
+    for k in 0 .. 6 {s[19+k]=a[142+k]}
+    s[25]=rate(a[152],a[0]*3) s[26]=pct(a[153],a[0]*3)
+    s[27]=a[157] s[28]=a[156] s[29]=a[155] s[30]=a[154]
+    s[31]=a[154]+a[155]+a[156]+a[157]
+    s[32]=a[3]+a[4] s[33]=pct(a[157],s[32])
+    s[34]=pct(s[2],a[0]) s[35]=a[61] s[36]=a[62] s[37]=a[65]
+    s[38]=rate(a[69],a[26]) s[39]=rate(a[70],a[26])
+    s[40]=pct(a[17],a[16]) s[41]=a[37] s[42]=a[89]
+    s[43]=pct(a[14],a[0]) s[44]=a[56]
+    return s
+}
+data HEADERS="bills paid useful zero zeroPct partialPct wasted held overlap overwritten water quay banner emptyWater emptyQuay emptyBanner savedWater savedQuay savedBanner peace rice trust regard recruits wear meanBank bankFullPct grantLoss fameLoss sealLoss depositLoss totalLoss grants grantLossPct usefulPer100 landed legacy size meanTrust meanPeace deliveredPct works projects warPct gates"
+fn show(a,name,detail) {
+    put(name)
+    s=metrics(a)
+    for n in 0 .. 45 {put(" ",decimal(s[n]))}
+    put("\n")
+}
+fn group(lines,detail) {
+    t=list(20) houses=list(15) label=fields(lines[1],32)[1]
+    for i in 0 .. 20 {t[i]=blank()}
+    used=0
+    for n in 1 .. len(lines) {
+        row=fields(lines[n],32) a=rowAt(row) k=number(row[3])
+        j=0
+        while j<used and houses[j]!=row[2] {j+=1}
+        if j==used {houses[j]=row[2] used+=1}
+        merge(t[0],a) merge(t[k],a) merge(t[5+j],a)
+        finalRoll(t[k],a)
+        if k==4 {finalRoll(t[0],a) finalRoll(t[5+j],a)}
+    }
+    put("group ",HEADERS,"\n")
+    show(t[0],label,detail)
+    for k in 1 .. 5 {show(t[k],decimal(k),detail)}
+    for j in 0 .. used {show(t[5+j],houses[j],detail)}
+}
+fn balance(x,y,out) {
+    p=out[0] s=out[1] f=out[2]
+    for j in 0 .. 136 {
+        p[j]+=y[j]>x[j] s[j]+=y[j]==x[j] f[j]+=y[j]<x[j]
+    }
+}
+fn compareWorlds(main_,other) {
+    if len(main_)!=len(other) {stop("Unequal cohorts")}
+    x=blank() y=blank() n=0
+    out=list(3) out[0]=blank() out[1]=blank() out[2]=blank()
+    for k in 1 .. len(main_) {
+        a=fields(main_[k],32) b=fields(other[k],32)
+        if a[0]!=b[0] or a[2]!=b[2] or a[3]!=b[3] {stop("Unmatched pair")}
+        v=rowAt(a) w=rowAt(b)
+        merge(x,v) merge(y,w)
+        if number(a[3])==4 {finalRoll(x,v) finalRoll(y,w)}
+        if k+1<len(main_) and fields(main_[k+1],32)[0]==a[0] {continue}
+        if number(a[3])!=4 {stop("Incomplete seed")}
+        n+=1 balance(metrics(x),metrics(y),out)
+        x=blank() y=blank()
+    }
+    put("Second arm versus first. Greater, equal, smaller across ",decimal(n)," matched seeds. Rates rounded to hundredths.\n")
+    names=fields(HEADERS,32)
+    for j in 0 .. len(names) {put(names[j]," ",decimal(out[0][j])," ",decimal(out[1][j])," ",decimal(out[2][j]),"\n")}
+}
+fn main(raw,other) {
+    a=fields(raw,10)
+    if kind(other)==2 {compareWorlds(a,fields(other,10))}
+    else {group(a,0)}
+    return 0
+}

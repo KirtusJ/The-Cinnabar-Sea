@@ -1,0 +1,101 @@
+use folio
+# Exercise ordinary orders in both directions, including changes to route
+# eligibility and granary or treasury limits between the two transactions.
+fn roundGrain(g,i,x) {
+    r=g[1][i]
+    v=r[VAULT] n=r[RICE]
+    bid=grainBid(g,i) ask=grainAsk(g,i)
+    if bid>=ask or bid<1 or ask>26 {stop("Crossed quotes")}
+    if not order(g,i,x,0) {stop("Initial lot refused")}
+    d=lo(250,v+bid) units=n-28
+    if x==BUY {d=v-ask units=lo(250,n+28)}
+    if r[VAULT]!=d or r[RICE]!=units {stop("First receipt wrong")}
+    if not order(g,i,BUY+SELL-x,0) {stop("Unfilled return")}
+    if r[RICE]>n or r[VAULT]>=v {stop("Money appears between barges")}
+    return v-r[VAULT]
+}
+fn priceTests(b) {
+    c=arr(6,0) c[2]=250
+    for i in 0 .. 15 {
+        g=court(b,15,181+i) r=g[1][i]
+        for n in 0 .. 251 {
+            g[0][YEAR]=n%199
+            z=g[1][cargoBuyer(g,i)] z[RICE]=(n*59)%251
+            r[VAULT]=70 r[RICE]=n
+            c[2]=lo(c[2],grainBid(g,i)) c[3]=hi(c[3],grainAsk(g,i))
+            if n<250 {c[0]+=1 c[4]+=roundGrain(g,i,BUY)}
+            r[VAULT]=70 r[RICE]=n
+            if n>=28 {c[1]+=1 c[5]+=roundGrain(g,i,SELL)}
+        }
+    }
+    put("Buy first ",decimal(c[0]),"  sell first ",decimal(c[1]),"   no profitable round trips.\n")
+    put("Silver lost ",decimal(c[4]+c[5]),"   bid floor ",decimal(c[2]),"   ask ceiling ",decimal(c[3]),"\n")
+}
+fn gateTests(b) {
+    c=0
+    for j in 0 .. 15 {
+        g=court(b,15,780+j)
+        i=cargoBuyer(g,j) p=home(j) z=g[1][j]
+        if i==j or accord(g,i,j) {continue}
+        z[VAULT]=70 z[RICE]=80
+        if not escortCargo(g,j) {stop("Road already shut ",decimal(j))}
+        z[VAULT]=8
+        if not order(g,i,EMBARGO,p) or z[VAULT]!=0 {stop("Failed seizure")}
+        h=bind(g) g=unbind(b,h)
+        if kind(g)!=3 or h!=bind(g) {stop("Keeper lost")}
+        if order(g,i,EMBARGO,p) or bind(g)!=h {stop("Double seizure")}
+        if not guardedCargo(g,j) or cargoState(g,j)!=2 {stop("Escorts crossed barrier")}
+        for y in 0 .. 3 {
+            g[0][YEAR]=y
+            if tollKeeper(g,j)!=i or cargoState(g,j)!=2 {stop("Open too soon")}
+            g[0][YEAR]=y+1
+            if tollBy(g,j,y)!=i or escortedLast(g,j) {stop("Delivery slipped through")}
+            routeYear(g)
+        }
+        if tollKeeper(g,j)!=NONE {stop("Order overstayed")}
+        g[0][YEAR]=1 signPact(g,i,j)
+        if tollKeeper(g,j)!=NONE {stop("Pact did not reopen gate")}
+        g[12][SHUT+j*2]=16
+        if kind(unbind(b,bind(g)))==3 {stop("Invalid keeper")}
+        c+=1
+    }
+    if c<10 {stop("Insufficient routes")}
+    put("Verified ",decimal(c)," gated charters. Paid escorts, repeat, cap, reload, expiry and agreement.\n")
+}
+fn reclaimTest(b) {
+    weak=0
+    for j in 0 .. 15 {
+        g=court(b,15,177+j) p=cargoOrigin(g,j) i=cargoBuyer(g,j)
+        r=g[1][i] r[RICE]=110 r[VAULT]=100
+        z=g[1][j] z[RICE]=90 z[VAULT]=80
+        if interdict(g,i,0) {stop("Neutral seizure")}
+        if not escortCargo(g,j) {stop("Initial escort")}
+        beginWar(g,i,home(j))
+        if not interdict(g,i,0) or tollKeeper(g,j)!=i {stop("Wartime blockade missed")}
+        g=court(b,15,362+j) g[2][p]=i
+        if homeFreight(g,j) {stop("Lost wharf remained open")}
+        w=warPair(g,i,j) w[9]=4
+        if not homeFreight(g,j) or charterMight(g,j,p) {stop("Pass gave troops or denied wharf")}
+        g[0][YEAR]=4
+        if homeFreight(g,j) {stop("Expired pass")}
+        signPact(g,i,j)
+        if not homeFreight(g,j) {stop("Pact failed")}
+        for k in 0 .. 40 {
+            g[0][YEAR]=k r=g[1][i] r[RICE]=12
+            cost=grainAsk(g,i)
+            if cost>=19 {continue}
+            r[VAULT]=cost-1
+            if useClerk(g,i,0) {stop("Clerk spent borrowed money")}
+            r[VAULT]=cost
+            if not useClerk(g,i,0) or r[VAULT] or r[RICE]!=40 {stop("Clerk ignored posted rate")}
+            weak+=1
+        }
+    }
+    if not weak {stop("No low prices")}
+    put("15 peace corridors and AI interdictions. ",decimal(weak)," cheap grain pairs.\n")
+}
+fn main(raw) {
+    b=books(raw)
+    priceTests(b) gateTests(b) reclaimTest(b)
+    return 0
+}

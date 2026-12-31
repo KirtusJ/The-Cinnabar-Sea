@@ -135,3 +135,43 @@ The font baker and jacket are also Humboldt. The archive also holds historical p
 The [register of courts](docs/Courts.md) and all fifteen matching strips use `source/directory.txt`. Link and run it just like `capture`, without a numeric argument for the Markdown register and with `=0` through `=14` for the four-age portraits of each house.
 
 See also [model construction](art/panda-notes.md), [architecture](art/city-notes.md), [tool references](docs/Technical.md) and [notices](notices/Game.md).
+
+## Courts of Smoke campaign checks
+
+The Linux commands above build the candidate. Studio trials consume either the compiled `book` for campaign state or the complete `game.pack` for painted controls. From the root with the paths above, use a larger instruction budget for long campaigns. The clock in `source/playclock.txt` has its own main and is absent from the player executable.
+
+~~~sh
+set -eu
+for t in playpacts playatlas playiro playcues playtreaty playquays playclink checkmature playboating soundings playtempo playpalace
+do
+    "$HB" run source/weave.txt "=$t" --read source --output "$B/$t.txt" $LIMITS
+done
+TRIAL="--allow functions --allow time --memory 900000000 --steps 115000000000"
+for t in playpacts playquays playclink checkmature
+do
+    "$HEL" run "$B/$t.txt" "$B/book" $TRIAL
+done
+for t in playatlas playiro playcues playtreaty
+do
+    "$HEL" run "$B/$t.txt" "$B/game.pack" $TRIAL
+done
+"$HEL" run "$B/playboating.txt" "$B/book" =1 =1 =9 $TRIAL
+"$HEL" run "$B/playiro.txt" "$B/game.pack" =3 $TRIAL --output "$B/terms.bmp"
+"$HEL" run "$B/soundings.txt" "$B/book" =1 =40 =0 $TRIAL
+for m in 1 5 6
+do
+    "$HEL" run "$B/soundings.txt" "$B/book" =1 =30 "=$m" $TRIAL
+done
+for m in 5 6
+do
+    "$HEL" run "$B/playtempo.txt" "$B/book" =1 =30 "=$m" $TRIAL
+done
+for m in 0 1 2
+do
+    "$HEL" run "$B/playpalace.txt" "$B/book" =1 =30 "=$m" $TRIAL
+done
+~~~
+
+The illustrated `playiro` invocation is a synthetic fixture. Omit its numeric argument for the assertions. `playpacts` reconstructs the Sen approach to Nine Bins with a stationary third party. These checks require no private player save. The older Neon import tests used the supplied Iro and Kha saves, which are outside the repository.
+
+For a measured clock run, use a separate build folder and substitute `=playclock` for `=app` in the native weave step only. Keep the output filenames and game data the same. Run from an empty writable directory with `SDL_VIDEODRIVER=dummy`. With no option this exercises one winter at each speed. `--continuous` plays an unpaused campaign, sampling all four rates. `--rush` inserts explicit reading and decision budgets. `--resume` takes the test's Orun autosave in slot zero. A complete run saves its final state to `cinnabar-selftest.sav`. Do not use a player's folder. See [the review](checks/SmokeReview.md) for interpretation.

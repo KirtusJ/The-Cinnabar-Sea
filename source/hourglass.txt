@@ -1,0 +1,30 @@
+# The campaign runs in whole winters. Never collect a missed tick after
+# focus loss or a decision. A change of speed gives a full new interval.
+const RATE=142
+const LEFT=143
+fn yearDelay(n) {
+    if n==1 {return 25}
+    if n==3 {return 10}
+    if n==4 {return 7}
+    return 13
+}
+fn rate(ctx) {
+    if not ctx[RATE] {return 2}
+    return ctx[RATE]
+}
+fn tempo(ctx,id) {
+    if id>30 {ctx[RATE]=id-49}
+    if id==30 and ctx[SPEED] {ctx[SPEED]=0}
+    else {ctx[SPEED]=rate(ctx)}
+    ctx[LEFT]=yearDelay(rate(ctx))
+}
+fn timeLeft(ctx,t,hz_) {
+    return hi(0,yearDelay(ctx[SPEED])-t/hz_)
+}
+fn lastOrders(g,i) {
+    for k in 0 .. 3 {
+        a=army(g,i,k)
+        if a[TARGET]!=NONE and a[DUE]==season(g)+1 {return 1}
+    }
+    return 0
+}

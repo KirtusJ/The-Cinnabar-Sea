@@ -1,0 +1,75 @@
+diff --git a/wake/estC/source/industry.txt b/wake/estD/source/industry.txt
+index 1c5bece..8102f55 100644
+--- a/wake/estC/source/industry.txt
++++ b/wake/estD/source/industry.txt
+@@ -36,6 +36,10 @@ const IX_GRAIN=92
+ const IX_LAST=93
+ const IX_LESSON=94
+ const IX_SOURCE=95
++# Last receipt for each mature foundation. Winter, two realized gains,
++# and the original counterparty of a guild payment, including after exile.
++const IX_SLIP=96
++fn estateSlip(b,k) {p=IX_SLIP+4*k return b[p:p+4]}
+ const IX_BUILD=14208
+ fn estate(g,i) {return g[12][IND+128*i:IND+128*i+128]}
+ fn patron(g,i) {return g[12][IND+128*i]}
+@@ -110,6 +114,13 @@ fn validIndustry(g,i) {
+     if b[IX_SPY]!=NONE and (b[IX_SPY]>=15 or b[IX_SPY]==i) {return 0}
+     if b[IX_POWER]+b[IX_POWER+1]+b[IX_POWER+2]!=100 {return 0}
+     for k in 0 .. 3 {
++        slip=estateSlip(b,k)
++        if slip[0]>season(g)+1 or slip[1]>4+2*(k==2) or slip[2]>9-6*(k>0)-(k==2) or slip[3]>15 {return 0}
++        if (not slip[0] and (slip[1] or slip[2] or slip[3])) or (slip[0] and b[IX_LEVEL+k]!=3) {return 0}
++        if slip[3] and k!=1 or b[IX_BANK+k]>250 {return 0}
++        if slip[0] and not slip[1] and not slip[2] {return 0}
++        if not k and slip[2] and slip[2]!=9 {return 0}
++        if k==1 and ((slip[2]>0)!=(slip[3]>0) or slip[3]==i+1) {return 0}
+         if b[IX_LEVEL+k]>3 {return 0}
+         if b[IX_SITE+k]!=NONE and b[IX_SITE+k]>=57 {return 0}
+         if b[IX_HOME+k]!=NONE and b[IX_HOME+k]>=57 {return 0}
+@@ -232,21 +243,32 @@ fn shiftPower(b,k) {
+         b[IX_POWER+v]-=1 b[IX_POWER+k]+=1
+     }
+ }
++# A warehouse cannot take delivery of the same relief twice. Leave a
++# fully surplus appropriation on deposit until someone can use it.
++fn payService(g,i,k) {
++    b=estate(g,i) r=g[1][i]
++    if b[IX_BANK+k]<42 {return 0}
++    a=estateSlip(b,k) j=NONE
++    x=0 y=0
++    if not k {
++        x=lo(4,100-r[PEACE]) y=9*(r[RICE]<40)
++    } else if k==1 {
++        j=cargoBuyer(g,i) x=lo(4,100-agentTrust(g,i))
++        if j!=i {y=lo(3,100-regard(g,i,j))}
++    } else {
++        x=lo(6,250-manpower(g,i)) y=lo(2,warWear(g,i))
++    }
++    if not x and not y {return 0}
++    if not k {calm(r,x) moveBy(r,RICE,y)}
++    if k==1 {leanOn(g,i,x) if y {warm(g,i,j,y) a[3]=j+1} else {a[3]=0}}
++    if k==2 {enlist(g,i,x) relieveWar(g,i,y)}
++    b[IX_BANK+k]-=42 b[IX_HELP]=k+1 b[IX_DUE]=season(g)+1
++    a[0]=season(g)+1 a[1]=x a[2]=y
++    return 1
++}
+ fn endow(g,i,k) {
+     b=estate(g,i) r=g[1][i] rank=b[IX_LEVEL+k]
+-    if rank>=3 {
+-        # Mature estates still use their income, including in peacetime.
+-        if b[IX_BANK+k]<42 {return 0}
+-          if k==0 and r[PEACE]>=100 and r[RICE]>=40 {return 0}
+-          if k==1 and agentTrust(g,i)>=100 and (cargoBuyer(g,i)==i or regard(g,i,cargoBuyer(g,i))>=100) {return 0}
+-          if k==2 and manpower(g,i)>=250 and not warWear(g,i) {return 0}
+-        b[IX_BANK+k]-=42
+-        if k==0 {calm(r,4) if r[RICE]<40 {moveBy(r,RICE,9)}}
+-        if k==1 {leanOn(g,i,4) if cargoBuyer(g,i)!=i {warm(g,i,cargoBuyer(g,i),3)}}
+-        if k==2 {enlist(g,i,6) relieveWar(g,i,2)}
+-        b[IX_HELP]=k+1 b[IX_DUE]=season(g)+1
+-        return 1
+-    }
++    if rank>=3 {return payService(g,i,k)}
+     if b[IX_BANK+k]<greatPrice(rank) {return 0}
+     p=b[IX_HOME+k]
+     if p==NONE or not openWorkshop(g,i,p) {

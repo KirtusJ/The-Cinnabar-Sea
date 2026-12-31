@@ -43,7 +43,8 @@
 42 0 - SDL_SetWindowBordered *window 0
 43 0 - SDL_SetWindowBordered *window 1
 44 40960 - SDL_RWread *ledger buf 40960 1
-45 40960 - SDL_RWwrite *ledger buf 40960 1
+45 57344 - SDL_RWwrite *ledger buf 57344 1
+46 57344 - SDL_RWread *ledger buf 57344 1
 47 0 screen SDL_GetWindowSurface *window
 48 8294400 image SDL_CreateRGBSurfaceWithFormatFrom buf 1920 1080 32 7680 0x16161804
 49 0 - SDL_UpperBlit *image 0 *screen 0

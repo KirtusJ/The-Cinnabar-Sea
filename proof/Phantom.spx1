@@ -1,0 +1,8 @@
+SPX1
+SPO1 Z court close
+ge court
+ge 14 court -
+ge close
+ge 201 close -
+goal ge 24463 21440 close 15 * + court + -
+at 14 201

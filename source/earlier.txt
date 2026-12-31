@@ -13,6 +13,11 @@ fn loadYear(ctx) {
         r=h[1][i]
         r[SIZE]=count(h[2],i)
         r[CITY]=b[n+57+i] r[DUTY]=b[n+72+i] r[HOST]=b[n+87+i] r[FAME]=b[n+102+i]
+        key=ctx[G][12][SIGHTBOOK+y*15+i]
+        f=throne(h,i) f[SCHOOL]=(key>>2)&3 f[BIRTH]=(key>>4)&1
+        r[SIGHT]=key&3
+        if season(ctx[G])==200 {r[SIGHT]=2}
+        if not r[SIGHT] {r[HOST]=0}
     }
     h[0][AUTH]=b[n+117]
     return h
@@ -28,6 +33,10 @@ fn yearLegend(ctx) {
     button(ctx,rect(578,26,135,39),746,wordAt("Allegiance Houses",ctx[MODE]))
     button(ctx,rect(727,26,113,39),747,"Rewind")
     button(ctx,rect(855,26,142,39),4,"Leave atlas")
+    slab(ctx,rect(1030,19,1,57),EDGE)
+    label(ctx,pen(1060,16,4),locale(g,ctx[PICK]),BONE)
+    p=ctx[PICK]
+    label(ctx,pen(1062,60,1),join(title(g,g[10][y*120+p]),"    /    ",custom(p),"    /    ",faith(p)),WARM)
     slab(ctx,rect(0,94,1506,2),COPPER)
 }
 fn colorStack(ctx,y,x) {
@@ -40,12 +49,40 @@ fn colorStack(ctx,y,x) {
         slab(ctx,rect(x,at_,4,n*2),crownink(i))
     }
 }
+# Follow a district backwards. The past uses only the ownership register,
+# never the current occupant, live scouts or a district's present works.
+fn lastChange(g,p,y) {
+    h=g[10]
+    while y>0 and h[120*y+p]==h[120*(y-1)+p] {y-=1}
+    return y
+}
+fn districtPast(ctx) {
+    p=ctx[PICK] g=ctx[G] h=g[10] t=ctx[CLOSED]
+    slab(ctx,rect(1030,719,1,160),EDGE)
+    label(ctx,pen(1060,720,0),"TITLE DEEDS    /    SELECT A DISTRICT",WARM)
+    for n in 0 .. 4 {
+        y=lastChange(g,p,t)
+        s="Opening of 684"
+        if y {s=join("Winter ",decimal(y+683),"    /    ",title(g,h[120*(y-1)+p])," to")}
+        i=h[120*y+p] z=751+33*n b=rect(1051,z-5,425,29)
+        register(ctx,b,3000+y)
+        if ctx[HOVER]==3000+y {slab(ctx,b,EDGE)}
+        label(ctx,pen(1061,z,1),s,BONE)
+        gem(ctx,at(1358,z+9),7,crownink(i))
+        label(ctx,pen(1379,z,1),title(g,i),LIGHT)
+        if not y {break}
+        t=y-1
+    }
+}
 fn dateRibbon(ctx) {
     t=ctx[CLOSED] last=season(ctx[G])
     tone(ctx,rect(0,702,1506,198),0x0c1b20,0x152e35)
     slab(ctx,rect(0,702,1506,2),WARM)
     x=110
-    for j in 0 .. last+1 {colorStack(ctx,j,x+4*j)}
+    for j in 0 .. last+1 {
+        colorStack(ctx,j,x+4*j)
+        slab(ctx,rect(x+4*j,712,4,9),crownink(ctx[G][10][120*j+ctx[PICK]]))
+    }
     for j in 0 .. 5 {
         s=decimal(683+50*j)
         if j==0 {s="Start"}
@@ -57,7 +94,8 @@ fn dateRibbon(ctx) {
     register(ctx,rect(x,710,last*4+5,166),745)
     button(ctx,rect(22,755,65,50),742,"<")
     button(ctx,rect(940,755,65,50),743,">")
-    mid(ctx,pen(514,879,0),"DISTRICTS BY HOUSE    /    CLICK A YEAR TO VISIT IT",WARM)
+    mid(ctx,pen(514,879,0),join(upper(locale(ctx[G],ctx[PICK]))," ABOVE    /    LAND BY HOUSE BELOW    /    CLICK A YEAR OR A DEED"),WARM)
+    districtPast(ctx)
 }
 fn atlasTable(ctx) {
     h=ctx[PAST]
@@ -73,7 +111,7 @@ fn atlasTable(ctx) {
         if r[DUTY]==0 {label(ctx,pen(1142,y,1),"*",WARM)}
         if alive(h,i) {
             right(ctx,pen(1237,y,1),decimal(r[SIZE]),BONE)
-            troops=decimal(r[HOST]) if r[HOST]==255 {troops="255+"}
+            troops=viewStrength(r[HOST],r[SIGHT]) if r[HOST]==255 and r[SIGHT]==2 {troops="255+"}
             right(ctx,pen(1317,y,1),troops,HAZE)
             right(ctx,pen(1400,y,1),decimal(r[FAME]),WARM)
         } else {right(ctx,pen(1400,y,0),"Exile",EDGE)}
@@ -97,7 +135,7 @@ fn renderPast(ctx) {
     ctx[READY]=0
 }
 fn archiveView(ctx) {
-    ctx[INVENTORY]=ctx[8] ctx[8]=arr(5,0)
+    ctx[INVENTORY]=list(2) ctx[INVENTORY][0]=ctx[8] ctx[INVENTORY][1]=ctx[PICK] ctx[8]=arr(5,0)
     ctx[SCROLL]=ctx[MODE]
     ctx[8][0]=1420 ctx[8][2]=208 ctx[8][3]=6 ctx[8][4]=-46
     ctx[MODE]=1 ctx[CRUISE]=0
@@ -107,7 +145,7 @@ fn archiveView(ctx) {
 fn dateAction(ctx,id) {
     ctx[READY]=1
     if id==4 {
-        ctx[8]=ctx[INVENTORY]
+        ctx[8]=ctx[INVENTORY][0] ctx[PICK]=ctx[INVENTORY][1]
         ctx[MODE]=ctx[SCROLL] ctx[MODAL]=0 ctx[CRUISE]=0
         return 0
     }
@@ -118,6 +156,8 @@ fn dateAction(ctx,id) {
         ctx[CRUISE]=1-ctx[CRUISE] return 0
     }
     if id==747 {ctx[CLOSED]=0}
+    if id>=3000 and id<=3200 {ctx[CLOSED]=lo(last,id-3000)}
+    if id>=101 and id<=157 {ctx[PICK]=id-101}
     if id==742 {ctx[CLOSED]=hi(0,ctx[CLOSED]-1)}
     if id==743 {ctx[CLOSED]=lo(last,ctx[CLOSED]+1)}
     if id==745 {ctx[CLOSED]=lim((ctx[MOUSEX]-110)/4,0,last)}

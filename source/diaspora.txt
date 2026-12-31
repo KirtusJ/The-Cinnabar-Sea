@@ -1,0 +1,114 @@
+use thrones
+# A court can leave its school behind without leaving its teachers.
+# Five bytes used in each eight-byte reserved household file, after 8060.
+const BOATS=8060
+fn flotilla(g,i) {p=BOATS+8*i return g[12][p:p+8]}
+fn benchName(k) {return split("Household boats|School in exile|Night ferries",124)[k]}
+fn benchLaw(g,i,k,p) {
+    a=flotilla(g,i)
+    if alive(g,i) or k<0 or k>2 {return "The court has land"}
+    if a[0]==k and (k!=2 or a[2]==p+1) {return "On the water"}
+    if a[1]>season(g) {return join("Held until ",decimal(684+a[1]))}
+    if k==1 and exileHost(g,i)>=15 {return "Find a protector first"}
+    if k==2 and house(p)!=i {return "Select a lost district"}
+    if k==2 and g[2][p]==exileHost(g,i) {return "Under your host"}
+    if k and g[1][i][VAULT]<6 {return "Need 6 silver"}
+    return ""
+}
+fn appointBench(g,i,k,p) {
+    if len(benchLaw(g,i,k,p)) {return 0}
+    a=flotilla(g,i) r=g[1][i]
+    if k {r[VAULT]-=6}
+    a[0]=k a[1]=season(g)+7 a[2]=(p+1)*(k==2) a[3]=0
+    if k==2 and g[2][p]==us(g) {line(g,65,vec3(i,us(g),p))}
+    return 1
+}
+fn validBoats(g,i) {
+    a=flotilla(g,i)
+    if a[0]>2 or a[2]>57 or a[3]>34 {return 0}
+    if a[4]>1 or a[1]>season(g)+7 or not a[0] and a[3] {return 0}
+    if a[0]==2 and (not a[2] or house(a[2]-1)!=i) {return 0}
+    if a[0]!=2 and a[2] {return 0}
+    if alive(g,i) and (a[0] or a[1] or a[4]) {return 0}
+    return 1
+}
+fn trainAbroad(g,i,h) {
+    if h==NONE or not alive(g,h) {return 0}
+    n=roll(g,i,8469)%9
+    for q in 0 .. 9 {
+        k=(n+q)%9
+        diff=artSkill(g,h,k)-artSkill(g,i,k)
+        if diff>0 and (diff>5 and k<6 or knows(g,h,k)) {
+            teach(g,i,k,lo(diff,5-2*(k>=6)))
+            break
+        }
+    }
+    a=craftPath(i)
+    if artSkill(g,h,a)<artSkill(g,i,a) {teach(g,h,a,1)}
+    warm(g,i,h,1)
+    examiner(g,i,1)
+    return 1
+}
+fn exilesAtWork(g,i) {
+    a=flotilla(g,i) r=g[1][i] h=exileHost(g,i)
+    if i!=us(g) and not a[0] and r[VAULT]>=45 and season(g)>throne(g,i)[EXPELLED]+4 {
+        k=2
+        if h<15 and (patron(g,i)!=2 and roll(g,i,8536)%3 or artSkill(g,h,5)>artSkill(g,i,5)+40) {k=1}
+        appointBench(g,i,k,home(i))
+    }
+    if not a[0] or r[VAULT]<3 {return 0}
+    if a[0]==1 {
+        if trainAbroad(g,i,h) {
+            r[VAULT]-=1 a[3]=lo(34,a[3]+2)
+            if exileSupport(g,i)<88 {petitioners(g,i,1)}
+        }
+        return 0
+    }
+    p=a[2]-1 j=g[2][p]
+    if r[VAULT]<8 or j==h or occupiedBy(g,p)!=NONE {a[3]=hi(0,a[3]-4) return 0}
+    r[VAULT]-=2
+    n=3+roll(g,i,8511+p)%4+warCount(g,j)-3*(g[1][j][WARD]>0)
+    a[3]=lo(34,a[3]+lo(7,n))
+    if g[1][j][WARD] and roll(g,i,8515+p)%5==0 {
+        a[3]/=2 petitioners(g,i,-6) warm(g,i,j,-4)
+        if us(g)==i or us(g)==j {line(g,66,vec3(i,j,p))}
+    }
+}
+fn returningParty(g,i,p) {
+    a=flotilla(g,i)
+    if a[0]==2 and a[2]==p+1 {return a[3]}
+    if a[0]==1 and exileHost(g,i)<15 {return a[3]/3}
+    return 0
+}
+fn circulate(g,i) {
+    if season(g)>=199 or alive(g,i) or throne(g,i)[ORDERED] {return 0}
+    if not flotilla(g,i)[4] or g[1][i][VAULT]<32 or exileSupport(g,i)>=85 {return 0}
+    return crownOrder(g,i,1420,home(i))
+}
+fn openReturn(g,i) {
+    if alive(g,i) or exileSupport(g,i)<60 or g[1][i][VAULT]<26 {return 0}
+    p=foothold(g,i)
+    return p!=NONE and groundSupport(g,i,p)>=82
+}
+# A full school and a poor landing make the runners' offer pertinent.
+# The comparison never alters a roll or creates a second landing.
+fn runnersOffer(g,i) {
+    if alive(g,i) or season(g)>=199 or throne(g,i)[ORDERED] {return NONE}
+    a=flotilla(g,i)
+    if a[0]!=1 or a[3]!=34 or exileHost(g,i)==NONE or g[1][i][VAULT]<32 {return NONE}
+    p=foothold(g,i)
+    if p==NONE or len(benchLaw(g,i,2,p)) or groundSupport(g,i,p)>=82 {return NONE}
+    return p
+}
+fn restoreBench(g,i,p) {
+    a=flotilla(g,i)
+    if a[0]==2 and a[2]==p+1 and a[3] {
+        calm(g[1][i],-9) leanOn(g,i,-7)
+        g[8][p]=season(g)+6
+    }
+    if a[0]==1 and exileHost(g,i)<15 and a[3]>=12 {
+        g[12][SCHOOLBASE+p]=hi(1,schoolSite(g,p))
+        calm(g[1][i],8)
+    }
+    paste(a,0,bytes(8))
+}

@@ -94,6 +94,9 @@ fn scenic(ctx,prop,site_,turn_) {
     glaze(ctx,prop%128,prop/128)
 }
 fn castId(g,i,id) {
+    if firingLetter(id) {return kilnRival(g,i)}
+    if pilotLetter(id) {return tidePartner(g,i)}
+    if id>=81 {return shrine(g,i)[7]}
     if id>=75 {return billet(g,i,id)[3]}
     if id>=70 {return id-55}
     if id>=63 {return i}
@@ -103,26 +106,55 @@ fn castId(g,i,id) {
 }
 fn windowScene(ctx,i,id) {
     g=ctx[G] k=castId(g,i,id)
-    key=1+id*20+i+season(g)*2000+age(g)*500000
+    migrant=id>=113 and id<=115 or id==157 or id==158 or id>=174 and id<=176
+    sea=pilotLetter(id) or id==133 or id==141 or id==142 or id==148 or id==151
+    key=1+i+16*(id+(LASTLETTER+1)*(season(g)+201*(k+21*(tradition(g,i)+4*tradition(g,k%15)))))
     if ctx[92]!=key {
-        riverside(ctx,key+id+season(g))
+        sky=key+id+season(g)
+        if sea {sky=sky-sky%4+2}
+        if migrant or firingLetter(id) {sky=sky-sky%4+1}
+        riverside(ctx,sky)
         ctx[92]=key
-        c=ctx[3] f=ctx[0]
+        c=ctx[3] f=ctx[0] view=join(c[0:44])
         ctx[0]=bytes(1004*234*8)
         set4(c,0,1004) set4(c,4,234) set4(c,8,2400)
-        scenic(ctx,60+i+i*128,rect(150,211,305,-292),-490)
-        scenic(ctx,75+128*i,rect(429,216,185,-110),604)
-        actor=i+age(g)*15+i*128
-        if id>=63 and id<75 {actor=86+k+k%15*128}
-        if id>=57 and id<=62 {actor=k+age(g)*15+k*128}
-        if id>=75 {
-            scenic(ctx,k+age(g)*15+k*128,rect(357,242,470,-49),565)
-            scenic(ctx,k+age(g)*15+k*128,rect(248,220,323,-55),514)
+        if sea {
+            scenic(ctx,75+128*i,rect(134,211,236,-91),-484)
+            scenic(ctx,75+128*k,rect(506,204,125,-91),504)
+            scenic(ctx,75+128*k,rect(417,233,342,-121),636)
+        } else if migrant {
+            scenic(ctx,60+i+i*128,rect(509,194,137,-218),-490)
+            scenic(ctx,75+128*i,rect(182,225,330,-110),604)
+        } else if id>=191 {
+            scenic(ctx,60+i+i*128,rect(150,208,275,-243),-450)
+        } else {
+            scenic(ctx,60+i+i*128,rect(150,211,305,-292),-490)
+            if firingLetter(id) and i!=6 {scenic(ctx,66+128*6,rect(455,213,292,-258),-477)}
+            else if blocLetter(id) and i!=0 {scenic(ctx,60,rect(455,201,238,-195),-350)}
+            else {scenic(ctx,75+128*i,rect(429,216,185,-110),604)}
+        }
+        actor=i+tradition(g,i)*15+i*128
+        if id>=63 and id<75 or id>=81 and id<91 {actor=86+k+k%15*128}
+        if id>=57 and id<=62 {actor=k+tradition(g,k)*15+k*128}
+        if migrant {
+            actor=86+i+i*128
+            scenic(ctx,103+128*2,rect(359,271,404,-25),582)
+        } else if pilotLetter(id) {
+            scenic(ctx,k+tradition(g,k)*15+k*128,rect(244,258,500,-22),565)
+        } else if id>=191 {
+            scenic(ctx,86+128*i,rect(314,262,491,-43),476)
+            if id==192 {actor=105+128*i}
+            scenic(ctx,91+12*(id==193)+128*i,rect(468,241,360,-47),-384)
+        } else if id>=75 and id<=80 or id>=91 and id<=97 or id==119 {
+            scenic(ctx,k+tradition(g,k)*15+k*128,rect(357,242,470,-49),565)
+            scenic(ctx,k+tradition(g,k)*15+k*128,rect(248,220,323,-55),514)
         } else if id<63 {scenic(ctx,60+foe(g,i)+foe(g,i)*128,rect(921,209,195,-252),270)}
-        else {scenic(ctx,i+age(g)*15+i*128,rect(267,231,335,-60),448)}
-        scenic(ctx,actor,rect(738,296,685,38),-348)
+        else if id>=91 {scenic(ctx,86+k+k%15*128,rect(294,251,425,-42),448)}
+        else {scenic(ctx,i+tradition(g,i)*15+i*128,rect(267,231,335,-60),448)}
+        if id>=191 {scenic(ctx,actor,rect(728,268,562,22),-348)}
+        else {scenic(ctx,actor,rect(738,296,685,38),-348)}
         ctx[93]=ctx[0][0:1004*234*4]
-        ctx[0]=f set4(c,0,W) set4(c,4,H)
+        ctx[0]=f paste(c,0,view)
         lensPart(ctx,ctx[93],rect(218+ctx[72],15+ctx[73],0,0),vec3(1004,65536,rect(0,0,W,H)))
         ctx[93]=bytes(1004*234*4)
         for y in 0 .. 234 {
@@ -138,13 +170,31 @@ fn windowScene(ctx,i,id) {
     edgeBox(ctx,rect(218,15,1004,234),COPPER)
 }
 fn councilSummary(g,i,id) {
+    if id>=191 {return join("THE SCHOOL AT ",upper(locale(g,shrine(g,i)[6])))}
+    if firingLetter(id) {return join("THE GREAT FIRING    /    STAGE ",decimal(kilnStageOf(id))," OF 6")}
+    if exileDeath(id) {return "THE COURT IN EXILE    /    THE SUCCESSION"}
+    if deathNotice(id) {return "THE SUCCESSION"}
+    if pilotLetter(id) {return join("THE LEAD AND THE TIDE    /    STAGE ",decimal(tideStageOf(id))," OF 5")}
+    if benchLetter(id) {return join("THE STATE SURVEY    /    ",upper(g[13][i][1]))}
+    if id>=81 {
+        if id<=84 {return join("THE NEW HOLDERS    /    ",upper(g[13][i][1]))}
+        if id<=90 {return join("PUBLIC RITES    /    ",upper(faith(home(i))))}
+        if id>=113 and id<=115 {return "THE COURT IN EXILE"}
+        if id==116 {return "THE RETURN"}
+        if id>=131 {
+            if id==155 or id==156 {return "THE IMPERIAL PETITIONS"}
+            if id>=146 and id<=154 {return join("AFTER THE SETTLEMENT    /    ",upper(blocTitle(audienceBook(g,i)[7])))}
+            return join("THREE PETITIONS    /    ",upper(blocTitle(audienceBook(g,i)[7])))
+        }
+        if id>=127 {return "SCHOOLS AND APPOINTMENTS"}
+        return join("WITNESSES    /    ",upper(locale(g,shrine(g,i)[6])))
+    }
     if id>=75 {return join("FIELD LETTERS    /    ",upper(companyTitle(i)))}
     if id>=70 {return join("ON THE ROAD    /    ",upper(g[13][id-55][1]))}
     if id>=63 {
         n=1+(id>63)+(id>65)
         return join(upper(g[13][i][1]),"    /    PETITION ",decimal(n)," OF 3")
     }
-    if id==53 {return "THE SUCCESSION"}
     if id>=57 {return "PRIVATE CORRESPONDENCE"}
     return "RED BOWL DISPATCH"
 }
@@ -163,7 +213,7 @@ fn localRider(g,i,id) {
     if id>=70 {return join("Your hosts in ",g[13][i][1]," will carry news of this ruling. Regard concerns ",title(g,bookman(g,i)),".")}
     if id>=66 {return "First ruling grants a local trading license. Second puts the trade under a crown monopoly. This settlement will outlive the petitioners."}
     a=family(g,i)
-    return join(g[13][i][2]," of ",locale(g,seatLand(g,i))," will remember. Trust is ",decimal(a[0])," in 100. Your customer is ",title(g,bookman(g,i)),".")
+    return join(localSigner(g,i,id)," of ",locale(g,seatLand(g,i))," will remember. Trust is ",decimal(a[0])," in 100. Your customer is ",title(g,bookman(g,i)),".")
 }
 fn letterOption(ctx,id,k) {
     g=ctx[G] i=us(g) x=266+465*k

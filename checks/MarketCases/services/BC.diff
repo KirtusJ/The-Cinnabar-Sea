@@ -1,0 +1,16 @@
+diff --git a/wake/estB/source/industry.txt b/wake/estC/source/industry.txt
+index 8d2ce50..1c5bece 100644
+--- a/wake/estB/source/industry.txt
++++ b/wake/estC/source/industry.txt
+@@ -177,8 +177,10 @@ fn industryIncome(g,i,m) {
+     m[0]+=knows(g,i,3)*(1+g[1][i][SIZE]/8)+(b[IX_POWER+1]>=50)
+     m[1]+=knows(g,i,0)+(b[IX_POWER]>=50)
+     if wind(g,i)==2 {m[1]+=2*b[IX_LEVEL]}
++    room=250-b[IX_BANK+b[IX_MARK]]
+     for k in 0 .. 2 {
+-        m[3+k]=subscriptions(g[1][i][k]+m[k],b[IX_MATCH])
++        m[3+k]=lo(room,subscriptions(g[1][i][k]+m[k],b[IX_MATCH]))
++        room-=m[3+k]
+         m[k]-=m[3+k]
+     }
+ }

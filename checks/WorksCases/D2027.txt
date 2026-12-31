@@ -1,0 +1,12 @@
+mode letters explicitOrders exileYears liveSecondCentury fullSilver fullRice fullFame broke hungry private delegated copied survive won totalLegacy settlements warYears pacts
+passive 589 0 1431 500 60 94 0 0 0 121 60 449 5 0 2012 0 607 40
+steward 806 1322 646 1005 87 0 0 38 2 152 219 556 11 0 6785 0 1615 77
+envoys 946 690 94 1407 101 0 0 10 0 161 241 622 13 0 9545 118 395 85
+reactive 933 700 116 1417 111 2 0 9 3 159 130 760 14 0 10321 59 200 139
+proactive 951 825 0 1500 150 1 0 0 0 170 125 975 15 0 11772 34 75 422
+mode longestQuietCityWar seed nation winter finalWear countBeyond4 playerLongest playerBeyond4 readyTerms
+passive 67 2028 1 200 100 97 67 82 75
+steward 84 2028 1 181 100 313 84 204 204
+envoys 7 2036 11 109 19 17 3 0 0
+reactive 7 2028 7 165 18 22 4 0 0
+proactive 7 2035 14 157 65 16 0 0 0

@@ -1,0 +1,4 @@
+Slot 0    Orun    190 winters, 57344 bytes.
+Slot 1    Orun    120 winters, 57344 bytes.
+Slot 2    Orun    200 winters, 57344 bytes.
+Slot 3    Orun    200 winters, 57344 bytes.

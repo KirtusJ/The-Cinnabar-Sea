@@ -3,7 +3,7 @@ use land
 data FURS = "217A76 232636 F4E8CE 10121A 673B31 A86639 F1BD5C 97B4BF B03428 4EB7A0 485369 D6B98C 263B59"
 data PLACES = "BD3E34 252736 573234 A34A30 E3A547 FDDC79 FFE6AC E7D8B8 9B8970 46505E 1C555D 328D86 74C8AF 963443 D75838 BE7237 40577D 794969 B9C8CA E6F3E9 184E43 33734A 8EAE4B D5CB61 E37889 FBB7A8 79614C F7BC73 5C969F DF8946"
 data OCEAN = "286B76 C5D8CB 805539 F2C882 502F2C F0CB94 4CA7AD 6DAE77 427868 2B7079"
-data THEME = "A52C29 CD7756 C5614C D47762 E09A70 D88554 D77966 DBAE56 C5837C 8C9969 ABC3A6 728C8C AAB99B D6B268 B58A6A 7DA874"
+data THEME = "A52C29 CD7756 C5614C D47762 E09A70 D88554 D77966 DBAE56 7965AA 8C9969 ABC3A6 728C8C AAB99B D6B268 B58A6A 7DA874"
 fn rgb(s,i) {
     v=0
     for j in i*7 .. i*7+6 {u=s[j]-48 if u>9 {u-=7} v=v*16+u}
@@ -37,9 +37,18 @@ fn treatment(base_,v,x,y) {
 }
 fn bake(i) {
     b=bytes(65536) d=swatch(i)
+    if i>=101 {
+        # Distant courts remain recognizable in both political tints.
+        # The night wash changes no geometry or border coordinates.
+        c=swatch(i-31)
+        r=((c>>16)*57+28*43)/100
+        g=(((c>>8)&255)*57+48*43)/100
+        v=((c&255)*57+57*43)/100
+        d=(r<<16)|(g<<8)|v
+    }
     if i<13 or i>=30 {
         for y in 0 .. 128 {for x in 0 .. 128 {set4(b,(x+128*y)*4,treatment(d,i,x*2-126,y*2-126))}}
     }
     put(b)
 }
-fn main() {for i in 0 .. 101 {bake(i)} return 0}
+fn main() {for i in 0 .. 132 {bake(i)} return 0}

@@ -1,0 +1,141 @@
+use interface
+# Heliograph test with the actual pack. Exercise the painted hit targets,
+# including alternative ways of reaching an article. The grant of held
+# districts below deliberately isolates treaty handling from battle dice.
+fn deskPoint(ctx,id,skip) {
+    b=ctx[HITS]
+    for n in 0 .. ctx[NHITS] {
+        if get4(b,n*12+8)==id {
+            a=get8(b,n*12)
+            if skip {skip-=1 continue}
+            if xp(a)<0 or yp(a)<0 or xp(a)+wide(a)>W or yp(a)+tall(a)>H {stop("Outside frame ",decimal(id))}
+            return at(xp(a)+wide(a)/2,yp(a)+tall(a)/2)
+        }
+    }
+    return 0
+}
+fn deskClick(ctx,id,skip) {
+    repaint(ctx)
+    t=deskPoint(ctx,id,skip)
+    if not t {stop("Missing control ",decimal(id)," in window ",decimal(ctx[MODAL]))}
+    track(ctx,xp(t),yp(t)) repaint(ctx)
+    if hit(ctx,xp(t),yp(t))!=id or tap(ctx,xp(t),yp(t))!=id {stop("Hit lost ",decimal(id))}
+}
+fn startDesk(ctx,i,j) {
+    ctx[G]=court(ctx[10],i,684)
+    ctx[PICK]=home(i)
+    action(ctx,1)
+    if ctx[MODAL]==60 {action(ctx,600)}
+    chooseLand(ctx,home(j)) ctx[TAB]=4
+    return ctx[G]
+}
+fn roadClicks(ctx) {
+    g=startDesk(ctx,8,7) i=8
+    deskClick(ctx,1304,0)
+    if not levyBook(g,i)[9] or fieldUnit(g,i)[TARGET]!=25 {stop("No raid")}
+    deskClick(ctx,1316,0)
+    if levyBook(g,i)[9] {stop("No switch to occupation")}
+    b=bind(g)
+    deskClick(ctx,1317,0) deskClick(ctx,1318,0)
+    if b!=bind(g) {stop("Spent runner changed game")}
+    commandKey(ctx,'p') repaint(ctx)
+    if ctx[MODAL]!=74 or deskPoint(ctx,1310,0) {stop("Premature signature")}
+    commandKey(ctx,27)
+    if ctx[MODAL] or b!=bind(g) {stop("Escape at parley")}
+    g=startDesk(ctx,8,7)
+    deskClick(ctx,315,0)
+    a=staff(g,i,0) a[CO_RICE]=30
+    deskClick(ctx,1318,0)
+    if a[CO_RICE]!=52 {stop("No field convoy")}
+    g=startDesk(ctx,8,7)
+    deskClick(ctx,315,0) deskClick(ctx,1317,0)
+    if intel(g,i,25)!=2 {stop("No scouts")}
+    g=startDesk(ctx,8,7)
+    chooseLand(ctx,29) ctx[TAB]=4
+    deskClick(ctx,1305,0)
+    if contractMen(g,8)!=20 {stop("No contracts")}
+}
+fn draftClicks(ctx) {
+    g=startDesk(ctx,8,7)
+    beginWar(g,8,25)
+    w=warPair(g,8,7) w[1]=1 w[5]=2
+    g[3][25]=TOWER+BAZAAR occupy(g,8,25)
+    g[1][8][VAULT]=72 g[1][7][VAULT]=63
+    b=bind(g)
+    deskClick(ctx,1300,0)
+    deskClick(ctx,1345,0) deskClick(ctx,1345,1)
+    if ctx[ARTICLES][25]!=2 {stop("Map or treaty row missed")}
+    deskClick(ctx,1307,0) deskClick(ctx,1308,0)
+    deskClick(ctx,4,0)
+    if b!=bind(g) or ctx[MODAL] {stop("Unsigned draft altered war")}
+    commandKey(ctx,'p')
+    deskClick(ctx,1314,0)
+    if b!=bind(g) {stop("Envoy forged a treaty")}
+    deskClick(ctx,1315,0)
+    if ctx[ARTICLES]!=blankTerms(7) {stop("Clear draft")}
+    deskClick(ctx,1345,0) deskClick(ctx,1345,1)
+    deskClick(ctx,1308,0) deskClick(ctx,1306,0)
+    deskClick(ctx,1310,0)
+    if ctx[MODAL] or atWar(g,8,7) or truce(g,8,7)!=8 {stop("No settlement")}
+    if g[1][8][VAULT]!=92 or g[1][7][VAULT]!=43 or g[2][25]!=7 or g[3][25]!=BAZAAR {stop("Different settlement")}
+}
+fn escalationClicks(ctx) {
+    g=startDesk(ctx,8,7)
+    beginWar(g,8,25) beginWar(g,8,33)
+    w=warPair(g,8,7) w[1]=1 w[5]=1
+    b=bind(g) commandKey(ctx,'p')
+    deskClick(ctx,1301,0)
+    if ctx[ARTICLES][59]!=9 {stop("Wrong front")}
+    deskClick(ctx,1301,0)
+    deskClick(ctx,1311,0)
+    if b!=bind(g) or not ctx[PRESSWAR] {stop("No second seal")}
+    deskClick(ctx,1311,0)
+    if ctx[MODAL] or not totalWar(g,8,7) or totalWar(g,8,9) {stop("Wrong total war")}
+}
+fn invitedClicks(ctx) {
+    g=startDesk(ctx,8,7)
+    beginWar(g,8,25) beginWar(g,8,33)
+    w=warPair(g,8,7) w[1]=1 w[5]=6
+    if not parley(g,8,7) and not w[10] {stop("No invitation")}
+    chooseLand(ctx,29) ctx[TAB]=4
+    b=bind(g)
+    if envoyFront(g,8)!=7 {stop("Lost offer among other fronts")}
+    deskClick(ctx,1300,0)
+    if ctx[ARTICLES]!=counterTerms(g,8,7) or ctx[ARTICLES][57]<3 {stop("Envelope and envoy disagree")}
+    commandKey(ctx,27)
+    chooseLand(ctx,33) ctx[TAB]=4
+    deskClick(ctx,1319,0)
+    if ctx[ARTICLES]!=counterTerms(g,8,7) {stop("Missed offer with other front selected")}
+    commandKey(ctx,27) commandKey(ctx,'p')
+    if ctx[ARTICLES]!=counterTerms(g,8,7) {stop("Peace shortcut lost the offer")}
+    commandKey(ctx,27)
+    if bind(g)!=b {stop("Reading the offer signed it")}
+}
+fn riderWidth(ctx,i,k,p) {
+    g=ctx[G]
+    h=join(wordAt("Court Charter Watch",k),"  /  ",commandName(g,i,k))
+    if k==1 {h=join("Trust 100  /  ",commandName(g,i,k))}
+    t=join("> ",locale(g,p),"  883")
+    return extent(ctx,h,0)+extent(ctx,t,0)
+}
+fn deskWidths(ctx) {
+    g=ctx[G] a=0 b=0 c=0
+    for i in 0 .. 15 {
+        for p in 0 .. 57 {
+            a=hi(a,extent(ctx,locale(g,p),1)+extent(ctx,join("Return to ",title(g,i),", raze tower"),1))
+            b=hi(b,extent(ctx,join("Total war at ",locale(g,p)),4))
+            for k in 0 .. 3 {
+                c=hi(c,riderWidth(ctx,i,k,p))
+            }
+        }
+    }
+    put("Max name extents. Terms row ",decimal(a)," / 422, heading ",decimal(b)," / 650, marching roster ",decimal(c)," / 297\n")
+    if a>416 or b>644 or c>291 {stop("Insufficient clearance")}
+}
+fn main(pack) {
+    ctx=initialize(pack)
+    roadClicks(ctx) draftClicks(ctx) escalationClicks(ctx)
+    invitedClicks(ctx) deskWidths(ctx)
+    put("PASS road orders, parley, map, envoy, signatures, escalation and dismissal\n")
+    return 0
+}

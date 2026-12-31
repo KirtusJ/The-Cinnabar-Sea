@@ -13,15 +13,35 @@ fn regnal(g,i,t) {
 }
 fn deposition(g,b) {
     i=us(g) j=b[3]
+    if firingLetter(b[0]) {return kilnLetterFor(g,b[0],1,j)}
+    if pilotLetter(b[0]) {return tideLetterFor(g,b[0],1,j)}
     if b[0]==53 {return join("The cushion at the head of the bench is still warm. ",regnal(g,i,b[2]),
         " died while the doors were barred for the night. The heir has brought a tutor and an escort. Only one may enter the hall.")}
     if b[0]<57 or b[0]>=63 {return note(g,i,b[0],1)}
     # Rebuild the foreign court as the sender knew it that winter.
-    old=list(12) old[1]=list(15) old[6]=g[6]
+    old=list(17) old[1]=list(15) old[6]=g[6] old[16]=g[16]
     old[1][i]=bytes(128) old[1][j]=bytes(128)
     old[1][i][SENDER]=j old[1][i][FRIEND]=j
     old[1][j][NAME]=b[4] old[1][j][HOST]=b[5]
     return envoy(old,i,b[0],1)
+}
+fn letterCopy(g,y,k) {
+    b=g[11][18*y:18*y+18] j=b[3] i=us(g)
+    if firingLetter(b[0]) {return kilnLetterFor(g,b[0],k,j)}
+    if pilotLetter(b[0]) {return tideLetterFor(g,b[0],k,j)}
+    if blocLetter(b[0]) and k==1 {return writBody(g,b[0],officeYear(g,y)[6])}
+    if b[0]==57 {
+        if not officeYear(g,y)[7] {
+            if k==1 {return deposition(g,b)}
+            return split(g[16][127+j],124)[k]
+        }
+        if not k {return "The Two Brass Cups"}
+        if k==2 {return "R Drink to the pact"}
+        if k==3 {return "V Return both cups"}
+        return join(regnal(g,j,b[4])," of ",title(g,j)," sends two nesting cups and a note. \"Drink from the small one. I have already drunk from the other. For fifteen years our guards can do the same at either watch fire.\" They keep a royal army of ",decimal(b[5]),".")
+    }
+    if k==1 {return deposition(g,b)}
+    return note(g,i,b[0],k)
 }
 fn registerList(ctx,a,k) {
     g=ctx[G] i=us(g)
@@ -31,7 +51,7 @@ fn registerList(ctx,a,k) {
         id=g[11][year*18]
         hot(ctx,rect(182,y,363,41),770+q,(q==k)*2)
         label(ctx,pen(195,y+13,0),decimal(684+year),LIGHT)
-        label(ctx,pen(244,y+12,0),note(g,i,id,0),BONE)
+        label(ctx,pen(244,y+12,0),letterCopy(g,year,0),BONE)
     }
     button(ctx,rect(182,714,105,43),761,"<  Newer")
     button(ctx,rect(436,714,109,43),762,"Older  >")
@@ -51,13 +71,42 @@ fn changes(g,b) {
 }
 fn postscript(g,b) {
     i=us(g) k=b[0] opt=b[1]
+    if k>=191 {
+        h=officeYear(g,shrine(g,i)[36+(k>191)]-1)
+        return join(locale(g,h[0]-1),"    /    ",secondLetter(g,i,k,5+opt),join("    ",redExtra(h[3],h[2]-128)))
+    }
+    if firingLetter(k) {return join("The Great Firing    /    Stage ",decimal(kilnStageOf(k)),"    /    ",title(g,b[3]))}
+    if pilotLetter(k) {
+        # A dated letter knows only the route taken so far. The account
+        # above it shows actual gains, including shortfalls and caps.
+        route=0
+        if k==161 or k==162 {route=1+opt*(k-160)}
+        if k>=163 {route=1+(k-163)%3}
+        return join("Stage ",decimal(tideStageOf(k)), "    /    Pilots of ",title(g,b[3]),"    /    ",tideEndingName(route))
+    }
+    if benchLetter(k) {return join(g[13][i][1],"    /    ",split("Free bench and local license|Sworn service under monopoly",124)[opt])}
+    if deathNotice(k) {return join(regnal(g,i,b[15])," succeeded ",regnal(g,i,b[2]),".")}
+    if k>=131 {return join("Entered by ",regnal(g,i,b[2]),"    /    ",title(g,b[3]))}
+    if k>=81 {
+        h=officeYear(g,hi(0,shrine(g,i)[k-33]-1))
+        s=locale(g,hi(0,h[0]-1))
+        if k<=84 {
+            s=join(s,"    /    ",holder(g,i,h[4])," of ",g[13][i][1])
+            if k>=83 {s=join(s,"    /    ",contractName(opt+1))}
+            return s
+        }
+        if k<=90 {return join(s,"    /    ",faith(home(i)),"    /    ",split("Open rolls|Court altar",124)[opt])}
+        if b[3]!=i {s=join(s,"    /    ",title(g,b[3]))}
+        if h[3]=='!' {s=join(s,"    /    Total war")}
+        if h[3]!='+' and h[3]!='-' and h[3]!='a' {s=join(s,"    ",redExtra(h[3],h[2]-128))}
+        return s
+    }
     if k>=75 {return join(combatLine(g,i,k),"    /    ",fieldTerms(k,opt))}
     if k>=66 and k<70 {return join("Charter entered for ",g[13][i][1],"    /    ",contractName(opt+1))}
     if k>=70 {return join("Road company    /    ",g[13][k-55][1])}
-    if k>=63 {return join("A letter from ",g[13][i][2]," of ",g[13][i][1])}
-    if k==53 {return join(regnal(g,i,b[15])," succeeded ",regnal(g,i,b[2]),".")}
+    if k>=63 {return join("A letter from ",localSigner(g,i,k)," of ",g[13][i][1])}
     if b[6]!=b[16] {return join("New standing under ",title(g,b[17]),"    /    ",lawName(b[16]))}
-    if k==57 and not opt {return join("We swore to defend ",title(g,b[3])," for fifteen years.")}
+    if k==57 and not opt {return join("We signed a fifteen-year pact with ",title(g,b[3]),".")}
     if k==62 and not opt {return "The old name survives. Each feast earns two more fame. Gifts bring three more regard."}
     if k==62 {return "The foundry pays two more silver each year."}
     if k==59 or k==60 {return join("The printer's house    /    ",title(g,b[3]))}
@@ -80,15 +129,20 @@ fn recordPage(ctx) {
     edgeBox(ctx,rect(579,190,668,559),0xad9259)
     stampArt(ctx,at(1192,246),31,LIGHT)
     label(ctx,pen(613,226,0),join(decimal(684+y),"    /    ",upper(epoch(y/50)),"    /    ",upper(regnal(g,i,b[2]))),0x96392b)
-    label(ctx,pen(612,269,4),note(g,i,b[0],0),BIGINK)
+    label(ctx,pen(612,269,4),letterCopy(g,y,0),BIGINK)
     slab(ctx,rect(614,319,595,1),0xb19457)
-    para(ctx,rect(614,345,600,2),deposition(g,b),0x2b3230)
+    para(ctx,rect(614,345,600,2),letterCopy(g,y,1),0x2b3230)
     label(ctx,pen(614,541,0),"RULING ENTERED IN RED",0x96392b)
-    label(ctx,pen(614,568,2),after(note(g,i,b[0],2+b[1]),1),0x96392b)
+    label(ctx,pen(614,568,2),after(letterCopy(g,y,2+b[1]),1),0x96392b)
     note_=changes(g,b)
     if g[12][2048+y] {note_=join(note_,"    ",plus(g[12][2048+y]-128)," trust")}
     para(ctx,rect(614,610,598,1),note_,0x2b3230)
     footer=postscript(g,b)
+    if exileDeath(b[0]) {footer=join(footer,"    /    ",redExtra('e',officeYear(g,y)[2]-128))}
+    if blocLetter(b[0]) {
+        slip=officeYear(g,y)
+        footer=join(footer,"    /    ",blocTitle(slip[7]),"    /    ",witnessName(slip[6]))
+    }
     if g[11][3600+y] {footer=join("Chart entered    /    ",shore(g[11][3600+y]-1),"    /    +18 legacy")}
     para(ctx,rect(614,676,598,1),footer,0x67412a)
     mid(ctx,pen(720,779,0),"LEFT AND RIGHT TO TURN THE PAGES    /    THE BOOK REMAINS WITH YOUR SAVE",HAZE)

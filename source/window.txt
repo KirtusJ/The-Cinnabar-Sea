@@ -102,7 +102,8 @@ fn fileRead(book,slot) {
     b=bytes(SHEET)
     if not host(7,30,filePath(slot)) {return 0}
     size=host(7,35,"")
-    ok=size==SHEET and host(7,44,b)==1
+    ok=size==SHEET and host(7,46,b)==1
+    if size==40960 {b=bytes(40960) ok=host(7,44,b)==1}
     if size==32768 {b=bytes(32768) ok=host(7,32,b)==1}
     host(7,34,"")
     if not ok {return 0}

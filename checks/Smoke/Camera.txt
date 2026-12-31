@@ -1,0 +1,9 @@
+Render target 1920x1080. Output 1920x1080 pixels.
+Standing army, 30 varied frames warmed
+Draw frames 360 us. mean 7923 p50 7651 p95 12267 p99 17049 max 22049 within 60 Hz 355 >=100 ms 0
+Present frames 360 us. mean 3745 p50 2348 p95 11515 p99 19013 max 36836 within 60 Hz 351 >=100 ms 0
+Total frames 360 us. mean 11669 p50 10192 p95 21415 p99 29035 max 46071 within 60 Hz 319 >=100 ms 0
+Caravans, 30 varied frames warmed
+Draw frames 240 us. mean 7409 p50 7408 p95 12175 p99 13639 max 13790 within 60 Hz 240 >=100 ms 0
+Present frames 240 us. mean 1935 p50 1821 p95 2750 p99 3131 max 3660 within 60 Hz 240 >=100 ms 0
+Total frames 240 us. mean 9345 p50 9294 p95 15025 p99 16285 max 16962 within 60 Hz 239 >=100 ms 0

@@ -84,13 +84,18 @@ fn trialMarch(ctx,cue,post,wait_) {
     trialPress(ctx,315)
     if g[1][i][TARGET]!=25 {stop("March failed ",ctx[TOAST])}
     trialKey(ctx,'a')
+    if cue== -2 or cue== -3 {centerAt(ctx,25) ctx[8][0]=3660}
     for j in 0 .. 2 {
+        if cue== -2-j {repaint(ctx) bitmap(ctx[0]) return 0}
         trialKey(ctx,13)
         if pending(g) {trialStory(ctx,j)}
     }
     if not ctx[NOTICE] or not contactSheet(ctx,0) {stop("No winter return")}
     trialDraw(ctx)
-    if cue>=0 {ctx[CUE]=cue repaint(ctx) bitmap(ctx[0]) return 0}
+    if cue>=0 {
+        if cue>2700 {cue-=2701 action(ctx,1106)}
+        ctx[CUE]=cue repaint(ctx) bitmap(ctx[0]) return 0
+    }
     hold=bind(g)
     for j in 0 .. 10 {
         ctx[CUE]=j*300 repaint(ctx)
@@ -98,6 +103,10 @@ fn trialMarch(ctx,cue,post,wait_) {
     }
     trialKey(ctx,32)
     if ctx[CUE] or ctx[MODAL]!=CONTACT {stop("Replay key failed")}
+    trialPress(ctx,1106)
+    if not ctx[PAGE] {stop("Missing power account")}
+    trialPress(ctx,1106)
+    if ctx[PAGE] {stop("Power account stuck")}
     trialPress(ctx,1042)
     put("Dais ",fieldReport(g,i,0),"\n")
     trialPress(ctx,1100)
@@ -218,7 +227,7 @@ fn trialCamera(ctx,mode) {
     while ctx[MODE]!=mode {trialKey(ctx,9)}
     zoom(ctx,-30,753,560) trialDraw(ctx)
     for j in 0 .. 36 {
-        if j==0 and v[0]!=850 or j==17 and v[0]!=5600 or j==35 and v[0]!=850 {stop("Bad zoom clamp")}
+        if j==0 and v[0]!=850 or j==17 and v[0]!=6800 or j==35 and v[0]!=850 {stop("Bad zoom clamp")}
         count+=trialLabels(ctx)
         a=trialMarkers(ctx)
         for k in 0 .. 3 {d[k]+=a[k]}
@@ -291,7 +300,7 @@ fn trialRough(ctx,seed) {
         if j%11==3 {trialKey(ctx,9)}
         if j%11==5 {trialKey(ctx,'a')}
         if j%11==7 {trialKey(ctx,49+seed%5)}
-        if v[0]<850 or v[0]>5600 or mag(v[1])>1410 or mag(v[2])>1360 {stop("Camera escaped")}
+        if v[0]<850 or v[0]>6800 or mag(v[1])>1410 or mag(v[2])>1360 {stop("Camera escaped")}
         if not intact(g) {stop("Bad input result")}
     }
     put("Seed ",decimal(seed)," bursts ",decimal(bursts)," parity ",decimal(parity)," label overlaps ",decimal(labels),"\n")
@@ -379,8 +388,10 @@ fn main(pack,start,span) {
             trialCourt(ctx,5)
             trialCamera(ctx,number(span))
         } else {trialCamera(ctx,0)}
+    } else if kind(start)==2 and start=="date" {
+        trialMarch(ctx,-2-lim(number(span),0,1),2,0)
     } else if kind(start)==2 and start=="still" {
-        trialMarch(ctx,lim(number(span),0,2700),2,0)
+        trialMarch(ctx,lim(number(span),0,5401),2,0)
     } else if kind(start)==2 and start=="prepare" {
         trialMarch(ctx,-1,2,lim(number(span),1,2))
     } else if kind(start)==2 and start=="signal" {

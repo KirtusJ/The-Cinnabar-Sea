@@ -1,0 +1,8 @@
+The title deeds reuse the 201 atlas rows. Verify 57 district taps, return to the live map and identical 57344 bytes. Last battle ownership uses four 58-byte windows. The 812 pact regression checks defense, attack, nine signal pairs, volunteers and the embassy deadline. Spring and winter are distinct. Final verification joins the Heliograph lens, mobile claims, political counterexamples and the Linux package.
+
+Pin input
+[[3,3,2,10,10,2,3,3,2,7,7,2,10,10,2,4,5,2,19,20,2,19,19,2,9,9,2,23,24,2,16,17,2,26,27,1,22,23,1,6,6,1],14,[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":1,"a2":[0,0,0,0,0,2,2,0,0,2,2,1,1,0]}
+Impact input
+[[0,4,8,11,13,15,17,21,23,25,27,28,29,30,30],14,[1,2,3,4,5,6,7,8,3,5,6,4,9,9,10,6,9,7,8,9,11,9,11,9,11,10,12,12,13,13],30,[1,1,1,1,1,0,0,1,1,0,0,0,0,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":9,"a4":[4294967295,4294967295,4294967295,4294967295,4294967295,0,0,1,1,0,0,0,0,1],"a5":[5,6,9,10,11,12,7,8,13,0,0,0,0,0]}

@@ -1,4 +1,4 @@
-use oaths,halls,messengers
+use oaths,shrines
 # The code and the preview live next to each other. An empty granary transfers
 # the cost of a promise to public peace. No event needs a particular dynasty.
 fn exchange(c) {
@@ -30,6 +30,9 @@ fn apply(r,c) {
     else {moveBy(r,VAULT,18) settle(r,RICE,-14)}
 }
 fn note(g,i,id,k) {
+    if firingLetter(id) {return kilnLetter(g,i,id,k)}
+    if pilotLetter(id) {return tideLetter(g,i,id,k)}
+    if id>=81 {return secondLetter(g,i,id,k)}
     if id>=75 {return fieldLetter(g,i,id,k)}
     if id>=63 {return localCard(g,i,id,k)}
     if id>=57 {return envoy(g,i,id,k)}
@@ -60,13 +63,15 @@ fn note(g,i,id,k) {
     return "L Release the levy"
 }
 fn invest(g,i,opt) {
+    a=shrine(g,i) a[12]+=1
     r=g[1][i]
-    r[REIGN]=0 r[NAME]=roll(g,i,113)%37
+    old=r[NAME] r[REIGN]=0 r[NAME]=roll(g,i,113)%37
+    if r[NAME]==old {r[NAME]=(old+1)%37}
     r[TRAIT]=roll(g,i,115)%8 r[HEALTH]=18+roll(g,i,116)%23
     if not opt {r[TRAIT]="\x00\x04\x07\x05"[roll(g,i,111)%4]}
     else {r[TRAIT]="\x02\x03\x06\x01"[roll(g,i,112)%4]}
     if status(g,i)==0 {sway(g,-11)}
-    calm(r,-4)
+    if alive(g,i) {calm(r,-4)}
     if i==us(g) or i==crown(g) {line(g,3,vec3(i,r[NAME],r[TRAIT]))}
 }
 fn preference(r,c) {
@@ -84,7 +89,10 @@ fn answer(g,i,opt) {
     if not g[1][i][INBOX] or season(g)>=200 {return 0}
     r=g[1][i] h=g[11] t=18*season(g) id=r[INBOX]
     j=r[FRIEND]
-    if id>=75 {j=billet(g,i,id)[3]} else if id>=63 {j=bookman(g,i)}
+    if firingLetter(id) {j=kilnRival(g,i)}
+    else if pilotLetter(id) {j=tidePartner(g,i)}
+    else if id>=81 {j=shrine(g,i)[7]}
+    else if id>=75 {j=billet(g,i,id)[3]} else if id>=63 {j=bookman(g,i)}
     if id==57 or id==58 {j=r[SENDER]}
     h[t]=id h[t+1]=opt h[t+2]=r[NAME] h[t+3]=j
     h[t+4]=g[1][j][NAME] h[t+5]=g[1][j][HOST] h[t+6]=r[DUTY]
@@ -102,13 +110,16 @@ fn answer(g,i,opt) {
 fn resolveLetter(g,i,opt) {
     r=g[1][i] id=r[INBOX]
     if not id {return 0}
+    if firingLetter(id) {return kilnAnswer(g,i,id,opt)}
+    if pilotLetter(id) {return tideAnswer(g,i,id,opt)}
+    if id>=81 {return newVerdict(g,i,id,opt)}
     if id>=75 {return fieldAnswer(g,i,id,opt)}
     if id>=63 {return seatVerdict(g,i,id,opt)}
     if id==57 or id==58 {return grantAnswer(g,i,opt)}
     c=note(g,i,id,2+opt)[0]
     apply(r,c)
     if id>=59 {outcomes(g,i,id,opt)}
-    if c=='N' {r[LASTSAIL]=season(g) r[SIGHT]=lo(r[SIGHT]+1,2+age(g)*2)}
+    if c=='N' {r[LASTSAIL]=season(g) r[SIGHT]=lo(r[SIGHT]+1,chartReach(g,i))}
     if id==1 {r[PATH]=2+opt r[RETURN]=season(g)+6+roll(g,i,54)%4}
     if id==2 or id==3 {r[PATH]=4}
     if id==53 {invest(g,i,opt)}
@@ -122,8 +133,8 @@ fn resolveLetter(g,i,opt) {
             }
         }
     }
-    if id==55 {sway(g,6)}
-    if id==56 {calm(r,5)}
+    if id==55 {sway(g,6) a=shrine(g,i) a[27]=1}
+    if id==56 {calm(r,5) a=shrine(g,i) a[28]=1}
     if id<=52 {r[TAGS+id]=1}
     r[INBOX]=0
     if i==us(g) {line(g,4,vec3(i,id,opt))}
@@ -139,26 +150,59 @@ fn rotating(r,start,n,key) {
 }
 fn nextLetter(g,i) {
     r=g[1][i] y=season(g) w=roll(g,i,442)
+    if not alive(g,i) {
+        if r[REIGN]>=r[HEALTH] {return paperAt(g,i,174+shrine(g,i)[33]%3,home(i)+57*i)}
+        if y>=r[WITNESS]+3 {q=writCase(g,i) if q {return q}}
+        return refugeePaper(g,i)
+    }
     if y==0 and i==0 {return 54}
     if y>=1 and not r[TAGS+1] {return 1}
     if r[PATH]>=2 and r[PATH]<4 and y>=r[RETURN] {return r[PATH]}
-    if r[REIGN]>=r[HEALTH] {return 53}
+    if r[REIGN]>=r[HEALTH] {return deathLetter(g,i)}
     delivery=validOffer(g,i)
     if delivery {return delivery}
     q=hearing(g,i)
     if q {return q}
     q=callUp(g,i)
     if q {return q}
-    if y>=105 and y>=105+i and not r[TAGS+4] {return 4}
-    if y%50>=3 and not r[TAGS+5+age(g)*2] {return 5+age(g)*2}
-    if y%50>=27 and not r[TAGS+6+age(g)*2] {return 6+age(g)*2}
-    if y<4 or y-r[WITNESS]<4 {return 0}
+    gap=y-r[WITNESS]
+    if gap<2 {return 0}
+    if gap>=3 {q=writCase(g,i) if q {return q}}
+    if gap>=3 or w%3==0 {
+        q=publicGrief(g,i)
+        if q {return q}
+    }
+    if gap>=3 {q=tideHearing(g,i) if q {return q}}
+    # A new game can take an otherwise empty opening. The later claim
+    # waits on the facts at its school and can outlast a long silence.
+    if gap==3 and w%41==0 or gap>=3 and shrine(g,i)[34] {
+        q=rationRoll(g,i)
+        if q {return q}
+    }
+    if gap<4 {return 0}
+    q=generations(g,i)
+    if q {return q}
     k=fosterage(g,i)
     if k {return k}
+    q=localFaith(g,i)
+    if q {return q}
+    if memento(g,i) {return 4}
+    q=kilnHearing(g,i)
+    if q and w%5<2 {
+        for n in 0 .. 2 {
+            id=105+(n+w)%2
+            if not shrine(g,i)[id-33] and liveCase(g,i,id) {return homePaper(g,i,id)}
+        }
+    }
+    if q {return q}
+    if w%3!=0 {
+        q=bookOfSmoke(g,i,w)
+        if q {return q}
+    }
     if r[PEACE]<38 {
         id=unseen(r,45,4)
         if id {return id}
-        if w%3==0 {return 56}
+        if w%3==0 and not shrine(g,i)[28] {return 56}
     }
     if r[SAIL]>0 and r[LASTSAIL]+3>=y {
         id=unseen(r,37,lo(r[SAIL],4))
@@ -171,22 +215,40 @@ fn nextLetter(g,i) {
     if r[DUTY]==0 and w%7==0 {
         id=rotating(r,13,8,w/7)
         if id {return id}
-        if g[0][AUTH]<55 {return 55}
+        if g[0][AUTH]<55 and not shrine(g,i)[27] {return 55}
     }
     if w%6==0 and r[DUTY]!=0 {
         id=rotating(r,17+4*r[DUTY],4,w/6)
         if id {return id}
     }
-    if w%11==0 and allyCount(g,i)>0 {return unseen(r,49,4)}
+    if w%11==0 and allyCount(g,i)>0 {
+        id=unseen(r,49,4)
+        if id {return id}
+    }
+    if w%2 or gap>=6 {
+        id=otherBooks(g,i)
+        if id {return id}
+    }
+    if gap>=8 {
+        if allyCount(g,i) {id=unseen(r,49,4) if id {return id}}
+        if not r[DUTY] {return rotating(r,13,8,w)}
+        return rotating(r,17+4*r[DUTY],4,w)
+    }
     return 0
 }
 fn mail(g,i) {
     r=g[1][i]
-    if r[INBOX] or not alive(g,i) {return 0}
+    if r[INBOX] or season(g)>=200 {return 0}
+    if i!=us(g) and agentTrust(g,i)>=74 and shrine(g,i)[29]!=officeGeneration(g,i)+1 and roll(g,i,673)%5==0 {
+        if 2*serviceGain(g,i,0)>=number(serviceText(g,i)[2]) {callHouse(g,i)}
+    }
     k=nextLetter(g,i)
     if not k {return 0}
     r[INBOX]=k r[WITNESS]=season(g)
     if i!=us(g) {
+        if firingLetter(k) {return answer(g,i,kilnAI(g,i,k))}
+        if pilotLetter(k) {return answer(g,i,tideAI(g,i,k))}
+        if k>=81 {return answer(g,i,cityVoice(g,i,k))}
         if k>=75 {return answer(g,i,fieldAI(g,i,k))}
         if k>=63 {return answer(g,i,weighHouse(g,i,k))}
         a=preference(r,note(g,i,k,2)[0])+roll(g,i,119)%35

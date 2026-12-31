@@ -1,0 +1,59 @@
+use interface
+fn pressFoundry(b,path,m,hits) {
+    i=6 j=8
+    g=court(b,i,path+1) r=g[1][i]
+    if kilnHearing(g,i) {stop("No eligible workshops")}
+    g[0][YEAR]=144
+    teach(g,i,2,100) teach(g,i,5,100)
+    if kilnHearing(g,i) {stop("Untrained rival")}
+    teach(g,j,2,100)
+    reg=estate(g,i) reg[IX_MARK]=m
+    a=kilnRoll(g,i)
+    for k in 0 .. 6 {
+        while season(g)<a[KL_DUE] {g[0][YEAR]+=1 kilnYear(g)}
+        id=kilnHearing(g,i)
+        if id<177 or id>190 or kilnStageOf(id)!=k+1 {stop("Bad stage ",decimal(k)," id ",decimal(id))}
+        hits[id-177]+=1
+        r[INBOX]=id
+        first_=note(g,i,id,1) gold=r[VAULT]
+        if not answer(g,i,(path>>k)&1) {stop("Unanswered")}
+        if not k and (kilnCastings(g,i)!=1 or r[VAULT]!=gold-14) {stop("Incorrect terms")}
+        if not intact(g) or not validHistory(g) {stop("Invalid ",decimal(id))}
+        a[KL_RIVAL]=1
+        if letterCopy(g,season(g),1)!=first_ {stop("Changed rival")}
+        a[KL_RIVAL]=j
+    }
+    kilnYear(g)
+    if kilnBasin(g)[KL_WINNER]!=i or kilnHearing(g,i) or season(g)<=150 {stop("No laurels")}
+    a[KL_CAST]=7
+    if kind(unbind(b,bind(g)))==3 {stop("Bad casting accepted")}
+}
+fn main(buf,f) {
+    b=books(buf) hits=arr(14,0)
+    for m in 0 .. 3 {
+        for path in 0 .. 64 {pressFoundry(b,path,m,hits)}
+        put("Charter ",decimal(m)," under 64 paths     ")
+        for j in 0 .. 14 {put(decimal(hits[j])," ")}
+        put("\n")
+        if m==0 and hits[12]==0 or m==2 and hits[13]==0 {stop("Cold or white unreachable")}
+        hits=arr(14,0)
+    }
+    if kind(f)!=2 {return 0}
+    g=unbind(b,f)
+    if kind(g)!=3 {stop("Cannot import Kha")}
+    i=us(g) n=0
+    for y in 0 .. 200 {
+        if g[11][18*y]>=177 {
+            put(decimal(684+y),"   ",letterCopy(g,y,0),"\n")
+            n+=1
+        }
+    }
+    if n!=6 or kilnRoll(g,i)[KL_STAGE]!=6 or bind(unbind(b,bind(g)))!=bind(g) {stop("Lost archive")}
+    while season(g)<200 {
+        if pending(g) {answer(g,i,0)}
+        if not years(g) {stop("Clock failed after import")}
+    }
+    if not intact(g) {stop("Corrupt G")}
+    put("Kha F to G, six letters, 834 through last winter.\n")
+    return 0
+}

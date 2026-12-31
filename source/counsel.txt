@@ -1,5 +1,60 @@
 use chronicle
 const WAR=66
+fn battleSight(g,i,p) {
+    if i==us(g) {return intel(g,i,p)}
+    a=fieldUnit(g,i)
+    if a[TARGET]==p and a[FROM]<57 {return commandIntel(g,i,activeArmy(g,i))}
+    return 0
+}
+fn ordersKnown(g,i,p) {
+    a=fieldUnit(g,i) k=i
+    if i==us(g) {k=g[2][p]}
+    return a[TARGET]==p and a[DUE]==season(g)+1 and committed(g,k)
+}
+fn forecastSpan(g,i,p) {
+    # This is a planning range around present power, not a guarantee.
+    # Before contact a defender can post the watch and reinforce. The
+    # last winter uses the orders already committed by the other court.
+    if ordersKnown(g,i,p) {return 0}
+    if i!=us(g) {return 10}
+    if battleSight(g,i,p)<2 {return 24}
+    j=g[2][p]
+    return 17+14*(g[1][j][WARD]<=1)
+}
+fn signalEstimate(g,i,p,k) {
+    sight=battleSight(g,i,p)
+    if not sight {return "Unscouted"}
+    j=g[2][p] defending=i!=us(g)
+    other=posture(g,j)
+    if defending {other=posture(g,i)}
+    margin=0
+    for n in 0 .. 3 {
+        if sight<2 {other=n}
+        sig=k+other*3
+        if defending {sig=other+k*3}
+        f=beforeSignal(g,i,p,sig)
+        v=f[0]-f[1]
+        if defending {v=1-v}
+        margin+=v
+        if sight==2 {break}
+    }
+    uncertain=0
+    if sight<2 {
+        # Average the three unknown signals, then coarsen to 4 points.
+        margin=(margin+2406)/12*4-800
+        uncertain=7
+    }
+    span=forecastSpan(g,i,p)
+    if not span and not uncertain {return rollRate(chances(margin,0))}
+    low=5*(20*chances(margin-uncertain-span,0)/961)
+    high=5*((20*chances(margin+uncertain,0)+960)/961)
+    if high<=5 {return "< 5%"}
+    if low>=95 {return "> 95%"}
+    return join(decimal(low)," - ",decimal(high),"%")
+}
+fn attackRange(g,i,p) {
+    return signalEstimate(g,i,p,posture(g,us(g)))
+}
 fn enemyAt(g,p) {
     z=threatKey(g,g[2][p],p)
     if z!=NONE {return z%15}
@@ -22,11 +77,55 @@ fn battleRow(ctx,k,s,v) {
     mid(ctx,pen(371,y,1),decimal(v[0]),BONE)
     mid(ctx,pen(1069,y,1),decimal(v[1]),BONE)
 }
+fn pickets(ctx,i,p) {
+    g=ctx[G] h=us(g)
+    sight=battleSight(g,i,p)
+    label(ctx,pen(277,325,0),"OUR COLUMN",WARM)
+    label(ctx,pen(770,325,0),"THE APPROACH",WARM)
+    slab(ctx,rect(720,328,1,215),EDGE)
+    if activeArmy(g,h)==3 {
+        label(ctx,pen(278,363,3),"District watch",BONE)
+        para(ctx,rect(278,405,378,1),g[20][142],JADE)
+    } else {
+        for n in 0 .. 3 {
+            y=370+n*39
+            label(ctx,pen(278,y,1),corpsName(n),BONE)
+            meter(ctx,rect(387,y+6,193,6),companyShare(g,h,n),JADE)
+            right(ctx,pen(661,y,1),decimal(fileCount(g,h,n)),BONE)
+        }
+        label(ctx,pen(277,498,1),join(decimal(quality(g,h))," drill    /    ",decimal(fed(g,h))," supply    /    ",decimal(tired(g,h))," fatigue"),JADE)
+    }
+    t=wordAt("Lowland Woodland Peaks Coast Ash Steppe",biome(house(p)))
+    if wharf(p) {t=join(t," port")}
+    label(ctx,pen(770,363,3),t,BONE)
+    s="Only a sealed order has come back. The garrison and its signal are unknown."
+    if sight {
+        s="We can see the road. The enemy signal, watch and reserves are unconfirmed."
+        if ambush(g,h,p,h==i) and h!=i {s="Our scouts are in position. A Flank signal can spring an ambush here."}
+    }
+    para(ctx,rect(770,405,382,1),s,HAZE)
+    if h==i {para(ctx,rect(770,497,374,1),armyLore(g,h),JADE)}
+    rail(ctx,259,555,925)
+    if activeArmy(g,h)==3 {
+        mid(ctx,pen(720,601,2),"A post watch order strengthens every district.",WARM)
+        return 0
+    }
+    if not sight {
+        mid(ctx,pen(720,601,3),"Beyond the pickets",WARM)
+        return 0
+    }
+    for n in 0 .. 3 {
+        x=410+310*n
+        mid(ctx,pen(x,578,0),upper(postureName(n)),WARM)
+        mid(ctx,pen(x,606,3),signalEstimate(g,i,p,n),BONE)
+    }
+}
 fn rolls(ctx,i,j,p) {
     g=ctx[G] a=g[1][i] b=g[1][j]
+    if battleSight(g,i,p)<2 {return pickets(ctx,i,p)}
     x=breakwall(g,i,p) y=defense(g,i,p)
     q=warTable(g,i,p)
-    labels=split("Host adjusted for peace|Ideas and support|Drill, supply and fatigue|Formation and counter|Station and local tradition|Resident support|Watch, works, age and terrain",124)
+    labels=split(g[20][143],124)
     for k in 0 .. 7 {battleRow(ctx,k,labels[k],vec3(weight(q,2*k),weight(q,2*k+1),0))}
     rail(ctx,259,576,925)
     mid(ctx,pen(720,591,3),"Before the dice",WARM)
@@ -36,17 +135,32 @@ fn rolls(ctx,i,j,p) {
     "          /          If held     ",title(g,i)," loses ",decimal(losses(g,i,j,0)),", ",title(g,j)," loses ",decimal(losses(g,j,i,3))),BONE)
 }
 fn warHead(ctx,i,j,p) {
-    g=ctx[G] n=chances(breakwall(g,i,p),defense(g,i,p))
-    mid(ctx,pen(720,131,0),"ATTACK ODDS    /    WINNING ROLL PAIRS",WARM)
-    mid(ctx,pen(720,162,5),rollRate(n),BONE)
-    mid(ctx,pen(720,226,1),join(decimal(n)," of 961   /   Defender wins ties"),HAZE)
-    portrait(ctx,i,at(371,170),153)
-    portrait(ctx,j,at(1069,170),153)
-    mid(ctx,pen(371,238,2),join(title(g,i),"    /    ",postureName(posture(g,i))),LIGHT)
-    mid(ctx,pen(1069,238,2),join(title(g,j),"    /    ",postureName(posture(g,j))),JADE)
-    mid(ctx,pen(371,270,0),upper(unitName(g,i)),BONE)
-    mid(ctx,pen(1069,270,0),upper(unitName(g,j)),BONE)
+    g=ctx[G]
+    mid(ctx,pen(720,131,0),"OUR CHANCE OF VICTORY",WARM)
+    mid(ctx,pen(720,162,5),attackRange(g,i,p),BONE)
+    s="Three possible enemy signals"
+    if not battleSight(g,i,p) {s="Send an agent for a report."}
+    if battleSight(g,i,p)==2 {
+        n=chances(breakwall(g,i,p),defense(g,i,p))
+        if i!=us(g) {n=961-n}
+        s=join("Today   /   ",decimal(n)," of 961 roll pairs")
+    }
+    mid(ctx,pen(720,226,1),s,HAZE)
+    warPortrait(ctx,i,371,battleSight(g,i,p)==2 or i==us(g))
+    warPortrait(ctx,j,1069,battleSight(g,i,p)==2 or j==us(g))
     rail(ctx,259,302,925)
+}
+fn warPortrait(ctx,i,x,known) {
+    g=ctx[G]
+    portrait(ctx,i,at(x,170),153)
+    s=title(g,i) t="NO CONFIRMED SIGNAL"
+    if known {
+        s=join(s,"    /    ",postureName(posture(g,i)))
+        t=upper(unitName(g,i))
+        if activeArmy(g,i)==3 {s=title(g,i)}
+    }
+    mid(ctx,pen(x,238,2),s,LIGHT)
+    mid(ctx,pen(x,270,0),t,BONE)
 }
 fn opposing(ctx) {
     g=ctx[G] p=ctx[PICK] j=chosen(ctx)
@@ -72,14 +186,20 @@ fn drawWar(ctx) {
     if i==NONE {popup(ctx,0) return 0}
     modalWindow(ctx,rect(201,22,1038,860),join("War council    /    ",locale(g,p)))
     warHead(ctx,i,j,p) rolls(ctx,i,j,p)
-    para(ctx,rect(258,681,918,1),"Both add 0 to 30. Hold checks Flank, Flank catches Breach, Breach breaks Hold. Armies can change their signal or muster again before contact. These figures use present strength.",HAZE)
+    s=join("This range allows ",decimal(forecastSpan(g,i,p))," points for a watch (+14) and fresh troops. Review the last signal.")
+    if i!=us(g) {s=g[20][144]}
+    if ordersKnown(g,i,p) {s=g[20][145]}
+    if activeArmy(g,us(g))==3 {s=g[20][146]}
+    if not battleSight(g,i,p) {s=g[20][147]}
+    para(ctx,rect(258,681,918,1),join(s," Ties hold. Flank with 35% scouts can ambush on broken ground."),HAZE)
     s=permits(g,i,INVASION,p) a=fieldUnit(g,i)
     if not len(s) {s="Road open. Send this formation from Field orders."}
     if a[TARGET]==p {s=join(title(g,i)," is approaching from ",locale(g,a[FROM]),". Battle due in winter ",decimal(683+a[DUE]),".")}
     para(ctx,rect(258,752,900,1),s,WARM)
     button(ctx,rect(260,802,235,45),1041|(2<<16),"Field orders")
-    button(ctx,rect(506,802,245,45),1042,"Battle records")
+    button(ctx,rect(506,802,151,45),1042,"Battle records")
+    if atWar(g,i,j) {button(ctx,rect(670,802,130,45),1300,"Peace   P")}
     v=groundFile(g,p,i==us(g))
-    right(ctx,pen(1180,817,1),join("Favored on this ground    /    ",corpsName(v)),JADE)
+    if battleSight(g,i,p) {right(ctx,pen(1180,817,1),join("Favored here    /    ",corpsName(v)),JADE)}
     return 0
 }

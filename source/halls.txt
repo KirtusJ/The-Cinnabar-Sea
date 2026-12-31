@@ -12,10 +12,32 @@ fn seatTale(g,i,id) {
     if id>=70 {return g[15][id-70]}
     return g[14][7*i+id-63]
 }
+fn localSigner(g,i,id) {
+    n=shrine(g,i)[15+id-63]
+    j=i if id>=70 {j=id-55}
+    if n {return holder(g,j,n-1)}
+    return residentName(g,j)
+}
+fn signedLetter(g,i,id,s) {
+    j=i if id>=70 {j=id-55}
+    name=g[13][j][2] signer=localSigner(g,i,id)
+    if signer==name {return s}
+    last=0 p=0 out=""
+    while p<len(s) {
+        p=find(s,name[0],p)
+        if p+len(name)>len(s) {break}
+        if s[p:p+len(name)]==name {
+            out=join(out,s[last:p],signer)
+            p+=len(name) last=p
+        } else {p+=1}
+    }
+    return join(out,s[last:len(s)])
+}
 fn localCard(g,i,id,k) {
     q=seatTale(g,i,id)
-    if k<2 {return q[k+2]}
-    return join(q[2*k]," ",q[2*k+1])
+    if k==0 {return q[2]}
+    if k==1 {return signedLetter(g,i,id,q[3])}
+    return signedLetter(g,i,id,join(q[2*k]," ",q[2*k+1]))
 }
 fn ledgerChoice(t,c) {
     if c=='F' {settle(t,VAULT,-14) moveBy(t,RICE,20) return vec3(10,0,0)}
@@ -34,6 +56,8 @@ fn ledgerChoice(t,c) {
 }
 fn seatVerdict(g,i,id,opt) {
     r=g[1][i] a=family(g,i)
+    j=i if id>=70 {j=id-55}
+    q=shrine(g,i) q[15+id-63]=1+officeGeneration(g,j)
     x=ledgerChoice(r,localCard(g,i,id,2+opt)[0])
     trust=a[0]
     a[0]=lim(a[0]+x[0],0,100)
@@ -48,6 +72,7 @@ fn seatVerdict(g,i,id,opt) {
         if id!=63 {a[3]+=2+roll(g,i,461)%4}
     } else {
         a[2]=7 a[1]=1+opt
+        q[0]=season(g)+1
     }
     r[INBOX]=0
     if i==us(g) {line(g,4,vec3(i,id,opt))}
@@ -55,7 +80,7 @@ fn seatVerdict(g,i,id,opt) {
 }
 fn hearing(g,i) {
     w=season(g) a=family(g,i)
-    if w>=50 or w<2 {return 0}
+    if w<2 {return 0}
     pressure=a[0]<35 or g[2][seatLand(g,i)]!=i or g[1][i][PEACE]<40
     if a[2]<7 and w+pressure>=a[3] {return 63+a[2]}
     if w<6 or w-a[4]<5 or w<=g[1][i][WITNESS]+1 {return 0}

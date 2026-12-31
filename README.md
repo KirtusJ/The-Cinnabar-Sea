@@ -1,69 +1,60 @@
 ![The Cinnabar Sea. A surveyor, palace guard and lancer before the sun.](docs/plates/Cover.png)
 
-# The Cinnabar Sea · Banners at Supper
+# The Cinnabar Sea · Courts of Smoke
 
-**[Download for Linux x86-64](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [Watch the battle at Nacre Steps](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.2.0/Nacre-Steps.mp4) · [Field guide](PLAY.md) · [All fifteen courts](docs/Courts.md) · [Build](BUILD.md)
+[Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Campaign review](checks/SmokeReview.md) · [Build for Linux](BUILD.md)
 
-In spring 684 two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
+Two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
 Yun owns a single district, the great lock at Red Stair. Seven vassals, three marches and two tribute ports owe the throne grain, soldiers or silver. The two remaining courts have learned to write very affectionate letters.
 
-Choose any of **fifteen panda courts** and live with its decisions for **exactly two hundred years**. One player, fourteen computer rivals and a clock that waits for your reply. The last harvest is winter 883.
+[![The fifteen courts at the opening of spring 684](docs/plates/FirstSpring.png)](PLAY.md)
 
-[![The opening register of allegiance in the Sweetwater Basin.](docs/plates/Opening.png)](docs/plates/Opening.png)
+Choose a court and carry its seal from spring 684 through winter 883. Exactly two hundred years. One player and fourteen computer rivals. Even if your last garrison falls you can carry on from a borrowed roof.
 
-## Take a seat
+## A winter on two fronts
 
-Extract the archive into a writable folder on an x86-64 Linux desktop with SDL2. On Debian 12 the runtime package is `libsdl2-2.0-0`. Everything runs offline.
+Dais has sent the Veils to Nacre Steps. Tao is coming for Sour Lake. Oto and the Small Heirs are still at home, the Tower Watch has yet to assemble, and the flood has swallowed the road.
 
-~~~sh
-tar -xzf The-Cinnabar-Sea-linux-x86_64.tar.gz
-cd The-Cinnabar-Sea
-./Cinnabar
-~~~
+[![Two approaches marked with their winters of contact](docs/plates/TwoFronts.png)](PLAY.md#the-standing-armies)
 
-**Yun** has the authority to bring a vassal into the empire and just one district to lose. **Miro** can pay tribute while its divers chart the western sea. **Dais** can put an army on the road to Miro in its first spring.
+**A** opens the army roll. Inspect an approach, change your last signal, feed the march or call it home. An ambush can hide a column. A reader at another court can find it. The War Council knows when a pact expires. What its signatories will do between now and contact is another matter.
 
-| At court | In the passes |
-|---|---|
-| [![The emperor's first ruling on a pale bamboo register](docs/plates/Warrants.png)](docs/plates/Warrants.png) | [![Yun's standing army and the nearby courts](docs/plates/Gatehouse.png)](docs/plates/Gatehouse.png) |
-| Spend two seals per year. **Enter** closes an account. **Space** starts or stops time. | **A** finds the army. Drag to pan, scroll to zoom, **Home** to see the basin and **O** to turn the globe. |
+**P** opens the peace table. Select a war, offer occupied land back, keep a pass for merchants or press the occupation. Look at the other side's terms. An exhausted court may offer a greater prize than you expected. In a total war it can lose every district it has.
 
-## Two roads out of White Bowl
+[![A proposed settlement with Miro, including a road for merchants](docs/plates/Capitulation.png)](PLAY.md#a-peace-you-can-live-with)
 
-[![Dais marches on two rivals with two independent armies.](docs/plates/Columns.png)](docs/plates/Columns.png)
+## Who owned Tar Shoal?
 
-The Veils of White Bowl are halfway to Nacre Steps. Oto can lead the Small Heirs south to Ladder Bend before winter, but who will guard the salt pans?
+[![The title deeds at Tar Shoal in winter 883](docs/plates/Deeds.png)](PLAY.md#the-winter-of-883)
 
-Choose a regiment with **[** or **]**. Each captain tracks a separate march, station, supplies, training and losses. The local patron can refuse an expedition. A tower can support another paid company. A captain on campaign cannot defend at home.
+Press **Y** and click a district. Follow the narrow strip over the chart for the history of that one place. Select a deed to go straight to the winter it changed hands. In this campaign Tar Shoal passed from Iro to Suy, back to Iro, then to Vel in six years.
 
-| Choose a formation | Inspect today's odds |
-|---|---|
-| [![Oto and the Small Heirs](docs/plates/Orders.png)](docs/plates/Orders.png) | [![Dais facing Miro in the war council](docs/plates/War.png)](docs/plates/War.png) |
+## Who inherits the seal?
 
-[![The Veils and the Rope Pairs at Nacre Steps](docs/plates/Honours.png)](docs/plates/Honours.png)
+**C** opens the country's old claim and the present struggle for it. Hei can put the clerks and the guard under Liang. Lin can make a kingdom of the dispossessed. Vel can bind the ports by oath. A petitioner may lose office or die before any of that happens. Yun can win back the throne and still lose the histories.
 
-In the [matched opening](design/Armies.md) at Nacre Steps, Hold sent the Veils home nineteen short. Breach took the steps by two points with the same rolls. The result appears beside the calendar. Open [the register](docs/plates/Returns.png) to replay any of the last four engagements.
+[![The claim of Iro to Whale Passage](docs/plates/Petition.png)](design/Contenders.md)
 
-## The salt crane
+**T** opens the accounts. A schoolmaster, bargeman or captain may already have started a work with private funds. Pick who gets first refusal on the public purse and how much the state will match. Delegate grain purchases, watches or exploration. A foreign graduate can carry more home than a diploma.
 
-[![Oto serves a bird carved from salt in White Bowl.](docs/plates/Supper.png)](docs/plates/Supper.png)
+[![Sen's public accounts and the priorities of its estates](docs/plates/Registers.png)](checks/Markets.md)
 
-The beak melts first. A small heir catches the drops on a spoon and asks whose share that was.
+## When the war comes home
 
-Each court has its own supper. Choose who gets the first bowl. Oto remembers who ate in the courtyard. The guard can carry the baskets to the front. A visitor might take a recipe home. A different guest of honor next time can bring a favor due.
+In one campaign Dais had a single district left in 867. The court spent eight of its last fifteen rice to keep families off the army roll. Three years later it sold the right to issue their tickets.
 
-## The duck has stopped
+[![Clink, the school at Tapstone, winter 867](docs/plates/Clink.png)](checks/StoryPaths.md)
 
-[![Ulu and the Spring Keepers bring a complaint to Orun](docs/plates/Arc.png)](docs/plates/Arc.png)
+The four ages give a name to what is changing. A ship's pilot, a founder at a hot furnace and a pupil carrying a list of names each have their own business. Their stories can cross an age boundary. The last harvest is the only deadline they all share.
 
-Ulu gives every officer in line at the spring a number. The cedar duck floating in his box tells him whose turn it is to water the mules. Someone has wedged it in place. Kha is waiting for its pack train.
+## Running the game
 
-In Sluices, each court has a local dispute that can return twice. Your rulings change who appears next and who earns the right to trade. Five unlanded companies travel the basin. Soldiers write home from the road. A promise to take in a family at the ford can turn into a school in the granary three years later.
+Extract the Linux x86-64 archive into a writable directory with SDL2 available and run `./Cinnabar`. Press **F11** to fit the desktop. **Space** runs or pauses, **Enter** closes a year and the chevrons set the pace. At speed two allow about an hour and a half with time to think, or roughly 45 minutes at the fastest setting with brisk decisions. [How we estimated that](checks/SmokeReview.md#time-at-the-desk).
 
-Open **R** to trace deliveries and meet the carriers. **B** keeps private letters. **Y** opens the record of every winter. The [road charters](design/Trade.md) explain the obligations of guilds, free cities, vassals, underground societies, outlaws and households. These are local interests within the fifteen states. They have no independent diplomatic turn.
+This is an offline, silent game with a 1920 × 1080 canvas. The renderer caches projected terrain and miniature views from the 3D scenes. Battles are resolved by the campaign and replayed at the district. Keep a copy of an older save before resuming under the new rules.
 
-[![The twenty new residents and travelling agents](docs/plates/Companies.png)](docs/Collection.md)
+This checkout is a local release candidate. The [previous published edition](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.2.0) has different rules.
 
 ## Inside the box
 
@@ -72,6 +63,5 @@ Open **R** to trace deliveries and meet the carriers. **B** keeps private letter
 - [Planet](art/earth.blend) · [Architecture](art/cities.blend) · [Sixty guards](art/pandas.blend) · [Twenty residents](art/residents.blend). Turn the pieces with **G**.
 - [Design references](docs/Sources.md) · [Lessons from Pandaria](docs/Pandaria.md) · [Heliograph extension](engine/lens.txt) · [Emperor family sources](source)
 - [Lattice board](checks/Board.md) · [Army trials](checks/FrontTrials.md) · [The high table](checks/Banquet.md) · [First-age paths](checks/PetitionTrials.md) · [Lean and Splendida](proof/README.md)
-- [Controls and playtests](checks/CourtUI.md) · [Release review and frame timings](checks/SupperReview.md) · [Credits](notices/Game.md) · [First Edition archive](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.0.0)
-
-This is a silent, single-player desktop game. The native surface is 1920 × 1080. F11 fits it to the current display. The renderer caches projected terrain and miniature views from the 3D scenes. The battle returns stage the resolved encounter on its actual district. Campaign orders determine the outcome. First Edition and Roads and Regiments saves can be opened and written to a new slot. Older campaign studies in `checks` describe the balance of their own build.
+- [Controls and playtests](checks/CourtUI.md) · [Previous desktop trials](checks/SupperReview.md) · [Credits](notices/Game.md) · [First Edition archive](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.0.0)
+- [Claims and sources](design/Courts.md) · [Three petitions](design/Contenders.md) · [Schools and private works](checks/WorksPaths.md) · [The pilots and founders](design/Tides.md) · [Battle studies](checks/WarPaths.md) · [Government in exile](checks/Exile.md)

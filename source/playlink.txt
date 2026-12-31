@@ -1,0 +1,63 @@
+use council
+# Lattice reads the successors produced by the actual dispatch functions.
+# 0..11 pilots, 12..25 kilns. Each has two unique rulings in 26..77.
+# 78..80 pilot charters, 81..83 craft schools, 84..85 final temperatures.
+fn roadsOfInk(g,x,m) {
+    if x<26 {return vec3(26+2*x,27+2*x,2)}
+    if x>=78 {return vec3(0,0,0)}
+    p=(x-26)/2 opt=x%2 i=4
+    if p<12 {
+        b=tideRoll(g,i)
+        b[TD_PARTNER]=7
+        tideAdvance(g,i,p+160,opt)
+        if b[TD_NEXTID] {return vec3(b[TD_NEXTID]-160,0,1)}
+        return vec3(77+b[TD_ENDING],0,1)
+    }
+    b=kilnRoll(g,i) b[KL_RIVAL]=6
+    g[0][YEAR]=107
+    kilnAdvance(g,i,p+165,opt)
+    stage=b[KL_STAGE]
+    if stage==6 {return vec3(83+b[KL_DONE],0,1)}
+    if stage==2 {return vec3(b[KL_NEXTID]-165,80+b[KL_SCHOOL],2)}
+    if stage!=5 {return vec3(b[KL_NEXTID]-165,0,1)}
+    g[0][YEAR]=b[KL_DUE]
+    b[KL_HEAT]=74 first_=kilnHearing(g,i)
+    b[KL_HEAT]=75 second_=kilnHearing(g,i)
+    if first_!=189 or second_!=190 {stop("No choice of temperature")}
+    if m==1 {return vec3(first_-165,0,1)}
+    if m==2 {return vec3(second_-165,0,1)}
+    return vec3(first_-165,second_-165,2)
+}
+fn graphOfInk(g,m) {
+    n=86 count_=0 ring_=list(n)
+    put("[[")
+    for x in 0 .. n {
+        put(decimal(count_),",")
+        ring_[x]=roadsOfInk(g,x,m)
+        count_+=ring_[x][2]
+    }
+    put(decimal(count_),"],",decimal(n),",[")
+    k=0
+    for x in 0 .. n {
+        a=ring_[x]
+        for r in 0 .. a[2] {
+            if k {put(",")}
+            put(decimal(a[r])) k+=1
+        }
+    }
+    put("],",decimal(count_),",[")
+    for x in 0 .. n {
+        if x {put(",")}
+        put(decimal(not ((x==0 or x==12) and m<3)))
+    }
+    put("],[0")
+    for x in 1 .. n {put(",0")}
+    put("]]")
+}
+fn main(input,mode) {
+    g=court(books(input),15,813)
+    teach(g,4,2,100) teach(g,4,4,100) teach(g,4,5,100) teach(g,6,2,100)
+    if tideHearing(g,4)!=160 or kilnHearing(g,4)!=177 {stop("No hearing")}
+    graphOfInk(g,number(mode))
+    return 0
+}

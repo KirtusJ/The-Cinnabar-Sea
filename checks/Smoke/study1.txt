@@ -1,0 +1,12 @@
+Worlds 1 +30 mode 1
+living subjectOrCrown formed noPowder pots locks cannon inherited compact decree literacySum officeShareSum schools exiles atWar cappedCoin lowRice cappedFame mandates promises nine eighteen colleges exchange offices regulars totalHost faculty works peace silver rice tutors classes exams colleges returned foreignGraduates YunAlive YunRules authority zero noVassals YunRestored currentCrowned YunFirst YunSize YunLostOrWeak unused worldsCannon
+733 436 239 133 436 0 0 0 436 0 0 17855 1899 533 14 172 2 7 0 453 835 1 0 2 6 29 29679 54437 19 4551 31495 37197 27947 87 318 29 2 1 8 30 30 1555 1 0 0 0 0 55 6 0 0
+783 384 121 280 46 338 0 0 172 212 0 24132 6268 1434 66 161 27 4 3 969 977 12 0 13 33 54 27836 52835 47 4515 29107 53677 28139 12 237 122 13 10 345 25 25 1434 1 5 2 4 3 73 17 0 0
+833 365 92 291 6 200 136 23 47 246 72 23119 13623 1627 85 201 47 5 8 1201 988 30 0 14 43 171 25394 46590 165 4326 27221 52141 23645 8 156 187 14 34 707 20 19 1760 1 8 6 13 4 77 24 28 11
+883 343 83 296 0 7 35 301 16 242 85 21489 17744 1636 107 163 67 3 9 1235 972 54 0 18 77 232 23935 43490 218 4099 26768 52038 26797 1 97 227 18 49 1224 19 16 1856 0 8 8 18 4 76 27 30 30
+events c5 to 18 342 40 315 290 1848 4199 0 87 98 24 6987 147 22 350
+events c31 to 51 612 212 3676 287 624 13 225 0 0 208 338 33 115 47 29 23 48 366 0 43 17
+Yun returned / restored / dispossessed 10 10 24
+wins by house 4 2 2 2 1 1 1 0 2 4 2 2 3 1 3
+letters, field, new, wins by age 539 341 199 146 33 10 5 4 122 195 142 112 0 0 0 0
+survived peak final size, legacy, founded, crowned, exile years 4 114 14 1955 0 0 2843

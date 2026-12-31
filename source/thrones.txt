@@ -1,0 +1,215 @@
+use land
+# The register belongs to a people. A lost palace is not a lost identity.
+# 15 * 48 household bytes, a 15 by 15 rivalry clock, then 201 public
+# impressions of what the player could see at the time of each atlas.
+const HOUSEBOOK=20480
+const BREACHES=21200
+const SIGHTBOOK=21440
+const SCHOOL=0
+const REFUGE=1
+const FRIENDS=2
+const RETURNING=3
+const BIRTH=4
+const CROWNED=5
+const PETITIONS=6
+const WRIT=7
+const COURTS=8
+const LOSTSEAT=9
+const SPYCITY=10
+const SPYEND=11
+const ORDERED=12
+const EXPELLED=13
+const HOMECOMING=14
+const ACCLAIM=15
+const GATHER=16
+const FEUD=17
+const MEMORY=18
+const FRONTIER=19
+const TRUSTEE=20
+const PROMISES=21
+const TRIBUNE=22
+const VAULTED=23
+fn throne(g,i) {p=HOUSEBOOK+48*i return g[12][p:p+48]}
+fn annal(g,i,k) {return g[17][i][k]}
+fn heirloom(g,i) {return number(annal(g,i,1))}
+fn tradition(g,i) {return g[12][HOUSEBOOK+48*i+SCHOOL]}
+fn formed(g,i) {return throne(g,i)[BIRTH]!=0}
+fn restored(g,i) {return throne(g,i)[CROWNED]!=0}
+fn mandate(g,i) {return throne(g,i)[PETITIONS]}
+fn exileHost(g,i) {return throne(g,i)[REFUGE]}
+fn exileSupport(g,i) {return throne(g,i)[FRIENDS]}
+fn petitioners(g,i,d) {b=throne(g,i) b[FRIENDS]=lim(b[FRIENDS]+d,0,100)}
+fn styleName(g,i) {if formed(g,i) {return annal(g,i,2)} return title(g,i)}
+fn ironSchool(g,i) {if i==6 {return 1+formed(g,i)} return 0}
+fn integrated(g,i) {
+    n=g[1][i][SIZE]
+    for p in 0 .. 57 {if g[2][p]==i and occupiedBy(g,p)!=NONE {n-=1}}
+    return n
+}
+fn seals(g,i) {
+    if i>=15 {return 2}
+    if not alive(g,i) {return 1}
+    n=2+(throne(g,i)[WRIT]==2)
+    if g[1][i][SIZE]>=9 and integrated(g,i)>=9 {n+=1}
+    return n
+}
+fn setupThrones(g) {
+    for i in 0 .. 15 {
+        b=throne(g,i)
+        paste(b,0,bytes(48))
+        b[REFUGE]=NONE b[SPYCITY]=NONE b[TRUSTEE]=NONE
+        b[SCHOOL]=age(g)
+        if not alive(g,i) {b[FRIENDS]=25 b[EXPELLED]=hi(1,season(g))}
+    }
+    firstSchools(g)
+}
+fn validThrones(g) {
+    for p in 0 .. 57 {if schoolSite(g,p)>2 {return 0}}
+    for i in 0 .. 15 {
+        b=throne(g,i)
+        if not validBoats(g,i) {return 0}
+        if b[TUITION]>3 or b[READERS]>100 or b[FAMILIES]>100 or b[HONEST]>100 or b[SCHOLARS]>100 or b[SERVANTS]>100 {return 0}
+        if b[SCHOOLROAD]!=NONE and b[SCHOOLROAD]>=15 or b[LASTSCHOOL]!=NONE and b[LASTSCHOOL]>=57 {return 0}
+        if b[SCHOOL]>3 or b[FRIENDS]>100 or b[PETITIONS]>4 or b[WRIT]>2 {return 0}
+        if b[REFUGE]!=NONE and (b[REFUGE]>=15 or b[REFUGE]==i) {return 0}
+        if b[SPYCITY]!=NONE and b[SPYCITY]>=15 or b[TRUSTEE]!=NONE and b[TRUSTEE]>=15 {return 0}
+        if b[BIRTH]>200 or b[CROWNED]>200 or b[FEUD]>15 or b[ORDERED]>57 {return 0}
+        if b[ORDERED] and (alive(g,i) or house(b[ORDERED]-1)!=i or b[TRUSTEE]>=15) {return 0}
+    }
+    return 1
+}
+# Intelligence attaches to places and treaties. The treasury, city badge
+# and heraldry are public. A dispatch can reveal an army, not its allies.
+fn intel(g,i,p) {
+    if i>=15 or season(g)==200 {return 2}
+    j=g[2][p]
+    if i==j or accord(g,i,j) or agentAt(g,i)==j {return 2}
+    b=throne(g,i)
+    if b[SPYCITY]==j and b[SPYEND]>season(g) {return 2}
+    if not alive(g,i) {
+        if b[REFUGE]==j {return 2}
+        boat=flotilla(g,i)
+        if boat[0]==2 and boat[2]==p+1 and boat[3]>=12 {return 2}
+        return house(p)==i
+    }
+    n=0
+    for k in 0 .. 3 {
+        u=army(g,i,k)
+        if u[TARGET]==p {
+            if u[DUE]<=season(g)+1 or levyBook(g,i)[12+k]==p+1 {return 2}
+            n=1
+        }
+        v=army(g,j,k)
+        if v[TARGET]!=NONE and v[DUE]<=season(g)+1 and g[2][v[TARGET]]==i and v[FROM]==p {return 2}
+    }
+    if n or i==house(p) or j==exileHost(g,i) {return 1}
+    for k in 0 .. len(g[5][p]) {if g[2][g[5][p][k]]==i {return 1}}
+    if wharf(p) and tideEnding(g,i)==2 {return 2}
+    if wharf(p) and g[1][i][SIGHT]>=2 and holdsPort(g,i) {return 1}
+    return 0
+}
+fn viewStrength(n,d) {
+    if d==2 {return decimal(n)}
+    if not d {return "?"}
+    return join("~",decimal(hi(1,(n+5)/10)*10))
+}
+fn seatSight(g,j) {return intel(g,us(g),g[1][j][CITY])}
+fn sealHistory(g) {
+    for j in 0 .. 15 {
+        g[12][SIGHTBOOK+season(g)*15+j]=seatSight(g,j)+4*tradition(g,j)+16*formed(g,j)
+    }
+}
+fn dynastyLegacy(g,i) {
+    b=throne(g,i)
+    return 17*b[PETITIONS]+36*formed(g,i)+20*(b[WRIT]>0)+24*(restored(g,i) and crown(g)==i)+b[CREDITS]/6+lo(18,b[VISITORS]/2)
+}
+fn outlawed(g,i) {
+    b=throne(g,i)
+    b[REFUGE]=NONE b[EXPELLED]=season(g)+1 b[RETURNING]=season(g)+4
+    b[FRIENDS]=17+lo(19,g[1][i][FAME]/10) b[TRUSTEE]=NONE
+    b[ORDERED]=0 b[GATHER]=0
+    r=g[1][i]
+    r[VAULT]=lo(49,r[VAULT]) r[RICE]=lo(37,r[RICE])
+    r[REQUEST]=0
+}
+fn succession(g,j,i) {
+    a=throne(g,j) b=throne(g,i)
+    a[LOSTSEAT]=season(g)+1 a[39]=season(g)+1 a[CROWNED]=0
+    b[COURTS]=lo(250,b[COURTS]+1)
+}
+
+fn crownLine(g,e) {
+    c=e[1] i=get2(e,2) j=get2(e,4) p=get2(e,6) a=title(g,i)
+    if c==40 {return join(a," came home. The keys of ",locale(g,p)," were taken from ",title(g,j),".")}
+    if c==41 {return join(a," raised the seal of ",annal(g,i,2)," at ",locale(g,p),".")}
+    if c==42 {return join(title(g,j)," has given the court of ",a," a roof and a bench.")}
+    if c==43 {return join("The rope was cut. ",a," lost its landing at ",locale(g,p),".")}
+    if c==44 {return join(a," returned the cups to ",title(g,j),". The disputed ground is ",locale(g,p),".")}
+    if c==45 {
+        if i==0 and not p {return "The magistrates swore again at Red Stair. The old Empire recovered its authority."}
+        if i==0 {return "The portrait of Regent Su is back over the gate. Yun has restored the Empire."}
+        return join(a," seated its own imperial house. The toll clerks have taken new oaths.")
+    }
+    if c==46 {return join(a," earned a mandate. ",split(join("The local school|",houseAim(i),"|A new seal|The last word"),124)[j],".")}
+    if c==47 {return join(a," opened a new school. ",after(g[6][i][6+p],1),".")}
+    if c==48 {return join(a," put the tax rolls in the hands of ",wordAt("elders districts magistrates",p),".")}
+    if c==50 {return join(a," opened ",split("a reading room|a school|an examination hall",124)[j]," in ",locale(g,p),".")}
+    if c==51 {return join(a," sent the first class of students to ",title(g,j),".")}
+    return join("The merchants of ",a," want a reckoning with ",title(g,j),".")
+}
+
+# Local readers and well-connected families are separate samples.
+# Four household respondents for each member of a titled lineage.
+const SCHOOLBASE=24464
+const TUITION=24
+const READERS=25
+const FAMILIES=26
+const HONEST=27
+const SCHOLARS=28
+const PUPILS=29
+const NEWLAW=30
+const TUTORS=31
+const SERVANTS=32
+const ACADEMIES=33
+const VISITORS=34
+const SCHOOLROAD=35
+const TENDERS=36
+const CREDITS=37
+const LASTSCHOOL=38
+const DISLODGED=39
+fn lostStair(g) {return throne(g,0)[DISLODGED]}
+fn examLaw(g,i) {return g[12][HOUSEBOOK+i*48+TUITION]}
+fn examiner(g,i,d) {b=throne(g,i) b[HONEST]=lim(b[HONEST]+d,0,100)}
+fn literacy(g,i) {
+    b=throne(g,i)
+    return (4*b[READERS]+b[FAMILIES]+2)/5
+}
+fn scholarship(g,i) {
+    b=throne(g,i)
+    return (literacy(g,i)>=28)+(b[SCHOLARS]>=39 and b[HONEST]>=45)+(b[ACADEMIES]>=1 and b[SERVANTS]>=60 and literacy(g,i)>=50)
+}
+fn schoolSite(g,p) {return g[12][SCHOOLBASE+p]}
+fn firstSchools(g) {
+    for i in 0 .. 15 {
+        b=throne(g,i)
+        b[READERS]=8+roll(g,i,8210)%9+8*(i==0)+4*(i==4 or i==12)
+        b[FAMILIES]=47+roll(g,i,8211)%16+18*(i==0)
+        b[HONEST]=23+roll(g,i,8212)%18
+        b[SCHOLARS]=12+roll(g,i,8213)%14
+        b[SCHOOLROAD]=NONE b[LASTSCHOOL]=NONE
+        if i==0 {b[TUITION]=2 b[HONEST]=62 b[SCHOLARS]=45 b[SERVANTS]=43}
+        if i==1 or i==3 or i==10 or i==12 {b[TUITION]=1}
+        if i==0 or i==2 or i==3 or i==4 or i==10 or i==12 or i==13 {
+            g[12][SCHOOLBASE+home(i)]=1+(i==0)
+        }
+    }
+    for i in 0 .. 15 {countSchools(g,i)}
+}
+fn countSchools(g,i) {
+    n=0 a=0 b=throne(g,i)
+    for p in 0 .. 57 {
+        if g[2][p]!=i or not schoolSite(g,p) or g[8][p]>season(g) or occupiedBy(g,p)!=NONE {continue}
+        n+=1 a+=schoolSite(g,p)>=2
+    }
+    b[TUTORS]=n b[ACADEMIES]=a
+}

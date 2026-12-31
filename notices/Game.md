@@ -7,3 +7,9 @@ The Heliograph port's original [notice](Origin.md) is retained with its upstream
 The [Humboldt](Humboldt-MIT.txt) and [Canary](Canary-MIT.txt) notices apply to those components. Cinzel and Lato are distributed under the SIL Open Font License. See [Cinzel](../fonts/Cinzel-OFL.txt) and [Lato](../fonts/Lato-OFL.txt). The game uses precomputed glyph coverage. SDL2 is supplied by the user's operating system.
 
 No additional distribution license has been assigned to the original game or Blender art in this repository.
+
+## Courts of Smoke
+
+Neon supplied the story and test packets *The Lead and the Tide* and *The Great Firing*. The game adapts their characters, branching dispatches, maritime and foundry rules and earlier save records. The conditions and timings have been reworked for the continuing campaign.
+
+The school story draws on Claude's supplied *Clink* proposal. The district register takes inspiration from the supplied *Living Atlas & Multiverse Almanac*. Neither HTML application is bundled. The Dais, Miro, Yun and Iro correspondents supplied campaign notes and test cases. No personal playthrough or private correspondence is included in the executable.

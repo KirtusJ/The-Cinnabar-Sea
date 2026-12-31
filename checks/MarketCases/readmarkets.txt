@@ -1,0 +1,204 @@
+# Aggregate the space-delimited output of playmarket. All counts are
+# integer. Percentage fields in display mode 1 are in hundredths of a
+# percentage point. Other ratios are in hundredths of the stated unit.
+fn fields(buf,c) {
+    n=len(buf)
+    while n>0 and (buf[n-1]==10 or buf[n-1]==13 or buf[n-1]==32) {n-=1}
+    v=buf[0:n] f=list(1+count(v,c)) p=0
+    for k in 0 .. len(f) {
+        t=find(v,c,p) q=t
+        if q>p and v[q-1]==13 {q-=1}
+        f[k]=v[p:q] p=t+1
+    }
+    return f
+}
+fn blank() {
+    v=list(136)
+    for j in 0 .. 136 {v[j]=0}
+    return v
+}
+fn rowAt(v) {
+    if len(v)!=132 and len(v)!=138 and len(v)!=140 {stop("Column count ",decimal(len(v)))}
+    a=blank()
+    for n in 0 .. 136 {
+        if n+4>=len(v) {break}
+        word=v[n+4]
+        if word[0]==45 {a[n]=-number(word[1:len(word)])}
+        else {a[n]=number(word)}
+    }
+    if a[16]!=a[17]+a[18]+a[19]+a[20]+a[21]+a[22]+a[23]+a[24]+a[25] {stop("Lost cargo")}
+    if a[85]+a[86]+a[87]!=a[38] or a[38]>a[37] {stop("Deed count")}
+    if a[73]+a[75]+a[77]+a[79]!=a[51] {stop("Missing forecast")}
+    if a[19]!=a[94]+a[95]+a[96] or a[17]<a[97] {stop("Failed delivery accounting")}
+    if a[109]!=a[110]+a[111]+a[112] or a[37]!=a[38]+a[120]+a[121]+a[122] {stop("Failed investment accounting")}
+    if a[107]!=a[1]-a[103]+a[105] or a[108]!=a[2]-a[104]+a[106] {stop("Failed net settlement")}
+    # A union after a clerk has traded can retire the buyer before tally.
+    # Clerk stamps are sampled only at tally. Trade receipts survive.
+    gone=a[90]+a[92]-a[35]
+    if gone<0 or gone>0 and gone>a[51]-a[0] {stop("Failed delegation count")}
+    return a
+}
+fn merge(t,a) {
+    for n in 0 .. 136 {
+        if n==61 or n==62 or n==65 or n==66 {continue}
+        t[n]+=a[n]
+    }
+}
+fn finalRoll(t,a) {
+    t[61]+=a[61] t[62]+=a[62] t[65]+=a[65] t[66]+=a[66]
+}
+fn ratio(x,y,m) {
+    if y==0 {return -1}
+    if x<0 {return -ratio(-x,y,m)}
+    return (x*m+y/2)/y
+}
+fn pct(a,b) {return ratio(a,b,10000)}
+fn rate(a,b) {return ratio(a,b,100)}
+fn show(a,name,detail) {
+    put(name)
+    if detail==0 {
+        for n in 0 .. len(a) {put(" ",decimal(a[n]))}
+        put("\n") return 1
+    }
+    s=blank()
+    s[0]=a[0] s[1]=a[26]
+    s[2]=pct(a[5],a[0]) s[3]=pct(a[17],a[16]) s[4]=rate(a[6],a[0])
+    s[5]=rate(a[1],a[0]) s[6]=rate(a[2],a[0])
+    s[7]=rate(a[27],a[26]) s[8]=rate(a[28],a[26])
+    s[9]=pct(a[29],a[26]) s[10]=pct(a[30],a[26])
+    s[11]=pct(a[31],a[26]) s[12]=pct(a[32],a[26])
+    s[13]=rate(a[10]+a[12],a[0]) s[14]=rate(a[11]+a[13],a[0])
+    s[15]=pct(a[14],a[0]) s[16]=rate(a[41],a[0])
+    s[17]=pct(a[34],a[33]) s[18]=pct(a[39],a[33]) s[19]=pct(a[40],a[33])
+    s[20]=rate(a[3]+a[4],a[0]) s[21]=a[37] s[22]=a[38]
+    s[23]=rate(a[46]+a[47]+a[48],a[26])
+    s[24]=rate(a[49],a[51]) s[25]=rate(a[50],a[51])
+    s[26]=a[61] s[27]=a[62]
+    s[28]=pct(a[67],a[0]) s[29]=rate(a[68],a[0])
+    for k in 0 .. 6 {s[30+k]=rate(a[74+2*k],a[73+2*k])}
+    s[36]=rate(a[69],a[26]) s[37]=rate(a[70],a[26])
+    s[38]=a[9] s[39]=a[35]
+    s[40]=pct(a[97],a[17]) s[41]=pct(a[97],a[16])
+    s[42]=pct(a[94],a[16]) s[43]=pct(a[95],a[16]) s[44]=pct(a[96],a[16])
+    s[45]=rate(a[107],a[0]) s[46]=rate(a[108],a[0])
+    s[47]=rate(a[103],a[0]) s[48]=rate(a[104],a[0])
+    s[49]=rate(a[123],a[14]) s[50]=rate(a[124],a[14])
+    s[51]=rate(a[10]+a[12]-a[123],a[0]-a[14])
+    s[52]=rate(a[11]+a[13]-a[124],a[0]-a[14])
+    s[53]=pct(a[71],a[26]) s[54]=a[109]*42
+    s[55]=pct(a[125],a[126]) s[56]=a[116] s[57]=a[118]
+    s[58]=rate(a[91],a[90]) s[59]=rate(a[93],a[92])
+    s[60]=rate(a[115],a[0]) s[61]=rate(a[113],a[0])
+    s[62]=rate(a[114],a[0])
+    for n in 0 .. 63 {put(" ",decimal(s[n]))}
+    put("\n")
+}
+fn group(lines,detail) {
+    t=list(20) houses=list(15) label=fields(lines[1],32)[1]
+    for i in 0 .. 20 {t[i]=blank()}
+    used=0
+    for n in 1 .. len(lines) {
+        row=fields(lines[n],32) a=rowAt(row) k=number(row[3])
+        j=0
+        while j<used and houses[j]!=row[2] {j+=1}
+        if j==used {houses[j]=row[2] used+=1}
+        merge(t[0],a) merge(t[k],a) merge(t[5+j],a)
+        finalRoll(t[k],a)
+        if k==4 {finalRoll(t[0],a) finalRoll(t[5+j],a)}
+    }
+    if not detail {
+        header=lines[0]
+        put("group",header[find(header,32,find(header,32,find(header,32,0)+1)+1)+4:len(header)])
+        if len(fields(header,32))==132 {put(" foreignOrigin rights released usefulReleased safePass pact")}
+        if len(fields(header,32))<140 {put(" expeditions extraMusters")}
+        put("\n")
+    } else {
+        put("group bills close passPct deliveredPct sellerAg netAg netRc vault rice capAgPct capRcPct brokePct shortPct cashArmy rationArmy warPct host marketsPct dikesPct towersPct grant works deeds ranks ask bid landed legacy forecastMismatchPct absError fair rain flood sun lean rich trust peace escorts clerk usefulPct realizedPct lostOriginPct unsettledPct middlePct actualAg actualRc overflowAg overflowRc warPay warRice quietPay quietRice aidPct aidCost escortArrPct canBuy missedBuy meanBuy meanSell deposits clerkShares endorsements\n")
+    }
+    show(t[0],label,detail)
+    for k in 1 .. 5 {show(t[k],decimal(k),detail)}
+    for j in 0 .. used {show(t[5+j],houses[j],detail)}
+}
+fn balance(x,y,out) {
+    p=out[0] s=out[1] f=out[2]
+    for j in 0 .. 136 {
+        p[j]+=y[j]>x[j] s[j]+=y[j]==x[j] f[j]+=y[j]<x[j]
+    }
+}
+fn compare(main_,other) {
+    if len(main_)!=len(other) {stop("Unequal cohorts")}
+    x=blank() y=blank() n=0
+    out=list(3) out[0]=blank() out[1]=blank() out[2]=blank()
+    for k in 1 .. len(main_) {
+        a=fields(main_[k],32) b=fields(other[k],32)
+        if a[0]!=b[0] or a[2]!=b[2] or a[3]!=b[3] {stop("Unmatched arm")}
+        merge(x,rowAt(a)) merge(y,rowAt(b))
+        if number(a[3])!=4 {continue}
+        finalRoll(x,rowAt(a)) finalRoll(y,rowAt(b))
+        n+=1
+        balance(x,y,out)
+        x=blank() y=blank()
+    }
+    put("Paired interventions, greater equal smaller, ",decimal(n)," matched court trajectories\n")
+    h=fields(main_[0],32)
+    for j in 0 .. len(h)-4 {put(h[4+j]," ",decimal(out[0][j])," ",decimal(out[1][j])," ",decimal(out[2][j]),"\n")}
+}
+# Aggregate all sampled courts from the same world before comparing
+# proportional results. Every seed contributes one sign, even in observer.
+fn normalize(a) {
+    s=blank()
+    s[0]=pct(a[17],a[16]) s[1]=pct(a[97],a[16])
+    s[2]=pct(a[29],a[26]) s[3]=pct(a[30],a[26])
+    s[4]=pct(a[31],a[26]) s[5]=pct(a[32],a[26])
+    s[6]=pct(a[71],a[26]) s[7]=rate(a[46]+a[47]+a[48],a[26])
+    s[8]=a[37] s[9]=a[61] s[10]=a[62] s[11]=a[65] s[12]=a[66]
+    s[13]=pct(a[14],a[0]) s[14]=pct(a[5],a[0])
+    s[15]=rate(a[69],a[26]) s[16]=rate(a[70],a[26])
+    s[17]=rate(a[27],a[26]) s[18]=rate(a[28],a[26])
+    s[19]=rate(a[6],a[0]) s[20]=a[89]
+    s[21]=pct(a[94],a[16]) s[22]=a[56] s[23]=a[25]
+    s[24]=pct(a[38],a[37]) s[25]=pct(a[67],a[0])
+    s[26]=pct(a[97],a[17]) s[27]=pct(a[130],a[16])
+    return s
+}
+fn compareWorlds(main_,other) {
+    if len(main_)!=len(other) {stop("Unequal cohorts")}
+    x=blank() y=blank() n=0
+    out=list(3) out[0]=blank() out[1]=blank() out[2]=blank()
+    for k in 1 .. len(main_) {
+        a=fields(main_[k],32) b=fields(other[k],32)
+        if a[0]!=b[0] or a[2]!=b[2] or a[3]!=b[3] {stop("Unmatched pair")}
+        v=rowAt(a) w=rowAt(b)
+        merge(x,v) merge(y,w)
+        if number(a[3])==4 {finalRoll(x,v) finalRoll(y,w)}
+        if k+1<len(main_) and fields(main_[k+1],32)[0]==a[0] {continue}
+        if number(a[3])!=4 {stop("Incomplete seed")}
+        n+=1 balance(normalize(x),normalize(y),out)
+        x=blank() y=blank()
+    }
+    put("Second arm versus first. Greater, equal, smaller across ",decimal(n)," matched seeds. Rates rounded to hundredths.\n")
+    names=fields("deliveredPct realizedPct capAgPct capRcPct brokePct shortPct aidPct ranks works landed legacy size arms warPct passPct trust peace vault rice sellerAg projectCost lostOriginPct bans blocked estatePct forecastMismatchPct usefulPct releasedPct",32)
+    for j in 0 .. len(names) {put(names[j]," ",decimal(out[0][j])," ",decimal(out[1][j])," ",decimal(out[2][j]),"\n")}
+}
+# Validate sample identity and every observed value across book revisions.
+# Trailing counters are zero in cohorts where those actions are disabled.
+fn verifyRerun(x,y) {
+    if len(x)!=len(y) {stop("Different cohort size")}
+    for k in 1 .. len(x) {
+        p=fields(x[k],32) q=fields(y[k],32)
+        for j in 0 .. 4 {if p[j]!=q[j] {stop("Identity mismatch at row ",decimal(k))}}
+        a=rowAt(p) b=rowAt(q)
+        for j in 0 .. len(a) {
+            if a[j]!=b[j] {stop("Result mismatch at row ",decimal(k)," column ",decimal(j+5))}
+        }
+    }
+    put("Identical normalized accounts in ",decimal(len(x)-1)," court-period rows.\n")
+}
+fn main(raw,detail,other) {
+    a=fields(raw,10)
+    if number(detail)==4 and kind(other)==2 {verifyRerun(a,fields(other,10))}
+    else if number(detail)==3 and kind(other)==2 {compareWorlds(a,fields(other,10))}
+    else if kind(other)==2 {compare(a,fields(other,10))}
+    else {group(a,number(detail))}
+    return 0
+}

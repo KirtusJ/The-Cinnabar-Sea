@@ -18,7 +18,7 @@ fn seenClaim(g,i,k,s) {
     if not bridge(g,r[FROM],p) {refuseFront(g,i,"Missing gate")}
     for l in 0 .. k {
         other=army(g,i,l)
-        if other[TARGET]!=NONE and (other[TARGET]==p or other[CLAIM]==j) {refuseFront(g,i,"Duplicate claim")}
+        if other[TARGET]==p {refuseFront(g,i,"Duplicate district claim")}
     }
     if j!=g[2][p] or g[2][r[FROM]]!=i {s[9]+=1 refuseFront(g,i,"Uncancelled claim")}
     if not r[HOST] or not sponsor(g,i,k) {refuseFront(g,i,"March has no troops or sponsor")}
@@ -97,7 +97,10 @@ fn auditContact(g,x,s,t) {
     b=rollSheet(g,i,n)
     if b!=rollSheet(g,j,m) or b[0]!=i or b[1]!=j or b[17]!=season(g) {refuseFront(g,i,"Courts disagree on combat")}
     if b[10]!=roll(g,i,621+1009*k)%31 {refuseFront(g,i,"Die belongs to another army")}
-    if get2(x,8)!=get2(b,12) or get2(x,10)!=get2(b,14) {refuseFront(g,i,"Score disagrees with chronicle")}
+    if x[1]==31 {
+        if get2(b,12)<=get2(b,14) or x[8]>44 or x[9]>31 {refuseFront(g,i,"Raid without victory or excess plunder")}
+        s[109]+=1
+    } else if get2(x,8)!=get2(b,12) or get2(x,10)!=get2(b,14) {refuseFront(g,i,"Score disagrees with chronicle")}
     a=staff(g,i,0) d=staff(g,j,0)
     n=CO_BOOK+8*n m=CO_BOOK+8*m
     if a[n+2]!=p or d[m+2]!=p or a[n+3]+d[m+3]!=3 {refuseFront(g,i,"Result disagrees with chronicle")}
@@ -110,8 +113,8 @@ fn auditBattleYear(g,s) {
         x=entry(g,j)
         if x[0]+1<season(g) {break}
         if x[0]+1!=season(g) {continue}
-        if x[1]==9 or x[1]==10 {
-            s[1]+=1 s[2]+=(x[1]==9)
+        if x[1]==9 or x[1]==10 or x[1]==31 {
+            s[1]+=1 s[2]+=(x[1]!=10)
             if season(g)<=50 {s[8]+=1}
             auditContact(g,x,s,t)
         }
@@ -141,19 +144,59 @@ fn palaceYear(g,s) {
     if r[SIZE]>1 {s[105]+=1}
     if season(g)==200 {s[106]+=1}
 }
+# Measure held claims, not the number of districts won in a diary.
+# A treaty or the fall of the last gate immediately clears those claims.
+fn theaterYear(g,s) {
+    b=bytes(225)
+    for p in 0 .. 57 {
+        j=occupiedBy(g,p)
+        if j==NONE {continue}
+        i=g[2][p]
+        if not atWar(g,i,j) {refuseFront(g,i,"Occupation without a war")}
+        b[i*15+j]+=1
+    }
+    for i in 0 .. 15 {
+        k=g[1][i][SIZE]
+        if k>s[1000] {s[1000]=k s[1001]=get4(g[0],YSEED) s[1002]=season(g) s[1003]=i}
+        for j in 0 .. i {
+            if not atWar(g,i,j) {continue}
+            n=hi(b[i*15+j],b[j*15+i])
+            x=984+8*totalWar(g,i,j)
+            s[x]+=1 s[x+1]+=n>0 s[x+2]+=n>1 s[x+3]+=n>2
+            if n>s[x+4] {
+                s[x+4]=n s[x+5]=get4(g[0],YSEED) s[x+6]=season(g) s[x+7]=i*15+j
+            }
+        }
+    }
+}
+fn theaterReport(s,x) {
+    title_="Border"
+    if x==992 {title_="Total"}
+    put(title_," war winters ",decimal(s[x])," held 1+ / 2+ / 3+ ",decimal(s[x+1])," / ",decimal(s[x+2])," / ",decimal(s[x+3])," max ",decimal(s[x+4])," at seed ",decimal(s[x+5])," year ",decimal(683+s[x+6])," courts ",decimal(s[x+7]/15)," vs ",decimal(s[x+7]%15),"\n")
+}
 fn checkFrontYear(g,s) {
     palaceYear(g,s)
     auditBattleYear(g,s)
+    theaterYear(g,s)
     inbound=bytes(15)
     for i in 0 .. 15 {
         for k in 0 .. 3 {
             p=army(g,i,k)[TARGET]
-            if p<57 {inbound[g[2][p]]+=1}
+            if p<57 {
+                if concealed(g,i,k) {
+                    if army(g,i,k)[DUE]<=season(g)+1 {refuseFront(g,i,"Ambush swallowed the final signal")}
+                    s[110]+=1
+                } else {inbound[g[2][p]]+=1}
+            }
         }
     }
     for i in 0 .. 15 {
         busy=inspectRoster(g,i,s)
         if not alive(g,i) {continue}
+        if threats(g,i)!=inbound[i] {refuseFront(g,i,"Concealed approach leaked or warning missing")}
+        s[111]+=warCount(g,i)>0
+        s[112]+=occupationCount(g,i)
+        if contractMen(g,i) {s[113]+=1}
         s[0]+=1
         if busy {s[3]+=1}
         if inbound[i] {
@@ -181,6 +224,9 @@ fn frontObserve(book,seed,s) {
     if s[22]>parallel {s[24]+=1}
 }
 fn reportFront(s) {
+    theaterReport(s,984) theaterReport(s,992)
+    put("Broadest realm ",decimal(s[1000])," at seed ",decimal(s[1001])," year ",decimal(683+s[1002])," court ",decimal(s[1003]),"\n")
+    put("Raids won ",decimal(s[109])," hidden approaches ",decimal(s[110])," at war ",decimal(s[111])," occupation winters ",decimal(s[112])," hired company winters ",decimal(s[113]),"\n")
     put("Living court years ",decimal(s[0])," attacks ",decimal(s[1])," wins ",decimal(s[2])," first age ",decimal(s[8])," survivors ",decimal(s[7]),"\n")
     put("Marching ",decimal(s[3])," threatened ",decimal(s[4])," multiple incoming ",decimal(s[5])," threatened while marching ",decimal(s[6]),"\n")
     put("Armies in transit ",decimal(s[10])," / ",decimal(s[11])," / ",decimal(s[12])," sea ",decimal(s[13])," changed ownership ",decimal(s[9]),"\n")
@@ -258,7 +304,6 @@ fn twoGates(book) {
     frontOrder(g,1,INVASION,34)
     if r[TARGET]!=NONE or army(g,8,1)[TARGET]!=34 {refuseFront(g,8,"Wrong expedition selected")}
     vetoArmy(g,0,INVASION,34)
-    vetoArmy(g,0,INVASION,35)
     vetoArmy(g,1,INVASION,25)
     vetoArmy(g,0,RECALL,29)
     signalArmy(g,1,7,0)
@@ -353,7 +398,7 @@ fn fromOldAccount(book) {
     frontOrder(g,0,INVASION,25)
     annex(g,1,25)
     g[1][8][TARGET]=25
-    old=bind(g) paste(old,0,"SEA684.E") paste(old,36864,bytes(4096))
+    old=bind(g)[0:40960] paste(old,0,"SEA684.E") paste(old,36864,bytes(4096))
     set4(old,8,fold(old))
     q=unbind(book,old)
     if kind(q)!=3 {refuseFront(g,8,"E save with stale claim rejected")}
@@ -468,9 +513,12 @@ fn staleFronts(book) {
     vetoArmy(g,1,MUSTER,29)
 }
 fn duplicateFrontSave(book) {
-    g=twoGates(book)
-    r=g[1][8] r[TARGET]=35 r[CLAIM]=9 r[FROM]=29
-    badFrontSave(book,g,"Accepted two marches against Pel")
+    g=daisStart(book)
+    frontOrder(g,1,INVASION,34)
+    frontOrder(g,0,INVASION,35)
+    g=frontReload(g,book)
+    r=g[1][8] r[TARGET]=34 r[FROM]=army(g,8,1)[FROM]
+    badFrontSave(book,g,"Accepted two marches against the same Pel district")
 }
 fn upkeepTrial(book) {
     g=daisStart(book)

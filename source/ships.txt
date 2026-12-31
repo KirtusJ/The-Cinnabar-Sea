@@ -32,7 +32,7 @@ fn seaStory(ctx) {
         register(ctx,rect(x-124,y-114,248,40),700+j)
     }
     s=join("The pilots will open this passage in the age of ",epoch(j/2),".")
-    if j/2<=age(g) {s="The route is open. Send a junk to chart the next reach in order. A complete chart brings a harbor and a page of sailing directions."}
+    if j<chartReach(g,us(g)) {s="The route is open. Send a junk to chart the next reach in order. A complete chart brings a harbor and a page of sailing directions."}
     if j<r[SIGHT] {s=report(j)}
     shift(ctx,240,170) layer(ctx,rect(240,625,603,167))
     label(ctx,pen(267,648,0),join("PILOT BOOK   /   ",upper(shore(j))),WARM)

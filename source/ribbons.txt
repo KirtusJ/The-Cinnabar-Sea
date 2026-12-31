@@ -59,8 +59,8 @@ fn tabWash(ctx,b,id,chosen_) {
 fn paceMark(ctx,p,n,ink) {
     x=xp(p) y=yp(p)
     for j in 0 .. n {
-        a=x-5*n+10*j
-        for t in 0 .. 8 {slab(ctx,rect(a+t,y-7+t,1,15-2*t),ink)}
+        a=x-4*n+8*j
+        for t in 0 .. 7 {slab(ctx,rect(a+t,y-6+t,1,13-2*t),ink)}
     }
 }
 fn courtMark(ctx,x,id) {

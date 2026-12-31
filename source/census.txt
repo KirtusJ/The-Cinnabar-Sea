@@ -2,7 +2,8 @@ use council,folio
 # Deterministic audit of the production council. No changes to the simulation.
 # humboldt run game/source/weave.txt =census --read game/source --output work/popprogram.txt
 # humboldt run work/popprogram.txt work/book =1 =96 =0 --steps 40000000000 --memory 900000000
-# Start seed, number of seeds, policy 0 observer, 1 stewardship, 2 breakaway, 3 fixtures, 4 mixed.
+# Start seed, number of seeds, policy 0 observer, 1 stewardship, 2 breakaway,
+# 3 fixtures, 4 mixed, 5 mixed with a per-campaign reading and battle log.
 # A cohort is four account summaries, fifteen court summaries, and policy totals.
 
 fn fail(g,msg) {
@@ -20,17 +21,20 @@ fn validate(g,owner,dead) {
     for i in 0 .. 15 {
         r=g[1][i] won+=r[WON] lost+=r[LOST]
         if r[SIZE]!=n[i] or r[DUTY]>4 or (r[DUTY]==0)!=(i==crown(g)) {fail(g,"Inconsistent office")}
-        if r[QDONE]>3 or r[PEACE]>100 or r[LOYAL]>100 or r[SIGHT]>2+age(g)*2 {fail(g,"Bounds")}
+        if r[QDONE]>3 or r[PEACE]>100 or r[LOYAL]>100 or r[SIGHT]>chartReach(g,i) {fail(g,"Bounds")}
         if r[INBOX] and i!=us(g) {fail(g,"Unanswered AI letter")}
         if r[TARGET]!=NONE and (r[DUE]<=season(g) or r[DUE]>200) {fail(g,"March horizon")}
         if r[VOYAGE]+season(g)>200 {fail(g,"Voyage horizon")}
         if n[i] {
-            if owner[r[CITY]]!=i or dead[i] {fail(g,"Lost capital or revived")}
-            if season(g)>1 and not r[TAGS+1] {fail(g,"First letter never delivered")}
-            if r[PATH]>=2 and r[PATH]<4 and season(g)>r[RETURN] {fail(g,"Missing follow-up")}
-            if r[TAGS+4] and season(g)<105+i {fail(g,"Early late letter")}
+            if owner[r[CITY]]!=i {fail(g,"Lost capital")}
+            if dead[i] and not throne(g,i)[HOMECOMING] {fail(g,"Unrecorded return")}
+            dead[i]=0
+            if season(g)>1 and not r[TAGS+1] and r[INBOX]!=1 {fail(g,"First letter never delivered")}
+            if r[PATH]>=2 and r[PATH]<4 and season(g)>r[RETURN] and r[INBOX]!=r[PATH] and season(g)<200 {fail(g,"Missing follow-up")}
+            if r[TAGS+4] and not officeGeneration(g,i) {fail(g,"Memento before next holder")}
         } else {
-            if r[DUTY]!=4 or marching(g,i) or r[INBOX] or r[VOYAGE] {fail(g,"Active exile")}
+            if r[DUTY]!=4 or marching(g,i) or r[VOYAGE] or totalHost(g,i) {fail(g,"Active exile")}
+            if r[INBOX] and r[INBOX]!=157 and r[INBOX]!=158 and not exileDeath(r[INBOX]) and (r[INBOX]<113 or r[INBOX]>115) {fail(g,"Exile got a territorial order")}
             if not dead[i] and allyCount(g,i) {fail(g,"Pact in exile")}
             dead[i]=1
         }
@@ -51,18 +55,34 @@ fn historyCheck(g,frozen) {
 }
 # Reconstruct changes from each year's chronicle in chronological order.
 fn replay(g,old,owner,events) {
-    n=(160+g[0][HEAD]-old)%160
+    n=(160+g[0][HEAD]-old)%160 chair=owner[0]
     for k in 0 .. n {
         e=entry(g,n-1-k) c=e[1] i=get2(e,2) j=get2(e,4) p=get2(e,6)
         events[c]+=1
-        if c>=6 and c<=10 and e[0]!=season(g)-1 {fail(g,"Winter battle date")}
+        if (c==9 or c==10 or c==31) and e[0]!=season(g)-1 {fail(g,"Winter battle date")}
+        if c==8 and (e[0]>season(g) or e[0]+1<season(g)) {fail(g,"Recall date")}
         if c==9 or c==10 {
             if not get2(e,8) or not get2(e,10) {fail(g,"Missing combat totals")}
             if (get2(e,8)>get2(e,10))!=(c==9) {fail(g,"Combat totals disagree with result")}
+        } else if c==14 {
+            if e[8]>15 or e[9]>41 or (not e[8])!=(not e[9]) or get2(e,10) {fail(g,"Bad union protest")}
+            if e[8]==i+1 or e[8]==j+1 {fail(g,"Union signatory protesting itself")}
+        } else if c==15 {
+            if e[8]<1 or e[8]>3 or e[9]>1 or get2(e,10) {fail(g,"Bad march slot or intelligence")}
+        } else if c==31 {
+            if e[8]>44 or e[9]>31 or get2(e,10) or owner[p]!=j {fail(g,"Bad sack report")}
+        } else if c==33 {
+            if e[8]>4 or e[9]>1 or get2(e,10) {fail(g,"Bad treaty terms")}
+        } else if c==55 {
+            if e[8]>37 or e[9]>3 or get2(e,10) {fail(g,"Bad bloc settlement")}
         } else if get4(e,8) {fail(g,"Stale combat data after log rollover")}
-        if c==9 {
+        if c==9 or c==40 {
             if owner[p]!=j {fail(g,"Conquest")}
             owner[p]=i
+        }
+        if c==32 {
+            if owner[p]!=i or i==j {fail(g,"Treaty transfer")}
+            owner[p]=j
         }
         if c==11 {
             if owner[p]!=i or j!=house(p) {fail(g,"Return")}
@@ -72,8 +92,12 @@ fn replay(g,old,owner,events) {
             if count(owner,j)!=p {fail(g,"Union")}
             for q in 0 .. 57 {if owner[q]==j {owner[q]=i}}
         }
-        if c==6 and owner[0]!=j {fail(g,"Investiture")}
+        if c==6 {
+            if i!=chair or j==i {fail(g,"Investiture")}
+            chair=j
+        }
     }
+    if chair!=owner[0] {fail(g,"Unrecorded change of seat")}
 }
 fn statistics(g,s) {
     s[0]+=1
@@ -123,25 +147,67 @@ fn lastSeat(g,f) {
         }
     }
 }
+fn spoken(text) {
+    words=0 before=0
+    for k in 0 .. len(text) {
+        ink=text[k]>32
+        words+=ink and not before
+        before=ink
+    }
+    return words
+}
+fn paceLetters(g,z) {
+    i=us(g) id=g[1][i][INBOX] p=9*age(g)
+    visible=threats(g,i)>0
+    z[p+5]+=visible
+    z[p+7]+=visible and id!=0
+    if not id {return 0}
+    n=spoken(note(g,i,id,0))+spoken(note(g,i,id,1))
+    options=spoken(after(note(g,i,id,2),1))+spoken(after(note(g,i,id,3),1))
+    z[p]+=1 z[p+1]+=n z[p+2]+=options
+    if firingLetter(id) {z[p+3]+=n+options}
+}
+fn paceAlerts(g,old,z) {
+    i=us(g) p=9*((season(g)-1)/50) count_=(160+g[0][HEAD]-old)%160
+    for n in 0 .. count_ {
+        e=entry(g,n) c=e[1] a=get2(e,2) b=get2(e,4)
+        if (c==9 or c==10 or c==31) and (a==i or b==i) {z[p+4]+=1}
+        if c==6 or c==52 or c==55 or (c==7 or c==40 or c==77) and a==i {z[p+6]+=1}
+    }
+    if not alive(g,i) {z[p+8]+=1}
+}
+fn printPace(g,z,t) {
+    put("Seat ",decimal(get4(g[0],YSEED))," ",title(g,us(g)))
+    for n in 0 .. 9 {
+        v=0
+        for k in 0 .. 4 {v+=z[k*9+n] t[k*9+n]+=z[k*9+n]}
+        put(" ",decimal(v))
+    }
+    put("\n")
+}
 fn campaign(b,n,mode,group) {
     g=court(b,mode[0],n)
-    audit=list(5) events=arr(40,0)
+    audit=list(6) events=arr(256,0)
     audit[0]=join(g[2]) audit[1]=bytes(15) audit[2]=bytes(24120)
     audit[3]=bytes(3800) audit[4]=list(200)
+    audit[5]=bytes(LASTLETTER+2)
     historyCheck(g,audit[2]) openingMail(g)
     if g[11]!=audit[3] {fail(g,"Premature correspondence")}
     old=g[0][HEAD]
+    z=arr(36,0)
     for y in 0 .. 200 {
         if us(g)!=mode[0] or stamp(g)!=684+y or age(g)!=y/50 {fail(g,"Calendar or identity")}
+        if kind(mode[2])==3 {paceLetters(g,z)}
         if mode[1] {archiveTurn(g,mode[1],group[2],audit)}
-        if not years(g) or g[0][SEALS]!=2 {fail(g,"Annual account")}
+        if not years(g) or g[0][SEALS]!=seals(g,us(g)) {fail(g,"Annual account")}
         if g[11]!=audit[3] or g[0][WINTER] {fail(g,"Correspondence changed at close")}
-        war=events[9]+events[10]
+        war=events[9]+events[10]+events[31]
+        if kind(mode[2])==3 {paceAlerts(g,old,z)}
         replay(g,old,audit[0],events) old=g[0][HEAD]
         validate(g,audit[0],audit[1])
         historyCheck(g,audit[2])
         s=group[0][y/50]
-        s[29]+=war==events[9]+events[10]
+        s[29]+=war==events[9]+events[10]+events[31]
         yearSample(g,s,events)
         if y%50==49 {checkpoint(b,g,s,events)}
     }
@@ -150,9 +216,11 @@ fn campaign(b,n,mode,group) {
     if mode[1] {unfinished(g,group[2])}
     archiveReadback(g,audit[4])
     lastSeat(g,group[1])
+    if kind(mode[2])==3 {printPace(g,z,mode[2])}
 }
 fn archiveTurn(g,k,s,audit) {
     y=season(g) i=us(g) id=g[1][i][INBOX]
+    censusMail(g,id,s,audit[5])
     if id {audit[4][y]=join(note(g,i,id,1))}
     censusTurn(g,k,s)
     if id {
@@ -162,17 +230,39 @@ fn archiveTurn(g,k,s,audit) {
         audit[3][3600+y]=g[11][3600+y]
         s[43]+=g[11][3600+y]>0
         if id>=63 {
-            if y>=50 or id>80 {fail(g,"First-age dispatch outside its term")}
+            if id>LASTLETTER {fail(g,"Unknown dispatch")}
             s[44+id-63]+=1
         }
     }
     if audit[3]!=g[11] {fail(g,"Overwrite of another year")}
 }
+# Keep exile years out of the longest run of silence at a working court.
+# Measure repeated identifiers conservatively. Each contest can have new
+# signatories, even when the kingmaker hears another copy of an old writ.
+fn censusMail(g,id,s,seen) {
+    x=180+16*age(g) local=alive(g,us(g))
+    if not local or id {seen[LASTLETTER+1]=0} else {seen[LASTLETTER+1]+=1}
+    s[x+1]+=local s[x+2]=hi(s[x+2],seen[LASTLETTER+1])
+    if not id {return 0}
+    s[x]+=1 s[x+3]+=not local s[x+4]+=seen[id] seen[id]=1
+    s[x+5]+=deathNotice(id)
+    s[x+6]+=id>=63 and id<=74 or id>=81 and id<=84 or benchLetter(id)
+    s[x+7]+=id>=75 and id<=80
+    s[x+8]+=id>=91 and id<=97
+    s[x+9]+=id>=131 and id<=159
+    s[x+10]+=pilotLetter(id)
+    s[x+11]+=firingLetter(id)
+    if id==160 {s[248]+=1 s[249]+=season(g)}
+    if id==177 {s[250]+=1 s[251]+=season(g)}
+}
 # Rebuild only the identities needed by note, using the permanent fields
 # after deaths, host changes, lost titles and public log rollover.
-fn archivedBody(g,h) {
+fn archivedBody(g,h,y) {
+    if firingLetter(h[0]) {return kilnLetterFor(g,h[0],1,h[3])}
+    if pilotLetter(h[0]) {return tideLetterFor(g,h[0],1,h[3])}
+    if blocLetter(h[0]) {return writBody(g,h[0],officeYear(g,y)[6])}
     if h[0]>=63 {return note(g,us(g),h[0],1)}
-    i=us(g) j=h[3] old=list(8) old[1]=list(15)
+    i=us(g) j=h[3] old=list(17) old[1]=list(15) old[16]=g[16]
     old[6]=g[6] old[7]=g[7]
     old[1][i]=bytes(128) old[1][j]=bytes(128)
     old[1][j][NAME]=h[4] old[1][j][HOST]=h[5]
@@ -184,7 +274,7 @@ fn archiveReadback(g,original) {
         n=y*18
         if kind(original[y])==0 {
             if g[11][n] {fail(g,"Unanswered letter in archive")}
-        } else if archivedBody(g,g[11][n:n+18])!=original[y] {fail(g,"Private letter text")}
+        } else if archivedBody(g,g[11][n:n+18],y)!=original[y] {fail(g,"Private letter text")}
     }
 }
 fn unfinished(g,s) {
@@ -199,7 +289,8 @@ fn checkpoint(b,g,s,events) {
             s[54]+=r[VAULT]==250 s[55]+=r[RICE]==250
             s[56]+=r[VAULT] s[57]+=r[RICE]
         }
-        for j in 0 .. age(g)+1 {ideas[find(TALENTS,g[6][i][6+j][0],0)]+=1}
+        for j in 0 .. tradition(g,i)+1 {ideas[find(TALENTS,g[6][i][6+j][0],0)]+=1}
+        if formed(g,i) {ideas[find(TALENTS,charterBoon(i),0)]+=1}
         for j in 0 .. r[QDONE] {ideas[find(TALENTS,wordAt(aims(g,i,j),2)[0],0)]+=1}
         if r[PROTEGE] {
             if r[FOSTER]!=3 or r[PROTEGE]>len(TALENTS) {fail(g,"Foster reward")}
@@ -213,7 +304,7 @@ fn checkpoint(b,g,s,events) {
 fn verifySave(b,g) {
     page=bind(g) fresh=unbind(b,page)
     if kind(fresh)!=3 or bind(fresh)!=page {fail(g,"Save round trip")}
-    if len(g[12])!=8192 or fresh[12]!=g[12] or page[32768:40960]!=g[12] {fail(g,"Saved companies and carriers")}
+    if len(g[12])!=SHEET-32768 or fresh[12]!=g[12] or page[32768:SHEET]!=g[12] {fail(g,"Saved institutions and companies")}
     if len(page)!=SHEET or fresh[10]!=g[10] or page[4830:28950]!=g[10] {fail(g,"Saved history")}
     if len(g[11])!=3800 or fresh[11]!=g[11] or page[28950:32750]!=g[11] {fail(g,"Saved correspondence")}
     return fresh
@@ -242,10 +333,14 @@ fn printCourt(b,i,s) {
 }
 fn main(buf,from,total,policy) {
     b=books(buf) k=number(policy) n=number(total)
-    g=vec3(matrix(4,58),matrix(15,24),arr(64,0))
-    if n<1 or k<0 or k>4 {stop("Use first seed, positive seed count, policy 0 to 4")}
+    g=vec3(matrix(4,58),matrix(15,24),arr(256,0))
+    if n<1 or k<0 or k>5 {stop("Use first seed, positive seed count, policy 0 to 5")}
     if k==3 {return fixtures(b)}
     mode=vec3(15,k,0)
+    if k==5 {
+        mode[1]=4 mode[2]=arr(36,0)
+        put("Seat seed court Letters NarrativeWords OptionWords KilnWords Battles ThreatYears VitalNotices Both ExileCloses\n")
+    }
     for seed in number(from) .. number(from)+n {
         if k==0 {campaign(b,seed,mode,g)}
         else {
@@ -253,6 +348,13 @@ fn main(buf,from,total,policy) {
         }
     }
     put("Checked all 200 accounts per run. Policy ",decimal(k)," first seed ",from," count ",total,"\n")
+    if k==5 {
+        for a in 0 .. 4 {
+            put("Pace ",decimal(a+1))
+            for p in 0 .. 9 {put(" ",decimal(mode[2][a*9+p]))}
+            put("\n")
+        }
+    }
     for j in 0 .. 4 {printAge(g[0][j],733+j*50)}
     put("Court Live Seat Win Full Land BattleWins Sails Works Legacy Silver Rice Host Peace Rich FullBins\n")
     for i in 0 .. 15 {printCourt(b,i,g[1][i])}
@@ -271,9 +373,17 @@ fn decisionTotals(s) {
     put("Foster openings ",decimal(s[33])," sent ",decimal(s[39])," books ",decimal(s[34])," copies ",decimal(s[35])," exile ",decimal(s[36])," late ",decimal(s[37])," longest ",decimal(s[38]),"\n")
     put("Unfinished after court loss ",decimal(s[40])," unfinished while live ",decimal(s[41]),"\n")
     put("Private rulings ",decimal(s[42])," new sightings ",decimal(s[43]),"\n")
-    put("First-age player dispatches by code")
-    for id in 63 .. 81 {put(" ",decimal(id),"=",decimal(s[44+id-63]))}
+    put("Player dispatches by code")
+    for id in 63 .. LASTLETTER+1 {put(" ",decimal(id),"=",decimal(s[44+id-63]))}
     put("\n")
+    put("Age Mail LiveYears LongestLiveSilence ExileMail ReusedId Death House Field War Petitions Tides Kilns\n")
+    for a in 0 .. 4 {
+        put(decimal(a+1))
+        for x in 0 .. 12 {put(" ",decimal(s[180+16*a+x]))}
+        put("\n")
+    }
+    put("Pilot openings ",decimal(s[248])," mean year ",ratio(s[249],s[248])," from 684\n")
+    put("Kiln openings ",decimal(s[250])," mean year ",ratio(s[251],s[250])," from 684\n")
 }
 fn playerTotals(c) {
     sums=arr(16,0)
@@ -365,7 +475,7 @@ fn choosePolicy(g,k,s) {
     if h<72 and f>50 and play(g,MUSTER,0,s) {return 1}
     if r[PEACE]<83 and play(g,HOSPICE,0,s) {return 1}
     if k==1 and allyCount(g,i)<3 and compactBid(g,s) {return 1}
-    if r[SIGHT]<2+age(g)*2 and play(g,CHART,0,s) {return 1}
+    if r[SIGHT]<chartReach(g,i) and play(g,CHART,0,s) {return 1}
     if worksBid(g,PADDY,s) or worksBid(g,WALL,s) {return 1}
     if i==crown(g) and g[0][AUTH]<85 and play(g,SEAL,0,s) {return 1}
     if f>140 and r[FAME]<236 and play(g,FEED,0,s) {return 1}
@@ -383,7 +493,7 @@ fn mixedPlan(g,s) {
     if allyCount(g,i)<3 and compactBid(g,s) {return 1}
     if h<70 and f>37 and play(g,MUSTER,0,s) {return 1}
     if v<70 and f>55 and play(g,CHART,0,s) {return 1}
-    if r[SIGHT]<2+age(g)*2 and f>48 and play(g,CHART,0,s) {return 1}
+    if r[SIGHT]<chartReach(g,i) and f>48 and play(g,CHART,0,s) {return 1}
     if i==crown(g) and v>108 and f>85 and r[SIZE]<11 and absorb(g,s) {return 1}
     if v>110 and f>95 and r[DUTY]!=0 and r[DUTY]!=4 and play(g,LEAVE,0,s) {return 1}
     if v>62 and f>62 and h<95 and play(g,MUSTER,0,s) {return 1}
@@ -403,7 +513,10 @@ fn archiveFields(before,g,i,opt) {
     z=before[1][i] r=g[1][i] n=season(g)*18 h=g[11][n:n+18]
     id=z[INBOX] j=z[FRIEND]
     if id==57 or id==58 {j=z[SENDER]}
-    if id>=75 {j=billet(before,i,id)[3]} else if id>=63 {j=bookman(before,i)}
+    if firingLetter(id) {j=kilnRival(before,i)}
+    else if pilotLetter(id) {j=tidePartner(before,i)}
+    else if id>=81 {j=shrine(before,i)[7]}
+    else if id>=75 {j=billet(before,i,id)[3]} else if id>=63 {j=bookman(before,i)}
     if h[0]!=id or h[1]!=opt or h[2]!=z[NAME] or h[3]!=j {fail(g,"Private ruling identity")}
     if h[4]!=before[1][j][NAME] or h[5]!=before[1][j][HOST] or h[6]!=z[DUTY] {fail(g,"Private sender")}
     for k in 0 .. 5 {if h[k+7]-128!=r[k]-z[k] {fail(g,"Private account change")}}
@@ -457,7 +570,7 @@ fn apprentice(g,i,opt,s) {
     s[33+id-59]+=1
     if r[WITNESS]!=y or i==j or r[PROTEGE] {fail(g,"Apprentice identity")}
     if id==59 {
-        if y<24+i or y>164 or not alive(g,j) or r[FOSTER] {fail(g,"Apprentice date")}
+        if y<24+i or not printHost(g,i,j) or r[FOSTER] {fail(g,"Apprentice date or printer")}
         s[39]+=not opt
         if not auditedAnswer(g,i,opt) or r[FAIR]!=y+8 or r[FOSTER]!=1+opt {fail(g,"Apprentice contract")}
         return 1
@@ -481,6 +594,9 @@ fn respond(g,k,s) {
     # A mixed court lets its regular advisers weigh the case.
     if id>=63 {
         if k!=4 {return auditedAnswer(g,i,k==2)}
+        if firingLetter(id) {return auditedAnswer(g,i,kilnAI(g,i,id))}
+        if pilotLetter(id) {return auditedAnswer(g,i,tideAI(g,i,id))}
+        if id>=81 {return auditedAnswer(g,i,cityVoice(g,i,id))}
         if id>=75 {return auditedAnswer(g,i,fieldAI(g,i,id))}
         return auditedAnswer(g,i,weighHouse(g,i,id))
     }
@@ -491,24 +607,24 @@ fn respond(g,k,s) {
     }
     if id>=59 {return apprentice(g,i,choice,s)}
     if id==2 or id==3 {
-        if id!=2+(k==2) or season(g)!=r[RETURN] {fail(g,"Letter branch or date")}
+        if id!=2+(k==2) or season(g)<r[RETURN] {fail(g,"Letter branch or date")}
     }
     if not auditedAnswer(g,i,choice) {fail(g,"Missing response")}
     if id==1 and (r[RETURN]<season(g)+6 or r[RETURN]>season(g)+9) {fail(g,"Return date")}
     return 1
 }
 fn censusTurn(g,k,s) {
-    i=us(g) r=g[1][i] id=r[INBOX]
-    if not alive(g,i) {
-        if order(g,i,LEVY,0) or pending(g) {fail(g,"Acting in exile")}
-        return 0
-    }
+    i=us(g) r=g[1][i] id=r[INBOX] budget=g[0][SEALS]
     if id {
         if years(g) or order(g,i,LEVY,0) {fail(g,"Letter bypass")}
-        if not respond(g,k,s) or pending(g) or g[0][SEALS]!=2 {fail(g,"Letter cost")}
+        if not respond(g,k,s) or pending(g) or g[0][SEALS]!=budget {fail(g,"Letter cost")}
     }
-    for step in 0 .. 2 {if not choosePolicy(g,k,s) {break}}
-    if not g[0][SEALS] and order(g,i,LEVY,0) {fail(g,"Third seal")}
+    if not alive(g,i) {
+        if order(g,i,LEVY,0) or pending(g) {fail(g,"Field levy in exile")}
+        return 0
+    }
+    for step in 0 .. budget {if not choosePolicy(g,k,s) {break}}
+    if not g[0][SEALS] and order(g,i,LEVY,0) {fail(g,"Order beyond seals")}
 }
 # Fixture worlds may set registers directly to isolate hard-to-reach states.
 # No synthetic setup is used in the three comparative policies.
@@ -528,6 +644,7 @@ fn openingCheck(b) {
         cash=0 grain=0
         for i in 0 .. 15 {
             h=houseIncome(g,i) m=net(g,i)
+            industryIncome(g,i,h) rulingYield(g,i,h)
             cargo=transit(g,i)
             cash+=m[0]-h[0]-cargo[0] grain+=m[1]-h[1]-cargo[1]
             if m[2]!=cargo[2] {fail(g,"Transit headcount")}
@@ -602,7 +719,10 @@ fn successionCheck(b) {
     if crown(g)!=3 or status(g,1)!=4 or g[1][1][CITY]==0 {fail(g,"Seat relocation")}
     g=verifySave(b,g)
     for y in 0 .. 200 {
-        if not years(g) or pending(g) or us(g)!=0 or alive(g,0) or legacy(g,0) {fail(g,"Exile continuity")}
+        if not years(g) or us(g)!=0 {fail(g,"Exile continuity")}
+        if not alive(g,0) and (legacy(g,0) or totalHost(g,0) or marching(g,0)) {fail(g,"Exile owns field assets")}
+        if alive(g,0) and not throne(g,0)[HOMECOMING] {fail(g,"Unrecorded Yun return")}
+        if pending(g) and not auditedAnswer(g,0,0) {fail(g,"Unanswerable exile dispatch")}
     }
     if stamp(g)!=884 or years(g) {fail(g,"Exile closure")}
 }
@@ -611,10 +731,14 @@ fn marchCheck(b) {
     r[VAULT]=200 r[RICE]=200 r[HOST]=120
     if departure(g,14,p)!=NONE {fail(g,"Uncharted crossing")}
     r[SIGHT]=2
-    if not order(g,14,INVASION,p) or r[DUE]!=3 or not threats(g,7) {fail(g,"Sea warning")}
+    if not order(g,14,INVASION,p) {fail(g,permits(g,14,INVASION,p))}
+    if r[DUE]!=3 or threats(g,7)!=1-concealed(g,14,0) {fail(g,"Sea intelligence")}
+    g[1][7][WARD]=2
+    if not threats(g,7) {fail(g,"Sea warning")}
     g=verifySave(b,g) r=g[1][14]
     if not order(g,14,RECALL,p) or threats(g,7) {fail(g,"Recall")}
     g[0][SEALS]=2 g[0][YEAR]=198
+    teach(g,14,4,100)
     if order(g,14,INVASION,p) or not order(g,14,CHART,0) {fail(g,"Sea horizon")}
     g[0][YEAR]=199 r[VOYAGE]=0
     if order(g,14,CHART,0) {fail(g,"Late chart")}
@@ -661,8 +785,10 @@ fn reversalCheck(b) {
     if not order(g,1,PACT,p) or order(g,1,EMBARGO,p) or not order(g,1,REVOKE,p) {fail(g,"Pact and revocation")}
     g[0][SEALS]=2 g[1][1][VAULT]=150
     z=g[1][2] v=z[VAULT] loyalty=z[LOYAL]
-    if not order(g,1,EMBARGO,p) or not order(g,1,SCHEME,p) {fail(g,"Embargo or scheme")}
-    if z[VAULT]>=v or z[LOYAL]>=loyalty or accord(g,2,1) {fail(g,"Diplomatic effect")}
+    # Tao holds no stop on the opening Lin route. A toll order needs a gate.
+    if order(g,1,EMBARGO,p) or not order(g,1,SCHEME,p) {fail(g,"Remote tolls or scheme")}
+    if z[VAULT]!=v or z[LOYAL]>=loyalty or accord(g,2,1) {fail(g,"Diplomatic effect")}
+    if not order(g,cargoBuyer(g,2),EMBARGO,p) or z[VAULT]>=v {fail(g,"Toll keeper")}
 }
 # Launch the actual order. Let the calendar deliver a national dispatch
 # before the proposal, then save at the instant a human must answer.
@@ -740,6 +866,7 @@ fn fosterCheck(b,id,opt) {
     # Isolate the foster family after all earlier district petitions.
     a=family(g,8) a[1]=1 a[2]=7 a[5]=31
     r[TAGS+1]=1 r[TAGS+5]=1 r[TAGS+6]=1
+    teach(g,foe(g,8),1,100)
     g[0][YEAR]=31
     if fosterage(g,8) {fail(g,"Premature fosterage")}
     g[0][YEAR]=32 mail(g,8)
@@ -787,7 +914,7 @@ fn lastLetter(b) {
     body=join(note(g,0,53,1))
     if not auditedAnswer(g,0,0) or not years(g) {fail(g,"Last private ruling")}
     g=verifySave(b,g)
-    if g[11][0:18]!=original or g[11][3582]!=53 or archivedBody(g,g[11][3582:3600])!=body {fail(g,"First or last archive slot")}
+    if g[11][0:18]!=original or g[11][3582]!=53 or archivedBody(g,g[11][3582:3600],199)!=body {fail(g,"First or last archive slot")}
     g[1][0][INBOX]=53
     if answer(g,0,0) {fail(g,"Correspondence beyond 883")}
 }
@@ -810,7 +937,7 @@ fn petitionCheck(b,i,id,opt) {
     } else if id<70 {
         if a[2]!=7 or a[1]!=1+opt {fail(g,"Wrong district settlement")}
     } else if a[4]!=14 or a[5]!=31 {fail(g,"Traveller may return")}
-    if archivedBody(g,g[11][252:270])!=body {fail(g,"Petition text changed")}
+    if archivedBody(g,g[11][252:270],14)!=body {fail(g,"Petition text changed")}
     verifySave(b,g)
 }
 # A charted crossing orders a march, then recalls it. Both the scouts'
@@ -820,6 +947,7 @@ fn fieldPostCheck(b,i,opt,last) {
     g[0][YEAR]=14 r[VAULT]=200 r[RICE]=200 r[HOST]=120 r[SIGHT]=2
     g[1][i][TAGS+1]=1 a=family(g,i) a[1]=1 a[2]=7 a[5]=31
     if not order(g,14,INVASION,p) {fail(g,"Missing crossing")}
+    g[1][7][WARD]=2
     g[0][YEAR]=15 g[0][SEALS]=2
     id=75+3*(i==7)
     mail(g,i) expectLetter(g,i,id)

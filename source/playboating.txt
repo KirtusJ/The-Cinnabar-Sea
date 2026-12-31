@@ -1,0 +1,347 @@
+use helms
+# Exile campaign pairs. Let the opening fall through inattention. Fork the
+# very same lost state, issue real orders and play until the last close.
+fn boatFail(g,msg) {
+    stop(msg," seed ",decimal(get4(g[0],YSEED))," in ",decimal(stamp(g)))
+}
+fn dryPage(g,b) {
+    file=bind(g) copy=unbind(b,file)
+    if kind(copy)!=3 or bind(copy)!=file {boatFail(g,"ledger")}
+    return copy
+}
+fn readLost(g) {
+    if pending(g) {
+        i=us(g)
+        if not answer(g,i,roll(g,i,7503)%2) {boatFail(g,"missed letter")}
+    }
+}
+fn boatStart(b,seed) {
+    i=(seed-1)%15
+    g=court(b,i,seed) openingMail(g)
+    while alive(g,i) and season(g)<200 {
+        readLost(g)
+        if not years(g) {boatFail(g,"first close")}
+    }
+    return dryPage(g,b)
+}
+fn boatCounsel(g,m,p,a) {
+    i=us(g) r=g[1][i] f=flotilla(g,i) h=exileHost(g,i)
+    if not m {return 0}
+    if m==7 and not f[4] {
+        if not crownOrder(g,i,1428,home(i)) {boatFail(g,"standing direction")}
+        a[31]+=1
+    }
+    if r[VAULT]<26 and r[FAME]>=9 and crownOrder(g,i,1423,home(i)) {return 1423}
+    if m==1 and p<57 and crownOrder(g,i,1421,p) {return 1421}
+    if m>=2 and p<57 and groundSupport(g,i,p)>=82 and crownOrder(g,i,1421,p) {return 1421}
+    if h==NONE and crownOrder(g,i,1422,home(i)) {return 1422}
+    if (m==2 or m==7) and not f[0] and crownOrder(g,i,1426,home(i)) {return 1426}
+    if m==3 and f[0]!=2 and p<57 and r[VAULT]>=35 and crownOrder(g,i,1427,p) {return 1427}
+    if m==4 {
+        if p<57 and f[0]==1 and a[6]>=13 and r[VAULT]>=35 and crownOrder(g,i,1427,p) {return 1427}
+        if not f[0] and crownOrder(g,i,1426,home(i)) {return 1426}
+        if f[0]==2 and h==NONE and r[VAULT]<26 and crownOrder(g,i,1425,home(i)) {return 1425}
+        if f[0]==2 and p<57 and f[2]!=p+1 and a[6]>21 and r[VAULT]>=36 and crownOrder(g,i,1427,p) {return 1427}
+    }
+    if m==7 {return 0}
+    if exileSupport(g,i)<100 and r[VAULT]>=32 and crownOrder(g,i,1420,home(i)) {return 1420}
+    return 0
+}
+# Conservative check of changing the political position. Ignore the ability
+# to discard the only safe host or sell a plate once a fleet is affordable.
+fn openingToday(g,i,p) {
+    r=g[1][i]
+    if p<57 and not len(asylumPrice(g,i,p)) and groundSupport(g,i,p)>64 {return 1}
+    if exileSupport(g,i)<100 and r[VAULT]>=6 or r[VAULT]<26 and r[FAME]>=9 {return 1}
+    for k in 0 .. 3 {if not len(benchLaw(g,i,k,home(i))) {return 1}}
+    for j in 0 .. 15 {if j!=exileHost(g,i) and safeHaven(g,i,j) {return 1}}
+    return 0
+}
+fn boatSpring(g,i,m,a) {
+    if alive(g,i) {a[6]=0 a[7]=0 a[18]=0 mixedClerk(g,i,5) return 0}
+    if g[0][SEALS]!=1 {boatFail(g,"carried a second seal")}
+    a[0]+=1 a[6]+=1
+    if exileHost(g,i)==NONE {a[8]+=1}
+    p=foothold(g,i)
+    if p==NONE {a[9]+=1}
+    else if groundSupport(g,i,p)<=64 {a[10]+=1}
+    if openingToday(g,i,p) {a[18]=0} else {a[18]+=1 a[19]=hi(a[18],a[19])}
+    q=boatCounsel(g,m,p,a)
+    if not q {
+        a[7]+=1
+        a[11]=hi(a[11],a[7])
+        return 0
+    }
+    a[7]=0 a[12]+=1
+    if g[0][SEALS] or crownOrder(g,i,1421,home(i)) {boatFail(g,"extra order")}
+    if q==1420 {a[28]+=1}
+    if q==1425 {a[29]+=1}
+    if q==1426 {a[13]+=1}
+    if q==1427 {a[14]+=1}
+    if q==1421 {
+        a[1]+=1 n=groundSupport(g,i,p)
+        t=(n>64)+(n>=82)+(n>=107)
+        a[20+t]+=1
+        return 1+t
+    }
+    return 0
+}
+# The same year played twice, once with the standing instruction and once
+# by a clerk ordering the same presses manually. Compare every saved byte.
+fn pressTwin(g,b,i,a) {
+    copy=dryPage(g,b) f=flotilla(copy,i) f[4]=0
+    if season(copy)<199 and copy[0][SEALS] and copy[1][i][VAULT]>=32 and exileSupport(copy,i)<85 and not throne(copy,i)[ORDERED] {
+        if not crownOrder(copy,i,1420,home(i)) {boatFail(g,"missing press")}
+        a[32]+=1
+    }
+    if not years(copy) {boatFail(g,"press copy")}
+    if not alive(copy,i) {f[4]=1}
+    return bind(copy)
+}
+fn boatWinter(g,b,i,a) {
+    flag=alive(g,i)
+    twin=""
+    if not flag and flotilla(g,i)[4] {twin=pressTwin(g,b,i,a)}
+    if not years(g) {boatFail(g,"stalled")}
+    if len(twin) and twin!=bind(g) {boatFail(g,"standing mismatch")}
+    if flag==alive(g,i) {return 0}
+    if flag {a[5]+=1 return 0}
+    if flotilla(g,i)[0] or throne(g,i)[ORDERED] or exileHost(g,i)<15 {boatFail(g,"uncleared boat")}
+    if not a[2] {a[3]=a[6]}
+    a[2]+=1
+    if status(g,i)>=1 and status(g,i)<=3 {a[15]+=1}
+    if allyCount(g,i)>0 {a[16]+=1}
+    dryPage(g,b)
+    return 1
+}
+fn boatRun(b,f,m,verbose) {
+    g=unbind(b,f) i=us(g) a=arr(33,0)
+    first_=season(g)
+    for y in first_ .. 200 {
+        if pending(g) and not alive(g,i) {a[30]+=1 a[18]=0}
+        readLost(g)
+        q=boatSpring(g,i,m,a)
+        if q {dryPage(g,b)}
+        if verbose and not alive(g,i) {
+            p=foothold(g,i) n=0
+            if p<57 {n=groundSupport(g,i,p)}
+            put(decimal(stamp(g))," ",benchName(flotilla(g,i)[0])," ",title(g,exileHost(g,i)))
+            put(" ",decimal(exileSupport(g,i))," ",decimal(g[1][i][VAULT])," ",decimal(n)," ",decimal(q),"\n")
+        }
+        if boatWinter(g,b,i,a) {
+            if not q {boatFail(g,"unsolicited landing")}
+            a[23+q]+=1
+        }
+    }
+    dryPage(g,b)
+    a[4]=alive(g,i)
+    a[17]=g[1][i][SIZE]
+    put(decimal(get4(g[0],YSEED))," ",title(g,i)," ",decimal(first_)," ",decimal(m))
+    for k in 0 .. 33 {put(" ",decimal(a[k]))}
+    put("\n")
+}
+# Controlled land loss is confined to the structural checks. The campaign
+# fork below reaches exile through ordinary play instead.
+fn modelLoss(b,i) {
+    g=court(b,i,19) j=1+(i==1)
+    for p in 0 .. 57 {if g[2][p]==i {annex(g,j,p)}}
+    g[0][SEALS]=1
+    return dryPage(g,b)
+}
+fn falsePage(g,b,x,v) {
+    f=flotilla(g,us(g)) old=f[x] f[x]=v
+    if kind(unbind(b,bind(g)))==3 {boatFail(g,join("accepted false register at ",decimal(x)," = ",decimal(v)))}
+    f[x]=old
+}
+fn rollChecks(g,b,i) {
+    p=home(i)
+    if crownOrder(g,i,1426,p) {boatFail(g,"school without host")}
+    if not crownOrder(g,i,1427,p) {boatFail(g,"no boats")}
+    falsePage(g,b,0,3) falsePage(g,b,2,58) falsePage(g,b,3,35)
+    falsePage(g,b,2,0) falsePage(g,b,2,1+(i==0))
+    if not validBoats(g,i) {boatFail(g,"bad baseline")}
+    if i and house(p)!=i {boatFail(g,"wrong district")}
+    r=g[1][i] r[VAULT]=4 r[FAME]=0
+    exilesAtWork(g,i)
+    if r[VAULT]!=4 {boatFail(g,"spent last reserve")}
+    r[VAULT]=7 exilesAtWork(g,i)
+    if r[VAULT]!=7 {boatFail(g,"exhausted reserve")}
+    r[VAULT]=8 exilesAtWork(g,i)
+    if r[VAULT]!=6 {boatFail(g,"missed viable crossing")}
+    r[VAULT]=4
+    g[0][SEALS]=1 g[0][YEAR]=6
+    if crownOrder(g,i,1425,p) {boatFail(g,"short commitment")}
+    g[0][YEAR]=7
+    if not crownOrder(g,i,1425,p) or r[VAULT]!=4 {boatFail(g,"stranded")}
+    falsePage(g,b,2,p+1)
+}
+fn lessonChecks(g,b,i) {
+    p=home(i) h=0 if i==0 {h=2}
+    harborCourt(g,i,h)
+    if not crownOrder(g,i,1426,p) {boatFail(g,"no lessons")}
+    f=flotilla(g,i)
+    falsePage(g,b,2,p+1)
+    for k in 0 .. 9 {teach(g,h,k,100) teach(g,i,k,100)}
+    a=estate(g,i) a[IX_ART+7]=99 a[IX_CERT+7]=0
+    for j in 0 .. 6 {exilesAtWork(g,i)}
+    if not knows(g,i,7) or f[3]!=12 {boatFail(g,"pupils never graduate")}
+    g[0][YEAR]=8
+    investExile(g,i,p)
+    if not schoolSite(g,p) or g[1][i][PEACE]!=65 {boatFail(g,"reward missing")}
+    if i and status(g,i)!=officeFor(i) or not i and crown(g)!=0 {boatFail(g,"wrong oath")}
+    if f[0] or f[3] or not alive(g,i) {boatFail(g,"retained the boats")}
+    falsePage(g,b,0,1) falsePage(g,b,1,7) falsePage(g,b,4,1)
+    dryPage(g,b)
+    annex(g,1+(i==1),p)
+    if alive(g,i) or flotilla(g,i)[0] {boatFail(g,"second exile")}
+    dryPage(g,b)
+}
+fn watchChecks(g,b,i) {
+    p=home(i) h=3+(i==3)
+    harborCourt(g,i,h)
+    if not crownOrder(g,i,1427,p) {boatFail(g,"night crossing")}
+    f=flotilla(g,i) f[3]=11
+    if intel(g,i,p)==2 {boatFail(g,"early disclosure")}
+    f[3]=12
+    if intel(g,i,p)!=2 or returningParty(g,i,p)!=12 {boatFail(g,"runners")}
+    if i and returningParty(g,i,p+1) {boatFail(g,"wrong shore")}
+    g[0][YEAR]=8
+    investExile(g,i,p)
+    if g[1][i][PEACE]!=48 or g[8][p]!=14 {boatFail(g,"no cost to ferry")}
+    if not accord(g,i,h) {boatFail(g,"lost pact")}
+    dryPage(g,b)
+}
+fn printingChecks(g,b,i) {
+    f=flotilla(g,i) a=throne(g,i) r=g[1][i]
+    falsePage(g,b,4,2) falsePage(g,b,1,8) falsePage(g,b,3,1)
+    r[VAULT]=32 a[FRIENDS]=84
+    if circulate(g,i) {boatFail(g,"uninvited circulation")}
+    g[0][SEALS]=0
+    if not crownOrder(g,i,1428,home(i)) or not f[4] or g[0][SEALS] {boatFail(g,"no-seal toggle")}
+    if circulate(g,i) {boatFail(g,"not a spare seal")}
+    dryPage(g,b) g[0][SEALS]=1
+    r[VAULT]=31
+    if circulate(g,i) {boatFail(g,"spent the reserve")}
+    r[VAULT]=32 a[FRIENDS]=85
+    if circulate(g,i) {boatFail(g,"enough support")}
+    a[FRIENDS]=84 g[0][YEAR]=199
+    if circulate(g,i) {boatFail(g,"last winter")}
+    g[0][YEAR]=2 a[ORDERED]=home(i)+1
+    if circulate(g,i) {boatFail(g,"pending landing")}
+    a[ORDERED]=0 a[GATHER]=1
+    if r[VAULT]!=32 or g[0][SEALS]!=1 or a[FRIENDS]!=84 {boatFail(g,"changed on rejection")}
+    if not years(g) or r[VAULT]!=28 or a[FRIENDS]!=93 or exileHost(g,i)!=NONE {boatFail(g,"no-host donations")}
+    readLost(g)
+    if not crownOrder(g,i,1428,home(i)) or f[4] or g[0][SEALS]!=1 {boatFail(g,"toggle off")}
+    dryPage(g,b)
+}
+fn windowChecks(g,i) {
+    g[0][YEAR]=8 j=g[2][home(i)]
+    g[1][j][PEACE]=46 g[1][j][WARD]=0
+    a=throne(g,i) a[FRIENDS]=80
+    p=foothold(g,i)
+    if p==NONE {boatFail(g,"no open shore")}
+    a[FRIENDS]+=82-groundSupport(g,i,p)
+    if a[FRIENDS]<61 or a[FRIENDS]>100 or not openReturn(g,i) {boatFail(g,"missed opening")}
+    a[FRIENDS]-=1
+    if openReturn(g,i) {boatFail(g,"false opening")}
+}
+# A district can change hands between offering the fleet and resolving it.
+# Distinguish the cost of turning back from the cost of a failed landing.
+fn landingChecks(g,b,i) {
+    g[0][YEAR]=8 p=home(i) a=throne(g,i) r=g[1][i] j=g[2][p]
+    a[FRIENDS]=59 r[VAULT]=26
+    if crownOrder(g,i,1421,p) {boatFail(g,"not enough names")}
+    r[VAULT]=25 a[FRIENDS]=60
+    if crownOrder(g,i,1421,p) {boatFail(g,"not enough silver")}
+    r[VAULT]=26
+    if not crownOrder(g,i,1421,p) or g[0][SEALS] or r[VAULT] {boatFail(g,"launch")}
+    r[VAULT]=26
+    if sendHome(g,i,p) or r[VAULT]!=26 or a[TRUSTEE]!=j or a[ORDERED]!=p+1 {boatFail(g,"duplicate fleet")}
+    r[VAULT]=0
+    copy=dryPage(g,b)
+    annex(copy,3+(i==3),p)
+    if landExile(copy,i) or landExile(copy,i) {boatFail(copy,"changed holder")}
+    d=throne(copy,i)
+    if copy[1][i][VAULT]!=22 or d[FRIENDS]!=60 or d[ORDERED] or d[RETURNING]!=9 {boatFail(copy,"withdrawal cost")}
+    dryPage(copy,b)
+    g[1][j][PEACE]=100 g[1][j][WARD]=1
+    if groundSupport(g,i,p)>64 or landExile(g,i) or landExile(g,i) {boatFail(g,"impossible landing")}
+    if r[VAULT] or a[FRIENDS]!=37 or a[ORDERED] or a[RETURNING]!=12 {boatFail(g,"defeat cost")}
+    dryPage(g,b)
+}
+fn volunteers(g,i) {
+    h=3+(i==3) p=home(i)
+    harborCourt(g,i,h)
+    if not crownOrder(g,i,1426,p) {boatFail(g,"no school to volunteer")}
+    r=g[1][i] f=flotilla(g,i) a=throne(g,i)
+    g[0][YEAR]=8 g[0][SEALS]=1 r[VAULT]=32 a[FRIENDS]=29
+    f[3]=33
+    if runnersOffer(g,i)!=NONE {boatFail(g,"school still filling")}
+    f[3]=34
+    q=runnersOffer(g,i)
+    if q==NONE or q!=foothold(g,i) {boatFail(g,"missing volunteer")}
+    r[VAULT]=31
+    if runnersOffer(g,i)!=NONE {boatFail(g,"no reserve after volunteer")}
+    r[VAULT]=32
+    if not crownOrder(g,i,1427,q) or r[VAULT]!=26 or returningParty(g,i,q) or f[0]!=2 or g[0][SEALS] {
+        boatFail(g,"retained pupils or underspent")
+    }
+    if runnersOffer(g,i)!=NONE {boatFail(g,"volunteered twice")}
+}
+fn shoreChecks(b) {
+    for i in 0 .. 15 {
+        g=modelLoss(b,i)
+        windowChecks(dryPage(g,b),i)
+        landingChecks(dryPage(g,b),b,i)
+        printingChecks(dryPage(g,b),b,i)
+        rollChecks(dryPage(g,b),b,i)
+        lessonChecks(dryPage(g,b),b,i)
+        watchChecks(dryPage(g,b),b,i)
+        volunteers(dryPage(g,b),i)
+    }
+    put("PASS 15 first losses, standing order, forecast, withdrawal, host school, illiquid ferries, district sight, charters, pacts, re-exile, malformed saves\n")
+}
+# Expected result, actual result, Lattice essential-role flag. The negative
+# control deliberately advances the first Tao oath by one rank.
+fn boatLattice(b,bad) {
+    put("[[")
+    for i in 0 .. 15 {
+        g=modelLoss(b,i) p=home(i) h=0
+        if not i {h=2}
+        harborCourt(g,i,h)
+        if not crownOrder(g,i,1426,p) {boatFail(g,"school pin")}
+        for winter_ in 0 .. 6 {exilesAtWork(g,i)}
+        if i {put(",")}
+        put("12,",decimal(flotilla(g,i)[3]),",2,")
+        investExile(g,i,p)
+        k=1+(i==2 or i==5 or i==10) if not i {k=0}
+        put(decimal(k+(bad and i==1)),",",decimal(status(g,i)),",2,65,",decimal(g[1][i][PEACE]),",2,")
+        g=modelLoss(b,i)
+        if not crownOrder(g,i,1427,p) {boatFail(g,"boat pin")}
+        f=flotilla(g,i)
+        f[3]=11
+        put("1,",decimal(intel(g,i,p)),",2,")
+        f[3]=12
+        put("2,",decimal(intel(g,i,p)),",2,")
+        investExile(g,i,p)
+        put("48,",decimal(g[1][i][PEACE]),",2")
+    }
+    put("],90,[0")
+    for j in 1 .. 90 {put(",0")}
+    put("]]")
+}
+fn main(book,start,span,mode) {
+    b=books(book) m=number(mode)
+    if m==9 {shoreChecks(b) return 0}
+    if m==8 {boatLattice(b,number(start)) return 0}
+    put("seed seat lost mode winters attempts returns first alive relost current dry noHost noPlace closed longestDry orders academy ferry charters pacts size stranded longestStranded hard weak fair good hardWon weakWon fairWon goodWon names disband letters toggles autoNames\n")
+    for seed in number(start) .. number(start)+number(span) {
+        g=boatStart(b,seed)
+        if season(g)==200 {continue}
+        f=bind(g)
+        if m==6 {for k in 0 .. 6 {boatRun(b,f,k,0)} boatRun(b,f,7,0)}
+        else {boatRun(b,f,m%10,m>=10)}
+    }
+    return 0
+}

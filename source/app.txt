@@ -1,108 +1,4 @@
-use window,race,gestures
-# Game state and presentation are independent of event arrival frequency.
-fn service(ctx) {
-    id=ctx[QUICK] ctx[QUICK]=0
-    if id==38 {return 0}
-    if id==37 {
-        theatre(ctx)
-        ctx[READY]=1
-    }
-    if id>=620 and id<=623 {
-        k=id-620
-        if fileSave(ctx[G],k) {
-            z=fileRead(ctx[10],k)
-            if kind(z)==3 and bind(z)==bind(ctx[G]) {
-                ctx[STORE][k]=z
-                if k {ctx[TOAST]=join("Saved to ledger ",decimal(k),".")}
-                return 1
-            }
-        }
-        ctx[TOAST]="Could not verify the save. Check folder access."
-    }
-    return 1
-}
-fn readSlots(ctx) {
-    for j in 0 .. 4 {ctx[STORE][j]=fileRead(ctx[10],j)}
-}
-fn dispatch(ctx,d,e) {
-    ty=get4(e,0)
-    if ty==256 or ty==512 and e[12]==14 {
-        if not ctx[STAGE] {return 0}
-        if ctx[MODAL]==ATLAS {dateAction(ctx,4)}
-        if ctx[MODAL]!=62 or ctx[WHERE]!=38 {bindChoice(ctx,38)}
-        return 1
-    }
-    if ty==512 {
-        if e[12]==5 or e[12]==6 or e[12]==9 {physical(ctx) ctx[DRIFT]=0}
-        if e[12]==13 {d[1]=0 ctx[SPEED]=0}
-        ctx[READY]=1
-    }
-    if ty==768 or ty==1025 or ty==512 {ctx[AIM]=0}
-    if ty==768 {
-        k=get4(e,20)
-        if not e[13] or k>=1073741903 and k<=1073741906 {commandKey(ctx,k)}
-    }
-    if ty>=1024 and ty<=1027 {pointerEvent(ctx,d,e)}
-    return service(ctx)
-}
-fn events(ctx,d) {
-    e=d[0]
-    for j in 0 .. 180 {
-        if not host(7,5,e) {return 1}
-        old=ctx[SPEED]
-        if not dispatch(ctx,d,e) {return 0}
-        if old!=ctx[SPEED] {d[8]=counter()}
-    }
-    return 1
-}
-fn advanceTime(ctx,d) {
-    if ctx[MODAL]==CONTACT {
-        if ctx[CUE]<2700 {
-            now=counter()
-            if not ctx[HOUR] {ctx[HOUR]=now ctx[READY]=1}
-            if now-d[10]>=d[9]/60 {
-                ctx[CUE]=lo(2700,(now-ctx[HOUR])*1000/d[9]) d[10]=now ctx[READY]=1
-            }
-        }
-        return 1
-    }
-    if ctx[MODAL]==ATLAS and ctx[CRUISE] {
-        if counter()-d[11]>d[9]/5 {
-            if ctx[CLOSED]<season(ctx[G]) {ctx[CLOSED]+=1 ctx[READY]=1} else {ctx[CRUISE]=0}
-            d[11]=counter()
-        }
-    }
-    if ctx[MODAL]==STUDIO and ctx[SPIN] {
-        now=counter()
-        if now-d[10]>=d[9]/36 {
-            ctx[TURN]=(ctx[TURN]+lo(112,(now-d[10])*800/d[9]))&8191
-            d[10]=now ctx[READY]=1
-        }
-    }
-    if not ctx[SPEED] or ctx[MODAL] {return 1}
-    gap=2100
-    if ctx[SPEED]==2 {gap=930}
-    if ctx[SPEED]==3 {gap=265}
-    now=counter()
-    if now-d[8]>d[9]*gap/1000 {
-        stepYear(ctx) d[8]=now
-        return service(ctx)
-    }
-    return 1
-}
-fn inputRecord() {
-    d=arr(14,0) d[0]=bytes(64) d[6]=753 d[7]=560 d[8]=counter() d[9]=hz()
-    return d
-}
-fn tick(ctx,d) {
-    if not events(ctx,d) or not advanceTime(ctx,d) {return 0}
-    wheelFrame(ctx,d)
-    if ctx[READY] {
-        repaint(ctx)
-        if not flip(ctx) {return -1}
-    } else if kind(ctx[AIM])==3 {delay(1)} else {delay(4)}
-    return 1
-}
+use desktop,race
 fn sendTest(k,x,y) {
     e=bytes(64)
     if k {
@@ -178,6 +74,7 @@ fn main() {
     else if flag("--wheel-test") {result=wheelTest(ctx,d)}
     else if flag("--camera-test") {result=cameraTest(ctx,d)}
     else {
+        ctx[PILL]=1+counter()%9999 ctx[G]=court(ctx[10],0,ctx[PILL])
         readSlots(ctx)
         loop {
             s=tick(ctx,d)

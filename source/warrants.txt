@@ -25,16 +25,16 @@ fn orderName(a) {
 }
 fn resultText(g,i,a) {
     r=g[1][i]
-    if a==MUSTER {return join("+",decimal(lim(charterLimit(g,i)-fieldUnit(g,i)[HOST],0,14+4*skill(r,'S')))," troops")}
+    if a==MUSTER {return join("+",decimal(musterGain(g,i))," troops")}
     if a==HOSPICE {return join("+",decimal(lo(14,100-r[PEACE]))," peace, 2 fame")}
     if a==BUY {return join("+",decimal(lo(28,250-r[RICE]))," rice")}
-    if a==SELL {return join("+",decimal(lo(16,250-r[VAULT]))," silver")}
+    if a==SELL {return join("+",decimal(lo(grainBid(g,i),250-r[VAULT]))," silver")}
     if a==CHART {return "Chart a sea or carry cargo"}
     if a==FEED {return "Choose a guest"}
     if a==DEFEND {return "+14 defense, 3 years"}
     if a==LEAVE {return "Free, -9 peace"}
     if a==SEAL {return "+13 authority, -3 peace"}
-    if a==WALL {return join("+",decimal(13+age(g))," defense here")}
+    if a==WALL {return join("+",decimal(13+worksTrain(g,i))," defense here")}
     if a==TRADE {
         n=district(g,i,BAZAAR)
         if n<2 {return "+2 annual silver"}
@@ -46,7 +46,7 @@ fn resultText(g,i,a) {
         return "+3 annual rice"
     }
     if a==GIFTS {return join("+",decimal(21+3*skill(r,'R'))," regard")}
-    if a==PACT {return "15 years of joint defense"}
+    if a==PACT {return join("Ends winter ",decimal(stamp(g)+14))}
     if a==INVASION {return "Launch campaign"}
     if a==WOO {return "Bind house, -7 authority"}
     if a==LIBERATE {return "Release from charter"}
@@ -56,29 +56,29 @@ fn resultText(g,i,a) {
     if a==SUBMIT {return "Pay tribute, +12 fame"}
     if a==REVOKE {return "End aid, -30 regard"}
     if a==LEVY {return join("+",decimal(lo(20,250-r[VAULT]))," silver, -9 peace")}
-    return "Drain 29 silver, -3 peace"
+    return "Shut tolls, 3 winters"
 }
 fn detailOrder(g,i,a) {
-    if a==FEED {return "Seat a guest of honor. Their toast can calm the streets, refit the watch or court a neighbor. One feast per year."}
-    if a==MUSTER {return join("Call recruits to ",unitName(g,i),". Gain ",decimal(lim(charterLimit(g,i)-fieldUnit(g,i)[HOST],0,14+4*skill(g[1][i],'S')))," troops. Press A for other armies.")}
+    if a==FEED {return g[20][91]}
+    if a==MUSTER {return join(unitName(g,i),"   /   ",resultText(g,i,a)," from ",decimal(manpower(g,i))," reserves. Below ten left costs 2 peace.")}
     if a==LEVY {return join("Collect the next tax early. ",resultText(g,i,a),".")}
     if a==HOSPICE {return join("Open the granary and pay the healers. ",resultText(g,i,a),".")}
-    if a==BUY {return join("Take delivery from the barges. ",resultText(g,i,a)," after storage limits.")}
-    if a==SELL {return join("Send sacks to the quays. ",resultText(g,i,a)," after treasury limits.")}
-    if a==SEAL {return "Pay the scribes to reissue the mandate. Gain 13 authority and 3 fame, lose 3 peace."}
+    if a==BUY {return join("Weather and trade set the price. ",resultText(g,i,a)," after storage limits.")}
+    if a==SELL {return join("A cut route hurts sales. ",resultText(g,i,a)," after treasury limits.")}
+    if a==SEAL {return g[20][92]}
     if a==WALL {return join("Garrison a new watchtower. ",resultText(g,i,a)," and 2 fame.")}
-    if a==LIBERATE {return "Recipient gains 6 fame. The seat loses 5 authority and 16 regard with this house."}
-    if a==EMBARGO {return "Target loses 29 silver and 3 peace. You gain 3 fame. Mutual regard falls by 18."}
-    if a==UNION {return "Union costs 15 fame and 15 peace. Bound houses lose 14 loyalty. One vote per 30 years."}
-    if a==WOO {return "Independent houses in high passes become marches. Other houses become vassals."}
-    if a==INVASION {return "Occupied land yields no works for 4 years. A verdict imposes a 6-year armistice."}
-    if a==CHART {return "Chart a new shore or sail for cargo. Inland houses pay 7 silver extra for passage."}
-    if a==LEAVE {return "Break the charter and lose 9 peace. The seat loses 5 authority. Stronger loyalties cost more to sever."}
-    if a==TRADE {return join(resultText(g,i,a),". First two markets pay 2 each. Later pairs pay 1. Gain 2 fame.")}
-    if a==PADDY {return join(resultText(g,i,a),". Irrigation can save up to 4 more rice during floods. Gain 2 fame.")}
-    if a==DEFEND {return "Post guards at every gate. Gain 14 defense and 3 attack for three years, including this one."}
-    if a==REVOKE {return "Breaking the agreement frees both houses to attack each other immediately."}
-    if a==PACT {return "Up to three allies. Each yields 1 silver each year, 3 attack and up to 11 defense."}
+    if a==LIBERATE {return g[20][93]}
+    if a==EMBARGO {return g[20][94]}
+    if a==UNION {return g[20][95]}
+    if a==WOO {return g[20][96]}
+    if a==INVASION {return g[20][97]}
+    if a==CHART {return g[20][98]}
+    if a==LEAVE {return g[20][99]}
+    if a==TRADE {return join(resultText(g,i,a),g[20][100])}
+    if a==PADDY {return join(resultText(g,i,a),g[20][101])}
+    if a==DEFEND {return g[20][102]}
+    if a==REVOKE {return g[20][103]}
+    if a==PACT {return g[20][104]}
     if a==GIFTS and i==crown(g) {return "The recipient also gains 10 loyalty and 5 silver."}
     return join("One seal. ",orderName(a),"   /   ",resultText(g,i,a),".")
 }

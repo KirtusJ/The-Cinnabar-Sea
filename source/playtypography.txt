@@ -11,7 +11,7 @@ fn qtFind(ctx,id) {
             return at(xp(r)+wide(r)/2,yp(r)+tall(r)/2)
         }
     }
-    stop("Control missing ",decimal(id)," stage ",decimal(ctx[STAGE])," modal ",decimal(ctx[MODAL])," year ",decimal(season(ctx[G])))
+    stop("Missing ",decimal(id)," stage ",decimal(ctx[STAGE])," modal ",decimal(ctx[MODAL])," year ",decimal(season(ctx[G])))
 }
 fn qtClick(ctx,id,hover) {
     q=qtFind(ctx,id) x=xp(q) y=yp(q)
@@ -53,12 +53,12 @@ fn qtDispatch(ctx,i,id) {
     if para(ctx,rect(614,345,600,2),note(g,i,id,1),BONE)>541 {
         put("Private text too tall ",note(g,i,id,0),"\n")
     }
-    if para(ctx,rect(350,319,731,2),note(g,i,id,1),BONE)>479 {
+    if para(ctx,rect(269,406,898,2),note(g,i,id,1),BONE)>556 {
         put("Dispatch too tall ",note(g,i,id,0),"\n")
     }
     for k in 0 .. 2 {
         t=note(g,i,id,k+2)
-        qtMeasure(ctx,"Ruling",after(t,1),283|(1<<16))
+        qtMeasure(ctx,"Ruling",after(t,1),376|(2<<16))
         qtMeasure(ctx,"Private ruling",after(t,1),594|(2<<16))
         qtMeasure(ctx,"Log",join(note(g,i,id,0),"   /   ",after(t,1),"."),682|(1<<16))
     }
@@ -93,7 +93,7 @@ fn qtLand(ctx) {
 }
 fn qtAudit(ctx) {
     for i in 0 .. 15 {
-        if chosen(ctx)!=i {stop("court selection mismatch")}
+        if chosen(ctx)!=i {stop("Wrong court")}
         qtPlayer(ctx)
         qtClick(ctx,3,0)
     }
@@ -106,7 +106,7 @@ fn qtAudit(ctx) {
         qtClick(ctx,26,0)
     }
     for k in 5 .. 63 {qtDispatch(ctx,0,k)}
-    put("15 opening courts, 57 district pages and 118 dispatch texts measured.\n")
+    put("15 courts, 57 districts and IDs 5-62.\n")
 }
 fn qtHidden(ctx) {
     for i in 0 .. ctx[NHITS] {
@@ -114,7 +114,7 @@ fn qtHidden(ctx) {
         if id<101 or id>215 {continue}
         x=xp(r)+wide(r)/2
         for y in yp(r) .. yp(r)+tall(r) {
-            if y<0 or y>=900 or mapArea(x,y) {continue}
+            if y<0 or y>=H or mapArea(x,y) {continue}
             if hit(ctx,x,y)==id {
                 put("Hidden ",decimal(id)," at ",decimal(x)," / ",decimal(y),"\n")
                 break
@@ -164,7 +164,7 @@ fn qtRotate(ctx) {
         repaint(ctx)
         qtOverlaps(ctx,1073741903,j+1)
     }
-    put("Checked live map label intersections.\n")
+    put("Map overlap test.\n")
 }
 fn qtHistory(ctx,b) {
     g=ctx[G]
@@ -183,7 +183,7 @@ fn qtHistory(ctx,b) {
             r=g[1][i]
             if r[TARGET]!=NONE and g[2][r[TARGET]]==us(g) and r[DUE]==season(g)+1 {
                 b[3]=season(g)
-                put("Single-year warning ",decimal(season(g))," modal ",decimal(ctx[MODAL]),"\n")
+                put("Alert ",decimal(season(g))," modal ",decimal(ctx[MODAL]),"\n")
             }
         }
     }
@@ -193,8 +193,8 @@ fn qtTimeline(ctx) {
     g=ctx[G]
     while season(g)<200 {
         if ctx[MODAL]==60 {
-            if g[1][us(g)][INBOX]==53 and us(g)==crown(g) {
-                put("Imperial succession in ",decimal(season(g))," before ",decimal(g[0][AUTH])," ")
+            if deathNotice(g[1][us(g)][INBOX]) and us(g)==crown(g) {
+                put("Accession ",decimal(season(g))," before ",decimal(g[0][AUTH])," ")
                 commandKey(ctx,'1')
                 put("after ",decimal(g[0][AUTH]),"\n")
             } else {commandKey(ctx,'1')}
@@ -225,7 +225,7 @@ fn qtNumeric(delta) {
             value=delta[n]
             if value!=0 and (value<0)==sign_ {
                 if len(s) {s=join(s,"   ")}
-                s=join(s,plus(value)," ",wordAt("silver rice host peace fame authority regard voyage",n))
+            s=join(s,plus(value)," ",wordAt("silver rice regulars peace fame authority regard voyage",n))
             }
         }
     }
@@ -242,7 +242,7 @@ fn qtHas(text,part) {
 fn qtVoyage(text,delta) {
     for n in 0 .. 9 {
         if n==5 or n==6 or not delta[n] {continue}
-        s=join(plus(delta[n])," ",wordAt("silver rice host peace fame authority regard voyage chart",n))
+        s=join(plus(delta[n])," ",wordAt("silver rice regulars peace fame authority regard voyage chart",n))
         if not qtHas(text,s) {
             if n==8 {return 0}
             stop("Missing voyage adjustment ",s," in ",text)
@@ -252,6 +252,25 @@ fn qtVoyage(text,delta) {
 }
 fn qtVerifyTerms(g,b,expected,delta) {
     id=b[0]
+    if id>=63 {
+        if not len(expected) {stop("Empty forecast")}
+        # The pilot and field forecasts quote full rates. The archive
+        # records the actual capped payment, checked in qtCheckReceipt.
+        if pilotLetter(id) or firingLetter(id) {
+            if qtHas(postscript(g,b),expected) {stop("Pilot double fee")}
+            return 1
+        }
+        if id>=75 and id<=80 {
+            if expected!=fieldTerms(id,b[1]) {stop("Wrong field rates")}
+            return 1
+        }
+        text=qtNumeric(delta)
+        if text!="No change in stores or standing" and not qtHas(expected,text) {stop("Missing account ",text," in ",expected," dispatch ",decimal(id))}
+        paid=g[12][2048+season(g)]
+        if paid and paid!=128 and not qtHas(expected,join(plus(paid-128)," trust")) {stop("Lost confidence change")}
+        if id<=74 and delta[6] and not qtHas(expected,join(plus(delta[6])," regard")) {stop("Lost buyer change")}
+        return 1
+    }
     if id==57 or id==58 {
         if b[1] {
             if expected!=join("Regard falls by ",decimal(-delta[6])) {stop("Decline preview mismatch")}
@@ -264,7 +283,7 @@ fn qtVerifyTerms(g,b,expected,delta) {
         }
     } else if delta[7]>0 {
         if not qtVoyage(expected,delta) {
-            stop("Chart not in numeric forecast ",title(g,us(g))," ",decimal(stamp(g))," ",expected)
+            stop("Chart omitted ",title(g,us(g))," ",decimal(stamp(g))," ",expected)
         }
         if not delta[8] and qtHas(expected,"+1 chart") {stop("Extra chart in forecast")}
     } else if expected!=qtNumeric(delta) {
@@ -275,22 +294,27 @@ fn qtCheckReceipt(g,b,old,expected) {
     a=qtBalances(g,b[3])
     for n in 0 .. len(a) {
         a[n]-=old[n]
-        if n<8 and b[7+n]-128!=a[n] {stop("Receipt value mismatch")}
+        if n<8 and b[7+n]-128!=a[n] {stop("Wrong receipt")}
     }
-    if g[11][3600+season(g)]!=a[8]*g[1][us(g)][SIGHT] {stop("Recorded chart mismatch")}
+    if g[11][3600+season(g)]!=a[8]*g[1][us(g)][SIGHT] {stop("Chart record")}
     qtVerifyTerms(g,b,expected,a)
 }
 fn qtLetter(ctx,opt,store,tally_) {
     g=ctx[G] i=us(g) r=g[1][i]
     id=r[INBOX] j=r[FRIEND]
     if id==57 or id==58 {j=r[SENDER]}
+    if firingLetter(id) {j=kilnRival(g,i)}
+    else if pilotLetter(id) {j=tidePartner(g,i)}
+    else if id>=81 {j=shrine(g,i)[7]}
+    else if id>=75 {j=billet(g,i,id)[3]}
+    else if id>=63 {j=bookman(g,i)}
     old=qtBalances(g,j)
     expected=terms(g,i,id,opt)
     store[season(g)]=join(note(g,i,id,1))
     for k in 0 .. 2 {
         t=terms(g,i,id,k)
         tally_[0]=hi(tally_[0],extent(ctx,t,1))
-        qtMeasure(ctx,"Preview",t,330|(1<<16))
+        if extent(ctx,t,1)>399 {qtMeasure(ctx,"Preview",t,414)}
     }
     tally_[1+id]+=1
     commandKey(ctx,'1'+opt)
@@ -309,8 +333,8 @@ fn qtReopen(ctx,g,store,tally_) {
         if y>=last {stop("Out of order")}
         last=y
         b=saved[11][y*18:y*18+18]
-        if deposition(saved,b)!=store[y] {stop("Letter body changed ",decimal(y))}
-        if para(ctx,rect(614,345,600,2),deposition(saved,b),BONE)>541 {stop("Body too tall")}
+        if letterCopy(saved,y,1)!=store[y] {stop("Changed body ",decimal(y))}
+        if para(ctx,rect(614,345,600,2),letterCopy(saved,y,1),BONE)>541 {stop("Body too tall")}
         if para(ctx,rect(614,610,598,1),changes(saved,b),BONE)>676 {stop("Receipt too tall")}
         if para(ctx,rect(614,676,598,1),postscript(saved,b),BONE)>748 {stop("Postscript too tall")}
         tally_[1]+=1
@@ -320,7 +344,7 @@ fn qtCampaign(ctx,opt,tally_) {
     g=ctx[G] store=list(200)
     for y in 0 .. lo(season(g)+1,200) {
         p=y*18
-        if g[11][p] {store[y]=deposition(g,g[11][p:p+18])}
+        if g[11][p] {store[y]=letterCopy(g,y,1)}
     }
     while season(g)<200 {
         if ctx[MODAL]==60 {qtLetter(ctx,opt,store,tally_)}
@@ -329,7 +353,7 @@ fn qtCampaign(ctx,opt,tally_) {
     qtReopen(ctx,g,store,tally_)
 }
 fn qtBooks(ctx,opt,n) {
-    t=arr(64,0)
+    t=arr(LASTLETTER+2,0)
     for j in 0 .. n {
         if j {qtClick(ctx,3,0)}
         if not ctx[STAGE] {qtClick(ctx,1,0)}
@@ -340,7 +364,7 @@ fn qtBooks(ctx,opt,n) {
         }
     }
     put("Choice ",decimal(opt+1)," for ",decimal(n)," runs. Verified ",decimal(t[1])," private records, widest forecast ",decimal(t[0])," px.\n")
-    for k in 53 .. 63 {put(decimal(k),"=",decimal(t[1+k])," ")}
+    for k in 53 .. LASTLETTER+1 {if t[1+k] {put(decimal(k),"=",decimal(t[1+k])," ")}}
     put("\n")
 }
 fn qtSeekPatent(ctx) {
@@ -407,15 +431,15 @@ fn qtBrowse(ctx) {
     qtClick(ctx,760,0)
     if ctx[MODAL]!=CASES or ctx[PAGE]!=0 {stop("Private book")}
     qtKey(ctx,27)
-    if ctx[MODAL] or before!=bind(g) {stop("Archive navigation changed current game")}
-    put("Browsed ",decimal(a[0])," records. Pagination, keys, selection, modal switching, unchanged save OK.\n")
+    if ctx[MODAL] or before!=bind(g) {stop("Archive mutated game")}
+    put("Browsed ",decimal(a[0])," records, save intact.\n")
 }
 fn qtRegression(ctx) {
     qtClick(ctx,1,0)
     pending_=bind(ctx[G])
     qtKey(ctx,'s') qtClick(ctx,4,0)
     qtKey(ctx,27) qtClick(ctx,4,0)
-    if ctx[MODAL]!=60 or bind(ctx[G])!=pending_ {stop("Pending letter changed")}
+    if ctx[MODAL]!=60 or bind(ctx[G])!=pending_ {stop("Mail changed")}
     qtClick(ctx,600,0)
     qtClick(ctx,402,0) qtClick(ctx,502,0)
     qtClick(ctx,317,1)
@@ -426,15 +450,19 @@ fn qtRegression(ctx) {
     put("Tolls hint ",ctx[HELP],"\n")
     qtClick(ctx,7,0) qtClick(ctx,35,0) qtClick(ctx,40,0)
     qtClick(ctx,1,0) qtYears(ctx,29)
-    qtClick(ctx,601,0)
+    if ctx[MODAL]==60 {qtClick(ctx,601,0)}
+    # An evolving treasury need not hit its cap in a prescribed year.
+    # Set up the rejected order explicitly and route it through the UI.
+    r=ctx[G][1][us(ctx[G])] r[VAULT]=250 r[RICE]=52
+    repaint(ctx)
     old=bind(ctx[G])
     qtClick(ctx,304,0)
     if old!=bind(ctx[G]) {stop("At-cap sale still charged")}
-    put("Capped sale ",ctx[TOAST]," with no state change.\n")
+    put("Sale ",ctx[TOAST]," unchanged.\n")
     qtClick(ctx,7,0) qtClick(ctx,35,0) qtClick(ctx,40,0)
     qtClick(ctx,3,0) qtClick(ctx,1,0) qtClick(ctx,12,0)
     qtClick(ctx,760,0)
-    if letterIndex(ctx[G])[0]!=0 {stop("Expected empty archive")}
+    if letterIndex(ctx[G])[0]!=0 {stop("Archive not empty")}
     qtClick(ctx,4,0)
     qtYears(ctx,10)
     if threats(ctx[G],us(ctx[G])) {put(alertText(ctx),"\n")}

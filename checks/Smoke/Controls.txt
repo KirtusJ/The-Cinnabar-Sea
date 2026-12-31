@@ -1,0 +1,121 @@
+Courts of Smoke. Selected controls from the candidate studio build.
+
+playatlas
+201 dates, unchanged title, last-winter transfer, 57 map taps, three deeds, live selection, 57344 bytes identical and return to the verdict passed.
+
+playiro
+Pacts. Advance and last winter, automatic stop, one and three partners, letters, treaties and final close passed.
+Union. Clear 11 and 6, refuse 12 and 7 separately. Imperial red, Yun violet, inherited tints passed.
+Nine Bins. New engagements, four-deep history, same-winter ownership, atlas fallback, foreground and dimmed neighbours passed.
+
+playpacts
+PASS Nine Bins, 50 land/sea treaty pairs, nine signals, league volunteers, Red Stair and winter returns
+
+playcues
+Ambush, reader, simultaneous destinations, trade, inspector, historical atlas and last signal passed.
+Actionable and within map rails at 12 of 12 zoom settings.
+
+playlensW
+Interpolated lens 4 parity 33
+
+playlensA
+Steps 3 samples 342 worst axis drift in pixels 3
+Steps -3 samples 342 worst axis drift in pixels 2
+
+playlensR
+Seed 8 bursts 80 parity 10 label overlaps 0
+
+census
+Checked starting roles, dues, 118 original letters, 45 objectives, weather, occupation, charters, union, exile, sea and road timing, recall and invalidated claims.
+Checked both answers to pacts, vassal and march patents, fosterage and all three homecomings, including courier preemption.
+Checked both answers to 105 district petitions and 5 travelling stories at all relevant desks. Recalled crossings retained every field letter branch.
+Checked private letter fields, first and last archive slots, and refusal to answer after 883.
+Continuous and restored campaigns matched at all 200 closes for each of 15 player seats.
+
+playquays
+Buy first 3750  sell first 3345   no profitable round trips.
+Silver lost 29419   bid floor 7   ask ceiling 23
+Verified 15 gated charters. Paid escorts, repeat, cap, reload, expiry and agreement.
+15 peace corridors and AI interdictions. 411 cheap grain pairs.
+
+playclink
+15 courts, 180 branch runs. School closure, freight, expiry, famine, war, exile, threats, priority, reloads and both receipts checked.
+
+playtreaty
+Max name extents. Terms row 315 / 422, heading 409 / 650, marching roster 259 / 297
+PASS road orders, parley, map, envoy, signatures, escalation and dismissal
+
+playboating
+PASS 15 first losses, standing order, forecast, withdrawal, host school, illiquid ferries, district sight, charters, pacts, re-exile, malformed saves
+
+checkmature
+Checked 11295 grant quotes, caps, silver before rice and effective deposits.
+Checked 240 service outcomes at saturation, including home buyers.
+Rejected 165 invalid receipts and verified the originals after restoration.
+Checked 15 simultaneous triples, no-op history and cleared counterparties.
+
+playkilns
+Charter 2 under 64 paths     64 32 32 32 16 16 32 16 16 32 16 16 7 57
+786   The Color in the Spyhole
+793   The Rivet Gauge
+801   The Cracked Flue
+809   The Iron Apron Strike
+816   The Quenched Breastplate
+822   The Cooling of the Great Kiln
+Kha F to G, six letters, 834 through last winter.
+
+playtides
+Five decisions beginning in 783   32 16 16 16 8 8 16 8 8 16 8 8 16 8 8
+Import   Dais    year 884    stage 0    archived 0
+737    The Tallied Lead
+743    The Kelp Tables
+752    Two Junks in the Fog
+761    The Salt-Crusted Clapper
+768    The Open Soundings Compact
+Import   Iro    year 784    stage 5    archived 5
+
+migrate
+PASS first edition to current, 0 annual closes, 57344 bytes.
+PASS first edition to current, 200 annual closes, 57344 bytes.
+
+playwitnesses
+18 signature and settlement paths, 12 displaced claims, both pact and palace choices, occupation, late print and recalled field post.
+60 charter paths with an idle control, war, limited trust, one favor per holder, state survey, free bench and sworn service.
+Both heirs in three exiled successions, reaching the next office through the actual annual account and a save reload.
+
+playcompanies
+Veils of White Bowl  142
+Bough Ferry Company  127
+Watch of the Spoon  139
+Red Tie Yardmen  120
+The White Cords  146
+Diving Whale Crews  149
+The Saffron Hoods  140
+PASS 8 campaigns, 1600 annual closes
+
+playcourt
+45 missions. Maximum width 344 of 413.
+360 descriptions. Beyond three lines 0.
+57 road lists. Max lines 2.
+195 court and tab centers.
+Dais 1 2 3 M A district 25 right-click mapping feast preview and cancellation. No march, time, seal or stock change.
+Synthetic second-army alert reached White Bowl.
+Synthetic payroll 155 royal, 257 total. Atlas 255+. Upkeep 8/25 home and 10/32 on campaign.
+Pact terms stay private. Archived offer survives later muster.
+
+playhall
+Inspection, crossed press, scroll, menu release, feast cancellation passed. Both forced faults detected.
+Two paid fronts. Independent signal held, charter recalled separately, regular resolved, replay preserved save.
+Tower and paid watch muster passed.
+
+playtypographyL
+Choice 1 for 15 runs. Verified 609 private records, widest forecast 498 px.
+
+playtypographyR
+Choice 2 for 15 runs. Verified 499 private records, widest forecast 498 px.
+
+playtypographyBrowse
+Browsed 59 records, save intact.
+
+playtypographyAudit
+15 courts, 57 districts and IDs 5-62.

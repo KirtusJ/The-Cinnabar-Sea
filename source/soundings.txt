@@ -1,0 +1,90 @@
+use helms
+# One observation at each close. Observers occupy the non-player seat.
+# A player policy can act only through normal choices and order gates.
+fn auditClose(g,b) {
+    h=unbind(b,bind(g))
+    if kind(h)!=3 or bind(h)!=bind(g) {stop("Save at ",decimal(season(g))," seed ",decimal(get4(g[0],YSEED)))}
+    return h
+}
+fn sampleLaws(g,i,s) {
+    r=g[1][i] b=throne(g,i)
+    if not alive(g,i) {s[13]+=1 return 0}
+    s[0]+=1 s[1]+=status(g,i)<4 s[2]+=formed(g,i)
+    s[3+powder(g,i)]+=1 s[7+b[WRIT]]+=1
+    s[10]+=literacy(g,i) s[11]+=b[SERVANTS] s[12]+=b[TUTORS]
+    s[14]+=warCount(g,i)>0 s[15]+=r[VAULT]>=245 s[16]+=r[RICE]<=10 s[17]+=r[FAME]>=245
+    s[18]+=b[PETITIONS] s[19]+=r[QDONE] s[20]+=r[SIZE]>=9 s[21]+=r[SIZE]>=18
+    s[22]+=examLaw(g,i)==3 s[23]+=b[SCHOOLROAD]!=NONE s[24]+=b[CREDITS]>0
+    s[25]+=r[HOST] s[26]+=totalHost(g,i) s[27]+=scholarship(g,i)==3
+    s[28]+=r[BUILT] s[29]+=r[PEACE] s[30]+=r[VAULT] s[31]+=r[RICE]
+    s[32+examLaw(g,i)]+=1
+    s[36]+=b[HOMECOMING]>0 s[37]+=b[VISITORS]
+}
+fn periodSummary(g,t) {
+    s=t[(season(g)-1)/50]
+    for i in 0 .. 15 {sampleLaws(g,i,s)}
+    s[38]+=alive(g,0) s[39]+=crown(g)==0 s[40]+=g[0][AUTH]
+    s[41]+=g[0][AUTH]==0 s[42]+=investiture(g,crown(g))==0
+    s[43]+=restored(g,0) s[44]+=restored(g,crown(g))
+    s[45]+=first(g)==0 s[46]+=g[1][0][SIZE]
+    s[47]+=throne(g,0)[LOSTSEAT]>0
+    s[48]+=s[6]>0
+    any_=0
+    for i in 0 .. 15 {if alive(g,i) and powder(g,i)==3 {any_=1}}
+    s[49]+=any_
+}
+fn tattle(g,s,h) {
+    t=(g[0][HEAD]+160-h)%160
+    for n in 0 .. t {
+        e=entry(g,n)
+        s[e[1]]+=1
+        if e[1]==40 and get2(e,2)==0 {s[180]+=1}
+        if e[1]==45 and get2(e,2)==0 {s[181]+=1}
+        if e[1]==6 and get2(e,2)==0 {s[182]+=1}
+    }
+}
+fn tourTrial(b,seed,m,t) {
+    s=t[4] i=15
+    if m {i=(seed-1)%15}
+    g=court(b,i,seed) openingMail(g) high=0
+    for y in 0 .. 200 {
+        h=g[0][HEAD]
+        if m {conduct(g,m,s)}
+        if not years(g) or season(g)!=y+1 {stop("Clock stopped ",decimal(seed)," ",decimal(y))}
+        tattle(g,s,h)
+        if season(g)%50==0 {
+            periodSummary(g,t)
+            if m and first(g)==i {s[212+y/50]+=1}
+            if season(g)<200 {g=auditClose(g,b)}
+        }
+        if m {high=hi(high,g[1][i][SIZE])}
+    }
+    g=auditClose(g,b)
+    if years(g) or season(g)!=200 {stop("Unsealed last page")}
+    s[100+first(g)]+=1
+    if m {
+        s[216]+=alive(g,i) s[217]+=high s[218]+=g[1][i][SIZE]
+        s[219]+=legacy(g,i) s[220]+=formed(g,i) s[221]+=restored(g,i)
+    }
+}
+fn numbers(b,a,n) {for i in a .. a+n {put(" ",decimal(b[i]))} put("\n")}
+fn main(buf,start,count_,mode) {
+    b=books(buf) m=number(mode) n=number(count_)
+    if m<0 or m>6 or n<=0 or number(start)<1 {stop("specify positive seed, count and policy 0..6")}
+    t=list(5)
+    for j in 0 .. 5 {t[j]=arr(256,0)}
+    for v in number(start) .. number(start)+n {tourTrial(b,v,m,t)}
+    put("Worlds ",start," +",count_," mode ",mode,"\n")
+    put("living subjectOrCrown formed noPowder pots locks cannon inherited compact decree literacySum officeShareSum schools exiles atWar cappedCoin lowRice cappedFame mandates promises nine eighteen colleges exchange offices regulars totalHost faculty works peace silver rice tutors classes exams colleges returned foreignGraduates YunAlive YunRules authority zero noVassals YunRestored currentCrowned YunFirst YunSize YunLostOrWeak unused worldsCannon\n")
+    for j in 0 .. 4 {put(decimal(733+50*j)) numbers(t[j],0,50)}
+    s=t[4]
+    put("events c5 to 18") numbers(s,5,14)
+    put("events c31 to 51") numbers(s,31,21)
+    put("Yun returned / restored / dispossessed") numbers(s,180,3)
+    put("wins by house") numbers(s,100,15)
+    if m {
+        put("letters, field, new, wins by age") numbers(s,200,16)
+        put("survived peak final size, legacy, founded, crowned, exile years") numbers(s,216,7)
+    }
+    return 0
+}

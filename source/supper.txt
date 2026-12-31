@@ -10,48 +10,21 @@ fn feastAction(ctx,id) {
     if ok {ctx[TOAST]=supperLine(g,i,b[1]-1,supperTicket(g,i,b))}
     return ok
 }
-data COURSES =
-"Lotus root in vinegar|Raft cakes|Dumplings under ash|The ninth pot|Eels in red oil|A duck in the punch bowl|Pears from the kiln|The tide bowl|The salt crane|Three green oranges|The door soup|Supper on a hook|A silk pudding|The pilot's dozen|Pepper cakes"
-data TABLE_TALES =
-"Jiawen taps the lid of the pickle jar. Someone in the gallery taps back. A second jar comes down on a rope. The cooks have been keeping the crunchy ends for themselves.|"
-"Mian unrolls a mat along the bench, marks its length with her thumb and takes away two cushions. The raft crews have come straight from work. They eat standing up.|"
-"Renshu pulls little clay boots from the ashes. A dumpling tumbles from each toe. One of the boots is big enough for three. A cub stands up to claim it.|"
-"Sui spoons out eight kinds of rice. The ninth pot is still covered. She has put a bean in it, and whoever finds the bean gets to name the next crop.|"
-"Rongsi draws an eel from the broth as long as her arm. One of the musicians holds up a flute for comparison. The pot goes round to settle a wager.|"
-"Ulu lets her wooden duck loose in the punch bowl. Everyone has agreed that the duck will pick the first guest. It circles the ladle until the cook is red in the face.|"
-"Seki whistles into a baked pear. Each time a tooth breaks on the little clay jaw at his belt he loses a note. The pit crew sings the missing ones.|"
-"Nim cracks a clay fish over her bowl. The head goes to the cook and the tail under her hat. The hall goes very quiet when she takes her hat off to bow.|"
-"Oto sets a bird carved from salt beside the soup. The steam takes its beak first. A small heir catches the drops on a spoon and asks whose share that was.|"
-"Amei plays one note into an orange and slices it into six crescents. The children have been practicing all afternoon. One of them has finally made a noise.|"
-"Tavi and two porters carry a pot of lentils through the doorway on the door itself. The cook puts it back on its hinges before anyone can ask for more.|"
-"Semu lowers a whole basket of buns from the rafters. The children know the pulley song and refuse to sing the last verse until their share is settled.|"
-"Peni hears a crackle in the pudding. She calls for silence and holds a gourd to the crust. The verdict comes after a second, considerably larger spoonful.|"
-"Omai shakes his wooden whale above a dozen sweet rolls. The first peg out has his own name on it. He asks for a witness and gives the whale another shake.|"
-"Lunu ties a strip of cloth around the kitchen bell. The nursery is asleep below us. Every time a pepper cake comes apart, the whole table tries to sneeze in silence."
-data SECOND_HELPINGS=
-"The cooks pad the stove with felt. Jiawen taps the pickle jar. The gallery falls silent and someone behind the screen starts to giggle.|"
-"Mian has measured the quay. One long mat would do, she says, provided we all breathe in together when the tide turns.|"
-"The children have brought their own clay boots. Renshu puts them in pairs beside the fire and fills the smallest first.|"
-"This time every bowl has a bean. Sui sends for a hoe and fifteen sturdy hats. The guests look down at their silk cuffs.|"
-"The flautist has borrowed a longer instrument. Rongsi studies it and quietly asks the cooks whether two eels could be tied together under water.|"
-"The cook offers Ulu a duck of his own. It has lead in its tail. She sets it afloat and watches it make a determined turn towards the kitchen.|"
-"Seki is down to a single note. At the first whistle, the whole pit crew stamp their feet in time. A pear bounces off the table.|"
-"Nim bows. A dozen little clay tails rattle in the rafters. The children have hung them up there on fishing line.|"
-"Oto gives each heir a pinch of salt and a drop of water. He waits while they argue over who owns the wet patch.|"
-"An orange pipes up in the gallery. Amei plays the tune back. Soon the whole hall smells of peel and the orchestra has given up.|"
-"Tavi sets the soup outside. Everyone has to go through the door to get some. Her cousins have put a toll on the way back in.|"
-"The children sing the pulley song backwards. Semu hauls the basket up. A cub in the rafters leans out and bows.|"
-"Peni breaks the crust with the edge of a coin. The children have laid a little wager on which way the crack will run.|"
-"Omai asks the youngest pilot to draw a peg. She tips the whale upside down and reads the names of everyone who owes her money.|"
-"Lunu has brought pepper cakes for the night nurses. The kitchen bell is wrapped in a quilt. From under the floor comes a very small sneeze."
 fn feastTale(g,i) {
     old=oldPlate(g,i)
-    if not old {return split(TABLE_TALES,124)[i]}
-    s=split(SECOND_HELPINGS,124)[i]
+    if officeGeneration(g,i) {
+        k=0
+        if old or cargoLaw(g,i)==2 {k=2}
+        if warCount(g,i) {k=1}
+        return join(residentName(g,i)," ",split(g[16][162+i],124)[k])
+    }
+    a=split(g[16][6+i],124)
+    if not old {return a[0]}
+    s=a[1]
     if old==1 {return join("The courtyard fills before dusk. ",s)}
     if old==2 {return join("The sentries bring back the baskets. ",s)}
     p=tableRoll(g,i)[2]
-    if p==i {return join("Eni has brought her bird again. ",s)}
+    if p==i {return join(residentName(g,17)," has brought her bird again. ",s)}
     return join("A parcel arrives from ",title(g,p),". ",s)
 }
 # An open pavilion. The stage runs in the same local coordinates as the
@@ -147,7 +120,7 @@ fn diningParty(ctx,i,j) {
     ctx[0]=bytes(1080*354*8)
     set4(c,0,1080) set4(c,4,354) set4(c,8,2560)
     dinnerCast(ctx,86+i+128*i,263,-625)
-    dinnerCast(ctx,i+age(g)*15+i*128,540,120)
+    dinnerCast(ctx,i+tradition(g,i)*15+i*128,540,120)
     if j!=i {dinnerCast(ctx,86+j+j*128,817,625)}
     else {dinnerCast(ctx,103+128*2,817,625)}
     actors=ctx[0][0:1080*354*4]
@@ -316,7 +289,7 @@ fn highTable(ctx,host) {
     fruit(ctx,334,313) fruit(ctx,1106,313)
     basket(ctx,570,338) basket(ctx,870,338) signature(ctx,host)
 }
-fn supperKey(ctx,i,j) {return 1+i*16+j+256*age(ctx[G])}
+fn supperKey(ctx,i,j) {return 1+i*16+j+256*tradition(ctx[G],i)}
 fn banquetArt(ctx,i,j) {
     key=supperKey(ctx,i,j)
     if ctx[120]!=key {
@@ -338,6 +311,7 @@ fn banquetArt(ctx,i,j) {
 # never itself an order. The first and last pixels of the header belong
 # to the scroll's own border, independent of the high table's proportions.
 fn mentionsFeast(i,id) {
+    if id==117 or id==118 {return 1}
     if i==8 and (id==1 or id==2) {return 1}
     if id==31 {return 1}
     if id==66 and (i==1 or i==4) {return 1}
@@ -403,7 +377,7 @@ fn dinnerLetter(ctx,i,id) {
     return 1
 }
 fn honorGuest(g,i,j,k) {
-    if k==0 {return join("Serve ",g[13][i][2])}
+    if k==0 {return join("Serve ",residentName(g,i))}
     if k==1 {
         m=dinnerArmy(g,i)
         if not army(g,i,m)[HOST] {return "Call volunteers"}
@@ -411,12 +385,12 @@ fn honorGuest(g,i,j,k) {
         if m==2 {return "Feed the watch"}
         return "Feed the guard"
     }
-    if i==j {return "Toast Eni"}
+    if i==j {return join("Toast ",residentName(g,17))}
     return join("Toast ",title(g,j))
 }
 fn feastPitch(g,i,j,k) {
     if k==0 {
-        if supperRefusal(g,i) {return join("Hear ",g[13][i][2],"'s terms over tea.")}
+        if supperRefusal(g,i) {return join("Hear ",residentName(g,i),"'s terms over tea.")}
         if g[1][i][PEACE]<44 {return "Seat the hungry at the high table."}
         name=g[13][i][1]
         if name[0:4]=="The " {name=name[4:len(name)]}
@@ -430,9 +404,9 @@ fn feastPitch(g,i,j,k) {
         return join("Post the watch. Feed the ranks at ",locale(g,p),".")
     }
     if j==i {return "Invite the couriers of Swiftwing Post."}
-    if siegeBy(g,i,j) or siegeBy(g,j,i) {return join("Meet ",g[13][j][2]," under safe conduct.")}
-    if accord(g,i,j) {return join("Drink with ",g[13][j][2]," to the alliance.")}
-    return join("Ask ",g[13][j][2]," to take a serving home.")
+    if siegeBy(g,i,j) or siegeBy(g,j,i) {return join("Meet ",residentName(g,j)," under safe conduct.")}
+    if accord(g,i,j) {return join("Drink with ",residentName(g,j)," to the alliance.")}
+    return join("Ask ",residentName(g,j)," to take a serving home.")
 }
 fn supperFame(g,i) {r=g[1][i] return lo(250-r[FAME],skill(r,'R')*2)}
 fn feastEffect(g,i,j,k) {
@@ -466,7 +440,7 @@ fn feastEffect(g,i,j,k) {
 fn supperMemory(g,i) {
     b=tableRoll(g,i) old=oldPlate(g,i) r=g[1][i]
     if old==1 {
-        t=join("Give another guest the seat and ",g[13][i][2]," will pay for the wine.")
+        t=join("Give another guest the seat and ",residentName(g,i)," will pay for the wine.")
         if r[VAULT]>=250 {return t}
         return join(t," You keep ",decimal(lo(7,250-r[VAULT]))," silver.")
     }
@@ -476,14 +450,14 @@ fn supperMemory(g,i) {
         return join(t," Gain ",decimal(lo(4,100-r[PEACE]))," peace.")
     }
     if old==3 {
-        if b[2]==i {t="Eni will lend her tent to another guest."}
+        if b[2]==i {t=join(residentName(g,17)," will lend her tent to another guest.")}
         else {t=join("Make room for someone else and ",title(g,b[2])," will send a gift to the carriers.")}
         if agentTrust(g,i)>=100 {return t}
         return join(t," Gain ",decimal(lo(8,100-agentTrust(g,i)))," trust.")
     }
-    if season(g)==199 {return "This is our last feast. Leave a place for the clerk who will close the books."}
-    if season(g)>195 {return "Tonight's guest owes you a kindness. Seat someone else before the last account."}
-    return "Tonight's guest owes you a kindness. Seat someone else within four years to collect."
+    if season(g)==199 {return g[20][106]}
+    if season(g)>195 {return g[20][107]}
+    return g[20][108]
 }
 fn supperDetail(g,i,k) {
     if k==1 {
@@ -494,8 +468,8 @@ fn supperDetail(g,i,k) {
         return join(bannerName(g,i,m)," take supper. The watch stays at its post through ",decimal(y),".")
     }
     if season(g)==199 or oldPlate(g,i) {return supperMemory(g,i)}
-    if k==0 {return join(g[13][i][2]," will pay for the next guest's wine. Save up to 7 silver within four years.")}
-    if k==2 {return "A gift to the carriers at the next guest's feast. Gain up to 8 trust within four years."}
+    if k==0 {return join(residentName(g,i)," will pay for the next guest's wine. Save up to 7 silver within four years.")}
+    if k==2 {return g[20][109]}
     return supperMemory(g,i)
 }
 fn seatDish(ctx,i,j,k) {
@@ -534,7 +508,7 @@ fn supperPage(ctx) {
     edgeBox(ctx,rect(190,402,1060,450),0xbf894f)
     stampArt(ctx,at(1182,459),34,0xfce0a8)
     label(ctx,pen(224,424,1),join("THE HIGH TABLE    /    ",upper(locale(g,g[1][i][CITY])),"    /    ",yearText(g)),0x8e2a21)
-    label(ctx,pen(222,459,5),split(COURSES,124)[i],0x301e25)
+    label(ctx,pen(222,459,5),split(g[20][105],124)[i],0x301e25)
     para(ctx,rect(225,524,990,2),feastTale(g,i),0x311e22)
     label(ctx,pen(224,605,0),"WHO GETS THE FIRST BOWL?",0x752b1d)
     q=supperFame(g,i)

@@ -1,0 +1,150 @@
+use interface
+# Native 1920 by 1080. The compositor shifts a 1440 by 900 letter by
+# (240,90). We measure against the actual regular, text and heading faces.
+# With a court and a dispatch number, produce a BMP of the live page.
+# Dispatch zero opens the same court's household register.
+fn stagePost(ctx,i,id) {
+    g=court(ctx[10],i,414) r=g[1][i]
+    g[0][YEAR]=170
+    f=family(g,i) f[0]=78 f[1]=1 f[2]=7
+    if id==173 {f[1]=2}
+    r[INBOX]=id
+    j=(i+1)%15
+    a=shrine(g,i) a[6]=seatLand(g,i) a[7]=i
+    r[SENDER]=j r[FRIEND]=j
+    v=tideRoll(g,i) v[TD_PARTNER]=j
+    if firingLetter(id) {
+        b=kilnRoll(g,i) b[KL_RIVAL]=7+(i==7)
+        b[KL_STAGE]=kilnStageOf(id)-1 b[KL_NEXTID]=id
+        if id>=180 {b[KL_SCHOOL]=1+(id-180)%3}
+        if id>177 {b[KL_HEAT]=53+24*(id==190) b[KL_CAST]=b[KL_STAGE]}
+    }
+    if id>=91 and id<=119 {a[7]=j}
+    if blocLetter(id) {
+        blocOpen(g)
+        k=(id-131)%3+1
+        if id>=137 and id<=142 {k=1+(id-137)/2}
+        if id>=155 {k=2}
+        t=audienceBook(g,i) t[7]=k t[8]=1+k%3 t[5]=9
+        a[7]=blocChief(g,k)
+        if id>=146 and id<=154 {t[5]+=20 blocFinish(g,1,2)}
+        if id>=143 and id<=145 and blocChief(g,t[8])!=i {signPact(g,i,blocChief(g,t[8]))}
+    }
+    ctx[G]=g
+    return g
+}
+fn overflowing(z,id,kind_,s) {
+    stop(decimal(id)," ",kind_,"    ",s)
+}
+fn postLengths(ctx,i,id,z) {
+    g=stagePost(ctx,i,id) headline=note(g,i,id,0)
+    if extent(ctx,headline,0)>289 or extent(ctx,headline,4)>595 {overflowing(z,id,"archive title",headline)}
+    hdr=join(councilSummary(g,i,id),"    /    ",yearText(g),"    /    ",upper(title(g,i)))
+    if extent(ctx,hdr,1)>797 {overflowing(z,id,"header",hdr)}
+    body=note(g,i,id,1)
+    parsed=para(ctx,rect(269,406,898,2),body,0)
+    if parsed>556 {overflowing(z,id,"body",body)}
+    archive=para(ctx,rect(614,345,600,2),body,0)
+    if archive>541 {overflowing(z,id,"archive",body)}
+    z[1]=hi(z[1],parsed) z[2]=hi(z[2],archive)
+    if id>=55 and not deathNotice(id) {
+        law=rider(g,i,id) base=para(ctx,rect(269,743,889,1),law,0)
+        if base>807 {overflowing(z,id,"rider",law)}
+        z[3]=hi(z[3],base)
+    }
+    for k in 0 .. 2 {
+        opt=after(note(g,i,id,2+k),1) quote=terms(g,i,id,k)
+        if extent(ctx,opt,2)>376 {overflowing(z,id,"choice",opt)}
+        if extent(ctx,quote,1)>399 and extent(ctx,quote,0)>414 {overflowing(z,id,"account",quote)}
+        z[4]=hi(z[4],extent(ctx,opt,2))
+        z[5]=hi(z[5],extent(ctx,quote,0))
+    }
+    z[6]+=1
+}
+fn roadPress(ctx,i) {
+    g=stagePost(ctx,i,0) loaded(ctx,g) openRoad(ctx,i)
+    previous=bind(g)
+    repaint(ctx)
+    x=240+1164 y=90+759
+    if hit(ctx,x,y)!=1067 or bind(g)!=previous {stop("Inert or unsafe favor preview for ",title(g,i))}
+    tap(ctx,x,y)
+    if agentTrust(g,i)!=60 {stop("Bad service cost ",title(g,i))}
+    repaint(ctx)
+    if hit(ctx,x,y)==1067 {stop("Repeat favor still enabled")}
+    if kind(unbind(ctx[10],bind(g)))!=3 {stop("Bad service record")}
+}
+fn firingCopy(ctx,id,opt) {
+    i=6 g=stagePost(ctx,i,id)
+    # Only this synthetic fixture sets the stage directly. All four fields
+    # must keep the original court after its rival and the live name change.
+    b=kilnRoll(g,i)
+    if not intact(g) {stop("Invalid standing hearing ",decimal(id))}
+    b[KL_RIVAL]=i
+    if validKilns(g) {stop("Rival could be self")}
+    b[KL_RIVAL]=7 b[KL_NEXTID]=0
+    if validKilns(g) {stop("Rival agreed to missing hearing")}
+    b[KL_NEXTID]=id
+    before=list(4)
+    for n in 0 .. 4 {before[n]=note(g,i,id,n)}
+    if not answer(g,i,opt) {stop("Could not sign")}
+    y=season(g) text=passage(g,entry(g,0))
+    b[KL_RIVAL]=13 g[1][i][NAME]=0
+    z=unbind(ctx[10],bind(g))
+    if kind(z)!=3 {stop("Lost firing record ",decimal(id))}
+    if text!=passage(z,entry(z,0)) {stop("Rewritten public judgment")}
+    for n in 0 .. 4 {
+        if letterCopy(z,y,n)!=before[n] {stop("Rewritten kiln witness ",decimal(id))}
+    }
+}
+# Render both archival outcomes under each possible district heading.
+fn schoolLines(ctx,id) {
+    g=stagePost(ctx,7,id) a=shrine(g,7) w=levyBook(g,7)
+    w[1]=17
+    a[36+(id>191)]=season(g)+1
+    h=officeYear(g,season(g))
+    for p in 0 .. 57 {
+        a[6]=p h[0]=p+1
+        text=join(councilSummary(g,7,id),"    /    ",yearText(g),"    /    MIRO")
+        if extent(ctx,text,1)>797 {stop("School heading ",text)}
+        for opt in 0 .. 2 {
+            q=redDocket(g,7,id,opt)
+            h[2]=128+q[2] h[3]=q[1]
+            text=postscript(g,vec3(id,opt,0))
+            if para(ctx,rect(614,676,598,1),text,0)>748 {stop("School receipt ",text)}
+        }
+    }
+}
+fn main(pack,seat,id_,focus) {
+    ctx=initialize(pack)
+    if kind(seat)==2 and len(seat)==SHEET {
+        g=unbind(ctx[10],seat)
+        if kind(g)!=3 or not pending(g) {stop("No sealed dispatch in this save")}
+        loaded(ctx,g) repaint(ctx) bitmap(ctx[0])
+        return 0
+    }
+    if kind(seat)==2 {
+        i=number(seat) id=number(id_)
+        g=stagePost(ctx,i,id) loaded(ctx,g)
+        if not id {openRoad(ctx,i)}
+        if kind(focus)==2 {ctx[HOVER]=number(focus)}
+        repaint(ctx) bitmap(ctx[0])
+        return 0
+    }
+    z=arr(7,0)
+    for id in 177 .. LASTLETTER+1 {
+        postLengths(ctx,0,id,z)
+        if firingLetter(id) {firingCopy(ctx,id,0) firingCopy(ctx,id,1)}
+        if id>=191 {schoolLines(ctx,id)}
+    }
+    for i in 0 .. 15 {
+        for id in 1 .. 177 {
+            if i and id>4 and id!=57 and (id<63 or id>84) and not benchLetter(id) {continue}
+            postLengths(ctx,i,id,z)
+        }
+        roadPress(ctx,i)
+    }
+    put("Cases ",decimal(z[6]),". Bottom edges in letter, archive and terms ",decimal(z[1]),"/",decimal(z[2]),"/",decimal(z[3]),".\n")
+    put("Longest choice and account widths ",decimal(z[4]),"/",decimal(z[5]),". All 15 register actions, prevention of second press and reload.\n")
+    put("Both rulings of every kiln judgment retain their rival through a change of partners and a reload.\n")
+    put("342 school archive outcomes fit under all 57 district names.\n")
+}

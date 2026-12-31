@@ -1,0 +1,130 @@
+Packaged run 2
+Render target 1920x1080. Output 1920x1080 pixels.
+Standing army, 30 varied frames warmed
+Draw frames 360 us. mean 8360 p50 7487 p95 14468 p99 35615 max 86478 within 60 Hz 349 >=100 ms 0
+Present frames 360 us. mean 4220 p50 2165 p95 9190 p99 40633 max 170357 within 60 Hz 349 >=100 ms 2
+Total frames 360 us. mean 12581 p50 9797 p95 24328 p99 85611 max 240790 within 60 Hz 329 >=100 ms 2
+Caravans, 30 varied frames warmed
+Draw frames 240 us. mean 8575 p50 7811 p95 15104 p99 21653 max 22683 within 60 Hz 236 >=100 ms 0
+Present frames 240 us. mean 2440 p50 2121 p95 4126 p99 7299 max 12076 within 60 Hz 240 >=100 ms 0
+Total frames 240 us. mean 11016 p50 9886 p95 18135 p99 24334 max 27195 within 60 Hz 221 >=100 ms 0
+Over target on 4 at 1296 / input 33 / draw 23119 / present 10956 us
+Over target on 7 at 1897 / input 35 / draw 7908 / present 12173 us
+Over target on 10 at 2873 / input 34 / draw 12950 / present 5997 us
+Over target on 13 at 3289 / input 34 / draw 10587 / present 8816 us
+Over target on 16 at 5230 / input 33 / draw 11168 / present 7728 us
+Over target on 17 at 5677 / input 33 / draw 9009 / present 11924 us
+Over target on 24 at 3002 / input 35 / draw 11818 / present 24744 us
+Over target on 28 at 1463 / input 36 / draw 6028 / present 11914 us
+Over target on 38 at 2258 / input 36 / draw 8202 / present 15543 us
+Over target on 39 at 3225 / input 38 / draw 13727 / present 9586 us
+Over target on 58 at 3032 / input 276 / draw 13042 / present 10738 us
+Over target on 61 at 1685 / input 38 / draw 8697 / present 16765 us
+Over target on 62 at 1921 / input 48 / draw 7552 / present 15347 us
+Over target on 66 at 1362 / input 38 / draw 6148 / present 15371 us
+Over target on 67 at 1272 / input 39 / draw 5667 / present 15171 us
+Over target on 70 at 1499 / input 39 / draw 9748 / present 7959 us
+Over target on 71 at 1908 / input 45 / draw 8085 / present 12976 us
+Over target on 74 at 2433 / input 36 / draw 13933 / present 3382 us
+Over target on 78 at 2967 / input 36 / draw 14756 / present 41982 us
+Over target on 79 at 3638 / input 40 / draw 12000 / present 8435 us
+Over target on 80 at 4539 / input 37 / draw 7717 / present 10229 us
+Over target on 82 at 5644 / input 33 / draw 15917 / present 6210 us
+Over target on 91 at 3376 / input 39 / draw 9588 / present 14536 us
+Over target on 148 at 5163 / input 32 / draw 36227 / present 16484 us
+Over target on 216 at 5627 / input 37 / draw 14668 / present 5637 us
+Over target on 218 at 4314 / input 42 / draw 8632 / present 8756 us
+Over target on 219 at 3551 / input 154 / draw 18822 / present 7229 us
+Over target on 225 at 2088 / input 41 / draw 7086 / present 21198 us
+Over target on 226 at 1747 / input 44 / draw 18173 / present 12748 us
+Over target on 227 at 1818 / input 38 / draw 17413 / present 15755 us
+Over target on 236 at 1958 / input 36 / draw 20880 / present 3619 us
+SDL mouse and wheel at 1920x1080. Eased lens 1069 to 6674. Frames in flight 270/270.
+Wheel frames 240 us. mean 12125 p50 9886 p95 24056 p99 36598 max 56774 within 60 Hz 209 >=100 ms 0
+Packaged run 3
+Render target 1920x1080. Output 1920x1080 pixels.
+Standing army, 30 varied frames warmed
+Draw frames 360 us. mean 9555 p50 8342 p95 16962 p99 29097 max 33430 within 60 Hz 342 >=100 ms 0
+Present frames 360 us. mean 4751 p50 2782 p95 14858 p99 27533 max 48256 within 60 Hz 348 >=100 ms 0
+Total frames 360 us. mean 14307 p50 11975 p95 28753 p99 44743 max 58161 within 60 Hz 283 >=100 ms 0
+Caravans, 30 varied frames warmed
+Draw frames 240 us. mean 17089 p50 14832 p95 32112 p99 51309 max 73983 within 60 Hz 146 >=100 ms 0
+Present frames 240 us. mean 8049 p50 5576 p95 20432 p99 61219 max 64150 within 60 Hz 220 >=100 ms 0
+Total frames 240 us. mean 25138 p50 21120 p95 49355 p99 98138 max 135202 within 60 Hz 78 >=100 ms 2
+Over target on 2 at 1161 / input 38 / draw 7253 / present 14107 us
+Over target on 3 at 1208 / input 40 / draw 16342 / present 9861 us
+Over target on 10 at 2873 / input 50 / draw 15927 / present 7446 us
+Over target on 11 at 2603 / input 39 / draw 10388 / present 8342 us
+Over target on 15 at 4605 / input 34 / draw 14913 / present 3591 us
+Over target on 16 at 5230 / input 37 / draw 15324 / present 3909 us
+Over target on 17 at 5677 / input 35 / draw 15370 / present 8177 us
+Over target on 18 at 5143 / input 35 / draw 16498 / present 2454 us
+Over target on 19 at 4507 / input 128 / draw 19428 / present 2334 us
+Over target on 20 at 3858 / input 34 / draw 13788 / present 9640 us
+Over target on 21 at 3315 / input 38 / draw 18707 / present 12435 us
+Over target on 22 at 3780 / input 38 / draw 20792 / present 31414 us
+Over target on 23 at 3425 / input 37 / draw 10266 / present 10389 us
+Over target on 24 at 3002 / input 35 / draw 11938 / present 6536 us
+Over target on 25 at 2517 / input 50 / draw 13436 / present 5305 us
+Over target on 31 at 1273 / input 36 / draw 7012 / present 11691 us
+Over target on 32 at 1153 / input 40 / draw 6297 / present 16917 us
+Over target on 35 at 1138 / input 44 / draw 13395 / present 3902 us
+Over target on 39 at 3225 / input 40 / draw 11379 / present 8074 us
+Over target on 47 at 5762 / input 36 / draw 13573 / present 6495 us
+Over target on 48 at 6057 / input 33 / draw 11116 / present 11656 us
+Over target on 49 at 6268 / input 37 / draw 16763 / present 2950 us
+Over target on 53 at 4459 / input 41 / draw 14481 / present 4242 us
+Over target on 54 at 3670 / input 36 / draw 14080 / present 4775 us
+Over target on 56 at 4036 / input 35 / draw 19624 / present 9806 us
+Over target on 57 at 3585 / input 35 / draw 13105 / present 3796 us
+Over target on 58 at 3032 / input 38 / draw 14433 / present 2892 us
+Over target on 60 at 2017 / input 38 / draw 14070 / present 3440 us
+Over target on 62 at 1921 / input 46 / draw 13665 / present 3104 us
+Over target on 64 at 1491 / input 37 / draw 16999 / present 4083 us
+Over target on 65 at 1309 / input 38 / draw 19018 / present 7640 us
+Over target on 83 at 5973 / input 34 / draw 16327 / present 12728 us
+Over target on 107 at 3044 / input 47 / draw 8750 / present 8044 us
+Over target on 119 at 4024 / input 35 / draw 22396 / present 8871 us
+Over target on 123 at 3187 / input 167 / draw 16776 / present 5909 us
+Over target on 231 at 1590 / input 34 / draw 6520 / present 15698 us
+Over target on 238 at 2106 / input 38 / draw 17545 / present 6661 us
+SDL mouse and wheel at 1920x1080. Eased lens 1069 to 6674. Frames in flight 270/270.
+Wheel frames 240 us. mean 12662 p50 11243 p95 23255 p99 31181 max 52245 within 60 Hz 203 >=100 ms 0
+Packaged run 4
+Render target 1920x1080. Output 1920x1080 pixels.
+Standing army, 30 varied frames warmed
+Draw frames 360 us. mean 9180 p50 8767 p95 13578 p99 18153 max 28233 within 60 Hz 352 >=100 ms 0
+Present frames 360 us. mean 3353 p50 2338 p95 7545 p99 10158 max 41244 within 60 Hz 359 >=100 ms 0
+Total frames 360 us. mean 12534 p50 11949 p95 18412 p99 28855 max 52523 within 60 Hz 328 >=100 ms 0
+Caravans, 30 varied frames warmed
+Draw frames 240 us. mean 10908 p50 10049 p95 17990 p99 25665 max 65309 within 60 Hz 221 >=100 ms 0
+Present frames 240 us. mean 3644 p50 2791 p95 7871 p99 10016 max 11595 within 60 Hz 240 >=100 ms 0
+Total frames 240 us. mean 14553 p50 13598 p95 25095 p99 29352 max 73955 within 60 Hz 182 >=100 ms 0
+Over target on 3 at 1208 / input 43 / draw 9147 / present 8238 us
+Over target on 6 at 1967 / input 37 / draw 15992 / present 2718 us
+Over target on 11 at 2603 / input 51 / draw 13594 / present 3718 us
+Over target on 12 at 2830 / input 37 / draw 15906 / present 4019 us
+Over target on 38 at 2258 / input 45 / draw 12520 / present 5863 us
+Over target on 40 at 3010 / input 43 / draw 13546 / present 3437 us
+Over target on 63 at 1741 / input 42 / draw 13680 / present 6000 us
+Over target on 74 at 2433 / input 37 / draw 13374 / present 3550 us
+Over target on 76 at 3012 / input 38 / draw 9175 / present 9749 us
+Over target on 149 at 5629 / input 167 / draw 12758 / present 5951 us
+Over target on 151 at 4831 / input 36 / draw 23394 / present 12944 us
+Over target on 155 at 3435 / input 38 / draw 17836 / present 4185 us
+Over target on 184 at 5187 / input 38 / draw 20573 / present 2624 us
+Over target on 185 at 4523 / input 36 / draw 13389 / present 3938 us
+Over target on 186 at 3780 / input 36 / draw 13013 / present 3853 us
+Over target on 187 at 4109 / input 37 / draw 12967 / present 6044 us
+Over target on 188 at 3963 / input 38 / draw 12877 / present 9754 us
+Over target on 189 at 3618 / input 68 / draw 11273 / present 5393 us
+Over target on 190 at 3188 / input 60 / draw 13637 / present 10122 us
+Over target on 196 at 1854 / input 40 / draw 14428 / present 2531 us
+Over target on 200 at 1399 / input 37 / draw 8259 / present 8459 us
+Over target on 203 at 2466 / input 35 / draw 10242 / present 9513 us
+Over target on 206 at 3000 / input 45 / draw 9837 / present 8025 us
+Over target on 208 at 4367 / input 35 / draw 17234 / present 5669 us
+Over target on 209 at 4075 / input 38 / draw 15224 / present 5352 us
+Over target on 220 at 3860 / input 38 / draw 13106 / present 3837 us
+SDL mouse and wheel at 1920x1080. Eased lens 1069 to 6674. Frames in flight 270/270.
+Wheel frames 240 us. mean 12276 p50 11377 p95 18963 p99 23235 max 36374 within 60 Hz 214 >=100 ms 0

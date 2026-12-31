@@ -1,0 +1,147 @@
+use interface
+# Isolated facts control eligibility in these fixtures. The ordinary mail
+# queue and recorded answers are exercised separately from the policy census.
+fn clinkLoad(b,g) {
+    s=bind(g) h=unbind(b,s)
+    if kind(h)!=3 {stop("Lost the school in ",decimal(stamp(g))," at ",title(g,us(g)))}
+    if bind(h)!=s {stop("Ration record changed on reload")}
+    return h
+}
+fn clinkReply(b,g,id,opt) {
+    i=us(g) r=g[1][i] y=season(g)
+    if rationRoll(g,i)!=id {stop("Wrong hearing ",decimal(id))}
+    r[INBOX]=id r[WITNESS]=y
+    g=clinkLoad(b,g) r=g[1][i]
+    q=redDocket(g,i,id,opt)
+    if not len(terms(g,i,id,opt)) or not len(rider(g,i,id)) {stop("Missing forecast")}
+    old=r[NAME] seals_=g[0][SEALS]
+    if not answer(g,i,opt) or pending(g) or answer(g,i,opt) {stop("Double ruling")}
+    if r[NAME]!=old or g[0][SEALS]!=seals_ {stop("False succession or expense")}
+    for k in 0 .. 5 {if r[k]!=q[0][k] {stop("Account disagrees with ruling")}}
+    if g[11][18*y]!=id or officeYear(g,y)[2]!=128+q[2] {stop("Missing receipt")}
+    if not len(postscript(g,g[11][18*y:18*y+18])) {stop("Missing closing line")}
+    return clinkLoad(b,g)
+}
+fn clinkNo(g) {
+    if rationRoll(g,us(g)) {stop("Impossible letter in ",decimal(stamp(g)))}
+}
+fn clinkRisk(b) {
+    g=court(b,3,1081) i=3 r=g[1][i] p=home(i)
+    g[0][YEAR]=20 r[RICE]=18
+    clinkNo(g)
+    r[RICE]=17 g[12][SCHOOLBASE+p]=0 clinkNo(g)
+    g[12][SCHOOLBASE+p]=1 g[8][p]=21 clinkNo(g)
+    g[8][p]=20 g[12][CLAIMANT+p]=3 clinkNo(g)
+    g[12][CLAIMANT+p]=0
+    if rationRoll(g,i)!=191 {stop("A hungry class was passed over")}
+    r[RICE]=80
+    beginWar(g,i,home(8))
+    if rationRoll(g,i)!=191 {stop("An active front was passed over")}
+    paste(warPair(g,i,8),0,bytes(12))
+    clinkNo(g)
+    q=cargoOrigin(g,i) annex(g,8,q)
+    p=g[1][i][CITY] g[12][SCHOOLBASE+p]=1 g[0][YEAR]=25
+    clinkNo(g)
+    w=warPair(g,i,8) w[9]=26
+    if rationRoll(g,i)!=191 {stop("No passage at the ceded wharf")}
+    g[12][CLAIMANT+q]=1+i clinkNo(g)
+    g[12][CLAIMANT+q]=0 g[0][YEAR]=26 clinkNo(g)
+    signPact(g,i,8)
+    if rationRoll(g,i)!=191 {stop("No freight by pact")}
+    g=court(b,0,1199) annex(g,8,0)
+    g[1][0][RICE]=0 clinkNo(g)
+}
+fn clinkGate(g,opt) {
+    i=us(g) r=g[1][i] a=shrine(g,i) p=a[35]
+    r[RICE]=24 r[PEACE]=55
+    if opt {
+        r[WARLAST]=a[36]-1 clinkNo(g)
+        r[WARLAST]=a[36]
+    } else {
+        r[RICE]=23 clinkNo(g)
+        r[RICE]=24 r[PEACE]=54 clinkNo(g) r[PEACE]=55
+        g[12][SACKED+p]=season(g)+1 clinkNo(g) g[12][SACKED+p]=0
+        u=army(g,(i+1)%15,0) u[TARGET]=p clinkNo(g) u[TARGET]=NONE
+    }
+    old=schoolSite(g,p)
+    g[12][SCHOOLBASE+p]=0 clinkNo(g)
+    g[12][SCHOOLBASE+p]=old
+    g[2][p]=(i+1)%15 clinkNo(g) g[2][p]=i
+    g[8][p]=season(g)+1 clinkNo(g) g[8][p]=0
+}
+fn clinkBranch(b,i,start,path) {
+    g=court(b,i,1564+i) g[0][YEAR]=start
+    g[12][SCHOOLBASE+home(i)]=1 countSchools(g,i)
+    g[1][i][RICE]=11
+    opt=path/2 old=manpower(g,i)
+    w=levyBook(g,i) w[1]=21
+    g=clinkReply(b,g,191,opt)
+    if manpower(g,i)!=old+10*opt {stop("Wrong recruiting list")}
+    if warWear(g,i)!=9+12*opt {stop("Wrong effect of relief")}
+    clinkNo(g)
+    before=postscript(g,g[11][18*start:18*start+18])
+    g[0][YEAR]=start+3 clinkGate(g,opt)
+    law=throne(g,i) law[HONEST]=40
+    w=levyBook(g,i) w[1]=16
+    g=clinkReply(b,g,192+opt,path%2)
+    clinkNo(g)
+    if before!=postscript(g,g[11][18*start:18*start+18]) {stop("Changed the opening ruling")}
+    if warWear(g,i)!=16-12*(path==2) {stop("Wrong settlement for the families")}
+    if throne(g,i)[HONEST]!=40+12*(path==0)-12*(path%2) {stop("False examiner record")}
+    a=shrine(g,i) a[34]=2-opt
+    if validShrines(g) {stop("Changed the recorded branch")}
+    a[34]=1+opt a[37]=a[36]
+    if validShrines(g) {stop("Accepted a return in its opening year")}
+}
+fn clinkArrival(b) {
+    g=court(b,3,1564) r=g[1][3] f=family(g,3)
+    g[0][YEAR]=11 r[TAGS+1]=1 r[PATH]=4 r[WITNESS]=8
+    f[2]=7 f[4]=11 r[RICE]=9
+    quiet=0
+    for n in 1 .. 1025 {
+        set4(g[0],YSEED,n)
+        if not mail(g,3) {quiet+=1 continue}
+        if r[INBOX]!=191 or not quiet {stop("A school always wins the post")}
+        if not answer(g,3,0) {stop("Stuck at the opening")}
+        r[RICE]=60 r[PEACE]=70
+        g[0][YEAR]=13
+        if mail(g,3) {stop("Clink jumped the queue")}
+        g[0][YEAR]=14 r[REIGN]=r[HEALTH]
+        if not deathNotice(nextLetter(g,3)) {stop("A school preempted a death")}
+        r[REIGN]=0
+        r[RICE]=22
+        if mail(g,3) {stop("Audit before the harvest")}
+        r[RICE]=60 g[0][YEAR]=18 f[4]=18
+        if not mail(g,3) or r[INBOX]!=192 {stop("The account failed to return, got ",decimal(r[INBOX]))}
+        return 1
+    }
+    stop("No natural opening")
+}
+fn clinkOld(b,old) {
+    if kind(old)!=2 {return 0}
+    g=unbind(b,old)
+    if kind(g)!=3 {stop("Old campaign rejected")}
+    h=clinkLoad(b,g) n=0
+    for y in 0 .. 200 {
+        if not g[11][18*y] {continue}
+        for k in 0 .. 4 {
+            s=letterCopy(g,y,k)
+            if not len(s) or s!=letterCopy(h,y,k) {stop("Old correspondence changed")}
+        }
+        n+=1
+    }
+    put(old[0:8]," ",title(g,us(g))," through ",decimal(stamp(g)),"    ",decimal(n)," preserved letters.\n")
+}
+fn main(buf,o1,o2,o3) {
+    b=books(buf)
+    clinkRisk(b) clinkArrival(b)
+    for i in 0 .. 15 {
+        for path in 0 .. 4 {
+            clinkBranch(b,i,6,path)
+            clinkBranch(b,i,99,path)
+            clinkBranch(b,i,196,path)
+        }
+    }
+    put("15 courts, 180 branch runs. School closure, freight, expiry, famine, war, exile, threats, priority, reloads and both receipts checked.\n")
+    clinkOld(b,o1) clinkOld(b,o2) clinkOld(b,o3)
+}
