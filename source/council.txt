@@ -127,10 +127,14 @@ fn years(g) {
     for i in 0 .. 15 {if alive(g,i) {tally(g,i) landfall(g,i) politics(g,i)}}
     g[0][YEAR]+=1
     g[0][SEALS]=2
+    # The account counter has advanced. The battles still belong to the
+    # closing winter and must carry its date in the public chronicle.
+    g[0][WINTER]=1
     for k in 0 .. 15 {
         i=(k+a)%15
         if alive(g,i) {resolve(g,i)}
     }
+    g[0][WINTER]=0
     if season(g)==200 {
         for i in 0 .. 15 {
             if alive(g,i) {ambitions(g,i)}

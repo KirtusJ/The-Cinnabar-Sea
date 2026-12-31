@@ -8,13 +8,13 @@ fn fold(b) {
 }
 fn bind(g) {
     b=bytes(SHEET)
-    paste(b,0,"SEA684.C")
+    paste(b,0,"SEA684.D")
     paste(b,16,g[0])
     for i in 0 .. 15 {paste(b,2064+128*i,g[1][i])}
     paste(b,3984,g[2])
     paste(b,4041,g[3])
     paste(b,4098,g[4])
-    paste(b,4773,g[8]) paste(b,4830,g[10])
+    paste(b,4773,g[8]) paste(b,4830,g[10]) paste(b,28950,g[11])
     set4(b,8,fold(b))
     return b
 }
@@ -35,6 +35,13 @@ fn intact(g) {
     return 1
 }
 fn validHistory(g) {
+    h=g[11]
+    for y in 0 .. 200 {
+        j=18*y
+        if not h[j] {continue}
+        if y>season(g) or h[j]>62 or h[j+1]>1 or h[j+3]>14 or h[j+6]>4 or h[j+16]>4 or h[j+17]>14 {return 0}
+        if h[j+2]!=NONE and h[j+2]>=37 or h[j+4]!=NONE and h[j+4]>=37 or h[j+15]!=NONE and h[j+15]>=37 {return 0}
+    }
     h=g[10]
     for y in 0 .. season(g)+1 {
         n=y*120
@@ -45,12 +52,12 @@ fn validHistory(g) {
     return 1
 }
 fn unbind(book,b) {
-    if len(b)!=SHEET or b[0:8]!="SEA684.C" or fold(b)!=get4(b,8) {return 0}
+    if len(b)!=SHEET or b[0:8]!="SEA684.D" or fold(b)!=get4(b,8) {return 0}
     g=court(book,0,1)
     paste(g[0],0,b[16:2064])
     for i in 0 .. 15 {paste(g[1][i],0,b[2064+i*128:2192+i*128])}
     paste(g[2],0,b[3984:4041]) paste(g[3],0,b[4041:4098])
-    paste(g[4],0,b[4098:4773]) paste(g[8],0,b[4773:4830]) paste(g[10],0,b[4830:28950])
+    paste(g[4],0,b[4098:4773]) paste(g[8],0,b[4773:4830]) paste(g[10],0,b[4830:28950]) paste(g[11],0,b[28950:32550])
     if not validHistory(g) {return 0}
     if not intact(g) {return 0}
     return g

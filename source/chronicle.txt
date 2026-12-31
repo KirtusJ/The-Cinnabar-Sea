@@ -12,8 +12,8 @@ fn passage(g,e) {
     if c==6 {return join(title(g,j)," took the imperial seat from ",a,". Old charters lapsed.")}
     if c==7 {return join(a," has lost its last stronghold. The court went into exile.")}
     if c==8 {return join(a," stood down on the way to ",locale(g,p),".")}
-    if c==9 {return join(a," took ",locale(g,p)," from ",title(g,j),".")}
-    if c==10 {return join(title(g,j)," turned back ",a," at ",locale(g,p),".")}
+    if c==9 {return join(a," took ",locale(g,p)," from ",title(g,j),".    ",decimal(get2(e,8)-256)," to ",decimal(get2(e,10)-256))}
+    if c==10 {return join(title(g,j)," turned back ",a," at ",locale(g,p),".    ",decimal(get2(e,10)-256)," to ",decimal(get2(e,8)-256))}
     if c==11 {return join(locale(g,p)," expelled the collectors of ",a," and returned to ",title(g,j),".")}
     if c==12 {return join("The pact between ",a," and ",title(g,j)," expired.")}
     if c==13 {return join(a," and ",title(g,j)," swore to defend each other for 15 years.")}
@@ -147,6 +147,7 @@ fn modalWindow(ctx,b,s) {
 fn bookPage(ctx) {
     g=ctx[G] start=ctx[PAGE]*15
     modalWindow(ctx,rect(305,81,830,735),"The court chronicle")
+    button(ctx,rect(684,101,144,34),760,"Private letters")
     button(ctx,rect(839,101,165,34),740,"Historical atlas")
     for k in 0 .. 15 {
         j=start+k

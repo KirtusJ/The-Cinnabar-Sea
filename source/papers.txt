@@ -1,0 +1,88 @@
+use chronicle
+const CASES=65
+fn letterIndex(g) {
+    a=bytes(201)
+    for j in 0 .. 200 {
+        if g[11][(199-j)*18] {a[0]+=1 a[a[0]]=199-j}
+    }
+    return a
+}
+fn regnal(g,i,t) {
+    if t==NONE {return g[6][i][3]}
+    return wordAt(THRONES,t)
+}
+fn deposition(g,b) {
+    i=us(g) j=b[3]
+    if b[0]==53 {return join("The cushion at the head of the bench is still warm. ",regnal(g,i,b[2]),
+        " died while the doors were barred for the night. The heir has brought a tutor and an escort. Only one may enter the hall.")}
+    if b[0]<57 {return note(g,i,b[0],1)}
+    # Rebuild the foreign court as the sender knew it that winter.
+    old=list(12) old[1]=list(15) old[6]=g[6]
+    old[1][i]=bytes(128) old[1][j]=bytes(128)
+    old[1][i][SENDER]=j old[1][i][FRIEND]=j
+    old[1][j][NAME]=b[4] old[1][j][HOST]=b[5]
+    return envoy(old,i,b[0],1)
+}
+fn registerList(ctx,a,k) {
+    g=ctx[G] i=us(g)
+    start=hi(0,lo(k-5,a[0]-11))
+    for j in 0 .. lo(11,a[0]) {
+        y=183+j*46 q=start+j year=a[1+q]
+        id=g[11][year*18]
+        hot(ctx,rect(182,y,363,41),770+q,(q==k)*2)
+        label(ctx,pen(195,y+13,0),decimal(684+year),LIGHT)
+        label(ctx,pen(244,y+12,0),note(g,i,id,0),BONE)
+    }
+    button(ctx,rect(182,714,105,43),761,"<  Newer")
+    button(ctx,rect(436,714,109,43),762,"Older  >")
+    mid(ctx,pen(361,726,1),join(decimal(k+1)," / ",decimal(a[0])),HAZE)
+}
+fn changes(g,b) {
+    s=""
+    for j in 0 .. 8 {
+        v=b[7+j]-128
+        if v {
+            if len(s) {s=join(s,"     ")}
+            s=join(s,plus(v)," ",wordAt("silver rice host peace fame authority regard voyage",j))
+        }
+    }
+    if not len(s) {s="No change to the accounts."}
+    return s
+}
+fn postscript(g,b) {
+    i=us(g) k=b[0] opt=b[1]
+    if k==53 {return join(regnal(g,i,b[15])," succeeded ",regnal(g,i,b[2]),".")}
+    if b[6]!=b[16] {return join("New standing under ",title(g,b[17]),"    /    ",lawName(b[16]))}
+    if k==57 and not opt {return join("We swore to defend ",title(g,b[3])," for fifteen years.")}
+    if k==62 and not opt {return "The old name survives. Each feast earns two more fame. Gifts bring three more regard."}
+    if k==62 {return "The foundry pays two more silver each year."}
+    if k==59 or k==60 {return join("The printer's house    /    ",title(g,b[3]))}
+    if k==54 and not opt {return "The frontier received the spring boats."}
+    if k==54 {return "The ports received the spring boats."}
+    return join("Imperial seat in the year of the ruling    /    ",title(g,b[17]))
+}
+fn recordPage(ctx) {
+    g=ctx[G] i=us(g) a=letterIndex(g) k=ctx[PAGE]
+    modalWindow(ctx,rect(150,80,1140,740),join("Private letters of ",title(g,i)))
+    button(ctx,rect(989,101,174,33),12,"Public chronicle")
+    if a[0]==0 {
+        mid(ctx,pen(720,416,2),"The seals are still clean. Your answered dispatches will be kept here.",PAPER)
+        return 0
+    }
+    k=lim(k,0,a[0]-1) ctx[PAGE]=k
+    registerList(ctx,a,k)
+    y=a[1+k] b=g[11][y*18:y*18+18]
+    pane(ctx,rect(571,182,684,575),0xeed7a9,COPPER)
+    edgeBox(ctx,rect(579,190,668,559),0xad9259)
+    stampArt(ctx,at(1192,246),31,LIGHT)
+    label(ctx,pen(613,226,0),join(decimal(684+y),"    /    ",upper(epoch(y/50)),"    /    ",upper(regnal(g,i,b[2]))),0x96392b)
+    label(ctx,pen(612,269,4),note(g,i,b[0],0),BIGINK)
+    slab(ctx,rect(614,319,595,1),0xb19457)
+    para(ctx,rect(614,345,600,2),deposition(g,b),0x2b3230)
+    label(ctx,pen(614,541,0),"RULING ENTERED IN RED",0x96392b)
+    label(ctx,pen(614,568,2),after(note(g,i,b[0],2+b[1]),1),0x96392b)
+    para(ctx,rect(614,610,598,1),changes(g,b),0x2b3230)
+    para(ctx,rect(614,676,598,1),postscript(g,b),0x67412a)
+    mid(ctx,pen(720,779,0),"LEFT AND RIGHT TO TURN THE PAGES    /    THE BOOK REMAINS WITH YOUR SAVE",HAZE)
+    return 1
+}

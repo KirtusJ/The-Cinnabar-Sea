@@ -1,0 +1,270 @@
+use interface
+# Drive the same Gallery rectangle, caption tabs and turn controls used
+# by the viewer. No alteration of UI state, camera or model data.
+fn exhibitTap(c,x,y,want) {
+    got=tap(c,x,y)
+    if got!=want {stop("Wrong exhibit control ",decimal(got)," expected ",decimal(want))}
+    repaint(c)
+}
+fn exhibitKey(c,k) {commandKey(c,k) repaint(c)}
+fn exhibitKind(c,k) {
+    if k<4 {exhibitTap(c,578+191*k,761,722+k)}
+    if k==4 {exhibitTap(c,896,680,726)}
+    if k==5 {exhibitTap(c,1112,680,727)}
+    if c[STAND]!=hi(0,k-3) or k<4 and c[PERIOD]!=k {stop("Wrong exhibit type")}
+}
+fn exhibitStart(c) {
+    repaint(c)
+    exhibitTap(c,635,46,18)
+    if c[MODAL]!=STUDIO or c[CAST]!=0 or c[PERIOD]!=0 or not c[SPIN] {stop("Opening view")}
+    exhibitTap(c,320,761,730)
+    if c[SPIN] {stop("Stop control")}
+}
+fn photo(c,mode) {
+    a=split(mode,44)
+    id=number(a[0])
+    if id<0 or id>89 {stop("Use a view from 0 to 89")}
+    exhibitKind(c,id/15)
+    for i in 0 .. id%15 {exhibitTap(c,1217,179,721)}
+    if len(a)>1 and a[1]=="spin" {
+        for i in 0 .. 16 {bitmap(c[0]) exhibitKey(c,1073741903)}
+        return 0
+    }
+    if len(a)>1 {for i in 0 .. number(a[1]) {exhibitKey(c,1073741903)}}
+    bitmap(c[0])
+}
+fn main(pack,mode) {
+    ctx=initialize(pack)
+    exhibitStart(ctx)
+    if mode=="tour" {return examineExhibits(ctx)}
+    if mode=="lens" {return lensReview(ctx)}
+    if mode=="campaign" or mode=="years" {
+        exhibitKey(ctx,27)
+        campaignGallery(ctx)
+        put("PASS active court and keyboard entry\n")
+        if mode=="years" {return exhibitYears(ctx)}
+        return 0
+    }
+    if mode[0]=='p' {
+        exhibitKind(ctx,number(mode[1:len(mode)]))
+        for i in 0 .. 15 {
+            if ctx[CAST]!=i {stop("Out of order")}
+            bitmap(ctx[0])
+            if i<14 {exhibitTap(ctx,1217,179,721)}
+        }
+        return 0
+    }
+    photo(ctx,mode)
+    return 0
+}
+
+# Measure the actual type underlay, with the production word wrapping.
+fn captionCheck(c,i,k,s) {
+    f=c[0]
+    row=c[G][6][i]
+    if extent(c,upper(row[1]),4)>319 or extent(c,row[5],1)>442 {stop("Nation heading")}
+    for y in 264 .. 615 {
+        a=(y*1440+1249)*4
+        for j in 0 .. 16 {
+            if get4(f,a+j*4)!=INK {stop("Text beyond right boundary")}
+        }
+    }
+    if k<4 {
+        if extent(c,join("Guard of ",row[1]),4)>445 {stop("Long guard heading")}
+    } else if k==4 {
+        if extent(c,row[2],4)>445 {stop("Long city heading")}
+    }
+    if k>=4 and extent(c,row[33],2)>445 {stop("Long house mark")}
+    # Check the last painted row below the prose and equipment notes.
+    for y in 368 .. 517 {
+        if exhibitLine(c[0],y) {s[6]=hi(s[6],y)}
+    }
+    for y in 547 .. 622 {
+        if exhibitLine(c[0],y) {s[7]=hi(s[7],y)}
+    }
+}
+fn exhibitLine(f,y) {
+    a=(y*1440+799)*4
+    for j in 0 .. 450 {if get4(f,a+j*4)!=INK {return 1}}
+    return 0
+}
+fn screenPlate(c,s) {
+    b=c[STANDIMG]
+    u=562*557*4
+    occupied=0
+    edgeRows=0
+    for y in 0 .. 557 {
+        v=u+y*2248
+        if b[v:v+2248]==s[8] {continue}
+        if y==0 or y==556 or get4(b,v) or get4(b,v+2244) {
+            edgeRows+=1
+        }
+        s[0]=lo(s[0],y)
+        s[1]=hi(s[1],y)
+        occupied+=1
+    }
+    if occupied<90 {stop("Empty or tiny specimen at ",decimal(c[CAST]))}
+    s[2]=lo(s[2],occupied)
+    s[3]+=1
+    if edgeRows {
+        s[13]+=1
+        if c[STAND]!=2 or c[CAST]==0 {
+            put("Contact cast ",decimal(c[CAST]),", type ",decimal(c[STAND]),", yaw ",decimal(c[TURN]),", rows ",decimal(edgeRows),"\n")
+        }
+    }
+}
+# For a proof between keyboard stops, bound rotated X and Z by the
+# largest paired sine/cosine magnitude in the actual lookup table.
+fn maxPair(t) {
+    maxsq=0
+    for j in 0 .. 8192 {
+        u=qsin(t,j) v=qcos(t,j)
+        maxsq=hi(maxsq,u*u+v*v)
+    }
+    n=root(maxsq)
+    return n+(n*n<maxsq)
+}
+fn boundsPart(b,v,m) {
+    for j in 0 .. get4(b,0) {
+        a=12+9*j
+        x=signed(get2(b,a),16)
+        y=signed(get2(b,a+2),16)
+        z=signed(get2(b,a+4),16)
+        r=((root(x*x+z*z)+1)*v[4]+16383)/16384
+        boundPoint(v,m,y,r)
+    }
+}
+fn boundPoint(v,m,y,r) {
+    scale=v[0] sp=v[1] cp=v[2] lift=v[3]
+    front=v[5]+sar(sar(sp*y-cp*r,14)*scale,10)
+    if front<192 {stop("Near plane")}
+    m[0]=hi(m[0],((r*scale+1023)/1024)*v[6]*16/front)
+    m[1]=hi(m[1],(sar(sar(cp*y+mag(sp)*r,14)*scale,10)-lift)*v[6]*16/front)
+    m[2]=hi(m[2],(lift-sar(sar(cp*y-mag(sp)*r,14)*scale,10))*v[6]*16/front)
+    m[3]+=1
+}
+fn exhibitBounds(c,id,s) {
+    v=arr(7,0) m=arr(4,0)
+    cc=c[3]
+    if get4(cc,12) {stop("Expected centered plate")}
+    v[0]=get4(cc,24) v[1]=signed(get4(cc,36),32) v[2]=signed(get4(cc,40),32)
+    v[3]= -signed(get4(cc,16),32) v[4]=s[9] v[5]=get4(cc,20) v[6]=get4(cc,8)
+    part=c[5][id]
+    while kind(part)==3 {
+        boundsPart(part[1],v,m)
+        part=part[2]
+    }
+    if m[3]==0 {stop("Missing packed model ",decimal(id))}
+    s[4]+=m[3]
+    s[10]=lo(s[10],4496-m[0]) s[11]=lo(s[11],4456-m[1]) s[12]=lo(s[12],4456-m[2])
+    if m[0]>=4496 or m[1]>=4456 or m[2]>=4456 {
+        s[5]+=1
+        put("Inspect ",decimal(id)," margin /16 px ",decimal(4496-m[0])," ",decimal(4456-m[1])," ",decimal(4456-m[2]),"\n")
+    }
+}
+fn lensReview(c) {
+    s=arr(14,0)
+    s[9]=maxPair(c[2])
+    s[10]=5000 s[11]=5000 s[12]=5000
+    for k in 0 .. 6 {
+        exhibitKind(c,k)
+        for i in 0 .. 15 {
+            if k==5 and i>0 {break}
+            exhibitBounds(c,k*15+i,s)
+            exhibitTap(c,1217,179,721)
+        }
+        put("Lens stand ",decimal(k)," margins /16 px ",decimal(s[10])," ",decimal(s[11])," ",decimal(s[12]),"\n")
+        s[10]=5000 s[11]=5000 s[12]=5000
+    }
+    return s[5]!=0
+}
+fn oneExhibit(c,k,i,s) {
+    if c[CAST]!=i or c[TURN]!=280 {stop("Unexpected index or angle")}
+    captionCheck(c,i,k,s)
+    if k<5 or i==0 {exhibitBounds(c,k*15+i,s)}
+    initial=join(c[STANDIMG])
+    for j in 0 .. 16 {
+        if c[TURN]!=((280+512*j)&8191) or c[SPIN] {stop("Angle mismatch")}
+        if j and c[STANDIMG]==initial {stop("Static specimen")}
+        screenPlate(c,s)
+        exhibitKey(c,1073741903)
+    }
+    if c[TURN]!=280 {stop("Did not complete the turn")}
+    if c[STANDIMG]!=initial {stop("Color or depth changed after a full revolution")}
+    exhibitTap(c,1217,179,721)
+    if c[STANDIMG]==initial {stop("Next house gave identical pixels")}
+    return 0
+}
+fn campaignGallery(c) {
+    exhibitTap(c,1394,194,3)
+    exhibitTap(c,1234,800,1)
+    if c[MODAL]==60 {exhibitKey(c,49)}
+    if c[MODAL] or not c[STAGE] {stop("Opening answer")}
+    before=bind(c[G])
+    exhibitKey(c,'g')
+    if c[MODAL]!=STUDIO or c[CAST]!=1 {stop("Wrong campaign court")}
+    exhibitTap(c,1217,179,721)
+    exhibitKind(c,3)
+    exhibitKey(c,1073741904)
+    if c[TURN]!=7960 or c[SPIN] {stop("Left arrow")}
+    exhibitKey(c,27)
+    if c[MODAL] or bind(c[G])!=before {stop("Museum changed the active court")}
+    exhibitTap(c,1135,157,18)
+    if c[CAST]!=1 or c[PERIOD]!=0 or c[STAND] {stop("Specimen not reset")}
+    exhibitTap(c,1192,100,4)
+    if c[MODAL] or bind(c[G])!=before {stop("Changed active campaign")}
+}
+fn checkSeason(c,t) {
+    if season(c[G])!=t {stop("Calendar mismatch")}
+    if c[MODAL]==60 {action(c,600)}
+    if t%50==0 or t%50==49 {
+        repaint(c)
+        before=bind(c[G])
+        exhibitKey(c,'g')
+        if c[MODAL]!=STUDIO or c[CAST]!=1 or c[PERIOD]!=t/50 {stop("Wrong era on entry")}
+        put(decimal(t+684),"  Tao  ",epoch(c[PERIOD]),"\n")
+        exhibitKind(c,(t/50+1)%4)
+        exhibitKey(c,27)
+        if c[MODAL] or bind(c[G])!=before {stop("Changed ledger at boundary")}
+    }
+    if not stepYear(c) {stop("Could not advance")}
+}
+fn exhibitYears(c) {
+    for t in 0 .. 200 {checkSeason(c,t)}
+    if season(c[G])!=200 or c[MODAL]!=61 {stop("Missing final review")}
+    put("PASS era selection and unchanged ledger across all boundaries\n")
+    return 0
+}
+fn examineExhibits(c) {
+    s=arr(14,0)
+    s[0]=557 s[2]=557 s[8]=bytes(2248) s[9]=maxPair(c[2])
+    s[10]=5000 s[11]=5000 s[12]=5000
+    before=bind(c[G])
+    for k in 0 .. 6 {
+        exhibitKind(c,k)
+        for i in 0 .. 15 {oneExhibit(c,k,i,s)}
+        if c[CAST]!=0 {stop("House wrap")}
+    }
+    exhibitTap(c,812,176,720)
+    if c[CAST]!=14 {stop("Reverse wrap")}
+    exhibitTap(c,433,762,729)
+    if c[TURN]!=792 {stop("Right button")}
+    exhibitTap(c,216,762,728)
+    if c[TURN]!=280 {stop("Left button")}
+    exhibitTap(c,464,399,730)
+    if c[SPIN]!=1 {stop("Plate rotation toggle")}
+    exhibitKey(c,32)
+    if c[SPIN] {stop("Space")}
+    exhibitKey(c,27)
+    if c[MODAL] or c[STAGE] {stop("Escape")}
+    exhibitTap(c,1235,204,18)
+    exhibitTap(c,1192,100,4)
+    if c[MODAL] or bind(c[G])!=before {stop("Changed campaign")}
+    campaignGallery(c)
+    put("Native poses ",decimal(s[3]),", rows ",decimal(s[0])," - ",decimal(s[1]),", minimum occupied rows ",decimal(s[2]),"\n")
+    put("Last painted prose and note rows ",decimal(s[6])," and ",decimal(s[7]),"\n")
+    put("Vertices ",decimal(s[4]),", yaw vector norm upper limit ",decimal(s[9]),"\n")
+    put("Guaranteed margins in sixteenths, sides ",decimal(s[10]),", top ",decimal(s[11]),", bottom ",decimal(s[12]),"\n")
+    put("Frames touching edges ",decimal(s[13]),"\n")
+    return s[13]!=0 or s[5]!=0 or s[6]>=515 or s[7]>=618
+}

@@ -41,21 +41,45 @@ fn motto(ctx,i) {
     para(ctx,rect(315,773,803,0),a[4],PAPER)
 }
 fn terms(g,i,id,k) {
-    if (id==57 or id==58) and k {return "Regard falls by 12"}
-    if id==57 {return "15-year pact, +4 fame, +7 regard"}
+    if id==57 or id==58 {
+        v=regard(g,i,g[1][i][SENDER])
+        if k {return join("Regard falls by ",decimal(lo(12,v)))}
+        if id==57 {
+            return join("15-year pact, ",plus(lo(4,250-g[1][i][FAME]))," fame, ",plus(lo(7,100-v))," regard")
+        }
+    }
     if id==58 {return join("Become a ",lawName(officeFor(i)),", 74 loyalty")}
-    return exchange(note(g,i,id,k+2)[0])
+    # Use the actual rates, including any shortfall paid in peace, and
+    # leave the separate political rider visible at the foot of the page.
+    r=g[1][i] z=bytes(len(r)) paste(z,0,r)
+    apply(z,note(g,i,id,k+2)[0])
+    if id==53 {calm(z,-4)}
+    if id==56 {calm(z,5)}
+    if id==61 {calm(z,7-15*k)}
+    s=""
+    for m in 0 .. 2 {
+        for n in 0 .. 6 {
+            j=n
+            if j==5 {j=SAIL}
+            d=z[j]-r[j]
+            if not d or m!=(d<0) {continue}
+            if len(s) {s=join(s,"   ")}
+            s=join(s,plus(d)," ",wordAt("silver rice host peace fame voyage",n))
+        }
+    }
+    if not len(s) {s="No change in stores or standing"}
+    return s
 }
 fn rider(g,i,id) {
     if id==57 {return "The other court pays. The pact takes one of your three alliance places."}
-    if id==58 and officeFor(i)==1 {return "Owe 1 silver and 1 rice annually. Attacks inside the court are forbidden."}
-    if id==58 {return "Owe annual rice and military support. No attacks inside the court."}
-    if id==59 {return "Sending her earns 12 regard abroad. In either case she will write again."}
-    if id==60 {return "Publication costs the crown 8 authority. Concealment earns 15 regard abroad."}
-    if id==61 {return "The widows' claims restore 7 peace if met. Refusal costs another 8 peace."}
+    if id==58 and officeFor(i)==1 {return "Owe 1 silver and 1 rice per year. No internal wars. The crown loses 7 authority."}
+    if id==58 {return "Owe rice and defense. No internal wars. The crown loses 7 authority."}
+    if id==59 {return join("Sending her earns ",decimal(lo(12,100-regard(g,i,g[1][i][FRIEND])))," regard abroad. In either case she will write again.")}
+    if id==60 {return join("Publication costs the crown ",decimal(lo(8,g[0][AUTH]))," authority. Concealment earns ",decimal(lo(15,100-regard(g,i,g[1][i][FRIEND])))," regard abroad.")}
+    if id==61 {return "The families will collect at the west gate. Meet them before the quartermaster does."}
     if id==62 {return "Printing grants a lasting diplomatic talent. Selling grants a trade talent."}
-    if id==55 {return "Both remedies restore 6 imperial authority."}
-    if id==56 {return "Both remedies restore an additional 5 peace."}
+    if id==55 {return join("Both remedies restore ",decimal(lo(6,100-g[0][AUTH]))," imperial authority.")}
+    if id==56 {return "The town will accept either remedy. The peace shown includes its goodwill."}
     return ""
 }
 fn decision(ctx) {
@@ -81,8 +105,8 @@ fn decision(ctx) {
     s="Unpaid costs fall on public peace. This ruling takes no seal."
     if id==1 {s="The petitioners will remember. Unpaid costs fall on public peace."}
     if id==53 {
-        s="Tutor for civil office, escort for arms. The succession costs 4 peace."
-        if i==crown(g) {s=join(s," Imperial authority falls by 11.")}
+        s="Tutor for civil office, escort for arms. Both face unrest."
+        if i==crown(g) {s=join(s," Imperial authority falls by ",decimal(lo(11,g[0][AUTH])),".")}
     }
     if id==54 {s="The marches favor the first ruling. The ports favor the second. Loyalty will shift."}
     if id>=55 {s=rider(g,i,id)}
@@ -180,7 +204,7 @@ fn how(ctx) {
         label(ctx,pen(x,399,3),"Move over the basin",WARM)
         para(ctx,rect(x,440,807,1),"Drag the map, or use the arrow keys. Turn the mouse wheel or press + and - to zoom. Home restores the opening view. Click a district to invest, inspect roads or order an attack. Click a portrait or press G for the collection. Tab cycles map colors.",BONE)
         label(ctx,pen(x,552,3),"Keep a record",WARM)
-        para(ctx,rect(x,595,807,1),"Click the top figures for accounts. Press Y for the historical atlas. Use the bottom buttons to save. F11 toggles full screen. Esc closes a panel or opens the menu. A dispatch needs an answer, with 1 or 2 or a click. Save in the strongbox before you leave.",BONE)
+        para(ctx,rect(x,595,807,1),"Click the top figures for accounts. Press B for private letters or Y for the atlas. S opens your saves. F11 toggles full screen. Esc closes a panel or opens the menu. A dispatch needs an answer, with 1 or 2 or a click. Save in the strongbox before you leave.",BONE)
     } else if n==1 {
         label(ctx,pen(x,253,3),"Two warrants",WARM)
         para(ctx,rect(x,290,807,1),"In 683 the comptroller died. One copy of the spring register promises the surplus to the frontier. The other sells it to the coastal fleets. Both bear the imperial paw. The throne of Yun owns little beyond the two gates that all the rice boats must pass.",BONE)

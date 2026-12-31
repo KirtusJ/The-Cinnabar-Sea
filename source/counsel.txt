@@ -1,0 +1,60 @@
+use chronicle
+const WAR=66
+fn enemyAt(g,p) {
+    for j in 0 .. 15 {
+        if g[1][j][TARGET]==p {return j}
+    }
+    return NONE
+}
+fn chances(a,b) {
+    # Each offensive die faces exactly 31 defensive rolls.
+    w=0
+    for j in 0 .. 31 {w+=lim(a+j-b,0,31)}
+    return w
+}
+fn rollRate(v) {
+    x=(v*1000+480)/961
+    return join(decimal(x/10),".",decimal(x%10),"%")
+}
+fn battleRow(ctx,k,s,v) {
+    y=347+k*39
+    if k%2==0 {slab(ctx,rect(349,y-10,740,39),LAC)}
+    mid(ctx,pen(720,y,1),s,HAZE)
+    mid(ctx,pen(428,y,1),decimal(v[0]),BONE)
+    mid(ctx,pen(1012,y,1),decimal(v[1]),BONE)
+}
+fn warPage(ctx) {
+    g=ctx[G] p=ctx[PICK] j=chosen(ctx) i=us(g)
+    if i==j {i=enemyAt(g,p)}
+    if i==NONE {popup(ctx,0) return 0}
+    modalWindow(ctx,rect(264,47,912,805),join("War council    /    ",locale(g,p)))
+    a=g[1][i] b=g[1][j]
+    mid(ctx,pen(720,174,0),"ODDS OF A BREACH TODAY",WARM)
+    x=breakwall(g,i,p) y=defense(g,i,p)
+    v=chances(x,y)
+    mid(ctx,pen(720,206,5),rollRate(v),BONE)
+    mid(ctx,pen(720,268,0),join(decimal(v)," OF 961 ROLL PAIRS"),WARM)
+    portrait(ctx,i,at(428,196),177)
+    portrait(ctx,j,at(1012,196),177)
+    mid(ctx,pen(428,276,3),join(title(g,i),"   /   Attack"),LIGHT)
+    mid(ctx,pen(1012,276,3),join(title(g,j),"   /   Defense"),JADE)
+    rail(ctx,349,320,740)
+    battleRow(ctx,0,"Host adjusted for peace",vec3(arsenal(a),arsenal(b)*79/100,0))
+    battleRow(ctx,1,"Training and ideas",vec3(skill(a,'W')*9,skill(b,'D')*8,0))
+    battleRow(ctx,2,"Allies and imperial help",vec3(allyCount(g,i)*3,support(g,j,i),0))
+    battleRow(ctx,3,"Posted watch",vec3((a[WARD]>0)*3,(b[WARD]>0)*14,0))
+    s=x-arsenal(a)-skill(a,'W')*9-allyCount(g,i)*3-(a[WARD]>0)*3
+    t=y-arsenal(b)*79/100-skill(b,'D')*8-support(g,j,i)-(b[WARD]>0)*14
+    battleRow(ctx,4,"Age, terrain, works and distance",vec3(s,t,0))
+    rail(ctx,349,548,740)
+    mid(ctx,pen(720,575,3),"Before the dice",WARM)
+    mid(ctx,pen(428,568,4),decimal(x),LIGHT)
+    mid(ctx,pen(1012,568,4),decimal(y),JADE)
+    para(ctx,rect(348,632,745,1),"Each side adds a roll from 0 to 30. The defender wins ties. This estimate holds both armies at present strength. Reinforcements and treaties can change the outcome before the host arrives.",BONE)
+    s=permits(g,i,INVASION,p)
+    if not len(s) {s="A march can begin this year. Issue the order from the district."}
+    if a[TARGET]==p {s=join(title(g,i)," is approaching from ",locale(g,a[FROM]),". Battle due in winter ",decimal(683+a[DUE]),".")}
+    para(ctx,rect(348,733,745,1),s,WARM)
+    mid(ctx,pen(720,800,0),"CLOSE TO RETURN TO THE DISTRICT    /    THE COUNCIL USES NO SEALS",HAZE)
+    return 0
+}

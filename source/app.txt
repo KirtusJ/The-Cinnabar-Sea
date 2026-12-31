@@ -73,7 +73,8 @@ fn dispatch(ctx,d,e) {
     if ty==1027 {
         n=signed(get4(e,20),32)
         if get4(e,24)==1 {n=-n}
-        if ctx[MODAL]==12 {if n>0 {action(ctx,32)} else {action(ctx,33)}}
+        if ctx[MODAL]==CASES {if n>0 {action(ctx,761)} else {action(ctx,762)}}
+        else if ctx[MODAL]==12 {if n>0 {action(ctx,32)} else {action(ctx,33)}}
         else if d[6]<1026 {zoom(ctx,lim(n,-3,3),d[6],d[7])}
     }
     return service(ctx)
@@ -167,6 +168,25 @@ fn selfTest(ctx,d) {
     sendTest(27,0,0) events(ctx,d)
     if ctx[MODAL] or season(ctx[G])!=1 {stop("Atlas modified the live court")}
     put("PASS Linux SDL2 mouse and key queue, 3 x 1440x900 frame readback, pending decision on disk, annual account\n")
+    for year in 1 .. 200 {
+        if pending(ctx[G]) {action(ctx,600+(year%2))}
+        if not stepYear(ctx) {stop("Calendar stopped")}
+    }
+    ctx[QUICK]=0
+    if season(ctx[G])!=200 or ctx[MODAL]!=61 or years(ctx[G]) {stop("Last year failed")}
+    if not fileSave(ctx[G],9) {stop("Could not save completed game")}
+    z=fileRead(ctx[10],9)
+    if kind(z)!=3 or bind(z)!=bind(ctx[G]) {stop("Incomplete history on disk")}
+    loaded(ctx,z)
+    sendTest(27,0,0) events(ctx,d)
+    sendTest(98,0,0) events(ctx,d)
+    if ctx[MODAL]!=CASES or not z[11][0] {stop("Private letters missing")}
+    sendTest(27,0,0) events(ctx,d)
+    sendTest(121,0,0) events(ctx,d)
+    if ctx[CLOSED]!=200 {stop("Missing final winter")}
+    repaint(ctx)
+    if not checkScreen(ctx[0]) {stop("Atlas display mismatch")}
+    put("PASS 200 closes, final ledger on disk, private letters, winter 883 atlas readback\n")
     return 0
 }
 fn main() {

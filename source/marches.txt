@@ -96,6 +96,11 @@ fn annex(g,i,p) {
         calm(z,-5)
     }
 }
+fn battleReport(g,i,p,f) {
+    line(g,10-(f[0]>f[1]),vec3(i,g[2][p],p))
+    e=entry(g,0)
+    set2(e,8,f[0]+256) set2(e,10,f[1]+256)
+}
 fn resolve(g,i) {
     a=g[1][i] p=a[TARGET]
     if p==NONE or season(g)<a[DUE] {return 0}
@@ -116,14 +121,14 @@ fn resolve(g,i) {
         calm(a,-6) calm(b,-5) esteem(b,-6)
         if b[DUTY]<=2 {sway(g,-5)}
         if a[DUTY]==0 {sway(g,4)}
-        line(g,9,vec3(i,j,p))
+        battleReport(g,i,p,vec3(atk,def,0))
         annex(g,i,p)
     } else {
         moveBy(a,HOST,-(12+a[HOST]/5)) moveBy(b,HOST,-(5+b[HOST]/7))
         moveBy(b,WON,1) moveBy(b,FAME,5) moveBy(a,LOST,1)
         calm(a,-7) calm(b,3)
         if a[DUTY]==0 {sway(g,-6)}
-        line(g,10,vec3(i,j,p))
+        battleReport(g,i,p,vec3(atk,def,0))
     }
     return 1
 }

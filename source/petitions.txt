@@ -160,6 +160,7 @@ fn provinceTop(ctx) {
     g=ctx[G] p=ctx[PICK] j=chosen(ctx) r=g[1][j]
     lab=upper(lawName(r[DUTY]))
     if p==r[CITY] {lab=join(lab,"    /    CAPITAL")}
+    if waterHouse(house(p)) and p==home(house(p)) {lab=join(lab,"    /    PORT")}
     label(ctx,pen(1058,92,0),lab,JADE)
     right(ctx,pen(1407,92,0),join("DISTRICT  ",two(p+1)),HAZE)
     label(ctx,pen(1057,119,4),upper(locale(g,p)),BONE)
@@ -190,7 +191,8 @@ fn provincePage(ctx) {
     if i==j {
         pair(ctx,385,WALL,TRADE)
         pair(ctx,470,PADDY,DEFEND)
-        label(ctx,pen(1058,566,0),"DISTRICT WORKS",WARM)
+        if enemyAt(g,p)!=NONE {button(ctx,rect(1058,551,349,35),763|(2<<16),"Incoming host    /    War council")}
+        else {label(ctx,pen(1058,566,0),"DISTRICT WORKS",WARM)}
         s="Each district supports one of each work. A conquest suspends their benefits for four years."
         if g[8][p]>season(g) {s=join("Occupation ends in ",decimal(684+g[8][p]),". Works are idle until then.")}
         para(ctx,rect(1058,589,346,0),s,HAZE)
@@ -203,7 +205,8 @@ fn provincePage(ctx) {
         a=INVASION
         if g[1][i][TARGET]!=NONE {a=RECALL}
         pair(ctx,458,a,GIFTS)
-        button(ctx,rect(1058,543,348,38),402,join("Treat with ",title(g,j)))
+        button(ctx,rect(1058,543,170,38),402,join("Treat with ",title(g,j)))
+        button(ctx,rect(1236,543,170,38),763,"War council")
         para(ctx,rect(1058,595,345,0),"Both sides roll 0 to 30. The defender wins ties. Land takes two accounts, sea takes three.",HAZE)
     }
     label(ctx,pen(1058,651,0),"ROADS & FERRIES",WARM)

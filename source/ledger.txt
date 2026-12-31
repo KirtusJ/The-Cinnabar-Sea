@@ -8,6 +8,7 @@ const AUTH=3
 const HEAD=4
 const ROWS=5
 const YSEED=8
+const WINTER=12
 const VAULT=0
 const RICE=1
 const HOST=2
@@ -101,7 +102,7 @@ fn roll(g,i,s) {return noise(i+get4(g[0],YSEED)%100003,season(g),s)}
 fn alive(g,i) {return g[1][i][SIZE]>0}
 fn line(g,code,args) {
     b=g[0] p=64+12*b[HEAD]
-    b[p]=season(g) b[p+1]=code
+    b[p]=season(g)-b[WINTER] b[p+1]=code set4(b,p+8,0)
     for j in 0 .. 3 {set2(b,p+2+j*2,args[j])}
     b[HEAD]=(b[HEAD]+1)%160 b[ROWS]=lo(160,b[ROWS]+1)
 }
@@ -160,7 +161,7 @@ fn imprint(g) {
     b[n+117]=g[0][AUTH] b[n+118]=first(g)
 }
 fn court(book,player,seed) {
-    g=list(11) g[10]=bytes(24120)
+    g=list(12) g[10]=bytes(24120) g[11]=bytes(3600)
     g[0]=bytes(2048) g[1]=list(15) g[2]=bytes(57) g[3]=bytes(57) g[4]=bytes(675)
     g[5]=list(57) g[6]=book[0] g[7]=book[1] g[8]=bytes(57) g[9]=points()
     set4(g[0],YSEED,seed) g[0][PERSON]=player g[0][SEALS]=2 g[0][AUTH]=72

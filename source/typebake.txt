@@ -470,7 +470,10 @@ fn ftMetrics(f,base,codes,kerns) {
 data ftSizes = 0e 11 14 12 1b 2c
 data ftBases = 0b 0d 10 0e 15 22
 
+data ftCover = 0e 11 14 19 30 68
+data ftCoverBase = 0b 0d 10 13 25 50
 fn ftFamily(b,out,addr,first) {
+    large=first>=10 first=first%10
     codes=list(95) cmap=ftMap(b)
     for i in 0 .. 95 {codes[i]=ftCode(b,cmap,32+i)}
     lookups=ftPairs(b)
@@ -485,17 +488,19 @@ fn ftFamily(b,out,addr,first) {
     f[1]=get2b(b,ftTable(b,"head")+18)
     f[5]=b f[7]=out f[8]=addr
     for i in first .. first+3 {
-        f[2]=ftSizes[i] f[9]=ftBases[i] f[6]=ftTone(f[2])
+        f[2]=ftSizes[i] f[9]=ftBases[i]
+        if large {f[2]=ftCover[i] f[9]=ftCoverBase[i]}
+        f[6]=ftTone(f[2])
         ftMetrics(f,16+i*19968,codes,kerns)
     }
     return f[8]
 }
 
-fn main(lato,cinzel) {
+fn main(lato,cinzel,purpose) {
     out=bytes(4194304)
     paste(out,0,"SEATYPE1")
     addr=ftFamily(lato,out,16+6*19968,0)
-    addr=ftFamily(cinzel,out,addr,3)
+    addr=ftFamily(cinzel,out,addr,3+10*(kind(purpose)==2))
     set4(out,8,addr)
     put(out[0:addr])
     return 0

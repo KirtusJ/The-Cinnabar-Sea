@@ -75,7 +75,26 @@ fn preference(r,c) {
     if c=='N' {return 16}
     return 23
 }
+# The household keeps the original warrant, in contrast to the rolling
+# public news register. A year has at most one ruling per human house.
 fn answer(g,i,opt) {
+    if i!=us(g) {return resolveLetter(g,i,opt)}
+    if not g[1][i][INBOX] or season(g)>=200 {return 0}
+    r=g[1][i] h=g[11] t=18*season(g) id=r[INBOX]
+    j=r[FRIEND]
+    if id==57 or id==58 {j=r[SENDER]}
+    h[t]=id h[t+1]=opt h[t+2]=r[NAME] h[t+3]=j
+    h[t+4]=g[1][j][NAME] h[t+5]=g[1][j][HOST] h[t+6]=r[DUTY]
+    for n in 0 .. 5 {h[t+7+n]=r[n]}
+    h[t+12]=g[0][AUTH] h[t+13]=regard(g,i,j) h[t+14]=r[SAIL]
+    if not resolveLetter(g,i,opt) {return 0}
+    for n in 0 .. 5 {h[t+7+n]=128+r[n]-h[t+7+n]}
+    h[t+12]=128+g[0][AUTH]-h[t+12]
+    h[t+13]=128+regard(g,i,j)-h[t+13] h[t+14]=128+r[SAIL]-h[t+14]
+    h[t+15]=r[NAME] h[t+16]=r[DUTY] h[t+17]=crown(g)
+    return 1
+}
+fn resolveLetter(g,i,opt) {
     r=g[1][i] id=r[INBOX]
     if not id {return 0}
     if id==57 or id==58 {return grantAnswer(g,i,opt)}
