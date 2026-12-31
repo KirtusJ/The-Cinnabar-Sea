@@ -93,7 +93,7 @@ fn banner(ctx,p,id,t) {
     x=xp(p) y=yp(p)
     width=extent(ctx,t,3)+31
     x=lim(x,width/2+8,1017-width/2)
-    if y<83 or y>824 {return 0}
+    if y<140 or y>800 {return 0}
     g=ctx[G]
     pick=id==chosen(ctx)
     active=pick or ctx[HOVER]==201+id
@@ -158,9 +158,10 @@ fn localFlag(ctx,k) {
     if ctx[PICK]==k {ring(ctx,p,14,LIGHT) ring(ctx,p,15,0x703f20)}
     if seat(k) {return 0}
     gem(ctx,p,5,0x2c2520) gem(ctx,p,3,BONE)
+    register(ctx,rect(x-6,y-6,13,13),101+k)
     if ctx[8][0]>=2190 {
         text=locale(g,k) w=extent(ctx,text,0)+12
-        if x-w/2>=4 and x+w/2<1018 {
+        if y>=120 and y<=784 and x-w/2>=4 and x+w/2<1018 {
             b=rect(x-w/2,y+8,w,20)
             pane(ctx,b,INK,EDGE)
             mid(ctx,pen(x,y+11,0),text,PAPER)

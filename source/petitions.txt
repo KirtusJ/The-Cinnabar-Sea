@@ -51,6 +51,8 @@ fn resultText(g,i,a) {
     return "Drain 29 silver, -3 peace"
 }
 fn detailOrder(g,i,a) {
+    if a==LIBERATE {return "Recipient gains 6 fame. The seat loses 5 authority and 16 regard with this house."}
+    if a==EMBARGO {return "Target loses 29 silver and 3 peace. You gain 3 fame. Mutual regard falls by 18."}
     if a==UNION {return "Union costs 15 fame and 15 peace. Bound houses lose 14 loyalty. One vote per 30 years."}
     if a==WOO {return "Independent houses in high passes become marches. Other houses become vassals."}
     if a==INVASION {return "Occupied land yields no works for 4 years. A verdict imposes a 6-year armistice."}
@@ -130,7 +132,7 @@ fn courtPage(ctx) {
     label(ctx,pen(1235,103,4),upper(title(g,i)),BONE)
     label(ctx,pen(1236,140,1),join(prince(g,i),"   /   ",talent(r[TRAIT])),WARM)
     label(ctx,pen(1236,167,0),join(lawName(r[DUTY]),"    ",decimal(r[SIZE])," held"),JADE)
-    label(ctx,pen(1236,191,0),join(decimal(r[REIGN]+1)," years in office"),HAZE)
+    label(ctx,pen(1236,191,0),join("Year ",decimal(r[REIGN]+1)," in office"),HAZE)
     button(ctx,rect(1235,217,171,28),16,"Court and ideas")
     rail(ctx,1058,263,350)
     pair(ctx,279,MUSTER,DEFEND)
@@ -254,7 +256,8 @@ fn voyagePage(ctx) {
     pairText(ctx,143,"Completed voyages",decimal(r[SAIL]))
     pairText(ctx,175,"Charter",wordAt("Inland Port",holdsPort(g,i)))
     pair(ctx,216,CHART,SELL)
-    if r[VOYAGE] {pairText(ctx,313,"At sea",join(decimal(r[VOYAGE])," years to return"))}
+    if r[VOYAGE]==1 {pairText(ctx,313,"At sea","Due this year")}
+    else if r[VOYAGE] {pairText(ctx,313,"At sea",join(decimal(r[VOYAGE])," years to return"))}
     else {pairText(ctx,313,"Current charts",join(decimal(r[SIGHT])," of ",decimal(2+age(g)*2)," available"))}
     for j in 0 .. 8 {
         y=351+j*38

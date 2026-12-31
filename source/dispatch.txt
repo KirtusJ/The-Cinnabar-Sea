@@ -1,0 +1,186 @@
+use chronicle
+fn ideas(ctx) {
+    g=ctx[G] i=ctx[OWNER] a=g[6][i] r=g[1][i]
+    modalWindow(ctx,rect(279,58,882,784),join(title(g,i),"   /   ",a[5]))
+    label(ctx,pen(314,150,3),"Ideas of the four ages",WARM)
+    right(ctx,pen(1123,153,0),join("BADGE    /    ",upper(a[33])),HAZE)
+    for j in 0 .. 4 {
+        y=191+43*j
+        ink=HAZE dot_=EDGE
+        if age(g)>=j {ink=BONE dot_=JADE}
+        gem(ctx,at(322,y+8),6,dot_)
+        label(ctx,pen(344,y,0),decimal(684+50*j),ink)
+        label(ctx,pen(420,y-2,1),after(a[j+6],1),ink)
+        label(ctx,pen(725,y,0),benefit(a[j+6][0]),ink)
+    }
+    rail(ctx,314,371,811)
+    label(ctx,pen(315,393,3),"Public promises",WARM)
+    right(ctx,pen(1123,397,0),"IN ORDER    /    EACH GRANTS 8 FAME",HAZE)
+    for j in 0 .. 3 {wishLine(ctx,i,j)}
+    motto(ctx,i)
+}
+fn wishLine(ctx,i,j) {
+        g=ctx[G] r=g[1][i]
+        y=440+j*87 m=g[6][i][10+j]
+        k=number(m) n=number(wordAt(m,1)) v=progress(g,i,k)
+        c=HAZE
+        if j==r[QDONE] {c=BONE}
+        if j<r[QDONE] {c=JADE v=n}
+        label(ctx,pen(316,y,2),after(m,3),c)
+        s=join(decimal(v)," / ",decimal(n)," ",goalKind(k))
+        if j<r[QDONE] {s="Kept"}
+        right(ctx,pen(1122,y+2,1),s,c)
+        label(ctx,pen(316,y+30,0),join("Reward    /    ",benefit(wordAt(m,2)[0])),HAZE)
+        meter(ctx,rect(316,y+59,805,4),v*100/hi(1,n),c)
+}
+fn motto(ctx,i) {
+    g=ctx[G] a=g[6][i]
+    rail(ctx,314,714,811)
+    label(ctx,pen(315,738,1),join("Rival    /    ",title(g,foe(g,i)),"          First seat    /    ",a[2]),WARM)
+    para(ctx,rect(315,773,803,0),a[4],PAPER)
+}
+fn decision(ctx) {
+    g=ctx[G] i=us(g) r=g[1][i] id=r[INBOX]
+    layer(ctx,rect(289,144,862,608))
+    pane(ctx,rect(302,157,836,582),0xeed7a9,COPPER)
+    edgeBox(ctx,rect(310,165,820,566),0xad9259)
+    stampArt(ctx,at(1082,214),31,0xffdd97)
+    label(ctx,pen(349,199,0),join("RED BOWL DISPATCH    /    ",yearText(g),"    /    ",upper(title(g,i))),0x96392b)
+    label(ctx,pen(348,241,4),note(g,i,id,0),BIGINK)
+    slab(ctx,rect(349,292,739,1),0xb19457)
+    para(ctx,rect(350,319,731,2),note(g,i,id,1),0x2b3230)
+    s=join(decimal(r[VAULT])," silver     ",decimal(r[RICE])," rice     ",decimal(r[HOST])," host     ",decimal(r[PEACE])," peace     ",decimal(r[FAME])," fame")
+    label(ctx,pen(349,479,1),s,0x67412a)
+    for k in 0 .. 2 {
+        x=348+381*k
+        a=note(g,i,id,k+2)
+        hot(ctx,rect(x,523,361,103),600+k,0)
+        label(ctx,pen(x+16,540,0),join("0",decimal(k+1),"   /"),WARM)
+        label(ctx,pen(x+66,538,1),after(a,1),BONE)
+        label(ctx,pen(x+17,579,1),exchange(a[0]),JADE)
+    }
+    s="Unpaid costs fall on public peace. This ruling takes no seal."
+    if id==1 {s="The petitioners will remember. Unpaid costs fall on public peace."}
+    if id==53 {s="The tutor favors a civilian ruler. The escort favors a commander. Peace falls by 4."}
+    if id==54 {s="The marches favor the first ruling. The ports favor the second. Loyalty will shift."}
+    para(ctx,rect(350,663,729,0),s,0x74402c)
+}
+fn cashBook(ctx) {
+    g=ctx[G] i=us(g) r=g[1][i] change=net(g,i)
+    m=houseIncome(g,i)
+    modalWindow(ctx,rect(333,104,774,692),join("Accounts of ",title(g,i)))
+    label(ctx,pen(369,193,3),"Before the harvest",WARM)
+    right(ctx,pen(900,196,0),"SILVER",WARM) right(ctx,pen(1067,196,0),"RICE",WARM)
+    for k in 0 .. 4 {
+        v=vec3(r[VAULT],r[RICE],0)
+        if k==1 {v=m}
+        if k==2 {v=vec3(change[0]-m[0],change[1]-m[1],0)}
+        if k==3 {v=change}
+        y=243+k*42
+        label(ctx,pen(370,y,1),split("In store|Net estate and upkeep|Charters and tribute|Expected change",124)[k],BONE)
+        for j in 0 .. 2 {
+            s=decimal(v[j]) ink=PAPER
+            if k {s=plus(v[j]) ink=JADE if v[j]<0 {ink=HOT}}
+            right(ctx,pen(901+166*j,y,1),s,ink)
+        }
+    }
+    rail(ctx,370,415,695)
+    label(ctx,pen(370,441,3),join("Forecast   /   ",wordAt("Fair Rain Flood Sun",wind(g,i))),WARM)
+    para(ctx,rect(370,478,690,1),"Neighbors in the same climate share the weather. Floods cost eight silver and six peace. Each canal saves four rice from a loss of up to twenty-one.",BONE)
+    para(ctx,rect(370,566,690,1),"Rice spoils above 80 and the counting house charges fees above 105 silver. The host consumes one rice per eight companies and one silver per twenty-four. Each reserve holds 250.",HAZE)
+    para(ctx,rect(370,663,690,1),"Shortfalls bring unrest and desertion. Below 22 peace, a conquered district can return to a surviving home court.",HAZE)
+}
+fn gameMenu(ctx) {
+    layer(ctx,rect(461,138,518,624))
+    stampArt(ctx,at(720,209),37,LIGHT)
+    mid(ctx,pen(720,267,4),"The Cinnabar Sea",BONE)
+    button(ctx,rect(510,327,420,48),4,"Return")
+    button(ctx,rect(510,387,420,48),5,"Save and load")
+    button(ctx,rect(510,447,420,48),6,"Almanac and controls")
+    button(ctx,rect(510,507,420,48),37,"Toggle full screen")
+    if ctx[STAGE] {button(ctx,rect(510,567,420,48),35,"Return to court selection")}
+    else {button(ctx,rect(510,567,420,48),36,join("Change world seed     /     ",decimal(ctx[PILL])))}
+    button(ctx,rect(510,627,420,48),38,"Quit to desktop")
+    mid(ctx,pen(720,711,0),"CLOCK STOPPED    /    EDITION 1",HAZE)
+}
+fn storage(ctx) {
+    modalWindow(ctx,rect(334,141,772,618),"The strongbox")
+    para(ctx,rect(370,230,688,1),"Three ledgers are kept beside the game in its working directory. The auto ledger is written at decade boundaries.",HAZE)
+    for j in 0 .. 4 {
+        y=307+j*87 z=ctx[STORE][j]
+        s=join("Ledger ",decimal(j))
+        if not j {s="Automatic"}
+        label(ctx,pen(370,y,1),s,BONE)
+        t="Empty"
+        if kind(z)==3 {t=join(title(z,us(z)),"   /   ",yearText(z),"   /   ",epoch(age(z)))}
+        label(ctx,pen(370,y+29,1),t,WARM)
+        if j and ctx[STAGE] {button(ctx,rect(769,y+1,132,44),620+j,"Save")}
+        if kind(z)==3 {button(ctx,rect(917,y+1,147,44),630+j,"Load")}
+        slab(ctx,rect(370,y+69,693,1),0x354747)
+    }
+    mid(ctx,pen(720,690,1),ctx[TOAST],PAPER)
+}
+fn ask(ctx) {
+    layer(ctx,rect(403,288,634,324))
+    mid(ctx,pen(720,339,4),"Close this account?",WARM)
+    s="Unsaved orders will be lost. Save in the strongbox to keep the current year."
+    if ctx[WHERE]>=621 and ctx[WHERE]<=623 {s="The new record will replace the chosen ledger. Other ledgers will be left alone."}
+    para(ctx,rect(453,399,533,1),s,BONE)
+    button(ctx,rect(452,508,244,50),39,"Go back")
+    button(ctx,rect(727,508,254,50),40|(2<<16),"Confirm")
+}
+fn ending(ctx) {
+    g=ctx[G] i=us(g) j=first(g)
+    layer(ctx,rect(295,94,850,712))
+    stampArt(ctx,at(720,175),43,LIGHT)
+    mid(ctx,pen(720,249,3),"AFTER TWO HUNDRED HARVESTS    /    WINTER 883",WARM)
+    mid(ctx,pen(720,304,5),join(title(g,j)," leads the histories"),BONE)
+    r=g[1][i]
+    mid(ctx,pen(720,383,2),join(title(g,crown(g))," holds Red Stair. ",title(g,j)," leaves ",decimal(legacy(g,j))," legacy."),JADE)
+    para(ctx,rect(376,443,694,2),join("Your house, ",title(g,i),", kept ",decimal(r[QDONE])," public promises, won ",decimal(r[WON])," battles and sent out ",decimal(r[SAIL])," voyages. It ends the year with ",decimal(r[SIZE])," districts and ",decimal(legacy(g,i))," legacy."),PAPER)
+    rail(ctx,375,563,690)
+    mid(ctx,pen(720,600,1),"The clerk puts away the red paste. Tomorrow the pilots will use another calendar.",HAZE)
+    button(ctx,rect(376,681,206,54),13,"Final standings")
+    button(ctx,rect(606,681,216,54),4,"Review the map")
+    button(ctx,rect(848,681,218,54),35|(2<<16),"New chronicle")
+}
+fn how(ctx) {
+    modalWindow(ctx,rect(261,80,918,740),"The lock keeper's almanac")
+    n=ctx[PAGE]
+    for j in 0 .. 4 {button(ctx,rect(294+j*216,172,202,40),(650+j)|((n==j)<<16),wordAt("First-steps History Charters Strategy",j))}
+    x=309
+    if n==0 {
+        label(ctx,pen(x,255,3),"Two seals each year",WARM)
+        para(ctx,rect(x,294,807,1),"The game starts paused. Answer letters and spend up to two seals at court, then End year. Space runs or pauses time. Press Enter to close one year. Time pauses for dispatches and incoming attacks. The last account is 883.",BONE)
+        label(ctx,pen(x,399,3),"Move over the basin",WARM)
+        para(ctx,rect(x,440,807,1),"Drag the map, or use the arrow keys. Turn the mouse wheel or press + and - to zoom. Home restores the opening view. Click a district to invest, inspect roads or order an attack. Click the model to rotate it. Tab cycles map colors.",BONE)
+        label(ctx,pen(x,552,3),"Keep a record",WARM)
+        para(ctx,rect(x,595,807,1),"Click the top figures for accounts. Use the bottom buttons to save and read the chronicle. F11 toggles full screen. Esc closes a panel or opens the menu. A dispatch needs an answer, with 1 or 2 or a click. Save in the strongbox before you leave.",BONE)
+    } else if n==1 {
+        label(ctx,pen(x,253,3),"Two warrants",WARM)
+        para(ctx,rect(x,290,807,1),"In 683 the comptroller died. One copy of the spring register promises the surplus to the frontier. The other sells it to the coastal fleets. Both bear the imperial paw. The throne of Yun owns little beyond the two gates that all the rice boats must pass.",BONE)
+        label(ctx,pen(x,394,3),"Four ages",WARM)
+        for j in 0 .. 4 {
+            y=443+j*63
+            label(ctx,pen(x,y,1),join(decimal(684+50*j),"   ",epoch(j)),LIGHT)
+            para(ctx,rect(x+202,y,600,1),split("Silt piles against the old dam. The lock keeper names the price of passage.|The reversing winds enter the pilots' tables. Two seasons suffice to return from sea.|The western cones yield polished glass and furnace parts. Iron fittings strengthen the towers.|Surveyors sell the copper plates of the last secret routes. Any harbour can commission a pilot.",124)[j],BONE)
+        }
+    } else if n==2 {
+        label(ctx,pen(x,253,3),"What the seal commands",WARM)
+        for j in 0 .. 5 {
+            y=311+j*63
+            label(ctx,pen(x,y,1),wordAt("Empire Vassal March Tributary Independent",j),LIGHT)
+            para(ctx,rect(x+157,y,640,1),split("Owns district one. Its capture dissolves all charters and enthrones the conqueror.|Owes one rice and one silver a year. Cannot attack a bound neighbor or the seat.|Owes one rice annually. Bound under the same law. Its guard aids the seat even without a pact.|Pays two silver every third year. Retains independent foreign policy.|No dues. Ami and Dais open by addressing Yun as a parent. This courtesy is legally empty.",124)[j],BONE)
+        }
+        para(ctx,rect(x,652,807,1),"The seat can bind a friendly independent house or absorb a loyal vassal or march. Dissent, hunger and weak authority erode loyalty. An angry house can afford to secede more easily.",JADE)
+    } else {
+        label(ctx,pen(x,254,3),"Enduring rule",WARM)
+        para(ctx,rect(x,293,810,1),"The leading living court wins on legacy. Score 10 per district, 42 per mission, 18 per chart, 16 per active pact, 2 per public work or battle won, plus peace and fame. Reserves count at one eighth of silver and one twelfth of rice. The seat adds its authority.",BONE)
+        label(ctx,pen(x,413,3),"War in the pass",WARM)
+        para(ctx,rect(x,454,808,1),"The host marches from any adjacent holding. Two charts also connect ports. Defenders can post watches or call allies. Both sides add a roll from 0 to 30 to their strength. A draw favors the defender. There is a six-year truce after battle.",BONE)
+        label(ctx,pen(x,571,3),"A house may outlive its capital",WARM)
+        para(ctx,rect(x,613,808,1),"Your heir gains a new talent. Ideas and rewards endure. A defeated court relocates to a remaining district. Exiles can observe the final accounts but no longer issue orders.",BONE)
+    }
+    rail(ctx,307,737,827)
+    mid(ctx,pen(720,765,0),"THE CINNABAR SEA    /    OFFICE OF WEIGHTS AND PASSAGES",WARM)
+}

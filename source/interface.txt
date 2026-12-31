@@ -1,0 +1,244 @@
+use dispatch,folio
+# Dispatch user input against the same rectangular targets we draw.
+# 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
+# 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
+fn popup(ctx,k) {
+    ctx[MODAL]=k ctx[PAGE]=0 ctx[SPEED]=0 ctx[HOVER]=0 ctx[HOTKEY]=0
+    ctx[READY]=1
+}
+fn overview(ctx) {
+    ctx[8][0]=1327 ctx[8][1]=6 ctx[8][2]=-46
+    ctx[READY]=1
+}
+fn begin(ctx) {
+    i=chosen(ctx)
+    ctx[G]=court(ctx[10],i,ctx[PILL])
+    ctx[STAGE]=1 ctx[PICK]=home(i) ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
+    ctx[TOAST]="Your first account. Use two seals, then end the year."
+    overview(ctx)
+    openingMail(ctx[G]) popup(ctx,0)
+    if pending(ctx[G]) {popup(ctx,60)}
+}
+fn loaded(ctx,z) {
+    ctx[G]=z ctx[STAGE]=1 ctx[PILL]=get4(z[0],YSEED)
+    ctx[PICK]=z[1][us(z)][CITY] ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
+    ctx[TOAST]="The ledger is open."
+    overview(ctx) popup(ctx,0)
+    if pending(z) {popup(ctx,60)}
+    if season(z)==200 {popup(ctx,61)}
+}
+fn views(ctx,which) {
+    if which==5 {storage(ctx)}
+    else if which==6 {how(ctx)}
+    else if which==7 {gameMenu(ctx)}
+    else if which==12 {bookPage(ctx)}
+    else if which==13 {scoreBoard(ctx)}
+    else if which==14 {ideas(ctx)}
+    else if which==19 {cashBook(ctx)}
+    else if which==60 {decision(ctx)}
+    else if which==61 {ending(ctx)}
+    else if which==62 {ask(ctx)}
+}
+fn repaint(ctx) {
+    resetFrame(ctx)
+    if ctx[STAGE] {playing(ctx)} else {newGame(ctx)}
+    readout(ctx)
+    if ctx[MODAL] {
+        ctx[NHITS]=0 veil(ctx)
+        views(ctx,ctx[MODAL])
+    }
+    ctx[READY]=0
+}
+fn stepYear(ctx) {
+    g=ctx[G] i=us(g)
+    if not ctx[STAGE] or ctx[MODAL] {return 0}
+    if season(g)>=200 {popup(ctx,61) return 0}
+    standing=alive(g,i) before=crown(g)
+    if not years(g) {return 0}
+    ctx[TOAST]="" ctx[READY]=1
+    if season(g)%10==0 and season(g)<200 {ctx[QUICK]=620}
+    if threats(g,i) or before!=crown(g) {ctx[SPEED]=0}
+    if standing and not alive(g,i) {
+        ctx[TOAST]="Your house is in exile. Run the remaining years as an observer."
+        ctx[SPEED]=0
+    }
+    if pending(g) {popup(ctx,60)}
+    if season(g)==200 {popup(ctx,61)}
+    return 1
+}
+fn chooseLand(ctx,p) {
+    ctx[PICK]=p ctx[OFFSET]=0 ctx[TOAST]="" ctx[READY]=1
+    if ctx[STAGE] {
+        if ctx[TAB]!=2 or chosen(ctx)==us(ctx[G]) {ctx[TAB]=1}
+        ctx[SPEED]=0
+    }
+}
+fn rotateMap(ctx,dx,dy) {
+    v=ctx[8]
+    v[1]=(v[1]+dx)&8191
+    v[2]=lim(v[2]+dy,-1800,1800)
+    ctx[READY]=1 ctx[HOTKEY]=0
+}
+fn centerAt(ctx,p) {
+    a=ctx[6][p] v=ctx[8]
+    v[1]=a[0]&8191 v[2]=-a[1] v[0]=hi(v[0],2300)
+    ctx[READY]=1
+}
+fn zoom(ctx,n,x,y) {
+    if ctx[MODAL] {return 0}
+    v=ctx[8] f=v[0]
+    v[0]=lim(f+n*hi(110,f/7),645,4060)
+    scale=(v[0]-f)*2700/v[0]
+    if x>=0 and x<1025 and y>=126 and y<814 {
+        rotateMap(ctx,(x-514)*scale/f,(y-450)*scale/f)
+    }
+    ctx[READY]=1
+    return 1
+}
+fn jump(ctx,id) {
+    g=ctx[G]
+    if id==8 {ctx[MODE]=(ctx[MODE]+1)%(3+ctx[STAGE])}
+    if id==9 or id==10 {zoom(ctx,19-2*id,514,450)}
+    if id==11 {overview(ctx)}
+    if id==17 {
+        ctx[PICK]=g[1][us(g)][CITY] ctx[TAB]=0
+        overview(ctx)
+    }
+    if id==18 {ctx[OFFSET]=(ctx[OFFSET]+512)&8191}
+    if id==23 {ctx[PICK]=g[1][us(g)][CITY] ctx[TAB]=2}
+    if id==25 or id==26 {chooseLand(ctx,(ctx[PICK]+57+2*id-51)%57)}
+    if id==27 {centerAt(ctx,ctx[PICK])}
+    if id==29 {
+        for i in 0 .. 15 {
+            r=g[1][i]
+            if r[TARGET]!=NONE and g[2][r[TARGET]]==us(g) {
+                chooseLand(ctx,r[TARGET]) centerAt(ctx,r[TARGET]) return 0
+            }
+        }
+        popup(ctx,12)
+    }
+    if id==32 {ctx[PAGE]=hi(0,ctx[PAGE]-1)}
+    if id==33 {ctx[PAGE]=lo(ctx[PAGE]+1,(g[0][ROWS]-1)/15)}
+    return 0
+}
+fn perform(ctx,id) {
+    g=ctx[G] i=us(g) p=ctx[PICK]
+    no=permits(g,i,id,p)
+    if len(no) {ctx[TOAST]=no return 0}
+    if order(g,i,id,p) {
+        ctx[TOAST]=join(orderName(id),"    /    ",resultText(g,i,id))
+        ctx[SPEED]=0
+        if id==UNION or id==LIBERATE or id==INVASION {ctx[TOAST]=passage(g,entry(g,0))}
+        return 1
+    }
+    return 0
+}
+fn rest(ctx,id) {
+    g=ctx[G]
+    if id==35 {
+        ctx[STAGE]=0 ctx[TAB]=0 ctx[TOAST]="" ctx[OFFSET]=0 ctx[MODE]=0
+        ctx[PICK]=home(us(g)) ctx[G]=court(ctx[10],0,ctx[PILL])
+        overview(ctx) popup(ctx,0)
+    } else if id>=631 and id<=633 or id==630 {
+        z=ctx[STORE][id-630]
+        if kind(z)==3 {loaded(ctx,unbind(ctx[10],bind(z)))}
+    } else if id>=621 and id<=623 {ctx[QUICK]=id popup(ctx,5)}
+    else if id==38 {ctx[QUICK]=38}
+}
+fn bindChoice(ctx,id) {
+    if id==37 {ctx[QUICK]=37 return 0}
+    if id==36 {
+        ctx[PILL]=1+noise(ctx[PILL],97,7)%9999
+        ctx[G]=court(ctx[10],0,ctx[PILL])
+    }
+    if id==39 {
+        if ctx[WHERE]>=620 {popup(ctx,5)} else {popup(ctx,7)}
+    }
+    if id==40 {rest(ctx,ctx[WHERE]) return 0}
+    if id==35 or id==38 or (id>=630 and id<=633) or (id>=621 and id<=623) {
+        if ctx[STAGE] and (id<620 or id>=630 or kind(ctx[STORE][id-620])==3) {
+            ctx[WHERE]=id popup(ctx,62)
+        } else {rest(ctx,id)}
+    }
+    return 0
+}
+fn action(ctx,id) {
+    g=ctx[G] ctx[READY]=1
+    if ctx[MODAL]==60 {
+        if id==600 or id==601 {
+            answer(g,us(g),id-600) ctx[TOAST]=news(g) popup(ctx,0)
+        }
+        return 0
+    }
+    if id==1 {begin(ctx)}
+    else if id==2 or id==3 {
+        chooseLand(ctx,home((chosen(ctx)+15+2*id-5)%15))
+        if not visible(ctx,ctx[PICK]) {overview(ctx)}
+    } else if id==4 {
+        if ctx[MODAL]==62 {bindChoice(ctx,39)} else {popup(ctx,0)}
+    } else if id==5 or id==6 or id==7 or id==12 or id==13 or id==19 {ctx[TOAST]="" popup(ctx,id)}
+    else if id>=14 and id<=16 {
+        ctx[OWNER]=us(g)
+        if id==15 {ctx[OWNER]=chosen(ctx)}
+        popup(ctx,14)
+    } else if id==30 or id>=50 and id<=52 {
+        if season(g)>=200 {popup(ctx,61)}
+        else if id==30 {if ctx[SPEED] {ctx[SPEED]=0} else {ctx[SPEED]=2}}
+        else {ctx[SPEED]=id-49}
+    } else if id==31 {ctx[SPEED]=0 stepYear(ctx)}
+    else if id>=101 and id<=157 {chooseLand(ctx,id-101)}
+    else if id>=201 and id<=215 {chooseLand(ctx,g[1][id-201][CITY])}
+    else if id>=301 and id<=324 {perform(ctx,id-300)}
+    else if id>=400 and id<=403 {ctx[TAB]=id-400}
+    else if id>=501 and id<=515 {
+        chooseLand(ctx,g[1][id-501][CITY]) ctx[TAB]=2 popup(ctx,0)
+        if not visible(ctx,ctx[PICK]) {overview(ctx)}
+    } else if id>=650 and id<=653 {ctx[PAGE]=id-650}
+    else if id>=35 and id<=40 or id>=621 and id<=633 {bindChoice(ctx,id)}
+    else {jump(ctx,id)}
+    return 1
+}
+fn mapArea(x,y) {return x>=0 and x<1026 and y>=126 and y<814}
+fn tap(ctx,x,y) {
+    id=hit(ctx,x,y)
+    if id {action(ctx,id) return id}
+    if mapArea(x,y) and not ctx[MODAL] {
+        p=mapPick(ctx,x,y)
+        if p>=0 {action(ctx,101+p) return 101+p}
+    }
+    return 0
+}
+fn track(ctx,x,y) {
+    id=hit(ctx,x,y) p=0
+    if not id and not ctx[MODAL] and mapArea(x,y) {p=1+mapPick(ctx,x,y)}
+    if id!=ctx[HOVER] or p!=ctx[HOTKEY] {
+        ctx[HOVER]=id ctx[HOTKEY]=p ctx[MOUSEX]=x ctx[MOUSEY]=y ctx[READY]=1
+    }
+}
+fn commandKey(ctx,k) {
+    if k==1073741892 {ctx[QUICK]=37 return 0}
+    if ctx[MODAL]==60 {
+        if k==49 or k==50 {action(ctx,600+k-49)}
+        return 0
+    }
+    if k==27 {if ctx[MODAL] {action(ctx,4)} else {action(ctx,7)} return 0}
+    if ctx[MODAL] {return 0}
+    if k==13 {
+        if ctx[STAGE] {action(ctx,31)} else {action(ctx,1)}
+    }
+    if k==32 and ctx[STAGE] {action(ctx,30)}
+    if k==9 {action(ctx,8)}
+    if k=='+' or k=='=' {action(ctx,9)}
+    if k=='-' {action(ctx,10)}
+    if k==1073741898 {action(ctx,11)}
+    if k=='h' {action(ctx,6)}
+    if k=='s' {action(ctx,5)}
+    if k=='m' and ctx[STAGE] {action(ctx,14)}
+    if k=='l' and ctx[STAGE] {action(ctx,12)}
+    if k>='1' and k<='4' and ctx[STAGE] {action(ctx,400+k-49)}
+    if k==1073741904 {rotateMap(ctx,-91,0)}
+    if k==1073741903 {rotateMap(ctx,91,0)}
+    if k==1073741906 {rotateMap(ctx,0,-82)}
+    if k==1073741905 {rotateMap(ctx,0,82)}
+    return 1
+}

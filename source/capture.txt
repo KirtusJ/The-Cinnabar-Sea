@@ -1,8 +1,13 @@
-use petitions
-fn main(pack,mode) {
+use interface
+fn main(pack,start,actions,focus) {
     ctx=initialize(pack)
-    ctx[PICK]=home(number(mode))
-    resetFrame(ctx) printWorld(ctx) inspector(ctx) bitmap(ctx[0])
+    if kind(start)==2 {ctx[PICK]=home(number(start))}
+    if kind(actions)==2 {
+        ids=split(actions,44)
+        for j in 0 .. len(ids) {action(ctx,number(ids[j]))}
+    }
+    if kind(focus)==2 {centerAt(ctx,number(focus))}
+    repaint(ctx)
+    bitmap(ctx[0])
     return 0
 }
-

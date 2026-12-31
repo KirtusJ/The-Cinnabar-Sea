@@ -1,0 +1,166 @@
+use interface,window
+# Game state and presentation are independent of event arrival frequency.
+fn service(ctx) {
+    id=ctx[QUICK] ctx[QUICK]=0
+    if id==38 {return 0}
+    if id==37 {
+        if host(7,26,"")&1 {host(7,25,"")} else {host(7,24,"")}
+        ctx[READY]=1
+    }
+    if id>=620 and id<=623 {
+        k=id-620
+        if fileSave(ctx[G],k) {
+            z=fileRead(ctx[10],k)
+            if kind(z)==3 and bind(z)==bind(ctx[G]) {
+                ctx[STORE][k]=z
+                if k {ctx[TOAST]=join("Saved to ledger ",decimal(k),".")}
+                return 1
+            }
+        }
+        ctx[TOAST]="Could not verify the save. Check folder access."
+    }
+    return 1
+}
+fn readSlots(ctx) {
+    for j in 0 .. 4 {ctx[STORE][j]=fileRead(ctx[10],j)}
+}
+fn releaseMouse(ctx,x,y,d) {
+    if d[1] and not d[2] {
+        if ctx[READY] {repaint(ctx)}
+        tap(ctx,x,y)
+    }
+    d[1]=0 d[2]=0
+}
+fn hoverMouse(ctx,x,y,d) {
+    if d[1] and d[5] {
+        dx=x-d[3] dy=y-d[4]
+        if d[2] or mag(dx)+mag(dy)>5 {
+            d[2]=1 d[3]=x d[4]=y
+            rotateMap(ctx,-dx*2740/ctx[8][0],-dy*2740/ctx[8][0])
+            return 0
+        }
+    }
+    track(ctx,x,y)
+    return 0
+}
+fn dispatch(ctx,d,e) {
+    ty=get4(e,0)
+    if ty==256 or ty==512 and e[12]==14 {
+        if not ctx[STAGE] or ctx[MODAL]==62 or season(ctx[G])==200 {return 0}
+        if ctx[MODAL]==60 {fileSave(ctx[G],0) return 0}
+        action(ctx,38) return 1
+    }
+    if ty==512 {
+        if e[12]==13 {d[1]=0 ctx[SPEED]=0}
+        ctx[READY]=1
+    }
+    if ty==768 {
+        k=get4(e,20)
+        if not e[13] or k>=1073741903 and k<=1073741906 {commandKey(ctx,k)}
+    }
+    if ty>=1024 and ty<=1026 {
+        x=signed(get4(e,20),32) y=signed(get4(e,24),32)
+        d[6]=x d[7]=y
+        if ty==1025 and e[16]==1 {
+            d[1]=1 d[2]=0 d[3]=x d[4]=y
+            d[5]=not ctx[MODAL] and mapArea(x,y) and hit(ctx,x,y)!=9 and hit(ctx,x,y)!=10 and hit(ctx,x,y)!=11
+        }
+        if ty==1025 and e[16]==3 {commandKey(ctx,27)}
+        if ty==1024 {hoverMouse(ctx,x,y,d)}
+        if ty==1026 and e[16]==1 {releaseMouse(ctx,x,y,d)}
+    }
+    if ty==1027 {
+        n=signed(get4(e,20),32)
+        if get4(e,24)==1 {n=-n}
+        if ctx[MODAL]==12 {if n>0 {action(ctx,32)} else {action(ctx,33)}}
+        else if d[6]<1026 {zoom(ctx,lim(n,-3,3),d[6],d[7])}
+    }
+    return service(ctx)
+}
+fn events(ctx,d) {
+    e=d[0]
+    for j in 0 .. 180 {
+        if not host(7,5,e) {return 1}
+        old=ctx[SPEED]
+        if not dispatch(ctx,d,e) {return 0}
+        if old!=ctx[SPEED] {d[8]=counter()}
+    }
+    return 1
+}
+fn advanceTime(ctx,d) {
+    if not ctx[SPEED] or ctx[MODAL] {return 1}
+    gap=2100
+    if ctx[SPEED]==2 {gap=930}
+    if ctx[SPEED]==3 {gap=265}
+    now=counter()
+    if now-d[8]>d[9]*gap/1000 {
+        stepYear(ctx) d[8]=now
+        return service(ctx)
+    }
+    return 1
+}
+fn inputRecord() {
+    d=arr(12,0) d[0]=bytes(64) d[6]=514 d[7]=450 d[8]=counter() d[9]=hz()
+    return d
+}
+fn tick(ctx,d) {
+    if not events(ctx,d) or not advanceTime(ctx,d) {return 0}
+    if ctx[READY] {
+        repaint(ctx)
+        if not flip(ctx[0]) {return -1}
+    } else {delay(12)}
+    return 1
+}
+fn sendTest(k,x,y) {
+    e=bytes(64)
+    if k {
+        set4(e,0,768) e[12]=1 set4(e,20,k)
+        if host(7,15,e)!=1 {stop("Key queue failed")}
+    } else {
+        set4(e,0,1025) e[16]=1 set4(e,20,x) set4(e,24,y)
+        if host(7,15,e)!=1 {stop("Mouse down queue failed")}
+        set4(e,0,1026)
+        if host(7,15,e)!=1 {stop("Mouse up queue failed")}
+    }
+}
+fn selfTest(ctx,d) {
+    repaint(ctx)
+    if not checkScreen(ctx[0]) {stop("Title display mismatch")}
+    events(ctx,d)
+    sendTest(0,1233,804)
+    events(ctx,d)
+    if ctx[STAGE]!=1 or ctx[MODAL]!=60 {stop("No spring decision")}
+    repaint(ctx)
+    if not checkScreen(ctx[0]) {stop("Letter display mismatch")}
+    sendTest(49,0,0) events(ctx,d)
+    if ctx[MODAL] {stop("Decision did not resolve")}
+    sendTest(13,0,0) events(ctx,d)
+    if season(ctx[G])!=1 or not pending(ctx[G]) {stop("Calendar failed")}
+    if not fileSave(ctx[G],9) {stop("Ledger write failed")}
+    z=fileRead(ctx[10],9)
+    if kind(z)!=3 or bind(z)!=bind(ctx[G]) {stop("Ledger read failed")}
+    answer(z,0,0)
+    loaded(ctx,z) repaint(ctx)
+    if not checkScreen(ctx[0]) {stop("Campaign display mismatch")}
+    put("PASS Linux SDL2 mouse and key queue, 3 x 1440x900 frame readback, pending decision on disk, annual account\n")
+    return 0
+}
+fn main() {
+    host(6,16,host(6,13,5))
+    ctx=initialize(host(6,13,4))
+    test=flag("--self-test")
+    if not display(test) {log("The Cinnabar Sea needs a working SDL2 video display.\n") return 10}
+    d=inputRecord()
+    result=0
+    if test {result=selfTest(ctx,d)}
+    else {
+        readSlots(ctx)
+        loop {
+            s=tick(ctx,d)
+            if s<0 {result=11 break}
+            if not s {break}
+        }
+    }
+    gone()
+    return result
+}

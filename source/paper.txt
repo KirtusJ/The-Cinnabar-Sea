@@ -166,7 +166,11 @@ fn hit(ctx,x,y) {
     for j in 0 .. ctx[NHITS] {
         k=(ctx[NHITS]-1-j)*12
         p=get8(b,k)
-        if x>=xp(p) and x<xp(p)+wide(p) and y>=yp(p) and y<yp(p)+tall(p) {return get4(b,k+8)}
+        if x>=xp(p) and x<xp(p)+wide(p) and y>=yp(p) and y<yp(p)+tall(p) {
+            id=get4(b,k+8)
+            if id>=101 and id<=215 and (x<0 or x>=1026 or y<126 or y>=814) {continue}
+            return id
+        }
     }
     return 0
 }
@@ -230,7 +234,7 @@ fn initialize(pack) {
     ctx=openPack(pack)
     ctx[HITS]=bytes(2400) ctx[TOAST]="" ctx[STORE]=arr(4,0)
     ctx[PILL]=684 ctx[G]=court(ctx[10],0,684)
-    ctx[8][0]=1330 ctx[8][1]=6 ctx[8][2]=0
+    ctx[8][0]=1327 ctx[8][1]=6 ctx[8][2]=-46
     ctx[READY]=1
     wallpaper(ctx)
     return ctx
