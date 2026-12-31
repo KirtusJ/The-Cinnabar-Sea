@@ -42,6 +42,11 @@ const VOYAGE=29
 const SIGHT=30
 const REBEL=31
 const BOON=32
+const W_PICK=40
+const W_KEEP=41
+const W_WHEN=42
+const W_ROAD=43
+const W_LOST=44
 const TAGS=48
 const WARLAST=105
 const LOST=106
@@ -160,15 +165,56 @@ fn imprint(g) {
     }
     b[n+117]=g[0][AUTH] b[n+118]=first(g)
 }
+# House customs. Effects are a letter and an amount. Their sums are kept
+# beside the register and are rebuilt whenever a court changes a custom.
+fn craft(g,i,c) {return g[16][i*26+c-97]-128}
+fn amount(s) {
+    if s[1]=='-' {return -number(s[2:len(s)])}
+    return number(s[1:len(s)])
+}
+fn addCraft(g,i,s,k) {
+    if not k {return 0}
+    a=split(s,32)
+    for j in 0 .. len(a) {
+        n=i*26+a[j][0]-97
+        g[16][n]=lim(g[16][n]+amount(a[j])*k,0,255)
+    }
+}
+fn wayOf(r,j) {return (r[W_PICK]>>(2*j))&3}
+fn walked(r,k) {return (r[W_ROAD]>>(2*k))&3}
+fn destiny(r) {
+    for k in 0 .. 3 {if walked(r,k)==3 {return k}}
+    return NONE
+}
+fn deedAt(g,i,k,w) {return g[18][i*9+k*3+w]}
+fn habits(g,i) {
+    r=g[1][i] w=g[17][i]
+    for j in 0 .. 26 {g[16][i*26+j]=128}
+    addCraft(g,i,w[2],1)
+    addCraft(g,i,w[7],r[W_KEEP]/3)
+    for j in 0 .. 4 {if wayOf(r,j) {addCraft(g,i,w[7+6*j+3*wayOf(r,j)],1)}}
+    for k in 0 .. 3 {for n in 0 .. walked(r,k) {addCraft(g,i,deedAt(g,i,k,n)[6],1)}}
+}
+fn conquests(g,i) {
+    n=0
+    for p in 0 .. 57 {if g[2][p]==i and house(p)!=i {n+=1}}
+    return n
+}
+fn customsValid(g,i) {
+    r=g[1][i] n=0
+    for j in 0 .. 4 {if wayOf(r,j)>2 or wayOf(r,j) and j>age(g) {return 0}}
+    for k in 0 .. 3 {n+=walked(r,k)==3}
+    return r[W_KEEP]<=9 and n<=1 and r[W_ROAD]<64
+}
 fn court(book,player,seed) {
-    g=list(16) g[10]=bytes(24120) g[11]=bytes(3800)
+    g=list(19) g[16]=bytes(390) g[17]=book[2][3] g[18]=book[2][4] g[10]=bytes(24120) g[11]=bytes(3800)
     g[12]=bytes(8192) g[13]=book[2][0] g[14]=book[2][1] g[15]=book[2][2]
     g[0]=bytes(2048) g[1]=list(15) g[2]=bytes(57) g[3]=bytes(57) g[4]=bytes(675)
     g[5]=list(57) g[6]=book[0] g[7]=book[1] g[8]=bytes(57) g[9]=points()
     set4(g[0],YSEED,seed) g[0][PERSON]=player g[0][SEALS]=2 g[0][AUTH]=72
     for p in 0 .. 57 {g[2][p]=house(p)}
     roads(g)
-    for i in 0 .. 15 {opening(g,i)}
+    for i in 0 .. 15 {opening(g,i) habits(g,i)}
     for i in 0 .. 15 {g[12][24*i]=number(g[13][i][6]) g[12][24*i+3]=2+roll(g,i,271)%2}
     setupRoutes(g) setupCompanies(g) setupRetinues(g)
     line(g,1,vec3(player,0,0)) imprint(g)
@@ -195,7 +241,16 @@ fn books(b) {
     for j in 0 .. 105 {
         if number(tales[j][1])!=j%7 {stop("Bad path")}
     }
-    return vec3(a,other,vec3(groups,tales,guests))
+    rest_=list(5) rest_[0]=groups rest_[1]=tales rest_[2]=guests
+    rest_[3]=catalog(readPart(b,p),15,36)
+    lines=split(readPart(b,p),10) roads_=list(135)
+    if len(lines)!=135 {stop("Catalog roads")}
+    for j in 0 .. 135 {
+        roads_[j]=split(lines[j],124)
+        if len(roads_[j])!=8 or number(roads_[j][0])!=j/9 {stop("Catalog road ",decimal(j))}
+    }
+    rest_[4]=roads_
+    return vec3(a,other,rest_)
 }
 fn aims(g,i,j) {return g[6][i][10+j]}
 fn progress(g,i,k) {
@@ -219,7 +274,7 @@ fn legacy(g,i) {
     r=g[1][i]
     if r[SIZE]==0 {return 0}
     return r[SIZE]*10+r[PEACE]+r[FAME]+r[QDONE]*42+r[SIGHT]*18+allyCount(g,i)*16+
-      r[BUILT]*2+r[WON]*2+r[VAULT]/8+r[RICE]/12+(crown(g)==i)*g[0][AUTH]
+      r[BUILT]*2+r[WON]*2+r[VAULT]/8+r[RICE]/12+(crown(g)==i)*g[0][AUTH]+craft(g,i,'l')
 }
 fn first(g) {
     id=0

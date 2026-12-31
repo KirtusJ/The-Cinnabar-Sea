@@ -26,18 +26,20 @@ const EMBARGO=24
 data SHORES="Kite Sound|Isle of Eels|The Sleeping Mouth|Shoals of Glass|Winter Furnace|The Blue Scar|Six Lanterns|The Ebb Beyond"
 fn shore(k) {return split(SHORES,124)[k]}
 fn works(a) {return 1<<(a-WALL)}
+fn giftWarmth(g,i) {return 21+3*skill(g[1][i],'R')+craft(g,i,'g')}
+fn recruits(g,i) {return 14+4*skill(g[1][i],'S')+craft(g,i,'m')}
 fn cashCost(g,i,a) {
     r=g[1][i]
     if a==MUSTER {return 14}
     if a==HOSPICE {return 11}
     if a==BUY {return 15}
-    if a==CHART {return 21+7*(not holdsPort(g,i))-skill(r,'N')*3}
+    if a==CHART {return hi(4,21+7*(not holdsPort(g,i))-skill(r,'N')*3-craft(g,i,'v'))}
     if a==DEFEND {return 8}
     if a==LEAVE {return 22+r[LOYAL]/3}
     if a==SEAL {return 27}
-    if a==WALL {return 30}
-    if a==TRADE {return 32}
-    if a==PADDY {return 24}
+    if a==WALL {return hi(8,30-craft(g,i,'w'))}
+    if a==TRADE {return hi(8,32-craft(g,i,'w'))}
+    if a==PADDY {return hi(8,24-craft(g,i,'w'))}
     if a==GIFTS {return 13}
     if a==PACT {return 16}
     if a==INVASION {return 22}
@@ -164,7 +166,7 @@ fn unionVote(g,i,j) {
 fn policy(g,i,a,p) {
     j=g[2][p] r=g[1][i] z=g[1][j]
     if a==GIFTS {
-        warm(g,i,j,21+3*skill(r,'R')) moveBy(z,VAULT,5)
+        warm(g,i,j,giftWarmth(g,i)) moveBy(z,VAULT,5)
         if i==crown(g) {esteem(z,10)}
         if j==crown(g) {esteem(r,7)}
     } else if a==PACT {if j==us(g) {draft(g,57,i,j)} else {signPact(g,i,j)}}
@@ -200,7 +202,7 @@ fn order(g,i,a,p) {
     if a==MUSTER {
         settleRoll(g,i)
         u=fieldUnit(g,i)
-        u[HOST]=lo(charterLimit(g,i),u[HOST]+14+skill(r,'S')*4)
+        u[HOST]=lo(charterLimit(g,i),u[HOST]+recruits(g,i))
         settleRoll(g,i)
     }
     else if a==HOSPICE {calm(r,14) moveBy(r,FAME,2)}
@@ -233,7 +235,7 @@ fn landfall(g,i) {
         moveBy(r,HOST,-4) calm(r,-4)
         if us(g)==i {line(g,19,vec3(i,r[SIGHT]-1,0))}
     } else {
-        haul=25+age(g)*4+roll(g,i,397)%18+skill(r,'N')*5
+        haul=25+age(g)*4+roll(g,i,397)%18+skill(r,'N')*5+craft(g,i,'n')
         moveBy(r,VAULT,haul) moveBy(r,FAME,4+fresh*6)
         if us(g)==i {line(g,20,vec3(i,r[SIGHT]-1,haul))}
     }

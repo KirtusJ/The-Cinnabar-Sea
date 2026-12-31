@@ -22,6 +22,18 @@ Press **Enter** once. Read the petition for your own house. Someone will be back
 
 The opening map groups vassals by color. Tribute ports and independents keep their own colors and distinct marks. **Tab** cycles allegiance, individual house colors, terrain, treaties and trade. On the treaty view green identifies you, jade an ally, red your historic rival and gold a truce. At distant zoom a name can cover a small district. Zoom in or cycle with the district arrows.
 
+## Your house book
+
+Press **M**. The strip at the foot of the map tells you when a deed is ready or an idea needs a decision. Nothing here costs a seal, and rival courts live by the same rules. The [house books](docs/HouseBooks.md) list everything for all fifteen courts.
+
+- **Tradition:** always on.
+- **Keepsake:** from zero to nine of a thing your house treasures. It can grow every seven years and shrink every two. The Ideas page names both conditions. Every three give a bonus.
+- **Rite:** one act no other house knows. It costs three keepsakes, so weigh it against the bonus you lose.
+- **Ideas:** each age brings one, with two ways to live it. The choice is final. An idea waits until you decide.
+- **Roads:** three roads of three deeds. The second deeds open in 734 and the last in 784. You can finish only one road. It adds 40 or more legacy and gives your house a new name.
+
+The three public promises are on the third tab. Saves from before the house books open with nothing chosen yet.
+
 ## The other fourteen courts
 
 Every court can exchange gifts, sign pacts, build defenses, open routes or prepare for war. Regard is mutual. Loyalty measures a house's obligations to the imperial seat. Check both before trying to unite two houses.
@@ -90,7 +102,7 @@ Each age opens two more distant anchorages. **Sail** lets you send a junk and vi
 
 ## Lasting credit
 
-At the close of 883 the leading living house wins. Add peace, fame, 10 per district, 42 per promise kept, 18 per chart, 16 per current pact, two per work completed and two per battle won. Add whole eighths of silver and twelfths of rice. The imperial seat adds its authority. Earlier victories and construction still count if the land later changes hands.
+At the close of 883 the leading living house wins. Add peace, fame, 10 per district, 42 per promise kept, 40 or more for a finished road, 18 per chart, 16 per current pact, two per work completed and two per battle won. Add whole eighths of silver and twelfths of rice. The imperial seat adds its authority. Earlier victories and construction still count if the land later changes hands.
 
 The public chronicle rolls over after 160 entries. Your private letters cover the whole campaign. The historical atlas records the opening and all 200 closes. Select a point on the colored ribbon or play the winters in sequence. The atlas is a political record. It does not rewind your live game.
 
@@ -108,7 +120,7 @@ The public chronicle rolls over after 160 entries. Your private letters cover th
 | Turn the globe one eighth | O |
 | Replay an engagement or return to court | Space or Enter in a battle report |
 | Answer a dispatch | 1 or 2, or click a ruling |
-| Missions, chronicle, private letters, atlas | M, L, B, Y |
+| House book, chronicle, private letters, atlas | M, L, B, Y |
 | Models, cities and ship | G or click the court portrait |
 | Turn a model, browse letters or winters | Left and right |
 | Toggle a model's rotation or play history | Space in that view |

@@ -2,6 +2,7 @@ use chronicle,scrolls
 fn ideas(ctx) {
     g=ctx[G] i=ctx[OWNER] a=g[6][i] r=g[1][i]
     modalWindow(ctx,rect(279,58,882,784),join(title(g,i),"   /   ",a[5]))
+    button(ctx,rect(924,79,112,33),1330,"House book")
     label(ctx,pen(314,150,3),"Ideas of the four ages",WARM)
     right(ctx,pen(1123,153,0),join("BADGE    /    ",upper(a[33])),HAZE)
     for j in 0 .. 4 {
@@ -249,10 +250,28 @@ fn ending(ctx) {
     button(ctx,rect(606,681,216,54),4,"Review the map")
     button(ctx,rect(848,681,218,54),35|(2<<16),"New chronicle")
 }
+fn houseLore(ctx) {
+    x=309
+    label(ctx,pen(x,247,3),"Press M for your House Book",WARM)
+    para(ctx,rect(x,282,807,1),"The strip at the foot of the map tells you when a deed is ready or an idea needs a decision. None of this costs a seal. Rival courts live by the same rules.",BONE)
+    for j in 0 .. 5 {
+        y=347+j*76
+        label(ctx,pen(x,y,1),wordAt("Tradition Keepsake Rite Ideas Roads",j),LIGHT)
+        para(ctx,rect(x+130,y,677,1),split(loreText(),124)[j],BONE)
+    }
+}
+fn loreText() {
+    return join("What your house has always been. It is on from the first day and never changes.|",
+      "Up to nine of a thing your house treasures. It can grow every seven years and shrink every two. The Ideas page says when. Every three give a bonus.|",
+      join("One act no other house knows. It costs three keepsakes and works at once, so weigh it against the bonus you lose.|",
+      "Each age brings an idea and two ways to live it. Choose one. The choice is final. Ideas wait until you decide.|",
+      "Three roads of three deeds. The second deeds open in 734 and the last in 784. You can finish only one road, and it gives your house its new name."))
+}
 fn how(ctx) {
     modalWindow(ctx,rect(261,80,918,740),"The lock keeper's almanac")
     n=ctx[PAGE]
-    for j in 0 .. 4 {button(ctx,rect(294+j*216,172,202,40),(650+j)|((n==j)<<16),wordAt("First-steps History Charters Strategy",j))}
+    for j in 0 .. 5 {button(ctx,rect(294+j*172,172,162,40),(650+j)|((n==j)<<16),wordAt("First-steps History Charters Strategy House-Book",j))}
+    if n==4 {houseLore(ctx)}
     x=309
     if n==0 {
         label(ctx,pen(x,255,3),"Two seals each year",WARM)
@@ -260,7 +279,7 @@ fn how(ctx) {
         label(ctx,pen(x,399,3),"Move over the basin",WARM)
         para(ctx,rect(x,440,807,1),"Drag the map, or use the arrow keys. Turn the mouse wheel or press + and - to zoom. Home restores the opening view. A opens your armies. R shows cargo and escorts. G shows the collection. Tab cycles map colors. O turns the globe.",BONE)
         label(ctx,pen(x,552,3),"Keep a record",WARM)
-        para(ctx,rect(x,595,807,1),"The top figures open accounts. M shows missions, B private letters and Y the atlas. S opens your saves. F11 toggles full screen. Esc closes a panel or opens the menu. A dispatch needs an answer, with 1 or 2 or a click. Save in the strongbox before you leave.",BONE)
+        para(ctx,rect(x,595,807,1),"The top figures open accounts. M opens your House Book, B private letters and Y the atlas. S opens your saves. F11 toggles full screen. Esc closes a panel or opens the menu. A dispatch needs an answer, with 1 or 2 or a click. Save in the strongbox before you leave.",BONE)
     } else if n==1 {
         label(ctx,pen(x,253,3),"Two warrants",WARM)
         para(ctx,rect(x,290,807,1),"In 683 the comptroller died. One copy of the spring register promises the surplus to the frontier. The other sells it to the coastal fleets. Both bear the imperial paw. The throne of Yun owns little beyond the two gates that all the rice boats must pass.",BONE)
@@ -278,9 +297,9 @@ fn how(ctx) {
             para(ctx,rect(x+157,y,640,1),split("Owns district one. Its capture dissolves all charters and enthrones the conqueror.|Owes one rice and one silver a year. Cannot attack a bound neighbor or the seat.|Owes one rice annually. Bound under the same law. Its guard aids the seat even without a pact.|Pays two silver every third year. Retains independent foreign policy.|No dues. Ami and Dais open by addressing Yun as a parent. This courtesy is legally empty.",124)[j],BONE)
         }
         para(ctx,rect(x,652,807,1),"The seat can bind a friendly independent house or absorb a loyal vassal or march. Dissent, hunger and weak authority erode loyalty. An angry house can afford to secede more easily.",JADE)
-    } else {
+    } else if n==3 {
         label(ctx,pen(x,254,3),"Enduring rule",WARM)
-        para(ctx,rect(x,293,810,1),"The leading living court wins on legacy. Score 10 per district, 42 per mission, 18 per chart, 16 per active pact, 2 per public work or battle won, plus peace and fame. Reserves count at one eighth of silver and one twelfth of rice. The seat adds its authority.",BONE)
+        para(ctx,rect(x,293,810,1),"The leading living court wins on legacy. Score 10 per district, 42 per promise, 40 or more for a finished road, 18 per chart, 16 per active pact, 2 per public work or battle won, plus peace and fame. Reserves count at one eighth of silver and one twelfth of rice. The seat adds its authority.",BONE)
         label(ctx,pen(x,413,3),"War in the pass",WARM)
         para(ctx,rect(x,454,808,1),"A finds your army. Use [ and ] to switch commands. Captains pick signals unless you give one. Hold checks Flank, Flank catches Breach, Breach breaks Hold. Allow two winters by land or three by sea. Keep a guard home.",BONE)
         label(ctx,pen(x,571,3),"A house may outlive its capital",WARM)

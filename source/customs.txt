@@ -1,0 +1,223 @@
+use orders
+# House customs: a tradition, a keepsake, four forked ideas and three roads.
+# Conditions are written as a letter and a number. A capital asks for at
+# least that much, a small letter for at most.
+fn holds(g,i,code) {
+    n=0
+    for p in 0 .. 57 {if g[2][p]==i and g[3][p]&code {n+=1}}
+    return n
+}
+fn measure(g,i,c,n) {
+    r=g[1][i]
+    if c=='Z' {return r[SIZE]}
+    if c=='V' {return r[VAULT]}
+    if c=='R' {return r[RICE]}
+    if c=='H' {return totalHost(g,i)}
+    if c=='P' {return r[PEACE]}
+    if c=='F' {return r[FAME]}
+    if c=='W' {return r[WON]}
+    if c=='S' {return r[SAIL]}
+    if c=='B' {return r[BUILT]}
+    if c=='A' {return allyCount(g,i)}
+    if c=='C' {return r[SIGHT]}
+    if c=='L' {return r[LOST]}
+    if c=='U' {if i==crown(g) {return g[0][AUTH]} return 0}
+    if c=='T' {return holds(g,i,TOWER)}
+    if c=='M' {return holds(g,i,BAZAAR)}
+    if c=='Y' {return holds(g,i,IRRIGATE)}
+    if c=='E' {return conquests(g,i)}
+    if c=='Q' {return hi(0,season(g)-r[WARLAST])}
+    if c=='O' {return g[2][n]==i}
+    if c=='K' {return i==crown(g)}
+    if c=='D' {return r[DUTY]==0 or r[DUTY]==4}
+    if c=='!' {return r[LOST]>r[W_LOST]}
+    if c=='?' {return season(g)>0 and r[LASTSAIL]==season(g)}
+    if c=='G' {
+        # A promise to a court in exile is kept for its memory.
+        if not alive(g,n/100) or n/100==i {return 100}
+        return regard(g,i,n/100)
+    }
+    return 0
+}
+fn aimOf(c,n) {
+    if c=='O' {return 1}
+    if c=='G' {return n%100}
+    return n
+}
+fn small(c) {return c>=97 and c<=122}
+fn metOne(g,i,s) {
+    c=s[0] n=number(s[1:len(s)])
+    if small(c) {return measure(g,i,c-32,n)<=n}
+    return measure(g,i,c,n)>=aimOf(c,n)
+}
+fn meets(g,i,s) {
+    a=split(s,32)
+    for j in 0 .. len(a) {if not metOne(g,i,a[j]) {return 0}}
+    return 1
+}
+fn canAdopt(g,i,j) {return alive(g,i) and season(g)<200 and age(g)>=j and wayOf(g[1][i],j)==0}
+fn adopt(g,i,j,k) {
+    if j<0 or j>3 or k<1 or k>2 or not canAdopt(g,i,j) {return 0}
+    g[1][i][W_PICK]|=k<<(2*j)
+    habits(g,i)
+    if i==us(g) {line(g,33,vec3(i,j,k))}
+    return 1
+}
+fn deedReady(g,i,k) {
+    r=g[1][i] w=walked(r,k)
+    if not alive(g,i) or season(g)>=200 and i==us(g) or w>=3 or age(g)<w {return 0}
+    if w==2 and destiny(r)!=NONE {return 0}
+    return meets(g,i,deedAt(g,i,k,w)[4])
+}
+fn deed(g,i,k) {
+    if k<0 or k>2 or not deedReady(g,i,k) {return 0}
+    r=g[1][i] w=walked(r,k) a=split(deedAt(g,i,k,w)[5],32)
+    for j in 0 .. len(a) {
+        c=a[j][0] n=number(a[j][1:len(a[j])])
+        if c=='V' {moveBy(r,VAULT,n)}
+        if c=='R' {moveBy(r,RICE,n)}
+        if c=='H' {moveBy(r,HOST,n)}
+        if c=='F' {moveBy(r,FAME,n)}
+        if c=='P' {calm(r,n)}
+        if c=='U' and i==crown(g) {sway(g,n)}
+    }
+    r[W_ROAD]+=1<<(2*k)
+    habits(g,i)
+    if i==us(g) or w==2 {line(g,31+(w==2),vec3(i,k*3+w,0))}
+    return 1
+}
+fn firstDeed(g,i) {
+    for k in 0 .. 3 {if deedReady(g,i,k) {return k}}
+    return NONE
+}
+fn firstChoice(g,i) {
+    for j in 0 .. 4 {if canAdopt(g,i,j) {return j}}
+    return NONE
+}
+fn keepsake(g,i) {
+    r=g[1][i] w=g[17][i] n=r[W_KEEP]
+    if n>0 and season(g)>=r[W_WHEN]+2 and meets(g,i,w[6]) {n-=1}
+    else if n<9 and season(g)>=r[W_WHEN]+7 and meets(g,i,w[5]) {n+=1}
+    if n!=r[W_KEEP] {
+        old=r[W_KEEP]/3 r[W_KEEP]=n r[W_WHEN]=season(g)
+        if n/3!=old {
+            habits(g,i)
+            if i==us(g) {line(g,34,vec3(i,n,n/3>old))}
+        }
+    }
+    r[W_LOST]=r[LOST]
+}
+# One rite per house. Each costs three keepsakes and no seal.
+fn riteRule(g,i) {
+    r=g[1][i] w=g[17][i]
+    if not alive(g,i) or season(g)>=200 {return "The account is closed"}
+    if r[W_KEEP]<3 {return join("Needs three ",w[4])}
+    if (i==8 or i==9 or i==10) and not threats(g,i) {return "Nobody is marching on us"}
+    if i==2 and r[WARD]>3 {return "The bells are still ringing"}
+    if i==5 and not outbound(g,i) {return "None of our armies is marching"}
+    if i==6 and not castWorks(g,i,0) {return "No district has room for a work"}
+    if i==11 and not r[VOYAGE] {return "The junk is in harbor"}
+    if i==13 and r[SIGHT]>=2+age(g)*2 {return "Every shore of this age is charted"}
+    return ""
+}
+fn outbound(g,i) {
+    n=0
+    for k in 0 .. 3 {
+        u=army(g,i,k)
+        if u[TARGET]!=NONE and u[DUE]>season(g)+1 {n+=1}
+    }
+    return n
+}
+fn castWorks(g,i,most) {
+    # With no allowance, only report whether there is room.
+    n=0
+    for p in 0 .. 57 {
+        if g[2][p]!=i or g[8][p]>season(g) {continue}
+        for k in 1 .. 3 {
+            if g[3][p]&(1<<k) {continue}
+            if not most {return 1}
+            if n<most {g[3][p]|=1<<k n+=1 moveBy(g[1][i],BUILT,1)}
+        }
+    }
+    return n
+}
+fn turnBack(g,i,loss) {
+    n=0
+    for j in 0 .. 15 {
+        for k in 0 .. 3 {
+            u=army(g,j,k)
+            if u[TARGET]==NONE or g[2][u[TARGET]]!=i {continue}
+            line(g,8,vec3(j,i,u[TARGET]))
+            u[TARGET]=NONE moveBy(u,HOST,-loss) n+=1
+        }
+    }
+    return n
+}
+fn warmAll(g,i,d) {for j in 0 .. 15 {if j!=i and alive(g,j) {warm(g,i,j,d)}}}
+fn riteHome(g,i) {
+    r=g[1][i]
+    if i==0 {warmAll(g,i,10) if crown(g)==i {sway(g,8)}}
+    if i==1 {moveBy(r,HOST,12+6*lo(4,r[LOST])) calm(r,6)}
+    if i==2 {r[WARD]=6}
+    if i==3 {moveBy(r,RICE,-20) warmAll(g,i,8) calm(r,5)}
+    if i==4 {
+        for j in 0 .. 15 {
+            if j==i or not alive(g,j) {continue}
+            moveBy(g[1][j],VAULT,-7) moveBy(r,VAULT,3) warm(g,i,j,-6)
+        }
+    }
+    if i==5 {
+        for k in 0 .. 3 {
+            u=army(g,i,k)
+            if u[TARGET]!=NONE and u[DUE]>season(g)+1 {u[DUE]-=1}
+        }
+    }
+    if i==6 {castWorks(g,i,2)}
+    if i==7 {r[LOST]=0 r[W_LOST]=0 calm(r,15)}
+}
+fn riteAbroad(g,i) {
+    r=g[1][i]
+    if i==8 {turnBack(g,i,0) warmAll(g,i,8)}
+    if i==9 {turnBack(g,i,8)}
+    if i==10 {moveBy(r,HOST,6*turnBack(g,i,12))}
+    if i==11 {r[VOYAGE]=1 landfall(g,i)}
+    if i==12 {
+        b=NONE
+        for j in 0 .. 15 {if j!=i and alive(g,j) and (b==NONE or g[1][j][VAULT]>g[1][b][VAULT]) {b=j}}
+        if b!=NONE {
+            n=g[1][b][VAULT]/3
+            moveBy(g[1][b],VAULT,-n) moveBy(r,VAULT,n) warm(g,i,b,-12)
+        }
+    }
+    if i==13 {moveBy(r,SIGHT,1) moveBy(r,VAULT,15)}
+    if i==14 {
+        for j in 0 .. 15 {
+            if j!=i and alive(g,j) and truce(g,i,j)<6 {doubleEntry(g,i,j,(450<<8)+season(g)+6)}
+        }
+    }
+}
+fn rite(g,i) {
+    if len(riteRule(g,i)) {return 0}
+    r=g[1][i]
+    r[W_KEEP]-=3 r[W_WHEN]=season(g)
+    habits(g,i)
+    if i<8 {riteHome(g,i)} else {riteAbroad(g,i)}
+    line(g,35,vec3(i,0,0))
+    return 1
+}
+fn riteUrge(g,i) {
+    if i==2 or i==14 or i>=8 and i<=10 {return threats(g,i)>0}
+    return g[1][i][W_KEEP]>=6 and roll(g,i,937)%7==0
+}
+fn customsYear(g) {
+    for i in 0 .. 15 {
+        if not alive(g,i) {continue}
+        keepsake(g,i)
+        if i==us(g) {continue}
+        if riteUrge(g,i) {rite(g,i)}
+        j=firstChoice(g,i)
+        if j!=NONE {adopt(g,i,j,1+roll(g,i,911)%2)}
+        a=roll(g,i,923)%3
+        for k in 0 .. 3 {if deed(g,i,(a+k)%3) {break}}
+    }
+}

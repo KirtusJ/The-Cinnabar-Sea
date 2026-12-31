@@ -1,4 +1,4 @@
-use petitions
+use petitions,customs
 fn yearText(g) {return decimal(lo(stamp(g),883))}
 fn describe(g,i,id) {return note(g,i,id,0)}
 fn passage(g,e) {
@@ -35,11 +35,22 @@ fn passage(g,e) {
     if c==23 {return join("Flood water reached ",locale(g,j),". The markets shut early.")}
     if c==24 {return join(title(g,j)," declined the embassy from ",a,".")}
     if c==30 {return supperLine(g,i,j,p)}
+    if c==31 or c==32 {
+        a_=deedAt(g,i,j/3,j%3)
+        if c==32 {return join(a," has walked its road to the end: ",a_[2],".")}
+        return join(a_[3],".  ",a_[7])
+    }
+    if c==33 {return join(g[17][i][6+6*j+3*p],".  ",g[17][i][8+6*j+3*p])}
+    if c==35 {return join(a,": ",g[17][i][33],".  ",g[17][i][34])}
+    if c==34 {
+        if p {return join("Our ",g[17][i][4]," now number ",decimal(j),". The house is the stronger for it.")}
+        return join("Our ",g[17][i][4]," are down to ",decimal(j),". The house feels the loss.")
+    }
     return "The river runs."
 }
 fn significant(g,e) {
     i=us(g) c=e[1]
-    return c==6 or c==14 or c==21 or c==22 or get2(e,2)==i or get2(e,4)==i and (c==9 or c==10 or c==13 or c==15 or c==16 or c==17 or c==18 or c==24 or c==12)
+    return c==32 or c==35 or c==6 or c==14 or c==21 or c==22 or get2(e,2)==i or get2(e,4)==i and (c==9 or c==10 or c==13 or c==15 or c==16 or c==17 or c==18 or c==24 or c==12)
 }
 fn news(g) {
     for k in 0 .. lo(12,g[0][ROWS]) {
@@ -89,6 +100,12 @@ fn promiseStrip(ctx) {
         a=aims(g,i,j) k=number(a)
         name=after(a,3)
         s=join(decimal(progress(g,i,k))," / ",wordAt(a,1),"  ",goalKind(k))
+    }
+    if firstDeed(g,i)!=NONE {
+        a=deedAt(g,i,firstDeed(g,i),walked(g[1][i],firstDeed(g,i)))
+        name=a[3] s="Ready to claim"
+    } else if firstChoice(g,i)!=NONE {
+        name=after(g[6][i][6+firstChoice(g,i)],1) s="Choose how"
     }
     register(ctx,rect(354,850,462,43),14)
     c=WARM if ctx[HOVER]==14 {c=LIGHT}

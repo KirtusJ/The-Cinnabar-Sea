@@ -1,4 +1,4 @@
-use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper
+use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper,housebook
 # Dispatch user input against the same rectangular targets we draw.
 # 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
 # 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
@@ -41,7 +41,7 @@ fn views(ctx,which) {
     else if which==7 {gameMenu(ctx)}
     else if which==12 {bookPage(ctx)}
     else if which==13 {scoreBoard(ctx)}
-    else if which==14 {ideas(ctx)}
+    else if which==14 {houseBook(ctx)}
     else if which==19 {cashBook(ctx)}
     else if which==60 {decision(ctx)}
     else if which==61 {ending(ctx)}
@@ -231,6 +231,7 @@ fn action(ctx,id) {
     if ctx[MODAL]==70 and id>=1200 and id<=1202 {return feastAction(ctx,id)}
     if ctx[MODAL]==ATLAS {return dateAction(ctx,id)}
     if id==740 {archiveView(ctx) return 0}
+    if id>=1300 and id<1340 {return houseAction(ctx,id)}
     if ctx[MODAL]==60 {
         if id==600 or id==601 {
             answer(g,us(g),id-600) ctx[TOAST]=passage(g,entry(g,0)) popup(ctx,0)
@@ -277,7 +278,7 @@ fn action(ctx,id) {
     else if id>=770 and id<970 {ctx[PAGE]=id-770}
     else if id>=720 and id<=730 {dial(ctx,id)}
     else if id>=700 and id<=707 {focusHarbor(ctx,id-700)}
-    else if id>=650 and id<=653 {ctx[PAGE]=id-650}
+    else if id>=650 and id<=654 {ctx[PAGE]=id-650}
     else if id>=35 and id<=40 or id>=621 and id<=633 {bindChoice(ctx,id)}
     else {jump(ctx,id)}
     return 1
@@ -332,6 +333,7 @@ fn commandKey(ctx,k) {
         if k==1073741903 {dial(ctx,729)}
         if k==32 {dial(ctx,730)}
     }
+    if ctx[MODAL]==14 and k>=49 and k<=51 {action(ctx,1330+k-49) return 0}
     if k==27 {if ctx[MODAL] {action(ctx,4)} else {action(ctx,7)} return 0}
     if ctx[MODAL] {return 0}
     if k==114 and ctx[STAGE] {action(ctx,1060)}

@@ -1,0 +1,135 @@
+0|The Kin at Table|The Table of Fifteen|A Chair for the Cousins|A1|U6|g3|Someone finds a sixteenth cushion. It is for Du, the porter.
+0|The Kin at Table|The Table of Fifteen|Everyone Fed|A2 G0260|F12|o2|Tao is served first, because Tao grew it.
+0|The Kin at Table|The Table of Fifteen|Fifteen Cups|A3 U70 P70|P15|l45 q2 d4|The throne sits at the same height as every other chair.
+0|The Gilded Gate|The House That Owns the River|Regild the Hinges|V110|F8|t1|They squeak in a more expensive way.
+0|The Gilded Gate|The House That Owns the River|Buy Back the Mill|V170 B2|R25|t2|Our great-grandmother pawned it for a parade.
+0|The Gilded Gate|The House That Owns the River|A Toll on Moonlight|V240 B5|V10|l40 t5|Boats pass at night to dodge the fee. There is now a night fee.
+0|The Long Stair|The Unbroken Stair|Count the Steps|Z2|H12|d3|There are ninety-one. The guide has always said a hundred.
+0|The Long Stair|The Unbroken Stair|One Stair Further|Z5 U60|U8|a3 d3|Every union adds a step. The masons ask how high.
+0|The Long Stair|The Unbroken Stair|Feet on Every Step|K1 Z9 U70|U15|l45 d4 u1|From the top you can see where the grain comes from.
+1|The Bamboo Republic|The Republic of Split Cane|Four Houses, One Roof|P78|R15|p1|They argue about the ridge pole for a week. Then it is up.
+1|The Bamboo Republic|The Republic of Split Cane|A Roof for Every Tax|P84 M2|V20|t2|The assessor is invited in, dried off and given soup.
+1|The Bamboo Republic|The Republic of Split Cane|No Straight Bamboo|D1 P88 A2|F20|l42 p2 d5|This year's tribute goes north bent double. It is a letter, if you read cane.
+1|The Orchard Without End|The Orchard Kings|Plant the Verge|Y1|R12|r1|A stone in each footprint, from here to the ford.
+1|The Orchard Without End|The Orchard Kings|Pits in Every Pocket|Y3 R90|R20|r2|Our soldiers are told to spit thoughtfully.
+1|The Orchard Without End|The Orchard Kings|Shade You Can March In|R180 Z7|R30|l40 r5 m4|You can cross the province without a hat.
+1|The Iron Cane|The Marshals of the Cane|Settle It with Kha|G0655|H15|a2|They sold us brittle iron once. We talk about it every visit.
+1|The Iron Cane|The Marshals of the Cane|The Night Rafts|W1|V20|a3|No lanterns. Peach leaves on the oars.
+1|The Iron Cane|The Marshals of the Cane|The Grove Walks|W4 Z7|H25|l40 a8|They said the forest had moved. The forest had.
+2|The Nine Bells|The Bell That Is Heard at Sea|Hang the First Bell|T1|H10|d2|It takes forty porters and one goat who would not be left out.
+2|The Nine Bells|The Bell That Is Heard at Sea|A Bell for Each Ridge|T3|P8|d4|They answer each other late into the night.
+2|The Nine Bells|The Bell That Is Heard at Sea|The Ninth Note|T6 P84|P20|l42 d7|All nine at once, and every boat on the coast looks up.
+2|The Pilgrim Road|The Open Mountain|Sweep the Steps|P85|F8|g2|Nine thousand steps. One broom. A volunteer.
+2|The Pilgrim Road|The Open Mountain|A Lamp Every Mile|A2 P86|V20|q1 t1|You can see the road from the moon, the abbot says. He has not checked.
+2|The Pilgrim Road|The Open Mountain|The Mountain Is Open|A3 P90 G1050|F25|l42 p1 g6|Even Nar comes. They bring their own spoon.
+2|The Wolf Watch|Wardens of the Whole Ridge|Feed the Mastiffs|H50|H10|m2|They eat better than the clerks. The clerks have written about it.
+2|The Wolf Watch|Wardens of the Whole Ridge|Down from the Mist|W2|V25|a4|No drums. Just a bell, very far off, stopping.
+2|The Wolf Watch|Wardens of the Whole Ridge|The Ridge Is One Wall|W5 O37|H20|l40 a5 d3|From Rime Hall to Bell Crag, one fire is lit from the last.
+3|The Nine Bins|The Granary of the World|Fill the First Bin|R75|P6|r1|A cub signs it with a muddy paw. The paw stays.
+3|The Nine Bins|The Granary of the World|Fill the Fifth|R140|F10|r1|We have run out of string to tie the sacks.
+3|The Nine Bins|The Granary of the World|Nobody Goes Hungry|R235 A3|F25|l44 r4 g5|In the worst year anyone can remember, nobody remembers it as the worst.
+3|The High Causeway|Keepers of Every Road|Mend the Verge|B2|V12|w3|Three clans, four shovels, one song with too many verses.
+3|The High Causeway|Keepers of Every Road|Carts Side by Side|B5|V25|t2|There was a traffic jam. People came to look at it.
+3|The High Causeway|Keepers of Every Road|The Road Reaches the Sea|O33 B7|V30|l40 t4 w5|Pel sold us the last mile for a wedding and a goose.
+3|The Emperor's Dinner|The Clan That Feeds the Throne|A Place at Court|F70|P5|g2|We were seated behind a pillar. It was a nice pillar.
+3|The Emperor's Dinner|The Clan That Feeds the Throne|Rice for Red Stair|G0070 R90|F15|q1 f1|They asked for the recipe. It is rice.
+3|The Emperor's Dinner|The Clan That Feeds the Throne|The Court Comes Here|F210 A3|U5|l40 q2|The throne arrives with wet shoes. Ours are dry.
+4|The Seven Locks|Lord of the Seven Locks|Grease the First Gate|V80|V8|t1|It opens without a sound. So does the cash box.
+4|The Seven Locks|Lord of the Seven Locks|The Fourth Gate Sticks|V140 M2|V20|t2|A sticky gate earns more than a smooth one.
+4|The Seven Locks|Lord of the Seven Locks|Turn All Seven Keys|V235 M4|V15|l40 t6|For one minute nothing moves on the river, anywhere. Then we smile.
+4|Both Banks|The Hand on Both Banks|Lean Over the Rail|H60|H10|a2|Just looking.
+4|Both Banks|The Hand on Both Banks|The Other Bank|W2 E1|V20|b10 a2|It was always strange having only one.
+4|Both Banks|The Hand on Both Banks|The Stair and the River|O0|U15|l45 a4 t3|The old rivals share a gate now. We kept their stamp, as a paperweight.
+4|The Honest Lock|The Only Honest Lock|Refund a Porter|P75|F8|p1|He has it framed.
+4|The Honest Lock|The Only Honest Lock|A Clean Receipt|A2 P78|P8|g3|The clerk wept. It balanced.
+4|The Honest Lock|The Only Honest Lock|Everyone Passes|A3 P85 F120|F25|l42 q2 p1|We leave the gates open for a festival, then forget to close them.
+5|The Endless Herd|The Sea of Horses|Count the Grey Mares|H50|H8|m2|They will not stand still. The count is a range.
+5|The Endless Herd|The Sea of Horses|Count Them Again|H100|H15|m3|There are more. Nobody admits to anything.
+5|The Endless Herd|The Sea of Horses|The Ground Shakes|H195|H30|l40 m5 a5|In Hei the ink trembles in its pots.
+5|The Dust Road|Khan of the Dust Road|Ride Out|W1|V15|a2|We left before the declaration did.
+5|The Dust Road|Khan of the Dust Road|A Brand on Every Gate|W3 E2|V30|e1 a2|Two brands: ours, and ours again in case.
+5|The Dust Road|Khan of the Dust Road|No Fence Left Standing|Z10 W6|H20|l42 a6 e1|You could ride a year and still be home for supper.
+5|The Post Road|The Post That Always Arrives|Mend a Quarrel|G0660|F8|g3|Kha sent back a horseshoe. It was the right size.
+5|The Post Road|The Post That Always Arrives|A Horse for Every Envoy|A2|F10|q1|They are gentle ones. Mostly.
+5|The Post Road|The Post That Always Arrives|Any Letter, Any Weather|A3 P80 F130|F25|l42 q2 g6|A love letter reaches Iro in nine days. She says yes.
+6|The Ring of Forges|The Ring That Never Cools|Pay the Crews First|V75|P8|t1|On time, in full, still warm.
+6|The Ring of Forges|The Ring That Never Cools|Six Chimneys|B5|V20|w4|You can tell the hour by which one is sulking.
+6|The Ring of Forges|The Ring That Never Cools|One Fire, Handed On|B14|F20|l42 t3 a5|It was lit before anyone here was born. We say good night to it.
+6|The Broken Tooth|The Smiths Who Shut the River|Ask About the Wages|D1|F10|a3|They said next spring. It was the ninth next spring.
+6|The Broken Tooth|The Smiths Who Shut the River|Iron for Ourselves|D1 H80|H20|a4|The boats leave empty. Our people do not.
+6|The Broken Tooth|The Smiths Who Shut the River|Close the Great Sluice|D1 O0|F30|l45 a6 d4|It is our tooth. We took it out. The river stopped to listen.
+6|The Mending|The Great Mender|A Kettle for Tao|G0155|F8|g2|To replace the brittle one. We hammered in a peach.
+6|The Mending|The Great Mender|Mend What Was Sold|G0165 P75|P10|p1 q1|Free repairs, no questions, for a whole year.
+6|The Mending|The Great Mender|The Lock Holds|A3 P82 B5|P15|l42 d7 p1|A flood came. It went away again.
+7|One Breath Deeper|The Divers Who Touched the Floor|Cross the Rain Bar|S2|V12|n4|The bar crosses back, most days.
+7|One Breath Deeper|The Divers Who Touched the Floor|Four Fathoms More|C3|F12|v4 n4|It is quiet down there. Someone has left a cup.
+7|One Breath Deeper|The Divers Who Touched the Floor|The Drowned Bell|C6 S8|F25|l42 n12|It rang when she touched it. She will not say which name it said.
+7|The Spring Strand|The String Is Cut|Count What We Owe|V90|F6|t1|One strand a year for ninety years. It would go round the palace.
+7|The Spring Strand|The String Is Cut|Keep One Back|D1|V20|t2|Only one. The smallest. They wrote to us about it.
+7|The Spring Strand|The String Is Cut|Wear Them Ourselves|D1 V225 P86|F25|l43 t4 p1|Every diver, one pearl, worn to breakfast.
+7|The Rope Houses|Everyone Comes Home|Mend the Ropes|P84|P5|p1|All of them. Even the pretty one nobody uses.
+7|The Rope Houses|Everyone Comes Home|A Light on the Steps|P88 A2|F12|q1|It is lit until the last boat. It has been lit eleven years.
+7|The Rope Houses|Everyone Comes Home|No New Knots|P93 l0|P20|l44 p2 d5|A whole year, and the second cord hangs still.
+8|The Perfect Guest|The Guest Who Owns the House|Send the Small Ham|G0045|F10|g3|A note is attached. The note is also excellent.
+8|The Perfect Guest|The Guest Who Owns the House|Never Say No|A2 D1|V20|q2|We said we would think about it. We are still thinking.
+8|The Perfect Guest|The Guest Who Owns the House|Everyone Owes Us Dinner|A3 F170 V150|F25|l43 q3 t2|Fifteen thank-you letters, and one very long table.
+8|The Salt Road|The White Road|Roof the First Mile|B2|V12|w3|Rain is the enemy. Rain has been informed.
+8|The Salt Road|The White Road|Buyers on Both Coasts|M2 V90|V25|i1 t1|One coast likes it coarse. The other lies about liking it fine.
+8|The Salt Road|The White Road|Salt in Every Soup|M4 B7|V40|l40 t6|You can taste us from here to Nar.
+8|The Pearl Quarrel|Salt and Pearls|Taste the Tide|S1|V10|n3|It is almost right. It needs us.
+8|The Pearl Quarrel|Salt and Pearls|Pepper Miro|W1|V20|a4|They dive when we arrive. We wait. They have to come up.
+8|The Pearl Quarrel|Salt and Pearls|One Shore, One Bowl|O25 Z6|F20|l42 a4 n6|Pearls are only salt that somebody was kind to.
+9|The Eight Groves|The Floating Orchard|One Barn on Stilts|R72|P6|r1|The mice have had to learn to swim.
+9|The Eight Groves|The Floating Orchard|Shade for Strangers|Z5|R20|r2|Nobody planted that one. We claim it anyway.
+9|The Eight Groves|The Floating Orchard|Eight Groves Afloat|Z8 Y3|R30|l41 r6 p1|From above it looks like someone dropped a salad.
+9|The Rotten Basket|The Kitchen's Favorite|Check Every Basket|P80|F8|g2|A blind old man does it by smell. He has never been wrong.
+9|The Rotten Basket|The Kitchen's Favorite|An Apology in Fruit|G0068|F12|t2|We carved one pomelo into the palace. They ate the throne first.
+9|The Rotten Basket|The Kitchen's Favorite|A Seat in the Kitchen|F150 A3|P10|l42 q2 g6|That is where it is all decided. It is also warmer.
+9|Upstream|The River Runs Both Ways|Fight Mud with Mud|G0365|F8|d3|We and Sen threw some. It turned into a festival.
+9|Upstream|The River Runs Both Ways|The Dam Is Ours|W1|R25|a3|We only wanted to see how it worked.
+9|Upstream|The River Runs Both Ways|Down to the Last Bend|O9 W3|H20|l42 a5 r4|The causeway needs a ferry now. How lucky.
+10|The Long Table|The Table Above the Clouds|Lay Ten Places|R80|P6|p1|Nine for us and one for whoever knocks.
+10|The Long Table|The Table Above the Clouds|Lay a Hundred|R150 A2|F15|r2|We have run out of chairs. There is plenty of snow to sit on.
+10|The Long Table|The Table Above the Clouds|Somebody Always Knocks|R210 P88|P12|l44 p2 r2|It was the enemy. He had seconds.
+10|The Ice Road|The Road Under the Ice|Stake the Road|T1|V10|d3|Red poles, so you know where you would have been.
+10|The Ice Road|The Road Under the Ice|Watchfires at the Bend|T3|H12|d4|Every fire has a pot on it. That is the real reason they stay awake.
+10|The Ice Road|The Road Under the Ice|The Pass Is Shut|T6 Z7|H20|l40 d8|We closed it on a Tuesday. History had to go around.
+10|Both Slopes|The Avalanche|Lean on the Snow|H60|H10|m2|Not yet. But lean.
+10|Both Slopes|The Avalanche|Let It Go|W2|H15|a4|It started as one spoon, tapped on one stone.
+10|Both Slopes|The Avalanche|Bells Under the Snow|O5 H100|F20|l42 a7 m4|Lin's bells ring a little softer in our hall. They needed soup.
+11|The Last Felling|The Forest That Learned to Sail|Endow the Saw Pits|V80|V8|t1|Sawdust in the bread, but only a little.
+11|The Last Felling|The Forest That Learned to Sail|Plant Two for One|B6 P75|P10|w5|The second one is for the birds.
+11|The Last Felling|The Forest That Learned to Sail|Leave the Oldest|B10 P82|F25|l45 p2 w4|There is a door in it now. Nobody will say who lives there.
+11|The Whole Fleet|Admiral of Every Tide|Launch Something|S1|V10|n4|It floats! Somebody write down how.
+11|The Whole Fleet|Admiral of Every Tide|Round the North Cape|C3 S3|V25|n6 v3|It was windy in both directions.
+11|The Whole Fleet|Admiral of Every Tide|A Thousand Hulls|C6 S15|F20|l40 n10 z8|You could walk to Iro. A few people do.
+11|The Yard on Every Inlet|The Iron Prow|A Slip in the Reeds|H55|H10|z4|It is very hard to hide a shipyard. We put a hat on it.
+11|The Yard on Every Inlet|The Iron Prow|Ask Hei Nicely|W2|V25|a3|We asked with the forehead.
+11|The Yard on Every Inlet|The Iron Prow|No Gate Holds the Sea|O13 W4|V35|l42 z8 t4|The chain at the river mouth makes a fine necklace for a ship.
+12|The Loom Bank|The Bank That Weaves|Open the Counter|V85|V8|t1|The vault is a basket. It is a very good basket.
+12|The Loom Bank|The Bank That Weaves|A Loan to a Rival|G0460 M2|V22|t2|Hei borrowed for new locks. Their collateral is the locks.
+12|The Loom Bank|The Bank That Weaves|Everyone Wears the Debt|V220 M3|F20|l42 t5|You can tell who owes us by how well they are dressed.
+12|The Reed Judges|The Court Among the Reeds|Hear One Case|P84|F6|p1|A duck was involved.
+12|The Reed Judges|The Court Among the Reeds|Both Shores Agree|P88 A2|F12|p1 g2|They agree that the judge was wrong. It is a start.
+12|The Reed Judges|The Court Among the Reeds|The River Has Rights|P94 F210 A2|P6|l44 p2|It won its first case. It did not attend.
+12|The Moth Regiment|The Silk That Marches|Moths to a Lantern|H55|H10|a2|We only wanted uniforms. Then they looked so good.
+12|The Moth Regiment|The Silk That Marches|Drums Under Silk|W2|V20|a4|You do not hear us. You feel slightly underdressed.
+12|The Moth Regiment|The Silk That Marches|Wings Over the Delta|O13 Z7|F25|l41 a5 d4|From the air the camps make one enormous moth.
+13|Where the Whales Go|The Folk Who Followed|Follow One|S2|F8|n4|She slowed down for us.
+13|Where the Whales Go|The Folk Who Followed|Follow Them West|C4|F12|v5 n4|There is an island in no table. We left it out of ours, too.
+13|Where the Whales Go|The Folk Who Followed|The Turning Place|C8|P20|l44 n10 p1|They sing there. We have written down none of it.
+13|The Pilot Houses|The Key to Every Harbor|A Room in Each Port|A1|F6|q1|Clean sheets, and a window that faces out.
+13|The Pilot Houses|The Key to Every Harbor|No Fleet Without Us|A3 S4|V25|q1 n4|An admiral asked twice. We were at lunch.
+13|The Pilot Houses|The Key to Every Harbor|The Sea Has a Doorman|A3 V235|V15|l41 q3 t2|He is seventy, and he knows your boat.
+13|The Jar of Sand|The Empire of Small Islands|A New Shoal|Z5|V12|r2|It fits one pilot and one goat. It has been claimed by the goat.
+13|The Jar of Sand|The Empire of Small Islands|Reefs with Opinions|T2|H12|d5|We moved some of the rocks. We forget which.
+13|The Jar of Sand|The Empire of Small Islands|Clove and Whale|O53 Z7|F20|l42 z6 t3|Ami's stairs are down now, day and night. They came round to it.
+14|The Clove Weighers|The Hand on the Scale|Balance the Scale|V95|V8|t1|It took all day. Now nobody may sneeze.
+14|The Clove Weighers|The Hand on the Scale|Buy the Other Scale|V135 M2|V25|t2|Then there was only one opinion about how heavy things are.
+14|The Clove Weighers|The Hand on the Scale|The Price Is a Mood|V225 M3|F15|l41 t6|Omra smiled this morning. Cloves are up.
+14|The Cookshops|The Kitchen of the World|Relight the Stoves|P76|P5|p1|You can smell which street you are on.
+14|The Cookshops|The Kitchen of the World|A Dish for Every Tide|P84 R90|F12|r2|Low tide: crab. High tide: also crab, but from a boat.
+14|The Cookshops|The Kitchen of the World|Fifteen Cuisines|P90 A3|F25|l43 p1 q2 g4|We put a little clove in all of them. They think it was always there.
+14|Beyond the Roots|The Stairs Go Down to the Sea|Past the Last Root|S2|V10|n4|Behind us it all looked like one tree.
+14|Beyond the Roots|The Stairs Go Down to the Sea|Someone Else's Stairs|W1 S3|V20|z5|They forgot to pull theirs up.
+14|Beyond the Roots|The Stairs Go Down to the Sea|Whale and Clove|O49 C4|F20|l42 z6 n8|Iro pilots us home now. They still correct our charts, out loud.

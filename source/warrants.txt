@@ -25,7 +25,7 @@ fn orderName(a) {
 }
 fn resultText(g,i,a) {
     r=g[1][i]
-    if a==MUSTER {return join("+",decimal(lim(charterLimit(g,i)-fieldUnit(g,i)[HOST],0,14+4*skill(r,'S')))," troops")}
+    if a==MUSTER {return join("+",decimal(lim(charterLimit(g,i)-fieldUnit(g,i)[HOST],0,recruits(g,i)))," troops")}
     if a==HOSPICE {return join("+",decimal(lo(14,100-r[PEACE]))," peace, 2 fame")}
     if a==BUY {return join("+",decimal(lo(28,250-r[RICE]))," rice")}
     if a==SELL {return join("+",decimal(lo(16,250-r[VAULT]))," silver")}
@@ -45,7 +45,7 @@ fn resultText(g,i,a) {
         if district(g,i,IRRIGATE)>=2 {return "+1 annual rice"}
         return "+3 annual rice"
     }
-    if a==GIFTS {return join("+",decimal(21+3*skill(r,'R'))," regard")}
+    if a==GIFTS {return join("+",decimal(giftWarmth(g,i))," regard")}
     if a==PACT {return "15 years of joint defense"}
     if a==INVASION {return "Launch campaign"}
     if a==WOO {return "Bind house, -7 authority"}
@@ -60,7 +60,7 @@ fn resultText(g,i,a) {
 }
 fn detailOrder(g,i,a) {
     if a==FEED {return "Seat a guest of honor. Their toast can calm the streets, refit the watch or court a neighbor. One feast per year."}
-    if a==MUSTER {return join("Call recruits to ",unitName(g,i),". Gain ",decimal(lim(charterLimit(g,i)-fieldUnit(g,i)[HOST],0,14+4*skill(g[1][i],'S')))," troops. Press A for other armies.")}
+    if a==MUSTER {return join("Call recruits to ",unitName(g,i),". Gain ",decimal(lim(charterLimit(g,i)-fieldUnit(g,i)[HOST],0,recruits(g,i)))," troops. Press A for other armies.")}
     if a==LEVY {return join("Collect the next tax early. ",resultText(g,i,a),".")}
     if a==HOSPICE {return join("Open the granary and pay the healers. ",resultText(g,i,a),".")}
     if a==BUY {return join("Take delivery from the barges. ",resultText(g,i,a)," after storage limits.")}

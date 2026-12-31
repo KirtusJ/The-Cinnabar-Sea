@@ -1,4 +1,4 @@
-use orders
+use orders,customs
 # AI uses the same order function and checks as a human ruler.
 # Each office has a style and a local ambition. No dates prescribe war.
 fn construct(g,i,a) {
@@ -181,7 +181,7 @@ fn years(g) {
         }
     }
     g[0][WINTER]=0
-    routeYear(g) standingYear(g)
+    routeYear(g) standingYear(g) customsYear(g)
     if season(g)==200 {
         for i in 0 .. 15 {
             if alive(g,i) {ambitions(g,i)}

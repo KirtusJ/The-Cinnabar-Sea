@@ -18,5 +18,7 @@ fn main(a,b,c,d) {
     writePart(join(threeLedgers("seats"),"\n",chapter("strangers-seats")))
     writePart(threeLedgers("tales"))
     writePart(chapter("strangers-tales"))
+    writePart(chapter("ways"))
+    writePart(chapter("roads"))
     return 0
 }

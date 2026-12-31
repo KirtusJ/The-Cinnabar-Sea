@@ -67,7 +67,7 @@ Open **R** to trace deliveries and meet the carriers. **B** keeps private letter
 
 ## Inside the box
 
-- [The four ages in pictures](docs/Collection.md) · [Rulers, ideas and missions](docs/Courts.md) · [Almanac](design/Almanac.md) · [Legal compact](design/Covenant.md)
+- [The four ages in pictures](docs/Collection.md) · [Rulers, ideas and missions](docs/Courts.md) · [House books](docs/HouseBooks.md) · [Almanac](design/Almanac.md) · [Legal compact](design/Covenant.md)
 - [Basin](design/basin-roads.md) · [Western spine](design/spine-roads.md) · [Eastern tide](design/tide-roads.md) · [Portraits and tools](design/People.md)
 - [Planet](art/earth.blend) · [Architecture](art/cities.blend) · [Sixty guards](art/pandas.blend) · [Twenty residents](art/residents.blend). Turn the pieces with **G**.
 - [Design references](docs/Sources.md) · [Lessons from Pandaria](docs/Pandaria.md) · [Heliograph extension](engine/lens.txt) · [Emperor family sources](source)
