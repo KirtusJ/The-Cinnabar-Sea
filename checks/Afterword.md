@@ -1,6 +1,6 @@
 # After the first edition
 
-The anonymous GitHub download of [v1.0.0](https://github.com/KirtusJ/Panda-Universalis/releases/tag/v1.0.0) matched the locally tested 8,128,833-byte archive and its SHA-256 file. The repository and release tag both pointed at `aa7ba4f` at publication. These additional checks use that build. The follow-up report changes no application code.
+The anonymous GitHub download of [v1.0.0](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.0.0) matched the locally tested 8,128,833-byte archive and its SHA-256 file. The repository and release tag both pointed at `aa7ba4f` at publication. These additional checks use that build. The follow-up report changes no application code.
 
 ## A thousand more campaigns
 

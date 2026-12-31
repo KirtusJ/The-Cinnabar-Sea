@@ -6,7 +6,7 @@ Use 64-bit x86 Linux with GNU binutils and SDL2. The Debian 12 packages are `bin
 git clone https://github.com/KirtusJ/Humboldt.git
 git -C Humboldt checkout --detach 32e42db79d6a222f8ee434e8cf417022855d6b6c
 chmod +x Humboldt/humboldt
-cd Panda-Universalis
+cd The-Cinnabar-Sea
 ~~~
 
 ## Native assembly and check

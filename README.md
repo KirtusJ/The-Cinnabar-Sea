@@ -2,7 +2,7 @@
 
 # The Cinnabar Sea · Banners at Supper
 
-**[Download for Linux x86-64](https://github.com/KirtusJ/Panda-Universalis/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [Watch the battle at Nacre Steps](https://github.com/KirtusJ/Panda-Universalis/releases/download/v1.2.0/Nacre-Steps.mp4) · [Field guide](PLAY.md) · [All fifteen courts](docs/Courts.md) · [Build](BUILD.md)
+**[Download for Linux x86-64](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [Watch the battle at Nacre Steps](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.2.0/Nacre-Steps.mp4) · [Field guide](PLAY.md) · [All fifteen courts](docs/Courts.md) · [Build](BUILD.md)
 
 In spring 684 two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
@@ -72,6 +72,6 @@ Open **R** to trace deliveries and meet the carriers. **B** keeps private letter
 - [Planet](art/earth.blend) · [Architecture](art/cities.blend) · [Sixty guards](art/pandas.blend) · [Twenty residents](art/residents.blend). Turn the pieces with **G**.
 - [Design references](docs/Sources.md) · [Lessons from Pandaria](docs/Pandaria.md) · [Heliograph extension](engine/lens.txt) · [Emperor family sources](source)
 - [Lattice board](checks/Board.md) · [Army trials](checks/FrontTrials.md) · [The high table](checks/Banquet.md) · [First-age paths](checks/PetitionTrials.md) · [Lean and Splendida](proof/README.md)
-- [Controls and playtests](checks/CourtUI.md) · [Release review and frame timings](checks/SupperReview.md) · [Credits](notices/Game.md) · [First Edition archive](https://github.com/KirtusJ/Panda-Universalis/releases/tag/v1.0.0)
+- [Controls and playtests](checks/CourtUI.md) · [Release review and frame timings](checks/SupperReview.md) · [Credits](notices/Game.md) · [First Edition archive](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.0.0)
 
 This is a silent, single-player desktop game. The native surface is 1920 × 1080. F11 fits it to the current display. The renderer caches projected terrain and miniature views from the 3D scenes. The battle returns stage the resolved encounter on its actual district. Campaign orders determine the outcome. First Edition and Roads and Regiments saves can be opened and written to a new slot. Older campaign studies in `checks` describe the balance of their own build.
