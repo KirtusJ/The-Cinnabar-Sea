@@ -7,6 +7,15 @@ fn unitMarker(ctx,q,i,war) {
     if f>=3040 {s=join(s,"   ",postureName(posture(g,i)))}
     w=extent(ctx,s,0)+28 x=xp(q)-w/2 y=yp(q)+5
     if x<4 or x+w>=1503 or y<127 or y>964 {return 0}
+    # Keep the zoom pad clear and prefer the first file of a crowded column.
+    if x<57 and y+26>866 {return 0}
+    for at_ in 0 .. ctx[NHITS] {
+        mark=get4(ctx[HITS],at_*12+8)
+        if mark>=1000 and mark<1015 {
+            box=get8(ctx[HITS],at_*12)
+            if tall(box)==26 and wide(box)>=60 and x<xp(box)+wide(box) and x+w>xp(box) and mag(y-yp(box))<26 {return 0}
+        }
+    }
     c=INK d=COPPER e=JADE
     if i==us(g) {c=0x12433f d=0xf5da90}
     if war {c=0x88291c d=0xeaa649}
