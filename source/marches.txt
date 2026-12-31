@@ -40,7 +40,7 @@ fn breakwall(g,i,p) {
     s=arsenal(r)+skill(r,'W')*9+age(g)*3
     if r[WARD] {s+=3}
     if departure(g,i,p)!=NONE and bridge(g,departure(g,i,p),p)==2 {s-=12-3*skill(r,'N')}
-    return s+allyCount(g,i)*3
+    return s+allyCount(g,i)*3-hi(0,r[SIZE]-7)*2
 }
 fn defense(g,i,p) {
     j=g[2][p] r=g[1][j]
@@ -132,13 +132,31 @@ fn district(g,i,code) {
     for p in 0 .. 57 {if g[2][p]==i and g[3][p]&code and g[8][p]<=season(g) {n+=1}}
     return n
 }
+fn wind(g,i) {
+    # Neighbors share a weather system.
+    zone=biome(house(g[1][i][CITY]))
+    w=roll(g,zone,1136)%100
+    if w<6 {return 2}
+    if w<18 {return 1}
+    if w>=87 {return 3}
+    return 0
+}
 fn houseIncome(g,i) {
     r=g[1][i]
     # First four estates pay in full, distant collectors keep a share.
     base=2+lo(r[SIZE],5)+hi(0,r[SIZE]-5)/3
     def=hi(0,(r[SIZE]-5)/2)
-    cash=base+skill(r,'T')*2+district(g,i,BAZAAR)*2+allyCount(g,i)-r[HOST]/40-def
-    rice=base+4+skill(r,'F')*3+district(g,i,IRRIGATE)*3-r[HOST]/9
+    markets=district(g,i,BAZAAR) dikes=district(g,i,IRRIGATE)
+    sold=lo(markets,2)*2+hi(0,markets-2)/2
+    grown=lo(dikes,2)*3+hi(0,dikes-2)
+    rot=hi(0,r[RICE]-80)/21
+    fees=hi(0,r[VAULT]-105)/23
+    cash=base+skill(r,'T')*2+sold+allyCount(g,i)-r[HOST]/24-def-fees-age(g)/2
+    rice=base+4+skill(r,'F')*3+grown-r[HOST]/8-rot-def-age(g)/2
+    storm=wind(g,i)
+    if storm==2 {rice-=hi(7,21-dikes*4) cash-=8}
+    if storm==1 {rice-=7 cash-=3}
+    if storm==3 {rice+=5 cash+=3}
     if r[PEACE]<50 {cash-=3 rice-=3}
     if r[PEACE]<24 {cash-=2 rice-=2}
     if i==crown(g) {
@@ -176,6 +194,12 @@ fn tally(g,i) {
     if r[HOST]<14+r[SIZE]*3 {moveBy(r,HOST,2)}
     spend=0
     if r[PEACE]>78 {spend=1}
+    if wind(g,i)==2 {
+        spend+=6
+        if i==us(g) {line(g,23,vec3(i,r[CITY],0))}
+    }
+    if r[SIZE]>8 {spend+=(r[SIZE]-5)/5}
+    if r[SIZE]>=10 and r[HOST]<5*r[SIZE] {spend+=4}
     if r[SIZE]>6 and roll(g,i,712)%3==0 {spend+=1+(r[SIZE]-6)/4}
     if r[VAULT]==0 or r[RICE]==0 {spend+=3}
     if roll(g,i,733)%7==0 {spend+=3}
@@ -204,10 +228,10 @@ fn politics(g,i) {
         sway(g,q)
     } else if r[DUTY]!=4 {
         drift=0
-        if g[0][AUTH]<45 {drift-=2}
+        if g[0][AUTH]<40 {drift-=1}
         if g[0][AUTH]>73 and regard(g,i,crown(g))>=55 {drift+=1}
-        if r[HOST]>royal(g)[HOST]+12 {drift-=1}
-        if roll(g,i,712)%5==0 {drift-=1}
+        if r[HOST]>royal(g)[HOST]+20 and roll(g,i,388)%2==0 {drift-=1}
+        if roll(g,i,712)%6==0 {drift-=1}
         if r[DUTY]==2 and r[PEACE]>=65 {drift+=roll(g,i,33)%2}
         if r[PEACE]<45 {drift-=1}
         esteem(r,drift)

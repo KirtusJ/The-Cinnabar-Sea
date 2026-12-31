@@ -1,0 +1,93 @@
+use surface
+fn letterhead(ctx) {
+    tone(ctx,rect(0,0,1028,87),0x182f34,0x0a1c23)
+    slab(ctx,rect(0,84,1028,2),COPPER)
+    stampArt(ctx,at(51,43),30,LIGHT)
+    label(ctx,pen(100,12,5),"The Cinnabar Sea",BONE)
+    label(ctx,pen(102,58,0),"THE SWEETWATER BASIN      /      FIFTEEN COURTS      /      684 - 883",WARM)
+    button(ctx,rect(696,25,91,36),6,"Almanac")
+    button(ctx,rect(795,25,110,36),5,"Load game")
+    button(ctx,rect(913,25,90,36),7,"Settings")
+}
+fn category(ctx,x,i,txt) {
+    c=flagInk(8,i)
+    if i==4 {c=0xd2818b}
+    gem(ctx,at(x,109),8,c)
+    if i==0 {gem(ctx,at(x,109),4,LIGHT)}
+    if i==3 {ring(ctx,at(x,109),10,HAZE)}
+    if i==4 {gem(ctx,at(x,109),4,INK)}
+    label(ctx,pen(x+17,100,1),txt,BONE)
+}
+fn keyline(ctx) {
+    slab(ctx,rect(0,86,1028,40),0x10252a)
+    slab(ctx,rect(0,125,1028,1),EDGE)
+    if not ctx[MODE] {
+        category(ctx,37,0,"Imperial seat") category(ctx,195,1,"Vassal")
+        category(ctx,306,2,"March") category(ctx,414,3,"Tributary")
+        category(ctx,550,4,"Independent")
+    } else if ctx[MODE]==1 {label(ctx,pen(31,99,1),"House colors   /   Each district wears its current owner's livery.",PAPER)}
+    else if ctx[MODE]==2 {label(ctx,pen(31,99,1),"Terrain   /   Rice lowlands, woodlands, ice, coasts, ash and dry grass",PAPER)}
+    else {label(ctx,pen(31,99,1),"Treaties   /   Green for you, jade for allies, red for rivals, gold for truces.",PAPER)}
+    button(ctx,rect(805,92,200,28),8,join("Map     /     ",wordAt("Allegiance Houses Terrain Treaties",ctx[MODE]),"   >"))
+}
+fn zoomPad(ctx) {
+    button(ctx,rect(18,686,39,35),9,"+")
+    button(ctx,rect(18,725,39,35),10,"-")
+    button(ctx,rect(18,764,39,35),11,"All")
+}
+fn fact(g,i) {
+    d=status(g,i)
+    if d==0 {return "Holds Red Stair and collects the levies. Losing this district dissolves the court."}
+    if d==1 {return "Owes Yun 1 silver and 1 rice each year. Cannot attack the crown or its bound houses."}
+    if d==2 {return "Owes Yun 1 rice each year and troops in defense of Red Stair. Bound to the court."}
+    if d==3 {return "Pays Yun 2 silver every third year. Free to sign pacts and attack any court."}
+    return "Calls Yun a parent in letters only. No obligations, no vassal ties, no levies."
+}
+fn courtFrame(ctx) {
+    tone(ctx,rect(1026,0,414,900),0x1d393a,0x081721)
+    slab(ctx,rect(1026,0,3,900),WARM)
+    edgeBox(ctx,rect(1035,9,396,882),0x736443)
+    edgeBox(ctx,rect(1038,12,390,876),0x465043)
+}
+fn printHero(ctx) {
+    g=ctx[G] i=chosen(ctx) a=g[6][i]
+    courtFrame(ctx)
+    mid(ctx,pen(1233,29,3),"CHOOSE A COURT",WARM)
+    rail(ctx,1060,60,346)
+    p=at(1233,197)
+    for j in 0 .. 9 {ring(ctx,p,103+j*4,0x34494a)}
+    circle(ctx,p,111,0x264345)
+    ring(ctx,p,111,COPPER) ring(ctx,p,104,0x605d45)
+    for j in 0 .. 24 {
+        gem(ctx,at(1233+cosQ(ctx[2],j*1024/24)*121/16384,197+sinQ(ctx[2],j*1024/24)*121/16384),3,COPPER)
+    }
+    portrait(ctx,i,at(1233,205),350)
+    register(ctx,rect(1101,68,260,247),18)
+    button(ctx,rect(1055,181,35,35),2,"<")
+    button(ctx,rect(1375,181,35,35),3,">")
+    mid(ctx,pen(1233,335,5),upper(a[1]),BONE)
+    mid(ctx,pen(1233,385,1),a[5],LIGHT)
+    rail(ctx,1060,420,346)
+    label(ctx,pen(1061,438,0),upper(lawName(status(g,i))),JADE)
+    right(ctx,pen(1404,438,0),join(upper(a[2]),"   /   ",two(i+1)," OF 15"),HAZE)
+    para(ctx,rect(1061,466,342,1),a[4],BONE)
+    para(ctx,rect(1061,562,342,0),fact(g,i),HAZE)
+    rail(ctx,1060,628,346)
+    label(ctx,pen(1062,646,0),"FIRST IDEA",WARM)
+    right(ctx,pen(1403,644,1),after(a[6],1),BONE)
+    label(ctx,pen(1062,679,0),"FIRST MISSION",WARM)
+    right(ctx,pen(1403,677,1),after(a[10],3),BONE)
+    button(ctx,rect(1061,721,345,36),15,"Inspect all ideas and missions")
+    hot(ctx,rect(1061,777,345,56),1,2)
+    mid(ctx,pen(1233,794,3),join("RULE ",upper(a[1])),BONE)
+    mid(ctx,pen(1233,854,0),"A SINGLE-PLAYER CHRONICLE    /    200 YEARS",HAZE)
+}
+fn newGame(ctx) {
+    printWorld(ctx)
+    letterhead(ctx) keyline(ctx) zoomPad(ctx)
+    tone(ctx,rect(0,815,1026,85),0x0d232a,0x09171c)
+    slab(ctx,rect(0,815,1026,2),COPPER)
+    mid(ctx,pen(513,832,3),"The spring register bears two sovereign seals.",LIGHT)
+    mid(ctx,pen(513,862,1),"Select a banner or district.  Drag to turn the globe.  Scroll to zoom.",HAZE)
+    printHero(ctx)
+}

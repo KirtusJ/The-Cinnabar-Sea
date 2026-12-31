@@ -196,8 +196,8 @@ fn ambitions(g,i) {
 fn legacy(g,i) {
     r=g[1][i]
     if r[SIZE]==0 {return 0}
-    return r[SIZE]*12+r[PEACE]/2+r[FAME]+r[QDONE]*36+r[SIGHT]*14+allyCount(g,i)*12+
-      r[BUILT]*2+r[WON]*3+r[VAULT]/8+r[RICE]/12+(crown(g)==i)*g[0][AUTH]
+    return r[SIZE]*10+r[PEACE]+r[FAME]+r[QDONE]*42+r[SIGHT]*18+allyCount(g,i)*16+
+      r[BUILT]*2+r[WON]*2+r[VAULT]/8+r[RICE]/12+(crown(g)==i)*g[0][AUTH]
 }
 fn first(g) {
     id=0

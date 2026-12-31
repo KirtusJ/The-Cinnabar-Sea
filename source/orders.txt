@@ -99,6 +99,8 @@ fn treatyLaw(g,i,a,p) {
     if a==UNION {
         if i!=crown(g) or not bonds(g,j) {return "Select your march or vassal"}
         if g[0][AUTH]<72 {return "Need 72 authority"}
+        if r[SIZE]>=12 {return "Too large for a union"}
+        if z[SIZE]>=7 {return "Too large for a union"}
         if r[FAME]<46 {return "Need 46 fame"}
         if z[LOYAL]<83 or regard(g,i,j)<78 {return "Need 83 loyalty, 78 regard"}
         if r[OFFER]>season(g) {return join("Council rests to ",decimal(r[OFFER]+684))}
@@ -150,7 +152,7 @@ fn unionVote(g,i,j) {
     r=g[1][i] z=g[1][j] n=z[SIZE]
     for p in 0 .. 57 {if g[2][p]==j {annex(g,i,p)}}
     sway(g,-26) calm(r,-15)
-    moveBy(r,FAME,-15) r[OFFER]=season(g)+17
+    moveBy(r,FAME,-15) r[OFFER]=season(g)+30
     for k in 0 .. 15 {if bonds(g,k) {esteem(g[1][k],-14)}}
     line(g,14,vec3(i,j,n))
 }

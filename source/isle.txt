@@ -1,6 +1,6 @@
 use silk
 fn main(m,t) {
-    ctx=list(20) studio(ctx,m,t)
+    ctx=list(48) studio(ctx,m,t)
     earth(ctx)
     for i in 0 .. 15 {
         p=ctx[6][home(i)]
@@ -11,3 +11,4 @@ fn main(m,t) {
     bitmap(ctx[0])
     return 0
 }
+

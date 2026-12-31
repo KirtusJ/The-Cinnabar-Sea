@@ -1,0 +1,514 @@
+use council,folio
+# Deterministic audit of the production council. No changes to the simulation.
+# humboldt run game/source/census.txt work/book =1 =96 =0 --steps 40000000000 --memory 900000000
+# Start seed, number of seeds, policy 0 observer, 1 stewardship, 2 breakaway, 3 fixtures, 4 mixed.
+# A cohort is four account summaries, fifteen court summaries, and policy totals.
+
+fn fail(g,msg) {
+    stop(msg," seed ",decimal(get4(g[0],YSEED))," player ",decimal(us(g))," in ",decimal(stamp(g)))
+}
+fn matrix(n,m) {
+    a=list(n)
+    for i in 0 .. n {a[i]=arr(m,0)}
+    return a
+}
+fn validate(g,owner,dead) {
+    if owner!=g[2] {fail(g,"Land differs from chronicle")}
+    n=bytes(15) won=0 lost=0
+    for p in 0 .. 57 {n[owner[p]]+=1}
+    for i in 0 .. 15 {
+        r=g[1][i] won+=r[WON] lost+=r[LOST]
+        if r[SIZE]!=n[i] or r[DUTY]>4 or (r[DUTY]==0)!=(i==crown(g)) {fail(g,"Inconsistent office")}
+        if r[QDONE]>3 or r[PEACE]>100 or r[LOYAL]>100 or r[SIGHT]>2+age(g)*2 {fail(g,"Bounds")}
+        if r[INBOX] and i!=us(g) {fail(g,"Unanswered AI letter")}
+        if r[TARGET]!=NONE and (r[DUE]<=season(g) or r[DUE]>200) {fail(g,"March horizon")}
+        if r[VOYAGE]+season(g)>200 {fail(g,"Voyage horizon")}
+        if n[i] {
+            if owner[r[CITY]]!=i or dead[i] {fail(g,"Lost capital or revived")}
+            if season(g)>1 and not r[TAGS+1] {fail(g,"First letter never delivered")}
+            if r[PATH]>=2 and r[PATH]<4 and season(g)>r[RETURN] {fail(g,"Missing follow-up")}
+            if r[TAGS+4] and season(g)<105+i {fail(g,"Early late letter")}
+        } else {
+            if r[DUTY]!=4 or r[TARGET]!=NONE or r[INBOX] or r[VOYAGE] {fail(g,"Active exile")}
+            if not dead[i] and allyCount(g,i) {fail(g,"Pact in exile")}
+            dead[i]=1
+        }
+    }
+    if won!=lost or royal(g)[CITY]!=0 or g[0][AUTH]>100 {fail(g,"War totals or seat")}
+}
+# Reconstruct changes from each year's chronicle in chronological order.
+fn replay(g,old,owner,events) {
+    n=(160+g[0][HEAD]-old)%160
+    for k in 0 .. n {
+        e=entry(g,n-1-k) c=e[1] i=get2(e,2) j=get2(e,4) p=get2(e,6)
+        events[c]+=1
+        if c==9 {
+            if owner[p]!=j {fail(g,"Conquest")}
+            owner[p]=i
+        }
+        if c==11 {
+            if owner[p]!=i or j!=house(p) {fail(g,"Return")}
+            owner[p]=j
+        }
+        if c==14 {
+            if count(owner,j)!=p {fail(g,"Union")}
+            for q in 0 .. 57 {if owner[q]==j {owner[q]=i}}
+        }
+        if c==6 and owner[0]!=j {fail(g,"Investiture")}
+    }
+}
+fn statistics(g,s) {
+    s[0]+=1
+    s[1]+=crown(g)==0
+    s[2]+=alive(g,0)
+    s[3]+=g[0][AUTH]
+    n=0 m=0 b=0
+    for i in 0 .. 15 {
+        r=g[1][i]
+        n+=alive(g,i) m+=r[QDONE] b+=r[WON]
+        s[4]+=bonds(g,i) s[5]+=r[DUTY]==3
+        s[6]+=r[QDONE]==3
+        s[7]+=r[SAIL]
+        s[8]+=r[SWORN]
+        s[9]+=r[BUILT]
+    }
+    s[10]+=n s[11]+=m s[12]+=b
+    s[13]+=n*n s[14]+=m*m s[15]+=b*b
+    if s[0]==1 {s[16]=n s[17]=m s[18]=b}
+    s[16]=lo(s[16],n) s[17]=lo(s[17],m) s[18]=lo(s[18],b)
+    s[19]=hi(s[19],n) s[20]=hi(s[20],m) s[21]=hi(s[21],b)
+}
+fn yearSample(g,s,t) {
+    war=0
+    for i in 0 .. 15 {
+        r=g[1][i]
+        if alive(g,i) {
+            s[22]+=1 s[23]+=r[PEACE] s[24]+=r[RICE]==0 s[25]+=r[PEACE]<22
+            s[26]+=r[VAULT]==0
+        }
+        war+=r[TARGET]!=NONE
+    }
+    s[27]+=war==0
+    if season(g)%50==0 {s[28]+=t[6]>0}
+}
+fn lastSeat(g,f) {
+    w=first(g)
+    for i in 0 .. 15 {
+        if us(g)!=15 and i!=us(g) {continue}
+        r=g[1][i] s=f[i]
+        s[0]+=1 s[1]+=alive(g,i) s[2]+=crown(g)==i s[3]+=w==i
+        s[4]+=r[SIZE] s[5]+=r[QDONE]==3 s[6]+=r[WON] s[7]+=r[SAIL]
+        s[8]+=r[BUILT] s[9]+=legacy(g,i)
+        if alive(g,i) {
+            s[10]+=r[VAULT] s[11]+=r[RICE] s[12]+=r[HOST] s[13]+=r[PEACE]
+            s[14]+=r[VAULT]==250 s[15]+=r[RICE]==250
+        }
+    }
+}
+fn campaign(b,n,mode,group) {
+    g=court(b,mode[0],n) openingMail(g)
+    owner=join(g[2]) dead=bytes(15) events=arr(40,0)
+    old=g[0][HEAD]
+    for y in 0 .. 200 {
+        if us(g)!=mode[0] or stamp(g)!=684+y or age(g)!=y/50 {fail(g,"Calendar or identity")}
+        if mode[1] {turn(g,mode[1],group[2])}
+        if not years(g) or g[0][SEALS]!=2 {fail(g,"Annual account")}
+        war=events[9]+events[10]
+        replay(g,old,owner,events) old=g[0][HEAD]
+        validate(g,owner,dead)
+        s=group[0][y/50]
+        s[29]+=war==events[9]+events[10]
+        yearSample(g,s,events)
+        if y%50==49 {checkpoint(b,g,s,events)}
+    }
+    if stamp(g)!=884 or years(g) or order(g,crown(g),LEVY,0) or events[21]!=1 or events[22]!=3 {fail(g,"End date")}
+    if entry(g,0)[1]!=21 or get2(entry(g,0),2)!=first(g) {fail(g,"Verdict")}
+    lastSeat(g,group[1])
+}
+fn checkpoint(b,g,s,events) {
+    verifySave(b,g)
+    for i in 0 .. 15 {
+        r=g[1][i] ideas=bytes(8)
+        if alive(g,i) {
+            s[54]+=r[VAULT]==250 s[55]+=r[RICE]==250
+            s[56]+=r[VAULT] s[57]+=r[RICE]
+        }
+        for j in 0 .. age(g)+1 {ideas[find(TALENTS,g[6][i][6+j][0],0)]+=1}
+        for j in 0 .. r[QDONE] {ideas[find(TALENTS,wordAt(aims(g,i,j),2)[0],0)]+=1}
+        if ideas!=r[BOON:BOON+8] {fail(g,"Idea or objective reward")}
+    }
+    statistics(g,s)
+    for k in 0 .. 24 {s[30+k]+=events[k]}
+}
+fn verifySave(b,g) {
+    page=bind(g) fresh=unbind(b,page)
+    if kind(fresh)!=3 or bind(fresh)!=page {fail(g,"Save round trip")}
+    return fresh
+}
+fn ratio(n,d) {
+    if not d {return "-"}
+    x=(n*100+d/2)/d
+    return join(decimal(x/100),".",two(x%100))
+}
+fn spread(s,i) {
+    n=s[0] k=s[i]
+    return join(ratio(k,n)," [",decimal(s[i+6]),",",decimal(s[i+9]),"] sd ",ratio(root((n*s[i+3]-k*k)*10000),n*100))
+}
+fn printAge(s,y) {
+    n=s[0]
+    put("Through ",decimal(y),"  runs ",decimal(n),"  Yun rules ",decimal(s[1])," survives ",decimal(s[2]),"  changed ",decimal(s[28]),"\n")
+    put("  Live ",spread(s,10),"  missions ",spread(s,11),"  battles ",spread(s,12),"\n")
+    put("  Authority ",ratio(s[3],n),"  bound ",ratio(s[4],n),"  tributaries ",ratio(s[5],n),"  all objectives ",ratio(s[6],n),"  sails ",ratio(s[7],n),"  pacts ",ratio(s[8],2*n),"  works ",ratio(s[9],n),"\n")
+    put("  Events  releases ",decimal(s[35])," seat changes ",decimal(s[36])," unions ",decimal(s[44])," new charters ",decimal(s[46])," conquests ",decimal(s[39])," repulses ",decimal(s[40])," unrest returns ",decimal(s[41])," aborted ",decimal(s[38]),"\n")
+    put("  In age  no battle % ",ratio(s[29]*100,50*n)," no march % ",ratio(s[27]*100,50*n)," live samples ",decimal(s[22])," peace ",ratio(s[23],s[22])," zero rice ",decimal(s[24])," peace <22 ",decimal(s[25])," zero silver ",decimal(s[26]),"\n")
+    put("  At close  live ",decimal(s[10])," silver ",ratio(s[56],s[10])," rice ",ratio(s[57],s[10])," max silver ",decimal(s[54])," max rice ",decimal(s[55]),"\n")
+}
+fn printCourt(b,i,s) {
+    n=s[0] m=s[1]
+    put(b[0][i][1]," ",decimal(m)," ",decimal(s[2])," ",decimal(s[3])," ",decimal(s[5])," ",ratio(s[4],n)," ",ratio(s[6],n)," ",ratio(s[7],n)," ",ratio(s[8],n)," ",ratio(s[9],n)," ",ratio(s[10],m)," ",ratio(s[11],m)," ",ratio(s[12],m)," ",ratio(s[13],m)," ",decimal(s[14])," ",decimal(s[15]),"\n")
+}
+fn main(buf,from,total,policy) {
+    b=books(buf) k=number(policy) n=number(total)
+    g=vec3(matrix(4,58),matrix(15,24),arr(32,0))
+    if n<1 or k<0 or k>4 {stop("Use first seed, positive seed count, policy 0 to 4")}
+    if k==3 {return fixtures(b)}
+    mode=vec3(15,k,0)
+    for seed in number(from) .. number(from)+n {
+        if k==0 {campaign(b,seed,mode,g)}
+        else {
+            for i in 0 .. 15 {mode[0]=i campaign(b,seed,mode,g)}
+        }
+    }
+    put("Checked all 200 accounts per run. Policy ",decimal(k)," first seed ",from," count ",total,"\n")
+    for j in 0 .. 4 {printAge(g[0][j],733+j*50)}
+    put("Court Live Seat Win Full Land BattleWins Sails Works Legacy Silver Rice Host Peace Rich FullBins\n")
+    for i in 0 .. 15 {printCourt(b,i,g[1][i])}
+    if k {
+        playerTotals(g[1])
+        put("Policy totals by order code")
+        for a in 1 .. 25 {put(" ",decimal(a),"=",decimal(g[2][a]))}
+        put("\n")
+    }
+    return 0
+}
+fn playerTotals(c) {
+    sums=arr(16,0)
+    for i in 0 .. 15 {for j in 0 .. 16 {sums[j]+=c[i][j]}}
+    put("Player games ",decimal(sums[0])," survive ",decimal(sums[1])," throne ",decimal(sums[2])," win ",decimal(sums[3])," missions complete ",decimal(sums[5]),"\n")
+}
+# All three deterministic players act only through answer and order.
+# None reads the seed or future rolls to choose a move.
+fn play(g,a,p,s) {
+    n=g[0][SEALS]
+    if not order(g,us(g),a,p) {
+        if g[0][SEALS]!=n {fail(g,"Veto spent seal")}
+        return 0
+    }
+    if g[0][SEALS]!=n-1 {fail(g,"Seal")}
+    s[a]+=1
+    return 1
+}
+fn worksBid(g,a,s) {
+    i=us(g)
+    if g[1][i][VAULT]<cashCost(g,i,a) {return 0}
+    for p in 0 .. 57 {
+        if g[2][p]==i and not (g[3][p]&works(a)) and play(g,a,p,s) {return 1}
+    }
+    return 0
+}
+fn compactBid(g,s) {
+    i=us(g) highest=-1 choice=NONE
+    for j in 0 .. 15 {
+        if i==j or not alive(g,j) or accord(g,i,j) or allyCount(g,j)>=3 or truce(g,i,j) {continue}
+        rank=regard(g,i,j)-allianceNeed(g,i,j)+g[1][j][HOST]/6
+        if choice==NONE or rank>highest {choice=j highest=rank}
+    }
+    if choice==NONE {return 0}
+    p=g[1][choice][CITY]
+    return play(g,PACT,p,s) or play(g,GIFTS,p,s)
+}
+fn absorb(g,s) {
+    r=royal(g) i=us(g)
+    if r[OFFER]>season(g) {return 0}
+    if g[0][AUTH]<72 {return play(g,SEAL,0,s)}
+    if r[FAME]<46 {return play(g,FEED,0,s)}
+    best=-1000 choice=NONE
+    for j in 0 .. 15 {
+        if j==i or not alive(g,j) or status(g,j)==3 {continue}
+        z=g[1][j]
+        if play(g,UNION,z[CITY],s) {return 1}
+        score=z[SIZE]*5+regard(g,i,j)+bonds(g,j)*z[LOYAL]
+        if score>best {best=score choice=j}
+    }
+    if choice==NONE {return 0}
+    z=g[1][choice] p=z[CITY]
+    if status(g,choice)==4 and play(g,WOO,p,s) {return 1}
+    if regard(g,i,choice)<78 or z[LOYAL]<83 {return play(g,GIFTS,p,s)}
+    return 0
+}
+fn attackBid(g,s) {
+    i=us(g) chosen=NONE best=5
+    for p in 0 .. 57 {
+        if g[2][p]==i or len(permits(g,i,INVASION,p)) {continue}
+        rank=breakwall(g,i,p)-defense(g,i,p)+16*(p==0)+7*(house(p)==i)
+        if rank>best {chosen=p best=rank}
+    }
+    if chosen!=NONE {return play(g,INVASION,chosen,s)}
+    return 0
+}
+fn choosePolicy(g,k,s) {
+    i=us(g) r=g[1][i] v=r[VAULT] f=r[RICE] h=r[HOST]
+    if threats(g,i) {
+        if not r[WARD] and play(g,DEFEND,0,s) {return 1}
+        if h<90 and play(g,MUSTER,0,s) {return 1}
+    }
+    if r[PEACE]<62 and play(g,HOSPICE,0,s) {return 1}
+    if f<19 and play(g,BUY,0,s) {return 1}
+    if v<24 and f>57 and play(g,SELL,0,s) {return 1}
+    if v<12 and r[PEACE]>69 and play(g,LEVY,0,s) {return 1}
+    if k==4 {return mixedPlan(g,s)}
+    if k==2 and h>=55 and r[DUTY]!=0 and r[DUTY]!=4 and play(g,LEAVE,0,s) {return 1}
+    if h<45+15*(k==2) and play(g,MUSTER,0,s) {return 1}
+    if f<90 and worksBid(g,PADDY,s) {return 1}
+    if worksBid(g,TRADE,s) {return 1}
+    if k==1 and i==crown(g) and absorb(g,s) {return 1}
+    if k==2 {
+        if h<102 and f>31 and play(g,MUSTER,0,s) {return 1}
+        if h>=65 and r[TARGET]==NONE and v>=22 and f>=19 and attackBid(g,s) {return 1}
+    }
+    if k==1 and not allyCount(g,i) and compactBid(g,s) {return 1}
+    if v<110 and i==crown(g) and k==1 and r[OFFER]<=season(g) {return 0}
+    if h<72 and f>50 and play(g,MUSTER,0,s) {return 1}
+    if r[PEACE]<83 and play(g,HOSPICE,0,s) {return 1}
+    if k==1 and allyCount(g,i)<3 and compactBid(g,s) {return 1}
+    if r[SIGHT]<2+age(g)*2 and play(g,CHART,0,s) {return 1}
+    if worksBid(g,PADDY,s) or worksBid(g,WALL,s) {return 1}
+    if i==crown(g) and g[0][AUTH]<85 and play(g,SEAL,0,s) {return 1}
+    if f>140 and r[FAME]<236 and play(g,FEED,0,s) {return 1}
+    if v<190 and f>60 and play(g,CHART,0,s) {return 1}
+    return 0
+}
+fn mixedPlan(g,s) {
+    i=us(g) r=g[1][i] v=r[VAULT] f=r[RICE] h=r[HOST]
+    if h<46 and play(g,MUSTER,0,s) {return 1}
+    if allyCount(g,i)<2 and compactBid(g,s) {return 1}
+    if district(g,i,BAZAAR)<2 and worksBid(g,TRADE,s) {return 1}
+    if district(g,i,IRRIGATE)<2 and worksBid(g,PADDY,s) {return 1}
+    if v<36 and r[PEACE]>73 and play(g,LEVY,0,s) {return 1}
+    if r[PEACE]<76 and play(g,HOSPICE,0,s) {return 1}
+    if allyCount(g,i)<3 and compactBid(g,s) {return 1}
+    if h<70 and f>37 and play(g,MUSTER,0,s) {return 1}
+    if v<70 and f>55 and play(g,CHART,0,s) {return 1}
+    if r[SIGHT]<2+age(g)*2 and f>48 and play(g,CHART,0,s) {return 1}
+    if i==crown(g) and v>108 and f>85 and r[SIZE]<11 and absorb(g,s) {return 1}
+    if v>110 and f>95 and r[DUTY]!=0 and r[DUTY]!=4 and play(g,LEAVE,0,s) {return 1}
+    if v>62 and f>62 and h<95 and play(g,MUSTER,0,s) {return 1}
+    if v>51 and f>68 and h>=86 and r[TARGET]==NONE and attackBid(g,s) {return 1}
+    if f<85 and v>80 and worksBid(g,PADDY,s) {return 1}
+    if v>105 and worksBid(g,TRADE,s) {return 1}
+    if v>138 and (worksBid(g,PADDY,s) or worksBid(g,WALL,s)) {return 1}
+    if i==crown(g) and g[0][AUTH]<85 and v>95 and f>68 and play(g,SEAL,0,s) {return 1}
+    if r[PEACE]<89 and v>85 and play(g,HOSPICE,0,s) {return 1}
+    if f>130 and r[FAME]<238 and play(g,FEED,0,s) {return 1}
+    if v<160 and f>100 and play(g,CHART,0,s) {return 1}
+    return 0
+}
+fn turn(g,k,s) {
+    i=us(g) r=g[1][i] id=r[INBOX]
+    if not alive(g,i) {
+        if order(g,i,LEVY,0) or pending(g) {fail(g,"Acting in exile")}
+        return 0
+    }
+    if id {
+        if years(g) or order(g,i,LEVY,0) {fail(g,"Letter bypass")}
+        choice=k==2
+        if id>1 and id!=53 and id!=54 {
+            choice=preference(r,note(g,i,id,3)[0])>preference(r,note(g,i,id,2)[0])
+        }
+        if id==2 or id==3 {
+            if id!=2+(k==2) or season(g)!=r[RETURN] {fail(g,"Letter branch or date")}
+        }
+        if not answer(g,i,choice) or pending(g) or g[0][SEALS]!=2 {fail(g,"Letter cost")}
+        if id==1 and (r[RETURN]<season(g)+6 or r[RETURN]>season(g)+9) {fail(g,"Return date")}
+    }
+    for step in 0 .. 2 {if not choosePolicy(g,k,s) {break}}
+    if not g[0][SEALS] and order(g,i,LEVY,0) {fail(g,"Third seal")}
+}
+# Fixture worlds may set registers directly to isolate hard-to-reach states.
+# No synthetic setup is used in the three comparative policies.
+fn openingCheck(b) {
+    g=court(b,0,91) openingMail(g)
+    if not pending(g) or not answer(g,0,0) or answer(g,0,0) {fail(g,"Opening dispatch")}
+    for i in 0 .. 15 {
+        if status(g,i)!="\x00\x01\x02\x01\x01\x02\x01\x03\x04\x01\x02\x01\x01\x03\x04"[i] {fail(g,"Starting charter")}
+        if g[1][i][CITY]!=home(i) or crown(g)!=0 {fail(g,"Starting district")}
+        for j in 0 .. 3 {
+            a=aims(g,i,j)
+            if number(a)>11 or number(wordAt(a,1))<1 or find(TALENTS,wordAt(a,2)[0],0)>=8 {fail(g,"Mission")}
+        }
+    }
+    for y in 0 .. 4 {
+        g[0][YEAR]=y
+        cash=0 grain=0
+        for i in 0 .. 15 {
+            h=houseIncome(g,i) m=net(g,i)
+            cash+=m[0]-h[0] grain+=m[1]-h[1]
+        }
+        if cash or grain {fail(g,"Unbalanced charter transfers")}
+        if due(g,1)[0]<1 or due(g,1)[1]<1 or due(g,2)[0] or due(g,2)[1]<1 {fail(g,"Levy class")}
+        if (due(g,7)[0]>0)!=(y%3==0) or due(g,7)[1] or due(g,8)[0] or due(g,8)[1] {fail(g,"Tribute schedule")}
+    }
+}
+fn sceneCheck(g,i,k) {
+    if not len(note(g,i,k,0)) or not len(note(g,i,k,1)) {fail(g,"Blank dispatch")}
+    a=note(g,i,k,2) b=note(g,i,k,3)
+    if a==b or a[0]==b[0] {fail(g,"Duplicate choices")}
+    if find("TFSCRNGHPVLB",a[0],0)>=12 or find("TFSCRNGHPVLB",b[0],0)>=12 {fail(g,"Bad dispatch effect")}
+    if not len(exchange(a[0])) or not len(exchange(b[0])) {fail(g,"Missing forecast")}
+    for opt in 0 .. 2 {
+        original=g[1][i] r=join(original)
+        r[PEACE]=50 r[RICE]=0 r[VAULT]=0 r[FAME]=0 r[HOST]=0
+        c=note(g,i,k,2+opt)[0] expected=join(r)
+        apply(expected,c)
+        if expected==r or expected[PEACE]>100 {fail(g,"Unimplemented dispatch")}
+        g[1][i]=r r[INBOX]=k
+        if not answer(g,i,opt) or r[INBOX] {fail(g,"Undelivered option")}
+        if k<=52 and (not r[TAGS+k] or r[0:5]!=expected[0:5]) {fail(g,"Dispatch outcome")}
+        if c=='N' and (r[SAIL]!=1 or r[SIGHT]!=1) {fail(g,"Dispatch voyage")}
+        g[1][i]=original
+    }
+}
+fn missionCheck(b,i) {
+    g=court(b,i,12) r=g[1][i]
+    for j in 0 .. 3 {
+        a=aims(g,i,j) metric=number(a) target=number(wordAt(a,1)) reward=wordAt(a,2)[0]
+        old=gift(r,reward)
+        if metric==10 {g[0][YEAR]=target-1}
+        else if metric==11 {g[0][YEAR]=(target-1)*50-1}
+        else {r["\x07\x00\x01\x02\x03\x09\x0a\x0b\x0c\x04"[metric]]=target-1}
+        if ambitions(g,i) {fail(g,"Premature objective")}
+        if metric>=10 {g[0][YEAR]+=1}
+        else {r["\x07\x00\x01\x02\x03\x09\x0a\x0b\x0c\x04"[metric]]=target}
+        if not ambitions(g,i) or r[QDONE]!=j+1 or gift(r,reward)!=old+1 {fail(g,"Objective threshold")}
+    }
+    if ambitions(g,i) {fail(g,"Fourth objective")}
+}
+fn charterCheck(b) {
+    g=court(b,0,38)
+    if not bound(g,0,1) or not bound(g,1,2) or bound(g,1,7) {fail(g,"Charter law")}
+    if order(g,0,INVASION,home(1)) or not order(g,0,LIBERATE,home(1)) {fail(g,"Release")}
+    if status(g,1)!=4 or bound(g,0,1) or order(g,0,LIBERATE,home(1)) {fail(g,"Double release")}
+    warm(g,0,1,100)
+    if not order(g,0,WOO,home(1)) or not bound(g,0,1) {fail(g,"Recharter")}
+    g=court(b,8,12)
+    if not order(g,8,SUBMIT,0) or status(g,8)!=3 or bound(g,8,0) {fail(g,"Voluntary tribute")}
+    r=g[1][8] r[VAULT]=200
+    if not order(g,8,LEAVE,0) or status(g,8)!=4 {fail(g,"Breakaway")}
+    g=court(b,1,23)
+    warm(g,0,1,100) esteem(g[1][1],100)
+    r=royal(g) r[FAME]=155 r[VAULT]=200 sway(g,100)
+    if order(g,0,UNION,home(1)) {fail(g,"Player annexed by vote")}
+    warm(g,0,2,100) esteem(g[1][2],100)
+    if not order(g,0,UNION,home(2)) or alive(g,2) or royal(g)[SIZE]!=5 {fail(g,"Consolidation")}
+    if royal(g)[OFFER]<=season(g) {fail(g,"No recovery after union")}
+}
+fn successionCheck(b) {
+    g=court(b,0,114) openingMail(g)
+    if not answer(g,0,1) {fail(g,"Warrants")}
+    signPact(g,0,3)
+    annex(g,1,0)
+    if us(g)!=0 or alive(g,0) or crown(g)!=1 or allyCount(g,0) or order(g,0,LEVY,0) {fail(g,"Exile")}
+    for j in 0 .. 15 {if j!=1 and status(g,j)!=4 {fail(g,"Old charter survived")}}
+    annex(g,3,0)
+    if crown(g)!=3 or status(g,1)!=4 or g[1][1][CITY]==0 {fail(g,"Seat relocation")}
+    g=verifySave(b,g)
+    for y in 0 .. 200 {
+        if not years(g) or pending(g) or us(g)!=0 or alive(g,0) or legacy(g,0) {fail(g,"Exile continuity")}
+    }
+    if stamp(g)!=884 or years(g) {fail(g,"Exile closure")}
+}
+fn marchCheck(b) {
+    g=court(b,14,98) r=g[1][14] p=home(7)
+    r[VAULT]=200 r[RICE]=200 r[HOST]=120
+    if departure(g,14,p)!=NONE {fail(g,"Uncharted crossing")}
+    r[SIGHT]=2
+    if not order(g,14,INVASION,p) or r[DUE]!=3 or not threats(g,7) {fail(g,"Sea warning")}
+    g=verifySave(b,g) r=g[1][14]
+    if not order(g,14,RECALL,p) or threats(g,7) {fail(g,"Recall")}
+    g[0][SEALS]=2 g[0][YEAR]=198
+    if order(g,14,INVASION,p) or not order(g,14,CHART,0) {fail(g,"Sea horizon")}
+    g[0][YEAR]=199 r[VOYAGE]=0
+    if order(g,14,CHART,0) {fail(g,"Late chart")}
+    g=court(b,1,98) r=g[1][1] r[VAULT]=200 r[HOST]=100
+    if not order(g,1,LEAVE,0) or not order(g,1,INVASION,0) or r[DUE]!=2 {fail(g,"Land warning")}
+    annex(g,3,r[FROM])
+    g[0][YEAR]=2
+    if resolve(g,1) or r[TARGET]!=NONE or crown(g)!=0 or entry(g,0)[1]!=8 {fail(g,"Lost origin")}
+    g=court(b,1,72) r=g[1][1] r[VAULT]=200 r[HOST]=100
+    if not order(g,1,LEAVE,0) or not order(g,1,INVASION,0) {fail(g,"Land target")}
+    annex(g,3,0)
+    g[0][YEAR]=2
+    if resolve(g,1) or r[TARGET]!=NONE or crown(g)!=3 or entry(g,0)[1]!=8 {fail(g,"Lost target")}
+}
+fn monsoonCheck(b) {
+    g=court(b,3,4) z=g[1][3] seen=bytes(4)
+    for y in 0 .. 200 {
+        g[0][YEAR]=y w=wind(g,3) seen[w]=1
+        if wind(g,0)!=w {fail(g,"Weather zone mismatch")}
+        if w==2 {
+            gross=houseIncome(g,3)[1]
+            g[3][home(3)]=IRRIGATE
+            if houseIncome(g,3)[1]<=gross {fail(g,"Unprotected storm harvest")}
+            g[3][home(3)]=0
+        }
+    }
+    if count(seen,1)!=4 {fail(g,"Weather variety")}
+    z[VAULT]=75 z[RICE]=75 normal=houseIncome(g,3)
+    z[VAULT]=240 z[RICE]=240 high=houseIncome(g,3)
+    if high[0]>=normal[0] or high[1]>=normal[1] {fail(g,"No carrying cost")}
+}
+fn reversalCheck(b) {
+    g=court(b,3,4) z=g[1][3]
+    p=home(1)+1
+    annex(g,3,p)
+    if order(g,3,PADDY,p) {fail(g,"Immediate rebuilding")}
+    g[0][YEAR]=4
+    if not order(g,3,PADDY,p) {fail(g,"Recovery period")}
+    z[PEACE]=0
+    tally(g,3)
+    if g[2][p]!=1 or z[SIZE]!=4 or g[1][1][SIZE]!=4 {fail(g,"Unrest transfer")}
+    g=court(b,1,4)
+    warm(g,1,2,100) p=home(2)
+    if not order(g,1,PACT,p) or order(g,1,EMBARGO,p) or not order(g,1,REVOKE,p) {fail(g,"Pact and revocation")}
+    g[0][SEALS]=2 g[1][1][VAULT]=150
+    z=g[1][2] v=z[VAULT] loyalty=z[LOYAL]
+    if not order(g,1,EMBARGO,p) or not order(g,1,SCHEME,p) {fail(g,"Embargo or scheme")}
+    if z[VAULT]>=v or z[LOYAL]>=loyalty or accord(g,2,1) {fail(g,"Diplomatic effect")}
+}
+# Play one continuous copy and a second, restored every seventh account.
+# Compare the entire serialized state at every close, including the log.
+fn restoreCheck(b,i) {
+    g=court(b,i,413) openingMail(g)
+    z=verifySave(b,g) s=arr(32,0)
+    for y in 0 .. 200 {
+        turn(g,4,s) turn(z,4,s)
+        if y%7==0 {z=verifySave(b,z)}
+        if not years(g) or not years(z) or bind(g)!=bind(z) {fail(g,"Reload diverged")}
+    }
+}
+fn fixtures(b) {
+    openingCheck(b)
+    g=court(b,0,2)
+    for i in 0 .. 15 {missionCheck(b,i)}
+    for i in 0 .. 15 {for k in 1 .. 5 {sceneCheck(g,i,k)}}
+    for k in 5 .. 57 {sceneCheck(g,0,k)}
+    charterCheck(b)
+    successionCheck(b)
+    marchCheck(b)
+    monsoonCheck(b)
+    reversalCheck(b)
+    for i in 0 .. 15 {restoreCheck(b,i)}
+    put("Checked starting roles, dues, 112 letters, 45 objectives, weather, occupation, charters, union, exile, sea and road timing, recall and invalidated claims.\n")
+    put("Continuous and restored campaigns matched at all 200 closes for each of 15 player seats.\n")
+    return 0
+}

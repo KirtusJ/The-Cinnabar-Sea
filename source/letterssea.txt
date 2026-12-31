@@ -79,6 +79,7 @@ fn answer(g,i,opt) {
     if not id {return 0}
     c=note(g,i,id,2+opt)[0]
     apply(r,c)
+    if c=='N' {r[LASTSAIL]=season(g) r[SIGHT]=lo(r[SIGHT]+1,2+age(g)*2)}
     if id==1 {r[PATH]=2+opt r[RETURN]=season(g)+6+roll(g,i,54)%4}
     if id==2 or id==3 {r[PATH]=4}
     if id==53 {invest(g,i,opt)}

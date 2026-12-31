@@ -1,0 +1,8 @@
+use petitions
+fn main(pack,mode) {
+    ctx=initialize(pack)
+    ctx[PICK]=home(number(mode))
+    resetFrame(ctx) printWorld(ctx) inspector(ctx) bitmap(ctx[0])
+    return 0
+}
+

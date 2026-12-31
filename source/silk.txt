@@ -20,6 +20,8 @@ fn studio(ctx,buf,t) {
     while at[0]<len(buf) {modelPart(buf,at,ctx[5])}
     ctx[6]=points()
     ctx[7]=list(57)
+    for p in 0 .. 57 {ctx[7][p]=vec3(0,0,0)}
+    ctx[36]=bytes(57*65536) ctx[37]=bytes(57) ctx[44]=bytes(AREA)
     ctx[8]=vec3(1510,25,0)
     ctx[9]=bytes(57)
     for p in 0 .. 57 {ctx[9][p]=70+house(p)}
@@ -33,13 +35,24 @@ fn turn(ctx,yaw,pitch) {
     set4(c,28,qsin(t,yaw)) set4(c,32,qcos(t,yaw))
     set4(c,36,qsin(t,pitch)) set4(c,40,qcos(t,pitch))
 }
+fn tagged(ctx,p) {
+    # Unused XRGB byte keeps the district hit surface. Cache by material
+    # so the 57 captures only change when their political colors change.
+    k=ctx[9][p] b=ctx[36][p*65536:(p+1)*65536]
+    if k!=ctx[37][p] {
+        ctx[37][p]=k
+        paste(b,0,ctx[4][k*65536:k*65536+65536])
+        for i in 0 .. 16384 {b[i*4+3]=p+1}
+    }
+    return b
+}
 fn glaze(ctx,id,dye) {
     part=ctx[5][id]
     while kind(part)==3 {
         k=part[0]
         if k==0 or k==30 {k=70+dye}
-        else if k>=100 {k=ctx[9][k-100]}
-        paste(ctx[3],128,ctx[4][k*65536:k*65536+65536])
+        if k>=100 {paste(ctx[3],128,tagged(ctx,k-100))}
+        else {paste(ctx[3],128,ctx[4][k*65536:k*65536+65536])}
         if host(5,"helio_draw",ctx[0],ctx[3],part[1])!=1 {stop("Draw failed ",decimal(id))}
         part=part[2]
     }
@@ -60,7 +73,8 @@ fn earth(ctx) {
     position(ctx[3],vec3(-206*24700/v[0],0,36700),1024)
     turn(ctx,v[1],v[2])
     glaze(ctx,83,0) glaze(ctx,84,0) glaze(ctx,85,0)
-    for i in 0 .. 57 {ctx[7][i]=xy(v,rise(ctx,ctx[6][i],5))}
+    paste(ctx[44],0,ctx[0][0:AREA])
+    for i in 0 .. 57 {q=xy(v,rise(ctx,ctx[6][i],5)) for j in 0 .. 3 {ctx[7][i][j]=q[j]}}
 }
 fn plant(ctx,p,id,s) {
     a=rise(ctx,p,54)
@@ -90,4 +104,3 @@ fn bitmap(f) {
     set4(b,34,AREA)
     put(b,f[0:AREA])
 }
-

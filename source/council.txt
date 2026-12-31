@@ -49,7 +49,8 @@ fn courtship(g,i,w) {
         z=g[1][j]
         if bonds(g,j) and r[VAULT]>=90 and order(g,i,UNION,z[CITY]) {return 1}
         x=z[LOYAL]+regard(g,i,j)+roll(g,i,97+j)%24
-        if z[DUTY]==4 {x=regard(g,i,j)+46}
+        if z[DUTY]==4 {x=regard(g,i,j)+84}
+        if z[DUTY]==3 {x-=100}
         if x>n {n=x b=j}
     }
     if b==NONE {return 0}
@@ -81,7 +82,7 @@ fn deliberate(g,i,k) {
         if r[WARD]==0 and order(g,i,DEFEND,0) {return 1}
         if order(g,i,MUSTER,0) {return 1}
     }
-    if r[PEACE]<46 and order(g,i,HOSPICE,0) {return 1}
+    if r[PEACE]<44 and order(g,i,HOSPICE,0) {return 1}
     if r[RICE]<22 {
         if r[VAULT]>=34 and construct(g,i,PADDY) {return 1}
         if order(g,i,BUY,0) {return 1}
@@ -97,6 +98,7 @@ fn deliberate(g,i,k) {
     if w<16+9*(r[INTENT]==1)+3*skill(r,'W') and r[TARGET]==NONE and r[HOST]>=33 and r[VAULT]>=22 and r[RICE]>=19 {
         if rivalBid(g,i) {return 1}
     }
+    if r[DUTY]==4 and w==15 and r[SIZE]<=4 and r[HOST]<royal(g)[HOST] and g[0][AUTH]>=46 and order(g,i,SUBMIT,0) {return 1}
     if w>=17 and w<27+5*(r[INTENT]==3) and bargain(g,i,u) {return 1}
     if w>=27 and w<37+7*(r[INTENT]==4) and order(g,i,CHART,0) {return 1}
     if w>=37 and w<51 and construct(g,i,TRADE+(u%2)) {return 1}

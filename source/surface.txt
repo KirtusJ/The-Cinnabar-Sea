@@ -1,0 +1,211 @@
+use paper
+# Hereditary colors are different from the legal register.
+fn chosen(ctx) {return ctx[G][2][ctx[PICK]]}
+fn seat(p) {return p==home(house(p))}
+fn flagInk(i,s) {
+    if s==0 {return 0xc14131}
+    if s==1 {return 0xdd7a54}
+    if s==2 {return 0xe9b74f}
+    if s==3 {return 0x51b7ae}
+    return crownink(i)
+}
+fn districtInk(ctx,p) {
+    g=ctx[G] i=g[2][p] duty=status(g,i)
+    if ctx[MODE]==1 {return 70+i}
+    if ctx[MODE]==2 {return 94+biome(house(p))}
+    if ctx[MODE]==3 {
+        if i==us(g) {return 71}
+        if accord(g,i,us(g)) {return 77}
+        if truce(g,i,us(g)) {return 92}
+        if foe(g,us(g))==i {return 85}
+        return 96
+    }
+    if duty==0 {return 85}
+    if duty==1 {return 86+(i*7)%6}
+    if duty==2 {return 92}
+    return 70+i
+}
+fn indexMark(ctx,x,y) {
+    if x<0 or x>=1026 or y<0 or y>=900 {return -1}
+    return ctx[ROAD][(y*1440+x)*4+3]-1
+}
+fn mapPick(ctx,x,y) {
+    p=indexMark(ctx,x,y)
+    if p>=0 {return p}
+    for j in 1 .. 10 {
+        p=indexMark(ctx,x+j,y)
+        if p<0 {p=indexMark(ctx,x-j,y)}
+        if p<0 {p=indexMark(ctx,x,y+j)}
+        if p<0 {p=indexMark(ctx,x,y-j)}
+        if p>=0 {return p}
+    }
+    return -1
+}
+fn projection(ctx,p) {
+    a=ctx[7][p]
+    return at(a[0],a[1])
+}
+fn visible(ctx,p) {
+    a=ctx[7][p]
+    return a[2]<32600 and a[0]>1 and a[0]<1020 and a[1]>67 and a[1]<836
+}
+fn shadow(ctx,p,w) {
+    # Contact tone follows scattered models, including the relief highs.
+    x=xp(p) y=yp(p)
+    h=hi(2,w/3)
+    for j in 0 .. h*2+1 {
+        v=j+y-h
+        if v<0 or v>=900 {continue}
+        u=root(h*h-(j-h)*(j-h))*w/h
+        for k in hi(0,x-u) .. lo(1440,x+u) {
+            n=(v*1440+k)*4
+            set4(ctx[0],n,tint(get4(ctx[0],n)&0xffffff,0x141c2d,82))
+        }
+    }
+}
+fn landscape(ctx) {
+    g=ctx[G] v=ctx[8][0]
+    for p in 1 .. 57 {
+        if seat(p) or not visible(ctx,p) {continue}
+        a=ctx[6][p] d=biome(house(p))
+        b=76
+        if d==1 {b=79}
+        if d==2 or d==4 {b=81}
+        if d==3 {b=77}
+        if d==5 {b=78}
+        if g[3][p]&IRRIGATE {b=80}
+        if g[3][p]&TOWER {b=60+house(p)}
+        if g[3][p]&BAZAAR {b=82}
+        n=1
+        if p%2==0 and (d==2 or d==4 or d==1) {n=3}
+        if ctx[MODE]==2 {n=3}
+        for j in 0 .. n {
+            q=vec3(a[0]+j*29,a[1]+(j%2)*24,0)
+            if j and b>=76 and b<=79 {b=76+(p+j)%4}
+            s=201+noise(p,j,10)%123
+            if b==81 {s+=145}
+            plant(ctx,q,b+g[2][p]*100,s)
+        }
+        if v>2050 and p%2 and d==0 {plant(ctx,vec3(a[0]-36,a[1]-17,0),80,312)}
+    }
+}
+fn banner(ctx,p,id,t) {
+    x=xp(p) y=yp(p)
+    width=extent(ctx,t,3)+31
+    x=lim(x,width/2+8,1017-width/2)
+    if y<83 or y>824 {return 0}
+    g=ctx[G]
+    pick=id==chosen(ctx)
+    active=pick or ctx[HOVER]==201+id
+    bg=0x12282b fg=BONE rim=0x977b45
+    if active {bg=0x882d21 rim=LIGHT}
+    if ctx[STAGE] and id==us(g) and not active {bg=0x15504b rim=JADE}
+    b=rect(x-width/2,y-13,width,26)
+    slab(ctx,rect(x-width/2+2,y-11,width,27),0x22211a)
+    pane(ctx,b,bg,rim)
+    hue=flagInk(id,status(g,id))
+    if status(g,id)==3 {hue=crownink(id)}
+    gem(ctx,at(x-width/2+12,y),6,hue)
+    if status(g,id)==0 {gem(ctx,at(x-width/2+12,y),3,WARM)}
+    if status(g,id)==3 {ring(ctx,at(x-width/2+12,y),7,BONE)}
+    if status(g,id)==4 {gem(ctx,at(x-width/2+12,y),3,bg)}
+    mid(ctx,pen(x+7,y-10,3),t,fg)
+    register(ctx,b,201+id)
+    return 0
+}
+fn musterSpot(ctx,i) {
+    g=ctx[G] r=g[1][i]
+    p=ctx[6][r[CITY]] dx=-66
+    if p[0]<-830 {dx=72}
+    a=vec3(p[0]+dx,p[1]-23,0)
+    if r[TARGET]!=NONE {
+        b=ctx[6][r[FROM]] c=ctx[6][r[TARGET]]
+        a=vec3((b[0]*2+c[0])/3,(b[1]*2+c[1])/3,0)
+    }
+    return a
+}
+fn village(ctx,i) {
+    g=ctx[G] r=g[1][i] k=r[CITY]
+    p=ctx[6][k] base=projection(ctx,k) s=368
+    if k==0 {s=485}
+    if visible(ctx,k) {shadow(ctx,base,ctx[8][0]*s/30000)}
+    plant(ctx,p,60+house(k)+i*100,s)
+    m=musterSpot(ctx,i)
+    q=xy(ctx[8],rise(ctx,m,54))
+    magnify=458
+    if i==chosen(ctx) {magnify=534}
+    if q[2]<32700 and q[0]>0 and q[0]<1014 and q[1]>45 and q[1]<850 {
+        shadow(ctx,at(q[0],q[1]),ctx[8][0]*magnify/41000)
+        w=ctx[8][0]*magnify/31000
+        register(ctx,rect(q[0]-w,q[1]-3*w,w*2,3*w+6),201+i)
+    }
+    plant(ctx,m,i+age(g)*15+i*100,magnify)
+}
+fn sea(ctx) {
+    # A pair of actual trading junks ride the old sounding lines.
+    g=ctx[G]
+    p=vec3(-829+(season(g)*3)%140,-688,0)
+    plant(ctx,p,775,393)
+    plant(ctx,vec3(1030,356+(season(g)%67),0),1175,425)
+    if ctx[STAGE] and g[1][us(g)][VOYAGE] {
+        plant(ctx,vec3(1120-(3-g[1][us(g)][VOYAGE])*172,-690,0),75+us(g)*100,720)
+    }
+}
+fn localFlag(ctx,k) {
+    if not visible(ctx,k) {return 0}
+    g=ctx[G] p=projection(ctx,k)
+    x=xp(p) y=yp(p)
+    if ctx[PICK]==k {ring(ctx,p,14,LIGHT) ring(ctx,p,15,0x703f20)}
+    if seat(k) {return 0}
+    gem(ctx,p,5,0x2c2520) gem(ctx,p,3,BONE)
+    if ctx[8][0]>=2190 {
+        text=locale(g,k) w=extent(ctx,text,0)+12
+        if x-w/2>=4 and x+w/2<1018 {
+            b=rect(x-w/2,y+8,w,20)
+            pane(ctx,b,INK,EDGE)
+            mid(ctx,pen(x,y+11,0),text,PAPER)
+            register(ctx,b,101+k)
+        }
+    }
+    return 0
+}
+fn advanceLine(ctx,a,b) {
+    if not visible(ctx,a) and not visible(ctx,b) {return 0}
+    p=projection(ctx,a) q=projection(ctx,b)
+    x=xp(p) y=yp(p) dx=xp(q)-x dy=yp(q)-y
+    n=hi(1,root(d2(dx,dy))/9)
+    for j in 1 .. n {
+        v=at(x+j*dx/n,y+j*dy/n)
+        circle(ctx,v,3,0x4e2118) circle(ctx,v,2,0xffcc55)
+    }
+    ring(ctx,q,15,0xab2916) ring(ctx,q,14,0xf6d78e)
+    return 0
+}
+fn realmTag(ctx,i) {
+    g=ctx[G] k=g[1][i][CITY]
+    if not alive(g,i) or not visible(ctx,k) {return 0}
+    p=projection(ctx,k) y=yp(p)+21
+    if y>=790 {y=yp(p)-58}
+    if i==10 and ctx[8][0]<1600 {y=yp(p)+24}
+    banner(ctx,at(xp(p)-7,y),i,upper(title(g,i)))
+    return 0
+}
+fn printWorld(ctx) {
+    g=ctx[G]
+    for p in 0 .. 57 {ctx[9][p]=districtInk(ctx,p)}
+    earth(ctx)
+    landscape(ctx) sea(ctx)
+    for i in 0 .. 15 {if alive(g,i) and g[1][i][TARGET]!=NONE {advanceLine(ctx,g[1][i][FROM],g[1][i][TARGET])}}
+    for i in 0 .. 15 {if alive(g,i) {village(ctx,i)}}
+    for p in 0 .. 57 {localFlag(ctx,p)}
+    for i in 0 .. 15 {if i!=chosen(ctx) {realmTag(ctx,i)}}
+    realmTag(ctx,chosen(ctx))
+}
+fn portrait(ctx,i,p,size) {
+    # Model cast into an inset by a long-focus camera.
+    c=ctx[3] g=ctx[G]
+    set4(c,8,3210)
+    position(c,vec3((xp(p)-720)*3,(450-yp(p))*3-1000*size/1024,9630),size)
+    turn(ctx,200+ctx[OFFSET],84)
+    glaze(ctx,i+age(g)*15,i)
+}

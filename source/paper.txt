@@ -1,0 +1,237 @@
+use press
+# The inlaid frame and movable type. Rects use four 16-bit fields.
+const PAPER=0xf6e4bd
+const BONE=0xffefd0
+const WARM=0xe9bd73
+const LIGHT=0xffdb94
+const BIGINK=0x102329
+const INK=0x0c1f26
+const BG=0x0a171e
+const JADE=0x68d0ad
+const COPPER=0xa78a55
+const RUST=0xa1392b
+const HOT=0xf18162
+const HAZE=0xa1bcb7
+const LAC=0x143139
+const STILL=0x1d3a3d
+const EDGE=0x435e59
+const G=11
+const STAGE=12
+const PICK=13
+const TAB=14
+const MODE=15
+const MODAL=16
+const HOVER=17
+const HITS=18
+const NHITS=19
+const SPEED=20
+const TOAST=21
+const PILL=22
+const PAGE=23
+const HELP=24
+const PLATE=25
+const TABS=26
+const ALARM=27
+const READY=28
+const OFFSET=29
+const STORE=30
+const WHERE=31
+const OWNER=32
+const PULSE=33
+const LENS=34
+const HOTKEY=35
+const ASPECT=36
+const THEATER=37
+const MOUSEX=38
+const MOUSEY=39
+const CHANGED=40
+const SELECTED=41
+const QUICK=42
+const MARK=43
+const ROAD=44
+const STAR=45
+const SCROLL=46
+const FOCUS=47
+fn tint(a,b,t) {
+    u=256-t
+    return ((((a&0xff00ff)*u+(b&0xff00ff)*t)>>8)&0xff00ff)|
+      ((((a&0x00ff00)*u+(b&0x00ff00)*t)>>8)&0x00ff00)
+}
+fn at(x,y) {return (x&65535)|((y&65535)<<16)}
+fn rect(x,y,w,h) {return at(x,y)|(w<<32)|(h<<48)}
+fn xp(p) {return signed(p,16)}
+fn yp(p) {return signed(p>>16,16)}
+fn wide(p) {return (p>>32)&65535}
+fn tall(p) {return p>>48}
+fn pen(x,y,k) {return at(x,y)|(k<<32)}
+fn mid(ctx,p,s,c) {
+    w=extent(ctx,s,p>>32)
+    label(ctx,p-w/2,s,c)
+}
+fn right(ctx,p,s,c) {label(ctx,p-extent(ctx,s,p>>32),s,c)}
+fn upper(s) {
+    b=join(s)
+    for i in 0 .. len(b) {if b[i]>='a' and b[i]<='z' {b[i]-=32}}
+    return b
+}
+fn plus(n) {if n>0 {return join("+",decimal(n))} return decimal(n)}
+fn para(ctx,p,s,c) {
+    x=xp(p) y=yp(p)
+    width=wide(p) k=tall(p)
+    step="\x12\x16\x19\x17\x22\x36"[k]
+    a=0
+    while a<len(s) {
+        b=find(s,32,a)
+        while b<len(s) {
+            e=find(s,32,b+1)
+            if extent(ctx,s[a:e],k)>width {break}
+            b=e
+        }
+        label(ctx,pen(x,y,k),s[a:b],c) a=b+1 y+=step
+    }
+    return y
+}
+fn runInk(f,j,n,c) {
+    if n<=0 {return 0}
+    if n<10 {for k in 0 .. n {set4(f,j+k*4,c)} return 0}
+    set8(f,j,(c<<32)|c)
+    a=8
+    while a<n*4 {
+        u=lo(a,n*4-a)
+        paste(f,j+a,f[j:j+u]) a+=u
+    }
+    return 0
+}
+fn slab(ctx,b,c) {
+    x=xp(b) y=yp(b) w=wide(b) h=tall(b)
+    x1=hi(0,x) y1=hi(0,y)
+    w=lo(1440,x+w)-x1 h=lo(900,y+h)-y1
+    if w<=0 or h<=0 {return 0}
+    f=ctx[0] j=(y1*W+x1)*4
+    runInk(f,j,w,c)
+    for r in 1 .. h {paste(f,j+5760*r,f[j:j+w*4])}
+    return 0
+}
+fn tone(ctx,b,a,c) {
+    x=xp(b) y=yp(b) h=tall(b)
+    for j in 0 .. h {slab(ctx,rect(x,y+j,wide(b),1),tint(a,c,j*256/h))}
+}
+fn edgeBox(ctx,b,c) {
+    x=xp(b) y=yp(b) w=wide(b) h=tall(b)
+    slab(ctx,rect(x,y,w,1),c) slab(ctx,rect(x,y+h-1,w,1),c)
+    slab(ctx,rect(x,y,1,h),c) slab(ctx,rect(x+w-1,y,1,h),c)
+}
+fn dot(ctx,x,y,c) {
+    if x>=0 and x<1440 and y>=0 and y<900 {set4(ctx[0],(x+y*1440)*4,c)}
+}
+fn stroke(ctx,a,b,c) {
+    x=xp(a) y=yp(a) dx=xp(b)-x dy=yp(b)-y
+    n=hi(1,hi(mag(dx),mag(dy)))
+    for j in 0 .. n+1 {dot(ctx,x+dx*j/n,y+dy*j/n,c)}
+}
+fn circle(ctx,p,r,c) {
+    x=xp(p) y=yp(p)
+    for j in 0 .. r*2+1 {
+        d=root(r*r-(j-r)*(j-r))
+        slab(ctx,rect(x-d,y+j-r,2*d+1,1),c)
+    }
+}
+fn ring(ctx,p,r,c) {
+    x=xp(p) y=yp(p)
+    for j in 0 .. r*2+1 {
+        d=root(r*r-(j-r)*(j-r))
+        dot(ctx,x+d,y+j-r,c) dot(ctx,x-d,y+j-r,c)
+        dot(ctx,x+j-r,y+d,c) dot(ctx,x+j-r,y-d,c)
+    }
+}
+fn gem(ctx,p,r,c) {
+    for j in 0 .. r*2+1 {
+        d=r-mag(j-r)
+        slab(ctx,rect(xp(p)-d,yp(p)+j-r,d*2+1,1),c)
+    }
+}
+fn pane(ctx,b,c,d) {slab(ctx,b,c) edgeBox(ctx,b,d)}
+fn rail(ctx,x,y,w) {
+    slab(ctx,rect(x,y,w,1),0x635d45)
+    gem(ctx,at(x+w/2,y),5,INK) gem(ctx,at(x+w/2,y),3,WARM)
+}
+fn register(ctx,b,id) {
+    n=ctx[NHITS]*12
+    if n>=len(ctx[HITS]) {stop("Too many hotspots")}
+    set8(ctx[HITS],n,b) set4(ctx[HITS],n+8,id)
+    ctx[NHITS]+=1
+}
+fn hit(ctx,x,y) {
+    b=ctx[HITS]
+    for j in 0 .. ctx[NHITS] {
+        k=(ctx[NHITS]-1-j)*12
+        p=get8(b,k)
+        if x>=xp(p) and x<xp(p)+wide(p) and y>=yp(p) and y<yp(p)+tall(p) {return get4(b,k+8)}
+    }
+    return 0
+}
+fn hot(ctx,b,id,on) {
+    register(ctx,b,id)
+    chosen=ctx[HOVER]==id or on
+    fill=STILL rim=EDGE
+    if chosen {fill=0x285455 rim=WARM}
+    if on==2 {fill=RUST rim=WARM if ctx[HOVER]==id {fill=0xbf4b35 rim=LIGHT}}
+    if on==3 {fill=0x124141 rim=JADE}
+    if on==4 {fill=0x1b292c rim=0x344343 if ctx[HOVER]==id {rim=HOT}}
+    pane(ctx,b,fill,rim)
+}
+fn button(ctx,b,id,s) {
+    hot(ctx,b,id&65535,id>>16)
+    ink=BONE
+    k=1
+    if tall(b)<31 or extent(ctx,s,k)>wide(b)-10 {k=0}
+    if id>>16==4 {ink=HAZE}
+    mid(ctx,pen(xp(b)+wide(b)/2,yp(b)+(tall(b)-14-k*3)/2,k),s,ink)
+}
+fn stampArt(ctx,p,k,c) {
+    # Red Stair, three printed steps below the doors of the lock.
+    x=xp(p) y=yp(p)
+    circle(ctx,p,k,RUST) ring(ctx,p,k,c) ring(ctx,p,k-4,0xec9263)
+    for j in 0 .. 3 {
+        w=k*(5+j*2)/14
+        slab(ctx,rect(x-w,y+k*(j*2+1)/10,w*2,hi(1,k/12)),c)
+    }
+    slab(ctx,rect(x-k/2,y-k*4/10,k,hi(1,k/10)),c)
+    for j in 0 .. 3 {slab(ctx,rect(x-k/3+j*k/3-1,y-k/3,hi(1,k/10),k/3),c)}
+    gem(ctx,at(x,y-k*6/10),k/8,c)
+}
+fn wallpaper(ctx) {
+    tone(ctx,rect(0,0,1440,900),0x112e37,0x07151f)
+    for i in 0 .. 1140 {
+        x=noise(i,21,11)%1024 y=noise(i,7,9)%900
+        dot(ctx,x,y,tint(0x132a34,0xebe6b1,noise(i,2,9)%113))
+        if i%103==0 {
+            stroke(ctx,at(x-2,y),at(x+2,y),COPPER)
+            stroke(ctx,at(x,y-4),at(x,y+4),COPPER)
+        }
+    }
+    for i in 0 .. 10 {ring(ctx,at(520,450),425+i*20,0x264042)}
+    ctx[PLATE]=join(ctx[0])
+}
+fn resetFrame(ctx) {
+    paste(ctx[0],0,ctx[PLATE]) ctx[NHITS]=0
+    ctx[HELP]=""
+}
+fn layer(ctx,b) {
+    x=xp(b) y=yp(b) w=wide(b) h=tall(b)
+    pane(ctx,b,INK,WARM)
+    edgeBox(ctx,rect(x+5,y+5,w-10,h-10),0x595439)
+    for k in 0 .. 4 {
+        u=x+6+(k%2)*(w-13) v=y+6+(k/2)*(h-13)
+        gem(ctx,at(u,v),5,COPPER) gem(ctx,at(u,v),2,LIGHT)
+    }
+}
+fn initialize(pack) {
+    ctx=openPack(pack)
+    ctx[HITS]=bytes(2400) ctx[TOAST]="" ctx[STORE]=arr(4,0)
+    ctx[PILL]=684 ctx[G]=court(ctx[10],0,684)
+    ctx[8][0]=1330 ctx[8][1]=6 ctx[8][2]=0
+    ctx[READY]=1
+    wallpaper(ctx)
+    return ctx
+}
