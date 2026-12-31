@@ -1,0 +1,46 @@
+# The imperial collection
+
+Press **G** in the game. Rotate a miniature with the arrows, choose an age to see its uniform, or switch to the same house's city and ship. **Space** stops the turntable. The portraits, these plates and the miniatures on the world all use the same geometry.
+
+## Sluices · 684–733
+
+The original guards serve on wet stairs, in high passes and among the furnaces. The wicker shield has to be light enough to carry back up the towpath. Look for the iron tooth at Kha and the notched spoon of Nar.
+
+![The first fifteen guard miniatures](plates/Sluices.png)
+
+## Soundings · 734–783
+
+The guards go to sea. A long pole is a nuisance below deck. The pilot carries a short blade, and the brass ring on its pommel takes a safety cord. The headgear still tells you where the pilot was born.
+
+![Fifteen guards in shipboard dress](plates/Soundings.png)
+
+## Kilns · 784–833
+
+The western furnaces can make fittings to a gauge. The new shield rims, hip plates and crest sockets spread faster than the uniforms. Orun keeps the bow.
+
+![Fifteen guards in furnace armor](plates/Kilns.png)
+
+## Free Charts · 834–883
+
+The court at Red Stair can still bar a door against a surveyor. It cannot recall a thousand copies of a plate. A telescope and a forked flag mark the surveying parties.
+
+![Fifteen guards with their survey equipment](plates/Free-Charts.png)
+
+| The keeper's lock | The captain's ship |
+| --- | --- |
+| [![The gate at Red Stair](plates/Red-Stair.png)](plates/Red-Stair.png) | [![The Iro expedition junk](plates/Junk.png)](plates/Junk.png) |
+| [The workshop of the Sweetwater](../art/city-notes.md) | [Fifteen houses and their devices](../art/panda-notes.md) |
+
+[![A Miro surveyor in the imperial collection](plates/Glass.png)](plates/Glass.png)
+
+## A map you can turn over
+
+The sixty guards share the table with fifteen original capital sculptures, one three-sail expedition ship, four kinds of trees, a mountain group, rice terraces and a bridge. The world has a spherical ocean, a thickly triangulated relief with district material groups, smaller anchorages on the reverse and separate river geometry. The color under the cursor is also used for district picking.
+
+[![The central lock, neighboring districts and the imperial trade basin](plates/Basin.png)](plates/Basin.png)
+
+The same company can look formidable in a parade and hopelessly outmatched below the lock. Check **War council** from a foreign district.
+
+[![A calculation of Hei's prospects against Red Stair at the opening](plates/War.png)](plates/War.png)
+
+[Return to the game](../README.md) · [Winter 883, with spoilers](plates/Winter.png)

@@ -1,0 +1,8 @@
+The Debian 12 clean build completed. Native Linux X11 menu and manual save, paused turntable and normal exit passed with the SDL software surface. All three Blender scenes reopened. The packaged ELF (3701aa713e17f876d411dd68d6d880bee92038b09ef6f2180b7bd44a2ccc86e0) passed the 200-year exercise after extraction. Figures, build instructions, handbook and review are included. Check the public release hash against b0b06932211737cb974522739e86b7377da987ffed2ce5c50d5d86c99c1853b5.
+
+Pin input
+[[1,1,2,2,2,2,3,3,2,5,5,2,5,5,2,2,2,2,5,5,2,6,6,2,3,3,2,7,7,2,6,7,2,6,7,1,5,6,1,0,1,1],14,[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":1,"a2":[0,0,0,0,0,0,0,0,0,0,2,1,1,1]}
+Impact input
+[[0,4,8,11,13,15,17,21,23,25,27,28,29,30,30],14,[1,2,3,4,5,6,7,8,3,5,6,4,9,9,10,6,9,7,8,9,11,9,11,9,11,10,12,12,13,13],30,[1,1,1,1,1,1,1,1,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":4,"a4":[4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,0,0,0,0],"a5":[10,11,12,13,0,0,0,0,0,0,0,0,0,0]}
