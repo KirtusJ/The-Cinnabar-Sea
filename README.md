@@ -14,16 +14,17 @@ Choose a court and carry its seal from spring 684 through winter 883. Exactly tw
 
 **[v1.3.0](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.3.0)** · Offline single player · 1920 × 1080 canvas · No audio
 
-Choose one download. Install the Debian package or extract a portable archive into a writable folder.
+Choose an installer or extract a portable archive to a writable folder. Both Windows downloads are unsigned.
 
 | Platform | Download | Start a campaign |
 | --- | --- | --- |
-| **Windows x64** | [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.zip) | Open `The Cinnabar Sea.exe`. The [native build](windows/README.md) is unsigned. |
-| **Linux · Debian amd64** | [Installable .deb](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/the-cinnabar-sea_1.3.0-1_amd64.deb) | From the download folder run `sudo apt install ./the-cinnabar-sea_1.3.0-1_amd64.deb`. Open **The Cinnabar Sea** from the games menu. [Package guide](packaging/debian/README.md) |
-| **Linux · portable x86-64** | [tar.gz](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-linux-x86_64.tar.gz) | Install SDL2, open the extracted `The-Cinnabar-Sea` folder and run `./Cinnabar`. |
-| **Tailorbird OS** | [QEMU VM ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-tailorbird-x86_64.zip) | With QEMU x86-64 and UEFI installed, run `.\Play.ps1` from `Play` in PowerShell. Open the bird menu and search for **Cinnabar**. [VM guide](tailorbird/README.md) |
+| **Windows x64** | [Installer (.msi)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi) · [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.zip) | Install and open **The Cinnabar Sea** from Start, or extract the ZIP and run `The Cinnabar Sea.exe`. [Windows guide](windows/README.md) |
+| **Linux x86-64** | [Debian (.deb)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/the-cinnabar-sea_1.3.0-1_amd64.deb) · [Portable tar.gz](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-linux-x86_64.tar.gz) | [Install with APT](packaging/debian/README.md#install-and-play) or extract the archive and run `./Cinnabar` with SDL2 installed. |
+| **Tailorbird OS** | [QEMU VM ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-tailorbird-x86_64.zip) | Run `.\Play.ps1` in the extracted `Play` folder and search for **Cinnabar** in the bird menu. [QEMU and UEFI setup](tailorbird/README.md) |
 
-[Archive checksums](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/SHA256SUMS) · [Debian checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/the-cinnabar-sea_1.3.0-1_amd64.deb.sha256) · [Save locations and upgrades](PLAY.md#keeping-a-game) · [Platform tests](DesktopPorts.md) · [Build from source](BUILD.md)
+[MSI checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi.sha256) · [DEB checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/the-cinnabar-sea_1.3.0-1_amd64.deb.sha256) · [Archive checksums](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/SHA256SUMS)
+
+[Save locations and upgrades](PLAY.md#keeping-a-game) · [Platform tests](DesktopPorts.md) · [Build from source](BUILD.md)
 
 [![The fifteen courts at the opening of spring 684](docs/plates/FirstSpring.png)](PLAY.md)
 

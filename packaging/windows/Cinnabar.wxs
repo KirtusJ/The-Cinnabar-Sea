@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <?define App="The Cinnabar Sea" ?>
+  <?define Key="Software\Kirtus Justus\The Cinnabar Sea" ?>
+  <Product Id="$(var.ProductCode)" Name="$(var.App)" Language="1033" Version="$(var.Version)"
+           Manufacturer="Kirtus Justus" UpgradeCode="75088EF0-B53E-4BD6-9949-954DFE335F5B">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+             InstallPrivileges="limited" Description="The Cinnabar Sea - Courts of Smoke" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer edition of [ProductName] is already installed." />
+    <Condition Message="The Cinnabar Sea requires 64-bit Windows.">Installed OR VersionNT64</Condition>
+    <Condition Message="Install for your own Windows account. All-users installation is not supported.">Installed OR NOT ALLUSERS</Condition>
+    <Icon Id="Seal.ico" SourceFile="$(var.Work)\Seal.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Seal.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/KirtusJ/The-Cinnabar-Sea" />
+    <Property Id="ARPINSTALLLOCATION">
+      <RegistrySearch Id="PreviousLocation" Root="HKCU" Key="$(var.Key)"
+                      Name="Folder" Type="raw" Win64="yes" />
+    </Property>
+    <SetProperty Id="INSTALLFOLDER" Value="[ARPINSTALLLOCATION]" After="AppSearch"
+                 Sequence="both">ARPINSTALLLOCATION AND NOT INSTALLFOLDER</SetProperty>
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize"
+                 Sequence="execute" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="INSTALLFOLDER" Name="$(var.App)">
+          <Component Id="Game" Guid="8A491DEB-409A-4FB3-91CF-D69468F35A7C" Win64="yes">
+            <RegistryValue Root="HKCU" Key="$(var.Key)" Name="Folder" Type="string"
+                           Value="[INSTALLFOLDER]" KeyPath="yes" />
+            <File Id="Cinnabar" Name="$(var.App).exe" Source="$(var.GameExe)" Checksum="yes" />
+            <File Id="GameDigest" Name="SHA256SUMS.txt" Source="$(var.Work)\SHA256SUMS.txt" />
+            <File Id="FieldGuide" Source="$(var.Repo)\PLAY.md" />
+            <File Id="Instructions" Source="$(var.Repo)\windows\README.md" />
+            <Shortcut Id="StartGame" Directory="ProgramMenuFolder" Name="$(var.App)"
+                      Target="[#Cinnabar]" WorkingDirectory="INSTALLFOLDER"
+                      Description="Courts of Smoke - Lead one of fifteen courts through two hundred winters" />
+            <!-- Only empty directories may be removed. Player ledgers are never installer files. -->
+            <RemoveFolder Id="GameDirectory" Directory="INSTALLFOLDER" On="uninstall" />
+          </Component>
+          <Directory Id="Notices" Name="notices">
+            <Component Id="Credits" Guid="59380909-AFC6-4D5A-9CD6-17E4B7193743" Win64="yes">
+              <RegistryValue Root="HKCU" Key="$(var.Key)" Name="Credits" Type="integer"
+                             Value="1" KeyPath="yes" />
+              <File Id="GameCredits" Source="$(var.Repo)\notices\Game.md" />
+              <File Id="Origin" Source="$(var.Repo)\notices\Origin.md" />
+              <File Id="Canary" Source="$(var.Repo)\notices\Canary-MIT.txt" />
+              <File Id="Humboldt" Source="$(var.Repo)\notices\Humboldt-MIT.txt" />
+              <RemoveFolder Id="CreditsDirectory" On="uninstall" />
+            </Component>
+          </Directory>
+          <Directory Id="Fonts" Name="fonts">
+            <Component Id="FontLicenses" Guid="253A6949-5090-44E8-8FC3-D91934DBE794" Win64="yes">
+              <RegistryValue Root="HKCU" Key="$(var.Key)" Name="Fonts" Type="integer"
+                             Value="1" KeyPath="yes" />
+              <File Id="Cinzel" Source="$(var.Repo)\fonts\Cinzel-OFL.txt" />
+              <File Id="Lato" Source="$(var.Repo)\fonts\Lato-OFL.txt" />
+              <RemoveFolder Id="FontsDirectory" On="uninstall" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Courts" Title="$(var.App)" Level="1" Absent="disallow">
+      <ComponentRef Id="Game" />
+      <ComponentRef Id="Credits" />
+      <ComponentRef Id="FontLicenses" />
+    </Feature>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.Work)\Welcome.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.Work)\Banner.bmp" />
+    <UI>
+      <UIRef Id="WixUI_InstallDir" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog"
+               Value="InstallDirDlg" Order="5">NOT Installed</Publish>
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog"
+               Value="WelcomeDlg" Order="5">1</Publish>
+    </UI>
+  </Product>
+</Wix>

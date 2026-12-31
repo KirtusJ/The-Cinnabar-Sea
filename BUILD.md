@@ -4,9 +4,8 @@ Choose a target for **Courts of Smoke**. The ports share the simulation, art and
 
 | Target | Instructions |
 | --- | --- |
-| Linux x86-64 | [Build and run the SDL2 self-test below](#native-assembly-and-check) |
-| Debian amd64 | [Package the native Linux executable](packaging/debian/README.md#build-the-package) |
-| Windows x64 | [Build the native executable and run the Windows verifier](DesktopPorts.md#reproduce) |
+| Linux x86-64 | [Build and test the SDL2 executable](#native-assembly-and-check) · [Package for Debian](packaging/debian/README.md#build-the-package) |
+| Windows x64 | [Build and verify the native executable](DesktopPorts.md#reproduce) · [Package the MSI](packaging/windows/README.md) |
 | Tailorbird OS | [Build and boot the dedicated VM](tailorbird/README.md#build-from-source) |
 
 ## Linux prerequisites

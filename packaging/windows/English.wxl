@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization Culture="en-us" Codepage="1252" xmlns="http://schemas.microsoft.com/wix/2006/localization">
+  <String Id="WelcomeDlgTitle">{\WixUI_Font_Bigger}The Cinnabar Sea</String>
+  <String Id="WelcomeDlgDescription">Courts of Smoke   /   684-883&#13;&#10;&#13;&#10;Install the game for your Windows account. Choose a writable folder for the game and its campaign saves.</String>
+  <String Id="InstallDirDlgDescription">Choose a writable folder for this account. Keep portable copies separate.</String>
+  <String Id="ExitDialogDescription">Open The Cinnabar Sea from the Start menu. Press S to save your campaign before leaving the game.</String>
+</WixLocalization>
