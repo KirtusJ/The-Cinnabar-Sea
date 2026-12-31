@@ -93,4 +93,6 @@ The font baker and jacket are also Humboldt. The full-size plates in the reposit
 "$HEL" run build/front.txt build/game.pack build/front.type =3 --allow functions --output build/charts.bmp $LIMITS
 ~~~
 
+The [register of courts](docs/Courts.md) and all fifteen matching strips use `source/directory.txt`. Link and run it just like `capture`, without a numeric argument for the Markdown register and with `=0` through `=14` for the four-age portraits of each house.
+
 See also [model construction](art/panda-notes.md), [architecture](art/city-notes.md), [tool references](docs/Technical.md) and [notices](notices/Game.md).

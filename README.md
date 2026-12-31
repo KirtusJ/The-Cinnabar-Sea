@@ -2,7 +2,7 @@
 
 # The Cinnabar Sea
 
-**[Download the Linux game](https://github.com/KirtusJ/Panda-Universalis/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [How to play](PLAY.md) · [Gallery](docs/Collection.md) · [Build from source](BUILD.md) · [Campaign trials](checks/Census.md)
+**[Download the Linux game](https://github.com/KirtusJ/Panda-Universalis/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [How to play](PLAY.md) · [All fifteen courts](docs/Courts.md) · [Gallery](docs/Collection.md) · [Build from source](BUILD.md) · [Campaign trials](checks/Census.md)
 
 In the spring of 684, two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
@@ -25,6 +25,8 @@ cd The-Cinnabar-Sea
 On Debian 12 the runtime package is `libsdl2-2.0-0`. The game runs offline. No engine installation or account is required.
 
 Try **Miro** on the west coast. Pay tribute, send a junk out beyond the Rain Teeth and give Orun a reason to defend you. The salt merchants next door will come for Nacre Steps. If you lose the capital, look for the new seat of your court before you give up.
+
+If you want a fight, take **Hei**. Two [replays on the same seed](checks/Playbasin.md) put its host at Red Stair in winter 712. One lost by a point. The other took the empire.
 
 Or take **Yun**. Feed the border posts, cultivate a reliable vassal and build enough authority to bring its districts under the seal. Every succession gives your rivals an opening.
 
@@ -55,6 +57,7 @@ Each of the four ages gives each house its own idea and a new field miniature. T
 
 ## Inside the box
 
+- [Every court's ruler, ideas, missions and uniform changes](docs/Courts.md)
 - [The world's almanac](design/Almanac.md), [legal compact](design/Covenant.md), [basin](design/basin.md), [western spine](design/spine.md) and [eastern tide](design/tide.md)
 - [Design sources](docs/Sources.md) and [what we learned from Pandaria](docs/Pandaria.md)
 - [Planet](art/earth.blend), [architecture](art/cities.blend) and [sixty guards](art/pandas.blend) in editable Blender scenes. Open the rotating collection with **G**.

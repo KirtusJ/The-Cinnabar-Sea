@@ -133,6 +133,7 @@ fn stress(ctx) {
 }
 fn doStep(ctx,cmd) {
     if cmd=="log" {readstate(ctx)}
+    else if cmd=="history" {basinHistory(ctx)}
     else if cmd=="pts" {pointsAt(ctx)}
     else if cmd=="sweep" {sweep(ctx)}
     else if cmd=="captions" {captions(ctx)}
@@ -158,22 +159,47 @@ fn travel(ctx,mode) {
     cmds=split(mode,32)
     for i in 0 .. len(cmds) {doStep(ctx,cmds[i])}
 }
-fn crownRun(ctx) {
+fn crownRun(ctx,accept) {
     travel(ctx,"205 1 323 323 end 601 302 302 end 403 305 401 312 end 600 311 26 312 end end 311")
     travel(ctx,"end 403 305 end auto end auto end 305 end end end 601 305 end auto end auto 305 end auto end auto")
     travel(ctx,"305 400 303 end auto 302 303 end auto 403 305 400 303 end auto 303 303 end 600 303 302 end auto 302 302")
     travel(ctx,"end auto 301 301 end auto 301 301 end auto 301 301 end auto 301 301 end auto 308 307")
-    travel(ctx,"end 601 400 301 t510,465 315 end auto 400 302 303 end")
+    # Under the oath rules the pact comes before the arrears petition.
+    # Keep the historical clicks as a second deterministic branch.
     g=ctx[G]
-    if us(g)!=4 or crown(g)!=4 or season(g)!=29 {stop("Hei did not seize Red Stair in 713")}
-    if not intact(g) {stop("Invalid game after conquest")}
+    travel(ctx,"end")
+    if g[1][4][INBOX]!=57 {stop("Expected The Two Brass Cups in 711")}
+    pressID(ctx,601-accept)
+    travel(ctx,"400 301 t510,465 315")
+    if g[1][4][TARGET]!=0 {stop("The host did not march to Red Stair")}
+    travel(ctx,"end")
+    if not pending(g) or note(g,4,g[1][4][INBOX],0)!="Third Raft" {stop("Expected Third Raft in 712")}
+    if accept {travel(ctx,"601 400 302 end")}
+    else {travel(ctx,"600 400 302 303 end")}
+    if us(g)!=4 or season(g)!=29 or not intact(g) {stop("Invalid Hei campaign in 713")}
+    if accept {
+        if crown(g)!=4 or g[1][4][CITY]!=0 or g[1][4][WON]!=1 {stop("Hei did not seize Red Stair")}
+    } else {
+        if crown(g)!=0 or g[1][4][LOST]!=1 {stop("Expected Yun to repel Hei")}
+    }
+}
+fn basinHistory(ctx) {
+    g=ctx[G]
+    for j in 0 .. g[0][ROWS] {
+        e=entry(g,j)
+        if e[0]<27 {break}
+        if significant(g,e) {put(decimal(e[0]+684)," ",passage(g,e),"\n")}
+    }
 }
 fn main(pack,mode) {
     ctx=initialize(pack)
     repaint(ctx)
     if len(mode)>=5 and mode[0:5]=="crown" {
-        crownRun(ctx)
+        crownRun(ctx,1)
         if len(mode)>6 {travel(ctx,mode[6:len(mode)])}
+    } else if len(mode)>=6 and mode[0:6]=="replay" {
+        crownRun(ctx,0)
+        if len(mode)>7 {travel(ctx,mode[7:len(mode)])}
     } else {travel(ctx,mode)}
     return 0
 }
