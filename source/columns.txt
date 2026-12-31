@@ -105,7 +105,12 @@ fn theAgent(ctx,k,anchor) {
     x=a[0] y=a[1] w=size/12
     shadow(ctx,at(x,y),size/18)
     mapSprite(ctx,86+k+(k%15)*128,at(x,y),size)
-    register(ctx,rect(hi(0,x-w),y-size/5,lo(x+w,1506)-hi(0,x-w),size/5),1080+k)
+    # Clip both ends before packing the unsigned rectangle. An agent just
+    # outside the east edge can have its entire selectable area offscreen.
+    left_=hi(0,x-w) top_=hi(126,y-size/5)
+    if left_<lo(x+w,1506) and top_<lo(y,994) {
+        register(ctx,rect(left_,top_,lo(x+w,1506)-left_,lo(y,994)-top_),1080+k)
+    }
     if f<2350 or y<149 or y>962 {return 0}
     t=g[13][k][2]
     if age(g)>0 {t=g[13][k][1]}
