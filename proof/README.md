@@ -54,3 +54,7 @@ lean build/proof/Witnessed.lean
 Witness appends closed propositions for 63 combat margins, 45 opening file counts and two fields for each of 210 choices. Only integer observations become Lean terms. Lean decides the equalities against the definitions.
 
 The isolated story replay takes every choice path and saves after each ruling. The second replay uses normal annual scheduling at seed 684. Each of the fifteen courts takes all eight ruling sequences, chooses the first response to other letters and issues no state orders. Other courts act normally. That run reached all 120 settlements by season 17. Traveler counts and dates can change with AI tuning.
+
+## Army records in Banners at Supper
+
+Run `lean proof/Commands.lean` with Lean 4.19. [These four lemmas](Commands.lean) cover the arithmetic used by `army` and `keepRoll`. The 30 auxiliary records occupy disjoint 80-byte intervals below the local defense area. The ordered pair of formation numbers fits in four bits and decodes uniquely, including the fallback defender. This proof models the index formulas. [Save and battle tests](../checks/FrontTrials.md) check how the running game uses them.

@@ -32,28 +32,44 @@ Every court can exchange gifts, sign pacts, build defenses, open routes or prepa
 - If you are a subject, choose the imperial seat under **Treaties** to see the price of freedom. Loyalty makes leaving expensive. A tributary can wage war without leaving.
 - Capturing Red Stair breaks the existing contracts and seats the conqueror. A defeated house moves its court if it still has land. In exile you may watch the remaining years.
 
-## The standing army
+## A place at the table
 
-Press **A**. Each nation fields a single standing army. The soldiers have names for their regiments and habits about where they fight. Dais, for instance, issues a second veil to every rank. The veils are worth five points on ash or when the expedition's supply falls below 50, at full company strength.
+Choose **Court → Hold feast**. Oto of the Small Heirs has carved a bird from salt. Its beak is melting into the soup. Give the first bowl to Oto and the heirs will stand closer to you. Give it to the guard and the hot baskets go to the army facing the earliest contact. Toast a visitor and improve relations with their court.
 
-Each year you have a signal and a camp order in addition to your two seals.
+Hover for the terms. Use **1**, **2** or **3** to serve. The kitchen charges 21 rice and one seal when you decide. **Escape** or **Leave** costs nothing. You can host once a year. Seat someone different within the next four years and look for a return gift from the previous guest.
+
+## The standing armies
+
+Press **A** to find your selected command. Use **[** and **]** or choose a name on the roster to compare commands against the same district. **5** opens the roster without moving the camera. The rolls, drill, supplies and losses belong to the company you select. The court and district tabs always call the regular army.
+
+| Command | How to use it |
+|---|---|
+| Court regiment | Your largest expeditionary force. Dais issues a second veil to every rank. The veils help on ash and in lean times. |
+| Chartered force | The resident household, guild, free city or other patron holds the purse. Losing its seat dissolves this army. Recover the seat and pay to muster again. Low trust can block orders. |
+| Tower watch | Select your own district, choose the watch and build a tower if needed. Muster the watch separately. It excels at defending its home. A posted watch keeps it there. |
+
+Each active company has its own free signal and one camp order per year. Your captains read the opposing formation and choose a signal themselves. Override it to commit to a tactic for the march. A manual signal leaves both national seals intact.
 
 - **Hold** checks Flank. Your guards close up and casualties fall.
 - **Flank** catches Breach. Bring scouts for high ground, woodland and steppe.
 - **Breach** breaks Hold. Pioneers can take a tower, at a price in lives.
-- Split your rolls among guards, scouts and pioneers. You can also spend a camp order to drill, refit or march the garrison to a friendly district. Station at the gate before you set out. You get one signal even on the road, but no camp order until you return.
+- Use **+** beside a branch to transfer troops to it. You can also spend a camp order to drill, refit or march the garrison to a friendly district. Station at the gate before you set out. You get one signal even on the road, but no camp order until you return.
 
-Zoom close enough to read the place names. Click a company's flag to follow it or a district to set your target. When a signal is available the small figures beneath the three orders compare your chances against the enemy's current formation. Hover to see expected losses in both outcomes. A watch, fresh troops or an answering signal can change everything before contact. Your garrison contributes less at home while it marches.
+Zoom close enough to read the place names. Click a company's flag to follow it or a district to set your target. When a signal is available the small figures beneath the three orders compare your chances against the enemy's current formation. Hover to see expected losses in both outcomes. A watch, fresh troops or an answering signal can change everything before contact. An army abroad cannot defend at home. Connected troops respond automatically. If no one can reach the district, local defenses and outside support can still hold.
 
 Select a foreign district. **War council** compares the two hosts, the ground, posted watches, works and help from other courts. It counts all 961 pairs of rolls at current strength. Each side adds 0–30. Ties favor the defender.
 
-A march takes two winters over land. A sea crossing takes three and requires two charts plus a port at both ends. The clock stops to warn you of an approaching enemy. Click the warning to visit the threatened district. An army can be recalled. Its claim fails if it loses the starting district, the target changes hands or a treaty intervenes.
+A march takes two winters over land. A sea crossing takes three and requires two charts plus a port at both ends. The clock stops to warn you of an approaching enemy. Click the warning to visit the threatened district. Click again to cycle threats on other roads. An army can be recalled. Its claim fails if it loses the starting district, the target changes hands or a treaty intervenes.
 
-**Battle records** keeps the last four engagements. The left column belongs to the attacker. Each company's seven entries add up to its power before the roll. Read the letter from the ranks on the right. Press **Space** to replay, **Enter** to return, or **Visit the district** to inspect the new border. If two battles happened in the same winter, check both returns.
+The result appears in the bottom strip. Choose **Replay** to watch it or **Returns** to inspect several battles. **Battle records** keeps the last four engagements across all your commands. The left column belongs to the attacker. Each company's seven entries add up to its power before the roll. Read the letter from the ranks on the right. Press **Space** to replay, **Enter** to return, or **Visit the district** to inspect the new border. If two battles happened in the same winter, check both returns.
 
 ### A first war on seed 684
 
 Choose **Dais** and open Army. Muster, click Guest Rim, station there and select Nacre Steps in Miro. Check War council, return to Field orders and send the host. Close the year. In spring 685, pay for the feast uphill and muster again. Now compare Hold and Breach. Make a save before you signal. Close the year, read your mail and watch the return. Try waiting a year before the invasion and check your rear at Sour Lake.
+
+### A second front on the same seed
+
+Start again as **Dais**. Select Nacre Steps and send the Veils. Choose **The Small Heirs**, pick Ladder Bend in Pel and send Oto. Neither has good odds in this opening. Consider leaving Oto to guard Sour Lake instead. If you send both, look at the two independent approach lines. Next spring you can recall either one without disturbing the other.
 
 ## Where the stores come from
 
@@ -103,6 +119,6 @@ The public chronicle rolls over after 160 entries. Your private letters cover th
 
 ## Keeping a game
 
-The game writes `Cinnabar-1.sav` through `Cinnabar-3.sav` to the working directory. The decade ledger `Cinnabar-0.sav` updates every tenth account before the final winter. Make a manual save before quitting, including after the verdict if you want to keep your last atlas. Each file holds one 40 KiB account. You can open a 32 KiB First Edition ledger. Your armies and roads will be initialized on entry. Save into a new slot to keep a copy for the old game. Use separate folders for different players or campaigns you want to archive.
+The game writes `Cinnabar-1.sav` through `Cinnabar-3.sav` to the working directory. The decade ledger `Cinnabar-0.sav` updates every tenth account before the final winter. Make a manual save before quitting, including after the verdict if you want to keep your last atlas. Each file holds one 40 KiB account. Both 32 KiB First Edition and 40 KiB Roads and Regiments saves open here. New records initialize on import. An expedition whose starting district or target has changed hands stands down. An older version cannot read the new format. Save into a new slot to keep a copy for the old game. Use separate folders for different players or campaigns you want to archive.
 
 Press **F11** for a borderless view. The picture is 1920 × 1080. Other aspect ratios have margins so the seals and lower controls remain visible. The application needs no network. It has no audio. The bundled `--self-test` exercises display and disk access and writes `cinnabar-selftest.sav` in its working directory. It leaves the four campaign files alone.

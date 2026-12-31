@@ -25,7 +25,7 @@ Upstream Lattice modules carry SHA-256 2d6b901067e206941ccc0b0fd6b7e9f258c32f589
 
 Baselines 15 through 21 track the new projection, suppliers, standing armies, hearing paths and the recorded outcome of contact. Follow the latest replay, simulation and delivery pins back to those inputs. The numbers above describe dependencies between projects. A second graph tests the content itself.
 
-[Linkage](../source/linkage.txt) reads the packed book, checks the court, stage and choice codes, then emits a 281-vertex graph for the Lattice reach kernel. [All sources](Reach-15.txt) reach 276 vertices. Each of the [Yun](Reach-0.txt), [Orun](Reach-5.txt) and [Suy](Reach-12.txt) runs reaches 25. The independent trials in [PetitionTrials](PetitionTrials.md) traverse the actual schedule, save and answer paths.
+[Linkage](../source/linkage.txt) reads the packed book, checks the court, stage and choice codes, then emits a 371-vertex graph for the Lattice reach kernel. [All sources](Reach-15.txt) reach 366 vertices. Each of the [Yun](Reach-0.txt), [Orun](Reach-5.txt) and [Suy](Reach-12.txt) runs reaches 31. The independent trials in [PetitionTrials](PetitionTrials.md) traverse the actual schedule, save and answer paths.
 
 | Vertices | Meaning |
 |---|---|
@@ -34,5 +34,11 @@ Baselines 15 through 21 track the new projection, suppliers, standing armies, he
 | 255–269 | Standing companies. Each receives consequences from the local decisions and supplies. |
 | 270–274 | Unlanded companies, linked to the host chosen by the opening winter. |
 | 275–280 | Two field stories, each with a first letter and two possible replies. |
+| 281–325 | Three possible commands per court, linked to the field letters. |
+| 326–370 | Three first bowls per court. Local household, troops or visiting buyer. |
 
 An edge records a possible dependency. The graph assigns no probability to that event. The [512 histories](campaigns-512.txt), [input tests](MapTrials.md), [frame log](frames-1080.txt) and [arithmetic checks](../proof/README.md) address different claims.
+
+## Banners at Supper
+
+[Patrons](24-Sponsors.txt), [captains](25-Captains.txt) and [presentation](26-Ribbons.txt) track the changes to the rules and to the controls that call them. The [release pin](27-Release.txt) ties the delivered build to the [observed campaigns](FrontTrials.md), [court tests](CourtUI.md), [guest choices](Banquet.md) and [release review](SupperReview.md). The full walk seeds both the households and the first bowls. The missing opening buyers are nodes 240, 245, 247, 251 and 253. A reachable command still needs its patron, troops and a legal order in an actual game.

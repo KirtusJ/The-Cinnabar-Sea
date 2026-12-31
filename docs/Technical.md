@@ -15,6 +15,25 @@ The 29 original renderer functions are extended in [lens.txt](../engine/lens.txt
 
 At 1920 × 1080 the desktop uses a borrowed [source surface](https://wiki.libsdl.org/SDL2/SDL_CreateRGBSurfaceWithFormatFrom), [window surface](https://wiki.libsdl.org/SDL2/SDL_GetWindowSurface) and [partial updates](https://wiki.libsdl.org/SDL2/SDL_UpdateWindowSurfaceRects). On any other geometry the game fits a 16 to 9 image inside the client area. The same rectangle transforms pointer coordinates. The F11 path records actual window bounds before moving a borderless window over its current display. See [timings and caveats](../checks/FrameTime.md).
 
-The [assembly guide](../BUILD.md) reproduces the game with the stored 12,096-byte table. A second pass used the pinned Canary sources to rebuild Canary on Debian and recompile the module. Both the module and its bound table compared byte for byte. The Linux game from the clean source archive was identical to the separately prepared build at SHA-256 `412974c51a257254fb23220c519744f2755ad03964dd61daf79b365a880bacd6`.
+The [assembly guide](../BUILD.md) reproduces the game with the stored 12,096-byte table. A second pass used the pinned Canary sources to rebuild Canary on Debian and recompile the module. Both the module and its bound table compared byte for byte. The earlier Linux game from that clean source archive was identical to the separately prepared build at SHA-256 `412974c51a257254fb23220c519744f2755ad03964dd61daf79b365a880bacd6`.
 
-The 40 KiB ledger uses the first 32 KiB for the old calendar, courts, districts and letter archive. At byte 32768 a new 4096-byte register stores the local hearings, carrier accounts, formations, signals, field letters and recent engagements. Company memories start at offset 2600 within this register, and the player's four power tables occupy offsets 3800 through 3959. Loading a First Edition D ledger creates starting supply and army records. It cannot restore pre-upgrade detail the original game never recorded.
+The 40 KiB ledger uses the first 32 KiB for the old calendar, courts, districts and letter archive. At byte 32768 an 8192-byte register stores the local hearings, carrier accounts, formations, signals, field letters and recent engagements. Company memories start at offset 2600 within this register, and the player's four power tables occupy offsets 3800 through 3959. Loading a First Edition D ledger creates starting supply and army records. It cannot restore pre-upgrade detail the original game never recorded.
+
+### Banners at Supper
+
+The game now writes SEA684.F. Keep the previous save in another slot if you plan to run an older release. Reading a D (32 KiB) or E (40 KiB) ledger upgrades it in memory. E migration checks existing orders against present owners and routes. The court's existing army remains the regular command.
+
+All offsets below are relative to the start of the extended register.
+
+| Bytes | Use |
+|---|---|
+| 4096–6495 | 30 sponsored commands. Each 80-byte record has room for orders and a company roll. |
+| 6500–6579 | Local defense when no standing unit can answer. |
+| 6600–6614 | Current command per court, scoped around each operation. The old treaty request and expiry fields stay intact. |
+| 6620 onward | Recent service by formation. |
+| 6700–6759 | Four battle entries per court. Each byte records attacker plus four times defender. |
+| 7000 onward | The table's guest memory. |
+
+[The formation module](../source/banners.txt) resolves the sponsor, payroll and selected formation. [Companies](../source/companies.txt) applies field orders. [Marches](../source/marches.txt) resolves contact and records the two formations. [Council](../source/council.txt) chooses AI orders. [Gestures](../source/gestures.txt) translates pointer coordinates and tracks which control received the press. [Ribbons](../source/ribbons.txt) draws the controls. [Banquet](../source/banquet.txt) applies a choice and remembers it, while [Supper](../source/supper.txt) stages it.
+
+The [measured executable](../checks/frames-120.txt) has SHA-256 `4a11716c14c6207b357f8bfbe7f9dd96ac990fac8eabc610de3b19dc2849785d`. See the [release review](../checks/SupperReview.md) for the test setup.

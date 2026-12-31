@@ -1,8 +1,8 @@
 ![The Cinnabar Sea. A surveyor, palace guard and lancer before the sun.](docs/plates/Cover.png)
 
-# The Cinnabar Sea · Roads and Regiments
+# The Cinnabar Sea · Banners at Supper
 
-**[Download for Linux x86-64](https://github.com/KirtusJ/Panda-Universalis/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [Watch the battle at Nacre Steps](https://github.com/KirtusJ/Panda-Universalis/releases/download/v1.1.0/Nacre-Steps.mp4) · [Field guide](PLAY.md) · [All fifteen courts](docs/Courts.md) · [Build](BUILD.md)
+**[Download for Linux x86-64](https://github.com/KirtusJ/Panda-Universalis/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [Watch the battle at Nacre Steps](https://github.com/KirtusJ/Panda-Universalis/releases/download/v1.2.0/Nacre-Steps.mp4) · [Field guide](PLAY.md) · [All fifteen courts](docs/Courts.md) · [Build](BUILD.md)
 
 In spring 684 two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
@@ -29,19 +29,29 @@ cd The-Cinnabar-Sea
 | [![The emperor's first ruling on a pale bamboo register](docs/plates/Warrants.png)](docs/plates/Warrants.png) | [![Yun's standing army and the nearby courts](docs/plates/Gatehouse.png)](docs/plates/Gatehouse.png) |
 | Spend two seals per year. **Enter** closes an account. **Space** starts or stops time. | **A** finds the army. Drag to pan, scroll to zoom, **Home** to see the basin and **O** to turn the globe. |
 
-## One army, two fronts
+## Two roads out of White Bowl
 
-[![Dais and Miro fighting at Nacre Steps in 685](docs/plates/Honours.png)](docs/plates/Honours.png)
+[![Dais marches on two rivals with two independent armies.](docs/plates/Columns.png)](docs/plates/Columns.png)
 
-In one campaign Dais stationed the Veils of White Bowl at Guest Rim and set out for Nacre Steps. By the time they arrived, Miro had closed ranks. The salt crews had 49 soldiers, a stock of spare veils and one signal left to send.
+The Veils of White Bowl are halfway to Nacre Steps. Oto can lead the Small Heirs south to Ladder Bend before winter, but who will guard the salt pans?
 
-**Hold** sent them home nineteen short. **Breach**, against the same defenders on the same seed, took the steps by three points. Waiting an extra year for supplies gave Pel time to take Sour Lake behind them.
+Choose a regiment with **[** or **]**. Each captain tracks a separate march, station, supplies, training and losses. The local patron can refuse an expedition. A tower can support another paid company. A captain on campaign cannot defend at home.
 
-Try the [matched openings](design/Armies.md). Each army keeps its post, drill, fatigue, supply and balance of guards, scouts and pioneers. The war council shows where the odds come from. A victory costs real troops. The last four returns keep a replay and a note from the ranks.
-
-| Compare three signals | Count the winning rolls |
+| Choose a formation | Inspect today's odds |
 |---|---|
-| [![Dais at the frontier](docs/plates/Orders.png)](docs/plates/Orders.png) | [![War council comparing Dais with Miro](docs/plates/War.png)](docs/plates/War.png) |
+| [![Oto and the Small Heirs](docs/plates/Orders.png)](docs/plates/Orders.png) | [![Dais facing Miro in the war council](docs/plates/War.png)](docs/plates/War.png) |
+
+[![The Veils and the Rope Pairs at Nacre Steps](docs/plates/Honours.png)](docs/plates/Honours.png)
+
+In the [matched opening](design/Armies.md) at Nacre Steps, Hold sent the Veils home nineteen short. Breach took the steps by two points with the same rolls. The result appears beside the calendar. Open [the register](docs/plates/Returns.png) to replay any of the last four engagements.
+
+## The salt crane
+
+[![Oto serves a bird carved from salt in White Bowl.](docs/plates/Supper.png)](docs/plates/Supper.png)
+
+The beak melts first. A small heir catches the drops on a spoon and asks whose share that was.
+
+Each court has its own supper. Choose who gets the first bowl. Oto remembers who ate in the courtyard. The guard can carry the baskets to the front. A visitor might take a recipe home. A different guest of honor next time can bring a favor due.
 
 ## The duck has stopped
 
@@ -61,7 +71,7 @@ Open **R** to trace deliveries and meet the carriers. **B** keeps private letter
 - [Basin](design/basin-roads.md) · [Western spine](design/spine-roads.md) · [Eastern tide](design/tide-roads.md) · [Portraits and tools](design/People.md)
 - [Planet](art/earth.blend) · [Architecture](art/cities.blend) · [Sixty guards](art/pandas.blend) · [Twenty residents](art/residents.blend). Turn the pieces with **G**.
 - [Design references](docs/Sources.md) · [Lessons from Pandaria](docs/Pandaria.md) · [Heliograph extension](engine/lens.txt) · [Emperor family sources](source)
-- [Lattice board](checks/Board.md) · [Campaigns](design/Armies.md) · [First-age paths](checks/PetitionTrials.md) · [Lean and Splendida](proof/README.md)
-- [Input and clipping](checks/MapTrials.md) · [Linux frame timings](checks/FrameTime.md) · [Credits](notices/Game.md) · [First Edition archive](https://github.com/KirtusJ/Panda-Universalis/releases/tag/v1.0.0)
+- [Lattice board](checks/Board.md) · [Army trials](checks/FrontTrials.md) · [The high table](checks/Banquet.md) · [First-age paths](checks/PetitionTrials.md) · [Lean and Splendida](proof/README.md)
+- [Controls and playtests](checks/CourtUI.md) · [Release review and frame timings](checks/SupperReview.md) · [Credits](notices/Game.md) · [First Edition archive](https://github.com/KirtusJ/Panda-Universalis/releases/tag/v1.0.0)
 
-This is a silent, single-player desktop game. The native surface is 1920 × 1080. F11 fits it to the current display. The renderer caches projected terrain and miniature views from the 3D scenes. The battle returns stage the resolved encounter on its actual district. Campaign orders determine the outcome. First Edition saves can be opened and written to a new slot. Older campaign studies in `checks` describe the balance of their own build.
+This is a silent, single-player desktop game. The native surface is 1920 × 1080. F11 fits it to the current display. The renderer caches projected terrain and miniature views from the 3D scenes. The battle returns stage the resolved encounter on its actual district. Campaign orders determine the outcome. First Edition and Roads and Regiments saves can be opened and written to a new slot. Older campaign studies in `checks` describe the balance of their own build.

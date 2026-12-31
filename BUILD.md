@@ -85,6 +85,27 @@ The archive embeds the function table alone. The bound command is a studio tool.
 
 `weave` walks Humboldt use declarations and pools literal text. Use it for all complete application, UI and census builds. See the [board](checks/Board.md), [petitions](checks/PetitionTrials.md), [UI checks](checks/MapTrials.md), [Lean and Splendida claims](proof/README.md) and [battle reports](design/Armies.md). To check save migration, weave `migrate` and run with the current book, a pending First Edition save and a completed First Edition save in that order.
 
+## Banners at Supper trials
+
+Use the same variables, linked Heliograph command and game pack from the assembly steps. Run from the repository root. The observer covers all 200 years. Mode 1 includes the fixed trials. Mode 2 adds the scripted player to those trials in place of the observer.
+
+~~~sh
+"$HB" run source/weave.txt =fronttests --read source --output "$B/fronttests.txt"
+"$HB" run "$B/fronttests.txt" "$B/book" =1 =256 =1 --memory 1000000000 --steps 115000000000
+"$HB" run "$B/fronttests.txt" "$B/book" =1 =120 =2 --memory 1000000000 --steps 115000000000
+for t in playhall playcourt playbanquet playlens
+do
+    "$HB" run source/weave.txt "=$t" --read source --output "$B/$t.txt"
+    "$HEL" run "$B/$t.txt" "$B/game.pack" --allow time --allow functions --memory 1000000000 --steps 60000000000
+done
+"$HEL" run "$B/playlens.txt" "$B/game.pack" =anchor --allow time --allow functions --memory 1000000000 --steps 60000000000
+"$HEL" run "$B/playlens.txt" "$B/game.pack" =wheel =4 --allow time --allow functions --memory 1000000000 --steps 60000000000
+"$HEL" run "$B/playlens.txt" "$B/game.pack" =rough =1 --allow time --allow functions --memory 1000000000 --steps 60000000000
+"$HEL" run "$B/playlens.txt" "$B/game.pack" =8 =50 --allow time --allow functions --memory 1000000000 --steps 60000000000
+~~~
+
+For the last command substitute any seat from 0 through 14 for 8. Use [the trial report](checks/SupperReview.md) to interpret the outputs. Use the installed binary's camera and wheel tests for frame times.
+
 ## Artist's workshop
 
 The four editable Blender scenes are under [art](art). Their names match four `.hg` runtime streams. Humboldt wrote the original geometry, with a common integer sine table and material names. For the native Blender pass we used the Wavefront interface in Blender 4.5.9 LTS, triangulated faces, checked outward normals on solid parts and exported named geometry. The planet has open sheets and water lines. Preserve orientation, names, material groups and gallery offsets on export. The conversion expects ordinary OBJ text with positive indices. A different tessellation or export order can change pixel coverage.

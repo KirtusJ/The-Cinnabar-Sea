@@ -12,9 +12,9 @@ These three plays used the same campaign seed, 684. The two signal columns give 
 
 | Dais in spring 685 | Dais | Miro | Host / silver / peace before close | Winter result | Dais / Miro losses |
 |---|---|---|---|---|---|
-| Feast, second muster | Hold | Hold | 56 / 4 / 68 | Turned back | 19 / 7 |
-| Feast, second muster | Breach | Hold | 56 / 4 / 68 | Took the steps | 18 / 15 |
-| Pan crews, no second muster | Breach | Hold | 54 / 27 / 62 | Took the steps | 18 / 15 |
+| Feast, second muster | Hold | Hold | 56 / 3 / 68 | Turned back | 19 / 7 |
+| Feast, second muster | Breach | Hold | 56 / 3 / 68 | Took the steps | 18 / 15 |
+| Pan crews, no second muster | Breach | Hold | 54 / 26 / 62 | Took the steps | 18 / 15 |
 
 With an opponent selected, **Army** prints the chances under each available signal. Hover to compare the troops you stand to lose on a victory or a defeat. The seven entries on either side of a replay are recorded before the battle changes hands. They add up to the printed power. Space plays the return again. Enter goes back to the court.
 
@@ -28,9 +28,13 @@ Each side can hear its own case once. Three years after a decision, look for a r
 
 ## The year in camp
 
-Each country has one persistent standing company. Its host total covers three branches. Each member appears once in the count, including irregular recruits and the last survivors of a rout. The treasury pays the same host that the map shows.
+A court's troops are the sum of distinct rolls. The royal army takes up to 155 on muster. A local contingent can muster up to 32 plus one quarter of its patron's trust. A tower captain can take 45. A watch requires a working tower and a paid levy. A second tower supplies local defenses without creating another captain.
 
-One **signal** and one **camp order** are available per year in addition to state seals. A signal is free and travels to the front. Camp orders require a company at rest. A state muster can still reinforce a march. Fresh recruits bring less drill than veterans and may dilute the supply per soldier.
+A free city or vassal requires 45 trust to send troops abroad. The night crews go at 25. All other charters require 35. A patron below 25 stops accepting recruits. Lose a patron's seat or the controlling tower and its soldiers go home. A recovered seat permits a new paid levy.
+
+A patron at 35 trust or better and the watchtower pay half their home formation's cost, rounded down in troops. Marching puts the full bill on the court. Divide the remaining headcount by 24 for annual silver and by eight for rice, dropping fractions. The accounts show both the headcount and the bill.
+
+Each company has its own **signal** and **camp order** per year in addition to state seals. A signal is free and travels to the front. Camp orders require a company at rest. Reinforcements need a road from the capital to the departure gate and at least 25 supply. Giving your own instruction overrides the captain for that march. Fresh recruits bring less drill than veterans and may dilute the supply per soldier.
 
 | Camp order | Price | Effect |
 |---|---|---|
@@ -39,7 +43,9 @@ One **signal** and one **camp order** are available per year in addition to stat
 | Drill | 8 silver, 5 rice | Gain 15 drill and 9 fatigue. Rest first above 70 fatigue. |
 | Rest and refit | 10 rice | Remove 32 fatigue and restore 24 supply. |
 
-A company posted in the threatened district, or at the actual gate of an expedition, gets 5 points. One road away it gets 1. Farther afield it loses 5, softened to 2 if scouts make up at least 40%. A marching company leaves a thin watch at home. Its home posting changes to a penalty of a quarter of its host, capped at 25. A successful invader sets camp in the captured district. A displaced garrison falls back to the surviving court.
+A company posted in the threatened district, or at the actual gate of an expedition, gets 5 points. One road away it gets 1. Farther afield it loses 5, softened to 2 if scouts make up at least 40%. Troops on the road cannot answer another challenge. The guard is selected by posting, connection, strength and readiness. Even the strongest company cannot fight twice in one winter. A successful invader camps in the captured district. A displaced company returns to its surviving seat.
+
+Only one standing formation fights on each side of a battle. The same court cannot launch two claims against one rival at once. The six-year armistice binds the whole court. The price of two legal fronts is 44 silver, 38 rice and two national seals.
 
 ### Read the signal
 
@@ -53,7 +59,7 @@ A counter gives the favored side 4 points and takes 4 from its opponent. A stron
 
 Supply measures what reaches camp. An open road from the capital, working paddies and local markets help. A disrupted route lowers the winter flow by 9. Isolation costs another 14. A surviving paid escort brings 6 supply. National rice shortages and marching also drain reserves. A captured depot remains idle during occupation. A battle leaves fatigue and draws down stores immediately, so a second enemy can arrive before the first engagement's survivors have eaten.
 
-### The fifteen watches
+### The fifteen court regiments
 
 Columns G, S and P give the starting percentages of guards, scouts and pioneers. The final column records how their work follows them into the field.
 
@@ -79,11 +85,13 @@ These advantages are quoted for a host of at least 24. Smaller companies receive
 
 ## Field trials
 
+[The current two-front trials](../checks/FrontTrials.md) compare formation use, court survival and simultaneous campaigns against v1.1.1. The new [pointer checks](../source/playhall.txt) send both Dais commands out and recall one.
+
 The [standing army rules](../source/companies.txt) and [campaign trials](../source/playcompanies.txt) use Humboldt. The field trials ran the production campaign code headlessly. They exercised all 15 courts through 200 years each under scripted player orders, including repeated commands, 150 reloads, and the Dais trials above. Separate fixtures covered every legal branch split from 0 to 250 troops, empty and overextended companies, rival occupation of the barracks, cut roads, charted ports, food shortages, shipment escorts, tower closures, and four successive ages of the forecast.
 
 In a first 64-seed comparison Breach accounted for 1,586 of 2,450 final-age attacks. Generals now weigh the price of a breach more carefully when their company is small, tired or serving an unsettled court. Later charts reward a scout detachment and the new armor helps a disciplined advance. In the next 64-seed trial Breach accounted for 1,187 of 2,350 attacks in that age.
 
-### Observer run, seeds 1 through 512
+### Archived v1.1 observer run, seeds 1 through 512
 
 | Age | Battles | Invader won | Hold | Flank | Breach | Surviving courts across all campaigns |
 |---|---:|---:|---:|---:|---:|---:|
@@ -103,7 +111,7 @@ To repeat after generating the packed book in [the build](../BUILD.md), run thes
 
 The trial above used a linked program with SHA-256 `8b124ece563e08215b1f9c665ecb27eb450ecc121cff013e152187c47e1e9f15` and a packed book with SHA-256 `6ea97d3acf59025164df8c6e062f4c347c7552e7bef80806d9373841f530508d`. Later changes to the roads, letters or AI can change the count.
 
-### Letters on the march
+### Letters on the march in the v1.1 archive
 
 [Census](../source/census.txt) followed 360 scripted players for 200 years. Each of the 15 courts tried stewardship, breakaway and mixed orders on seeds 1 through 8. All six military letters appeared in regular play. These are counts of **letters**, so the same campaign can contribute both an invasion and a defense.
 

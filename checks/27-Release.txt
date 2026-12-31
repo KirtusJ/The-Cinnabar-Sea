@@ -1,0 +1,8 @@
+Banners at Supper. ELF 4a11716c14c6207b357f8bfbe7f9dd96ac990fac8eabc610de3b19dc2849785d, archive c80681bced3c2db14fe0d1d5bbb92eea1da32f30c9c513e69e1d653c1a1f6cd8. Repeated 256 full AI campaigns and 120 scripted runs. Observed 40464 battles and 582 parallel campaign years. No triple AI attack seen. Four Lean command lemmas, three positive Splendida controls and one expected refutation. Both modal edge displacement and accidental invasion controls detect the injected action. 712 of 720 wheel frames within budget in the guest. Review SupperReview.md for limits.
+
+Pin input
+[[2,2,2,5,5,2,3,3,2,7,7,2,9,9,2,4,4,2,13,13,2,13,13,2,4,4,2,18,18,2,14,15,2,19,20,1,18,19,1,5,6,1],14,[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":1,"a2":[0,0,0,0,0,0,0,0,0,0,2,1,1,1]}
+Impact input
+[[0,4,8,11,13,15,17,21,23,25,27,28,29,30,30],14,[1,2,3,4,5,6,7,8,3,5,6,4,9,9,10,6,9,7,8,9,11,9,11,9,11,10,12,12,13,13],30,[1,1,1,1,1,1,1,1,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":4,"a4":[4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,4294967295,0,0,0,0],"a5":[10,11,12,13,0,0,0,0,0,0,0,0,0,0]}

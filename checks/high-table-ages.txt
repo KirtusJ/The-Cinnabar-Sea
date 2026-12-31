@@ -1,0 +1,15 @@
+Yun 50 years, 17 dispatches, 3 visits, 0 military, 10 camps, 63/0 64/0 66/0 Local license trust 90
+Tao 50 years, 17 dispatches, 4 visits, 2 military, 10 camps, 63/1 65/0 68/0 Local license trust 75
+Lin 50 years, 16 dispatches, 3 visits, 0 military, 10 camps, 63/0 64/1 67/0 Local license trust 74
+Sen 50 years, 18 dispatches, 3 visits, 0 military, 10 camps, 63/1 65/1 69/0 Local license trust 67
+Hei 50 years, 16 dispatches, 3 visits, 0 military, 10 camps, 63/0 64/0 66/1 Crown monopoly trust 28
+Orun 50 years, 19 dispatches, 4 visits, 0 military, 7 camps, 63/1 65/0 68/1 Crown monopoly trust 5
+Kha 50 years, 15 dispatches, 4 visits, 0 military, 10 camps, 63/0 64/1 67/1 Crown monopoly trust 35
+Miro 50 years, 14 dispatches, 3 visits, 2 military, 8 camps, 63/1 65/1 69/1 Crown monopoly trust 0
+Dais 50 years, 9 dispatches, 2 visits, 0 military, 5 camps, 63/0 64/0 66/0 Local license trust 65
+Pel 50 years, 17 dispatches, 5 visits, 0 military, 10 camps, 63/1 65/0 68/0 Local license trust 84
+Nar 50 years, 15 dispatches, 3 visits, 0 military, 10 camps, 63/0 64/1 67/0 Local license trust 80
+Vel 50 years, 16 dispatches, 4 visits, 0 military, 10 camps, 63/1 65/1 69/0 Local license trust 57
+Suy 50 years, 17 dispatches, 5 visits, 0 military, 10 camps, 63/0 64/0 66/1 Crown monopoly trust 26
+Iro 50 years, 17 dispatches, 4 visits, 2 military, 7 camps, 63/1 65/0 68/1 Crown monopoly trust 47
+Ami 50 years, 9 dispatches, 1 visits, 2 military, 4 camps, 63/0 64/1 67/1 Crown monopoly trust 43
