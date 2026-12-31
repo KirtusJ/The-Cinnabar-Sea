@@ -1,0 +1,54 @@
+use council
+# Emit a concrete Lattice queue for every resident petition, ruling and
+# opening customer. No workshop code or desktop resources are needed.
+const VERTICES=281
+fn vertexRow(g,n) {
+    if n<240 {
+        i=n/16 d=n%16
+        if d==0 {return vec3(n+1,0,1)}
+        if d<=7 {
+            row=g[14][i*7+d-1]
+            if number(row[0])!=i or number(row[1])!=d-1 {stop("Out of order")}
+            if find("FCPHGD",row[4][0],0)>=6 or find("TRSLJV",row[6][0],0)>=6 {stop("Wrong branch")}
+            return vec3(n+d,n+d+1,2)
+        }
+        return vec3(240+bookman(g,i),255+i,2)
+    }
+    if n<255 {return vec3(255+n-240,0,1)}
+    if n<270 {return vec3(275,278,2)}
+    if n<275 {return vec3(255+wayfarer(g,n-270),0,1)}
+    if n==275 or n==278 {return vec3(n+1,n+2,2)}
+    return vec3(0,0,0)
+}
+fn printGraph(g,seed) {
+    count_=0
+    put("[[")
+    for j in 0 .. VERTICES {
+        put(decimal(count_),",")
+        count_+=vertexRow(g,j)[2]
+    }
+    put(decimal(count_),"],",decimal(VERTICES),",[")
+    k=0
+    for j in 0 .. VERTICES {
+        links=vertexRow(g,j)
+        for m in 0 .. links[2] {
+            if k {put(",")}
+            put(decimal(links[m])) k+=1
+        }
+    }
+    put("],",decimal(count_),",[")
+    for j in 0 .. VERTICES {
+        if j {put(",")}
+        source=(j<240 and j%16==0) or (j>=270 and j<=274)
+        if seed<15 {source=j==seed*16}
+        put(decimal(not source))
+    }
+    put("],[0")
+    for j in 1 .. VERTICES {put(",0")}
+    put("]]")
+}
+fn main(input,seat_) {
+    g=court(books(input),0,684)
+    printGraph(g,number(seat_))
+    return 0
+}

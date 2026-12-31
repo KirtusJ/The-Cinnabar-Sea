@@ -37,15 +37,20 @@ fn turn(ctx,yaw,pitch) {
     set4(c,36,qsin(t,pitch)) set4(c,40,qcos(t,pitch))
 }
 fn tagged(ctx,p) {
-    # Unused XRGB byte keeps the district hit surface. Cache by material
-    # so the 57 captures only change when their political colors change.
-    k=ctx[9][p] b=ctx[36][p*65536:(p+1)*65536]
-    if k!=ctx[37][p] {
-        ctx[37][p]=k
-        paste(b,0,ctx[4][k*65536:k*65536+65536])
-        for i in 0 .. 16384 {b[i*4+3]=p+1}
+    # Stable lane + material coordinate, resolved only when a dye changes.
+    a=ctx[36][p*65536:(p+1)*65536]
+    if not host(5,"helio_uv",a,p) {stop("Bad material capture")}
+    return a
+}
+fn dyePlane(ctx) {
+    for j in 0 .. 57 {
+        k=ctx[9][j]
+        if k==ctx[37][j] {continue}
+        ctx[37][j]=k
+        paste(ctx[36],65536*j,ctx[4][65536*k:65536*(k+1)])
     }
-    return b
+    if not host(5,"helio_ink",ctx[RELIEF],ctx[102],ctx[36]) {stop("Palette lost")}
+    paste(ctx[PAINT],0,ctx[9])
 }
 fn glaze(ctx,id,dye) {
     part=ctx[5][id]
@@ -88,7 +93,10 @@ fn calibrate(ctx) {
 }
 fn reproject(ctx) {
     v=ctx[8] key=ctx[PAINT]
-    if key[0:57]==ctx[9] and get4(key,57)==v[3] and get4(key,61)==v[4]+2048 {return 0}
+    if get4(key,57)==v[3] and get4(key,61)==v[4]+2048 {
+        if key[0:57]!=ctx[9] {dyePlane(ctx)}
+        return 0
+    }
     paste(key,0,ctx[9]) set4(key,57,v[3]) set4(key,61,v[4]+2048)
     frame=ctx[0] c=ctx[3]
     ctx[0]=bytes(PAPERW*PAPERW*8)
@@ -98,6 +106,8 @@ fn reproject(ctx) {
     glaze(ctx,83,0) glaze(ctx,84,0) glaze(ctx,85,0)
     ctx[RELIEF]=ctx[0][0:PAPERW*PAPERW*4]
     host(5,"helio_night",ctx[RELIEF])
+    ctx[102]=ctx[RELIEF] ctx[RELIEF]=join(ctx[102]) ctx[37]=bytes(57)
+    dyePlane(ctx)
     ctx[0]=frame set4(c,0,W) set4(c,4,H)
     for p in 0 .. 57 {ctx[CENTERS][p]=rise(ctx,ctx[6][p],5)}
     return 1
@@ -137,12 +147,24 @@ fn earth(ctx) {
     lensPart(ctx,ctx[RELIEF],rect(x,y,1536,1536),vec3(PAPERW,step,box))
     for p in 0 .. 57 {ctx[7][p]=xy(v,ctx[CENTERS][p])}
 }
+fn trimStatuette(img) {
+    bounds=bytes(16)
+    if not host(5,"helio_trim",bounds,img) {stop("Invalid figure size")}
+    x=get4(bounds,0) y=get4(bounds,4)
+    w=get4(bounds,8)+1-x h=get4(bounds,12)+1-y
+    buf=bytes(w*h*4)
+    for j in 0 .. h {
+        n=((y+j)*288+x)*4
+        paste(buf,j*w*4,img[n:n+w*4])
+    }
+    return vec3(buf,w,rect(0,0,144-x,221-y))
+}
 fn castFigure(ctx,id,dye) {
     # Independent model space gives the overhead sprites a consistent angle.
     # Reuse only identical figures. The studio and portraits stay articulated.
     if id>=76 and id<83 {dye=0}
     n=id*16+dye
-    if kind(ctx[STAMPS][n])==2 {return ctx[STAMPS][n]}
+    if kind(ctx[STAMPS][n])==3 {return ctx[STAMPS][n]}
     c=ctx[3] saved=ctx[0]
     ctx[0]=ctx[CASTER] paste(ctx[0],0,ctx[FLAT])
     set4(c,0,288) set4(c,4,288) set4(c,8,2700)
@@ -151,7 +173,7 @@ fn castFigure(ctx,id,dye) {
     if id>=60 and id<=82 {yaw=-405 pitch=-825}
     turn(ctx,yaw,pitch)
     glaze(ctx,id,dye)
-    b=join(ctx[0][0:288*288*4])
+    b=trimStatuette(ctx[0][0:288*288*4])
     ctx[0]=saved set4(c,0,W) set4(c,4,H)
     ctx[STAMPS][n]=b
     return b
@@ -159,7 +181,7 @@ fn castFigure(ctx,id,dye) {
 fn impression(ctx,costume,q,size) {
     if size<=0 {return 0}
     b=castFigure(ctx,costume%128,costume/128)
-    return lensPart(ctx,b,rect(xp(q),yp(q),144,221),vec3(288,67108864/size,rect(0,0,W,H)))
+    return lensPart(ctx,b[0],q|b[2],vec3(b[1],67108864/size,rect(0,0,W,H)))
 }
 fn plant(ctx,p,id,s) {
     a=rise(ctx,p,66+summit(ctx[2],p[0],p[1])/6)
@@ -168,7 +190,8 @@ fn plant(ctx,p,id,s) {
     q=xy(v,a)
     if q[0]<-217 or q[0]>1720 or q[1]<60 or q[1]>1330 {return 0}
     size=v[0]*s*26600/(a[2]*2700)
-    lensPart(ctx,castFigure(ctx,id%100,id/100),rect(q[0],q[1],144,221),vec3(288,67108864/size,rect(0,126,1506,868)))
+    b=castFigure(ctx,id%100,id/100)
+    lensPart(ctx,b[0],at(q[0],q[1])|b[2],vec3(b[1],67108864/size,rect(0,126,1506,868)))
     return 0
 }
 fn badge(ctx,id,x,y) {

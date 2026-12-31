@@ -29,7 +29,7 @@ fn theatre(ctx) {
         host(7,40,b[0:8])
         ctx[81]=1
     }
-    return 1
+    return physical(ctx)
 }
 fn display(test) {
     # Present the already rendered surface without requesting a GL context.
@@ -40,24 +40,48 @@ fn display(test) {
     } else if not host(7,1,room()) {return 0}
     host(7,27,"")
     if host(7,20,host(6,13,6)) {host(7,21,"") host(7,22,"")}
-    if not host(7,2,"") {return 0}
-    if host(7,3,"")!=0 {return 0}
-    return host(7,4,"")
+    return host(7,47,"")
 }
-fn gone() {host(7,11,"") host(7,12,"") host(7,13,"") host(7,14,"")}
-fn present(f) {
-    if host(7,6,f[0:8294400])!=0 or host(7,7,"")!=0 or host(7,8,"")!=0 {return 0}
+fn gone() {host(7,13,"") host(7,14,"")}
+# One owned Heliograph frame. Borrow it for the duration of a blit.
+# SDL owns the window pixels and invalidates them on every resize.
+fn physical(ctx) {
+    b=bytes(8) host(7,39,b)
+    w=get4(b,0) h=get4(b,4)
+    if not w or not h {return 0}
+    dx=lo(w,h*16/9) dy=lo(h,w*9/16)
+    box=bytes(16)
+    set4(box,0,(w-dx)/2) set4(box,4,(h-dy)/2)
+    set4(box,8,dx) set4(box,12,dy)
+    ctx[98]=box
+    ctx[100]=w==1920 and h==1080
+    ctx[101]=bytes(16)
+    set4(ctx[101],4,126) set4(ctx[101],8,1506) set4(ctx[101],12,868)
+    ctx[99]=0
     return 1
 }
-fn flip(f) {
-    if not present(f) {return 0}
-    host(7,9,"")
-    return 1
+fn flip(ctx) {
+    box=ctx[98]
+    if not host(7,47,"") {return 0}
+    partial=ctx[99] and ctx[100]
+    if not ctx[100] {host(7,53,"")}
+    if not host(7,48,ctx[0][0:8294400]) {return 0}
+    if partial {ok=host(7,54,ctx[101])}
+    else if ctx[100] {ok=host(7,49,"")}
+    else {ok=host(7,50,box)}
+    host(7,51,"")
+    if ok!=0 {return 0}
+    if partial {return host(7,55,ctx[101])==0}
+    return host(7,52,"")==0
 }
-fn checkScreen(f) {
+fn checkScreen(ctx) {
     b=bytes(8294400)
-    if not present(f) or host(7,16,b)!=0 {return 0}
-    host(7,9,"")
+    if not flip(ctx) {return 0}
+    if not host(7,47,"") or not host(7,48,b) {return 0}
+    ok=host(7,56,"")==0
+    host(7,51,"")
+    if not ok {return 0}
+    f=ctx[0]
     for i in 0 .. 2073600 {if (get4(b,i*4)&0xffffff)!=(get4(f,i*4)&0xffffff) {return 0}}
     return 1
 }

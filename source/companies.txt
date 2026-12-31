@@ -482,4 +482,5 @@ fn standingYear(g) {
     for i in 0 .. 15 {if alive(g,i) {settleField(g,i)}}
     if season(g)<200 {
         for i in 0 .. 15 {if alive(g,i) and i!=us(g) {companyCouncil(g,i)}}
-   
+    }
+}

@@ -52,6 +52,7 @@ fn dispatch(ctx,d,e) {
         return 1
     }
     if ty==512 {
+        if e[12]==5 or e[12]==6 or e[12]==9 {physical(ctx) ctx[DRIFT]=0}
         if e[12]==13 {d[1]=0 ctx[SPEED]=0}
         ctx[READY]=1
     }
@@ -61,6 +62,9 @@ fn dispatch(ctx,d,e) {
     }
     if ty>=1024 and ty<=1026 {
         x=signed(get4(e,20),32) y=signed(get4(e,24),32)
+        b=ctx[98]
+        x=(x-get4(b,0))*W/hi(1,get4(b,8))
+        y=(y-get4(b,4))*H/hi(1,get4(b,12))
         d[6]=x d[7]=y
         if ty==1025 and e[16]==1 {
             d[1]=1 d[2]=0 d[3]=x d[4]=y
@@ -122,7 +126,7 @@ fn tick(ctx,d) {
     if not events(ctx,d) or not advanceTime(ctx,d) {return 0}
     if ctx[READY] {
         repaint(ctx)
-        if not flip(ctx[0]) {return -1}
+        if not flip(ctx) {return -1}
     } else {delay(2)}
     return 1
 }
@@ -140,13 +144,13 @@ fn sendTest(k,x,y) {
 }
 fn selfTest(ctx,d) {
     repaint(ctx)
-    if not checkScreen(ctx[0]) {stop("Title display mismatch")}
+    if not checkScreen(ctx) {stop("Title display mismatch")}
     events(ctx,d)
     sendTest(0,1713,804)
     events(ctx,d)
     if ctx[STAGE]!=1 or ctx[MODAL]!=60 {stop("No spring decision")}
     repaint(ctx)
-    if not checkScreen(ctx[0]) {stop("Letter display mismatch")}
+    if not checkScreen(ctx) {stop("Letter display mismatch")}
     sendTest(27,0,0) events(ctx,d)
     if ctx[MODAL]!=7 {stop("Could not interrupt a letter")}
     sendTest(27,0,0) events(ctx,d)
@@ -160,7 +164,7 @@ fn selfTest(ctx,d) {
     if kind(z)!=3 or bind(z)!=bind(ctx[G]) {stop("Ledger read failed")}
     answer(z,0,0)
     loaded(ctx,z) repaint(ctx)
-    if not checkScreen(ctx[0]) {stop("Campaign display mismatch")}
+    if not checkScreen(ctx) {stop("Campaign display mismatch")}
     sendTest(121,0,0) events(ctx,d)
     if ctx[MODAL]!=ATLAS or ctx[CLOSED]!=1 {stop("Atlas did not find the first winter")}
     sendTest(1073741904,0,0) events(ctx,d)
@@ -185,7 +189,7 @@ fn selfTest(ctx,d) {
     sendTest(121,0,0) events(ctx,d)
     if ctx[CLOSED]!=200 {stop("Missing final winter")}
     repaint(ctx)
-    if not checkScreen(ctx[0]) {stop("Atlas display mismatch")}
+    if not checkScreen(ctx) {stop("Atlas display mismatch")}
     put("PASS 200 closes, final ledger on disk, private letters, winter 883 atlas readback\n")
     return 0
 }
@@ -194,6 +198,7 @@ fn main() {
     ctx=initialize(host(6,13,4))
     test=flag("--self-test")
     if not display(test) {log("The Cinnabar Sea needs a working SDL2 video display.\n") return 10}
+    if not physical(ctx) {gone() return 10}
     d=inputRecord()
     result=0
     if test {result=selfTest(ctx,d)}

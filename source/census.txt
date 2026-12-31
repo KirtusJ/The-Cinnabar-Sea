@@ -161,12 +161,17 @@ fn archiveTurn(g,k,s,audit) {
         paste(audit[3],n,g[11][n:n+18]) s[42]+=1
         audit[3][3600+y]=g[11][3600+y]
         s[43]+=g[11][3600+y]>0
+        if id>=63 {
+            if y>=50 or id>80 {fail(g,"First-age dispatch outside its term")}
+            s[44+id-63]+=1
+        }
     }
     if audit[3]!=g[11] {fail(g,"Overwrite of another year")}
 }
 # Rebuild only the identities needed by note, using the permanent fields
 # after deaths, host changes, lost titles and public log rollover.
 fn archivedBody(g,h) {
+    if h[0]>=63 {return note(g,us(g),h[0],1)}
     i=us(g) j=h[3] old=list(8) old[1]=list(15)
     old[6]=g[6] old[7]=g[7]
     old[1][i]=bytes(128) old[1][j]=bytes(128)
@@ -208,7 +213,8 @@ fn checkpoint(b,g,s,events) {
 fn verifySave(b,g) {
     page=bind(g) fresh=unbind(b,page)
     if kind(fresh)!=3 or bind(fresh)!=page {fail(g,"Save round trip")}
-    if len(page)!=32768 or fresh[10]!=g[10] or page[4830:28950]!=g[10] {fail(g,"Saved history")}
+    if len(g[12])!=4096 or fresh[12]!=g[12] or page[32768:36864]!=g[12] {fail(g,"Saved companies and carriers")}
+    if len(page)!=SHEET or fresh[10]!=g[10] or page[4830:28950]!=g[10] {fail(g,"Saved history")}
     if len(g[11])!=3800 or fresh[11]!=g[11] or page[28950:32750]!=g[11] {fail(g,"Saved correspondence")}
     return fresh
 }
@@ -236,7 +242,7 @@ fn printCourt(b,i,s) {
 }
 fn main(buf,from,total,policy) {
     b=books(buf) k=number(policy) n=number(total)
-    g=vec3(matrix(4,58),matrix(15,24),arr(48,0))
+    g=vec3(matrix(4,58),matrix(15,24),arr(64,0))
     if n<1 or k<0 or k>4 {stop("Use first seed, positive seed count, policy 0 to 4")}
     if k==3 {return fixtures(b)}
     mode=vec3(15,k,0)
@@ -265,6 +271,9 @@ fn decisionTotals(s) {
     put("Foster openings ",decimal(s[33])," sent ",decimal(s[39])," books ",decimal(s[34])," copies ",decimal(s[35])," exile ",decimal(s[36])," late ",decimal(s[37])," longest ",decimal(s[38]),"\n")
     put("Unfinished after court loss ",decimal(s[40])," unfinished while live ",decimal(s[41]),"\n")
     put("Private rulings ",decimal(s[42])," new sightings ",decimal(s[43]),"\n")
+    put("First-age player dispatches by code")
+    for id in 63 .. 81 {put(" ",decimal(id),"=",decimal(s[44+id-63]))}
+    put("\n")
 }
 fn playerTotals(c) {
     sums=arr(16,0)
@@ -394,6 +403,7 @@ fn archiveFields(before,g,i,opt) {
     z=before[1][i] r=g[1][i] n=season(g)*18 h=g[11][n:n+18]
     id=z[INBOX] j=z[FRIEND]
     if id==57 or id==58 {j=z[SENDER]}
+    if id>=75 {j=billet(before,i,id)[3]} else if id>=63 {j=bookman(before,i)}
     if h[0]!=id or h[1]!=opt or h[2]!=z[NAME] or h[3]!=j {fail(g,"Private ruling identity")}
     if h[4]!=before[1][j][NAME] or h[5]!=before[1][j][HOST] or h[6]!=z[DUTY] {fail(g,"Private sender")}
     for k in 0 .. 5 {if h[k+7]-128!=r[k]-z[k] {fail(g,"Private account change")}}
@@ -405,8 +415,8 @@ fn archiveFields(before,g,i,opt) {
 # wrapper. Every simulation field and the public log must agree.
 fn auditedAnswer(g,i,opt) {
     if i!=us(g) {return answer(g,i,opt)}
-    z=list(12)
-    for j in 0 .. 12 {
+    z=list(len(g))
+    for j in 0 .. len(g) {
         z[j]=g[j]
         if kind(g[j])==2 {z[j]=join(g[j])}
     }
@@ -415,8 +425,8 @@ fn auditedAnswer(g,i,opt) {
     if not answer(g,i,opt) {fail(g,"Expected a private decision")}
     archiveFields(z,g,i,opt)
     if not resolveLetter(z,i,opt) {fail(g,"Archive control response")}
-    for j in 0 .. 11 {
-        if kind(g[j])==2 and g[j]!=z[j] {fail(g,"Archive affected public state")}
+    for j in 0 .. len(g) {
+        if j!=11 and kind(g[j])==2 and g[j]!=z[j] {fail(g,"Archive affected public state")}
     }
     for j in 0 .. 15 {if g[1][j]!=z[1][j] {fail(g,"Archive affected a court")}}
     return 1
@@ -467,6 +477,13 @@ fn apprentice(g,i,opt,s) {
 }
 fn respond(g,k,s) {
     i=us(g) r=g[1][i] id=r[INBOX]
+    # Stewardship funds local privileges. Breakaway demands service.
+    # A mixed court lets its regular advisers weigh the case.
+    if id>=63 {
+        if k!=4 {return auditedAnswer(g,i,k==2)}
+        if id>=75 {return auditedAnswer(g,i,fieldAI(g,i,id))}
+        return auditedAnswer(g,i,weighHouse(g,i,id))
+    }
     if id==57 or id==58 {return decision(g,i,k==2 or (id==58 and k==4),s)}
     choice=k==2
     if id>1 and id!=53 and id!=54 and id!=59 {
@@ -511,7 +528,9 @@ fn openingCheck(b) {
         cash=0 grain=0
         for i in 0 .. 15 {
             h=houseIncome(g,i) m=net(g,i)
-            cash+=m[0]-h[0] grain+=m[1]-h[1]
+            cargo=transit(g,i)
+            cash+=m[0]-h[0]-cargo[0] grain+=m[1]-h[1]-cargo[1]
+            if m[2]!=cargo[2] {fail(g,"Transit headcount")}
         }
         if cash or grain {fail(g,"Unbalanced charter transfers")}
         if due(g,1)[0]<1 or due(g,1)[1]<1 or due(g,2)[0] or due(g,2)[1]<1 {fail(g,"Levy class")}
@@ -718,6 +737,8 @@ fn successionRace(b) {
 }
 fn fosterCheck(b,id,opt) {
     g=court(b,8,9) r=g[1][8] s=arr(48,0)
+    # Isolate the foster family after all earlier district petitions.
+    a=family(g,8) a[1]=1 a[2]=7 a[5]=31
     r[TAGS+1]=1 r[TAGS+5]=1 r[TAGS+6]=1
     g[0][YEAR]=31
     if fosterage(g,8) {fail(g,"Premature fosterage")}
@@ -770,6 +791,53 @@ fn lastLetter(b) {
     g[1][0][INBOX]=53
     if answer(g,0,0) {fail(g,"Correspondence beyond 883")}
 }
+# Petition each ending at every desk. Different trading partners can be
+# recorded even where two desks hear exactly the same traveller's words.
+fn petitionCheck(b,i,id,opt) {
+    g=court(b,i,93) r=g[1][i] a=family(g,i)
+    g[0][YEAR]=14 r[TAGS+1]=1
+    if id<70 {a[2]=id-63}
+    else {
+        a[1]=1 a[2]=7 a[5]=31-(1<<(id-70))
+        g[12][RT_ROUTE+id-70]=i
+    }
+    mail(g,i) expectLetter(g,i,id)
+    body=join(note(g,i,id,1)) trust=a[0]
+    if not auditedAnswer(g,i,opt) or pending(g) or answer(g,i,opt) {fail(g,"Petition answered twice")}
+    if g[12][2048+14]-128!=a[0]-trust {fail(g,"Unrecorded trust")}
+    if id<66 {
+        if a[2]!=(id-63)*2+opt+1 or a[3]<=14 or a[1] {fail(g,"Wrong district branch")}
+    } else if id<70 {
+        if a[2]!=7 or a[1]!=1+opt {fail(g,"Wrong district settlement")}
+    } else if a[4]!=14 or a[5]!=31 {fail(g,"Traveller may return")}
+    if archivedBody(g,g[11][252:270])!=body {fail(g,"Petition text changed")}
+    verifySave(b,g)
+}
+# A charted crossing orders a march, then recalls it. Both the scouts'
+# debt and the lantern watch must survive recall, save and restoration.
+fn fieldPostCheck(b,i,opt,last) {
+    g=court(b,i,98) r=g[1][14] p=home(7)
+    g[0][YEAR]=14 r[VAULT]=200 r[RICE]=200 r[HOST]=120 r[SIGHT]=2
+    g[1][i][TAGS+1]=1 a=family(g,i) a[1]=1 a[2]=7 a[5]=31
+    if not order(g,14,INVASION,p) {fail(g,"Missing crossing")}
+    g[0][YEAR]=15 g[0][SEALS]=2
+    id=75+3*(i==7)
+    mail(g,i) expectLetter(g,i,id)
+    packet=billet(g,i,id)
+    if packet[2]!=p or packet[3]!=21-i {fail(g,"Misaddressed field letter")}
+    titleLine=join(combatLine(g,i,id))
+    if not auditedAnswer(g,i,opt) or packet[0]!=1+opt or packet[1]!=18 {fail(g,"No debt recorded")}
+    if not order(g,14,RECALL,p) {fail(g,"Recall blocked by letter")}
+    g=verifySave(b,g)
+    g[0][YEAR]=17
+    if callUp(g,i) {fail(g,"Premature field reply")}
+    g[0][YEAR]=18 g[0][SEALS]=2
+    id+=1+opt
+    mail(g,i) expectLetter(g,i,id)
+    if not auditedAnswer(g,i,last) or billet(g,i,id)[0]!=3 {fail(g,"Unsettled obligation")}
+    g=verifySave(b,g) g[0][YEAR]=23
+    if callUp(g,i) or combatLine(g,i,id)!=titleLine {fail(g,"Old obligation revived or moved")}
+}
 fn fixtures(b) {
     openingCheck(b)
     g=court(b,0,2)
@@ -789,10 +857,13 @@ fn fixtures(b) {
         offerCheck(b,8,58,opt)
         offerCheck(b,2,58,opt)
         for id in 60 .. 63 {fosterCheck(b,id,opt)}
+        for i in 0 .. 15 {for id in 63 .. 75 {petitionCheck(b,i,id,opt)}}
+        for last in 0 .. 2 {fieldPostCheck(b,7,opt,last) fieldPostCheck(b,14,opt,last)}
     }
     for i in 0 .. 15 {restoreCheck(b,i)}
-    put("Checked starting roles, dues, 118 letters, 45 objectives, weather, occupation, charters, union, exile, sea and road timing, recall and invalidated claims.\n")
+    put("Checked starting roles, dues, 118 original letters, 45 objectives, weather, occupation, charters, union, exile, sea and road timing, recall and invalidated claims.\n")
     put("Checked both answers to pacts, vassal and march patents, fosterage and all three homecomings, including courier preemption.\n")
+    put("Checked both answers to 105 district petitions and 5 travelling stories at all relevant desks. Recalled crossings retained every field letter branch.\n")
     put("Checked private letter fields, first and last archive slots, and refusal to answer after 883.\n")
     put("Continuous and restored campaigns matched at all 200 closes for each of 15 player seats.\n")
     return 0

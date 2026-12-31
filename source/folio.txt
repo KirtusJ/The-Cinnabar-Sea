@@ -27,11 +27,12 @@ fn intact(g) {
     for i in 0 .. 15 {
         r=g[1][i]
         if g[12][i*24]>100 or g[12][i*24+1]>2 or g[12][i*24+2]>7 {return 0}
+        for m in 0 .. 2 {a=postBag(g,i,m) if a[0]>3 or a[2]>56 or a[3]>14 {return 0}}
         if r[SIZE]!=count(g[2],i) or r[CITY]>=57 or r[DUTY]>4 or r[TRAIT]>7 or r[QDONE]>3 {return 0}
         if alive(g,i) and g[2][r[CITY]]!=i {return 0}
         if (r[DUTY]==0)!=(crown(g)==i) {return 0}
         if r[TARGET]!=NONE and (r[TARGET]>56 or r[FROM]>56 or r[CLAIM]>14) {return 0}
-        if r[PEACE]>100 or r[LOYAL]>100 or r[INBOX]>74 or r[SENDER]>14 or r[FRIEND]>14 or r[SIGHT]>8 {return 0}
+        if r[PEACE]>100 or r[LOYAL]>100 or r[INBOX]>80 or r[SENDER]>14 or r[FRIEND]>14 or r[SIGHT]>8 {return 0}
         if r[NAME]!=NONE and r[NAME]>=37 {return 0}
         for j in 0 .. 15 {if accord(g,i,j)!=accord(g,j,i) or regard(g,i,j)!=regard(g,j,i) {return 0}}
     }
@@ -43,7 +44,7 @@ fn validHistory(g) {
         j=18*y
         if h[3600+y]>8 {return 0}
         if not h[j] {continue}
-        if y>season(g) or h[j]>74 or h[j+1]>1 or h[j+3]>14 or h[j+6]>4 or h[j+16]>4 or h[j+17]>14 {return 0}
+        if y>season(g) or h[j]>80 or h[j+1]>1 or h[j+3]>14 or h[j+6]>4 or h[j+16]>4 or h[j+17]>14 {return 0}
         if h[j+2]!=NONE and h[j+2]>=37 or h[j+4]!=NONE and h[j+4]>=37 or h[j+15]!=NONE and h[j+15]>=37 {return 0}
     }
     h=g[10]

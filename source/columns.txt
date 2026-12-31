@@ -37,7 +37,7 @@ fn musterSpot(ctx,i) {
 fn mapSprite(ctx,id,p,s) {
     if xp(p)<-175 or xp(p)>1681 or yp(p)<126 or yp(p)>1290 {return 0}
     b=castFigure(ctx,id%128,id/128)
-    return lensPart(ctx,b,rect(xp(p),yp(p),144,221),vec3(288,67108864/hi(2,s),rect(0,126,1506,868)))
+    return lensPart(ctx,b[0],p|b[2],vec3(b[1],67108864/hi(2,s),rect(0,126,1506,868)))
 }
 fn wing(ctx,i,q,size) {
     g=ctx[G] k=posture(g,i)

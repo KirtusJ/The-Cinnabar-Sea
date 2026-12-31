@@ -17,44 +17,59 @@ fn rollRate(v) {
     return join(decimal(x/10),".",decimal(x%10),"%")
 }
 fn battleRow(ctx,k,s,v) {
-    y=347+k*39
-    if k%2==0 {slab(ctx,rect(349,y-10,740,39),LAC)}
+    y=323+k*36
+    if k%2==0 {slab(ctx,rect(257,y-9,926,35),LAC)}
     mid(ctx,pen(720,y,1),s,HAZE)
-    mid(ctx,pen(428,y,1),decimal(v[0]),BONE)
-    mid(ctx,pen(1012,y,1),decimal(v[1]),BONE)
+    mid(ctx,pen(371,y,1),decimal(v[0]),BONE)
+    mid(ctx,pen(1069,y,1),decimal(v[1]),BONE)
+}
+fn rolls(ctx,i,j,p) {
+    g=ctx[G] a=g[1][i] b=g[1][j]
+    x=breakwall(g,i,p) y=defense(g,i,p)
+    f=attackFactors(g,i,p) d=defenseFactors(g,i,p)
+    battleRow(ctx,0,"Host adjusted for peace",vec3(arsenal(a),arsenal(b)*79/100,0))
+    battleRow(ctx,1,"Ideas and support",vec3(skill(a,'W')*9+allyCount(g,i)*3,skill(b,'D')*8+support(g,j,i),0))
+    battleRow(ctx,2,"Drill, supply and fatigue",vec3(f[0],d[0],0))
+    battleRow(ctx,3,"Formation and counter",vec3(f[1],d[1],0))
+    battleRow(ctx,4,"Station and local tradition",vec3(f[2],d[2],0))
+    battleRow(ctx,5,"Resident support",vec3(0,charterMight(g,j,p),0))
+    s=x-arsenal(a)-skill(a,'W')*9-allyCount(g,i)*3-lineAttack(g,i,p)
+    t=y-arsenal(b)*79/100-skill(b,'D')*8-support(g,j,i)-lineDefense(g,i,p)-charterMight(g,j,p)
+    battleRow(ctx,6,"Watch, works, age and terrain",vec3(s,t,0))
+    rail(ctx,259,576,925)
+    mid(ctx,pen(720,591,3),"Before the dice",WARM)
+    mid(ctx,pen(371,588,4),decimal(x),LIGHT)
+    mid(ctx,pen(1069,588,4),decimal(y),JADE)
+    mid(ctx,pen(720,635,1),join("On a breach     ",title(g,i)," loses ",decimal(losses(g,i,j,1)),", ",title(g,j)," loses ",decimal(losses(g,j,i,2)),
+    "          /          If held     ",title(g,i)," loses ",decimal(losses(g,i,j,0)),", ",title(g,j)," loses ",decimal(losses(g,j,i,3))),BONE)
+}
+fn warHead(ctx,i,j,p) {
+    g=ctx[G] n=chances(breakwall(g,i,p),defense(g,i,p))
+    mid(ctx,pen(720,131,0),"BREACH TODAY    /    WINNING ROLL PAIRS",WARM)
+    mid(ctx,pen(720,162,5),rollRate(n),BONE)
+    mid(ctx,pen(720,226,1),join(decimal(n)," of 961   /   Defender wins ties"),HAZE)
+    portrait(ctx,i,at(371,170),153)
+    portrait(ctx,j,at(1069,170),153)
+    mid(ctx,pen(371,238,2),join(title(g,i),"    /    ",postureName(posture(g,i))),LIGHT)
+    mid(ctx,pen(1069,238,2),join(title(g,j),"    /    ",postureName(posture(g,j))),JADE)
+    mid(ctx,pen(371,270,0),upper(companyTitle(i)),BONE)
+    mid(ctx,pen(1069,270,0),upper(companyTitle(j)),BONE)
+    rail(ctx,259,302,925)
 }
 fn warPage(ctx) {
     g=ctx[G] p=ctx[PICK] j=chosen(ctx) i=us(g)
     if i==j {i=enemyAt(g,p)}
     if i==NONE {popup(ctx,0) return 0}
-    modalWindow(ctx,rect(264,47,912,805),join("War council    /    ",locale(g,p)))
-    a=g[1][i] b=g[1][j]
-    mid(ctx,pen(720,174,0),"ODDS OF A BREACH TODAY",WARM)
-    x=breakwall(g,i,p) y=defense(g,i,p)
-    v=chances(x,y)
-    mid(ctx,pen(720,206,5),rollRate(v),BONE)
-    mid(ctx,pen(720,268,0),join(decimal(v)," OF 961 ROLL PAIRS"),WARM)
-    portrait(ctx,i,at(428,196),177)
-    portrait(ctx,j,at(1012,196),177)
-    mid(ctx,pen(428,276,3),join(title(g,i),"   /   Attack"),LIGHT)
-    mid(ctx,pen(1012,276,3),join(title(g,j),"   /   Defense"),JADE)
-    rail(ctx,349,320,740)
-    battleRow(ctx,0,"Host adjusted for peace",vec3(arsenal(a),arsenal(b)*79/100,0))
-    battleRow(ctx,1,"Training and ideas",vec3(skill(a,'W')*9,skill(b,'D')*8,0))
-    battleRow(ctx,2,"Allies and imperial help",vec3(allyCount(g,i)*3,support(g,j,i),0))
-    battleRow(ctx,3,"Posted watch",vec3((a[WARD]>0)*3,(b[WARD]>0)*14,0))
-    s=x-arsenal(a)-skill(a,'W')*9-allyCount(g,i)*3-(a[WARD]>0)*3
-    t=y-arsenal(b)*79/100-skill(b,'D')*8-support(g,j,i)-(b[WARD]>0)*14
-    battleRow(ctx,4,"Age, terrain, works and distance",vec3(s,t,0))
-    rail(ctx,349,548,740)
-    mid(ctx,pen(720,575,3),"Before the dice",WARM)
-    mid(ctx,pen(428,568,4),decimal(x),LIGHT)
-    mid(ctx,pen(1012,568,4),decimal(y),JADE)
-    para(ctx,rect(348,632,745,1),"Each side adds a roll from 0 to 30. The defender wins ties. This estimate holds both armies at present strength. Reinforcements and treaties can change the outcome before the host arrives.",BONE)
-    s=permits(g,i,INVASION,p)
-    if not len(s) {s="A march can begin this year. Issue the order from the district."}
+    modalWindow(ctx,rect(201,22,1038,860),join("War council    /    ",locale(g,p)))
+    warHead(ctx,i,j,p) rolls(ctx,i,j,p)
+    para(ctx,rect(258,681,918,1),"Both add 0 to 30. Hold checks Flank, Flank catches Breach, Breach breaks Hold. Armies can change their signal or muster again before contact. These figures use present strength.",HAZE)
+    s=permits(g,i,INVASION,p) a=g[1][i]
+    if not len(s) {s="The way is open. You can send the standing army from Field orders."}
     if a[TARGET]==p {s=join(title(g,i)," is approaching from ",locale(g,a[FROM]),". Battle due in winter ",decimal(683+a[DUE]),".")}
-    para(ctx,rect(348,733,745,1),s,WARM)
-    mid(ctx,pen(720,800,0),"CLOSE TO RETURN TO THE DISTRICT    /    THE COUNCIL USES NO SEALS",HAZE)
+    para(ctx,rect(258,752,900,1),s,WARM)
+    button(ctx,rect(260,802,235,45),1041|(2<<16),"Field orders")
+    button(ctx,rect(506,802,245,45),1042,"Battle records")
+    v=groundFile(g,p,i==us(g))
+    right(ctx,pen(1180,817,1),join("Favored on this ground    /    ",corpsName(v)),JADE)
     return 0
 }

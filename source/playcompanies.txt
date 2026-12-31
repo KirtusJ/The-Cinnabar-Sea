@@ -335,4 +335,34 @@ fn exerciseArmy(book,seed,s) {
     recorded=0
     for i in 0 .. 15 {
         recorded+=g[1][i][WON]
-        if campReady(g,
+        if campReady(g,i) or postReady(g,i) {barracksFail(g,i,"Orders in 884")}
+    }
+    if recorded!=s[0]+s[16]+s[32]+s[48]-started {barracksFail(g,0,"Battle count differs")}
+    if season(g)!=200 or years(g) {barracksFail(g,0,"Calendar overrun")}
+}
+fn armyNumbers(s) {
+    put("Age | fights | taken | Hold | Flank | Breach | H won | F won | B won | active winters | frontier | camp orders | low supply | drill sum | attacker losses | defender losses | final survivors\n")
+    for j in 0 .. 4 {
+        put(epoch(j))
+        for k in 0 .. 16 {put(" | ",decimal(s[16*j+k]))}
+        put("\n")
+    }
+    put("Attacks by company\n")
+    for i in 0 .. 15 {put(companyTitle(i),"  ",decimal(s[64+i]),"\n")}
+}
+fn main(buf,from,n) {
+    book=books(buf)
+    drillTest(book)
+    companyMapTest(book)
+    counterTest(book)
+    playerArmyChecks(book)
+    saltChallenge(book,0,1,0)
+    saltChallenge(book,0,1,2)
+    saltChallenge(book,1,0,2)
+    put("PASS 15 rosters through 250 host, signal counters, camp orders, road and sea supply, winter returns\n")
+    s=arr(79,0)
+    for seed in number(from) .. number(from)+number(n) {exerciseArmy(book,seed,s)}
+    armyNumbers(s)
+    put("PASS ",n," campaigns, ",decimal(number(n)*200)," annual closes\n")
+    return 0
+}

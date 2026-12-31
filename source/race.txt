@@ -35,7 +35,7 @@ fn sprint(ctx,n) {
         jerk(ctx,j)
         repaint(ctx)
         t1=counter()
-        if not flip(ctx[0]) {stop("Frame lost")}
+        if not flip(ctx) {stop("Frame lost")}
         t2=counter()
         noteTiming(a,j,(t1-t0)*1000000/step)
         noteTiming(b,j,(t2-t1)*1000000/step)
@@ -47,19 +47,19 @@ fn cameraTest(ctx,d) {
     theatre(ctx)
     delay(140) events(ctx,d)
     dim=bytes(8)
-    if host(7,46,dim)!=0 {stop("Cannot read desktop size")}
+    host(7,39,dim)
     put("Render target 1920x1080. Output ",decimal(get4(dim,0)),"x",decimal(get4(dim,4))," pixels.\n")
-    repaint(ctx) flip(ctx[0]) events(ctx,d)
+    repaint(ctx) flip(ctx) events(ctx,d)
     action(ctx,1) action(ctx,600) action(ctx,1040)
     if ctx[MODAL] {stop("Trial letter")}
-    repaint(ctx) flip(ctx[0])
-    for j in 0 .. 30 {jerk(ctx,j+181) repaint(ctx) flip(ctx[0])}
+    repaint(ctx) flip(ctx)
+    for j in 0 .. 30 {jerk(ctx,j+181) repaint(ctx) flip(ctx)}
     events(ctx,d)
     put("Standing army, 30 varied frames warmed\n")
     sprint(ctx,360)
     action(ctx,8) action(ctx,8) action(ctx,8) action(ctx,8)
-    repaint(ctx) flip(ctx[0])
-    for j in 0 .. 30 {jerk(ctx,j+181) repaint(ctx) flip(ctx[0])}
+    repaint(ctx) flip(ctx)
+    for j in 0 .. 30 {jerk(ctx,j+181) repaint(ctx) flip(ctx)}
     put("Caravans, 30 varied frames warmed\n")
     sprint(ctx,240)
     return 0

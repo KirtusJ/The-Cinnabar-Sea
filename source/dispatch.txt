@@ -47,6 +47,7 @@ fn envoyTerms(g,i,id,k) {
     return join("15-year pact, ",plus(lo(4,250-g[1][i][FAME]))," fame, ",plus(lo(7,100-v))," regard")
 }
 fn terms(g,i,id,k) {
+    if id>=75 {return fieldTerms(id,k)}
     if id>=63 {return termsLocal(g,i,id,k)}
     if id==57 or id==58 {
         return envoyTerms(g,i,id,k)
@@ -78,6 +79,7 @@ fn accountChange(r,z) {
     return s
 }
 fn rider(g,i,id) {
+    if id>=75 {return join(combatLine(g,i,id),". Figures show full rates before caps. Unpaid costs reduce peace.")}
     if id>=63 {return localRider(g,i,id)}
     if id==57 {return "The other court pays. The pact takes one of your three alliance places."}
     if id==58 and officeFor(i)==1 {return "Owe 1 silver and 1 rice per year. No internal wars. The crown loses 7 authority."}
@@ -103,7 +105,8 @@ fn decision(ctx) {
     para(ctx,rect(269,406,898,2),note(g,i,id,1),0x26312c)
     s=join(decimal(r[VAULT])," silver      ",decimal(r[RICE])," rice      ",decimal(r[HOST])," host      ",decimal(r[PEACE])," peace      ",decimal(r[FAME])," fame")
     label(ctx,pen(268,558,1),s,0x67412a)
-    if id>=63 {right(ctx,pen(1170,558,1),join(decimal(family(g,i)[0])," trust   /   ",g[13][i][1]),0x93432b)}
+    if id>=75 {right(ctx,pen(1170,558,1),join(decimal(quality(g,i))," drill    ",decimal(fed(g,i))," supply    ",decimal(tired(g,i))," fatigue"),0x93432b)}
+    else if id>=63 {right(ctx,pen(1170,558,1),join(decimal(family(g,i)[0])," trust   /   ",g[13][i][1]),0x93432b)}
     letterOption(ctx,id,0) letterOption(ctx,id,1)
     s="Unpaid costs fall on public peace. This ruling takes no seal."
     if id==1 {s="The petitioners will remember. Unpaid costs fall on public peace."}

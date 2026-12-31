@@ -57,8 +57,14 @@ const SC_SWAPS=35
 const SC_WON=36
 const SC_RELAY=37
 const SC_KEPT=38
+const SC_BRANCHES=39
+const SC_PARTNERS=40
+const SC_EXTENDED=41
+const SC_ENDPAPERS=42
+const SC_RECONSIDER=43
 fn initSeals() {
-    a=arr(41,0)
+    a=arr(44,0)
+    a[SC_BRANCHES]=bytes(220)
     a[SC_CARDS]=bytes(105) a[SC_ARCS]=bytes(120)
     a[SC_ROOTS]=bytes(15) a[SC_ACTIONS]=bytes(12)
     a[SC_VISIT]=bytes(75)
@@ -84,6 +90,7 @@ fn expected(g,b,c) {
         }
         b[k]=lim(v,0,h)
     }
+    if bookman(g,us(g))==us(g) {b[6]=regard(g,us(g),us(g))}
     return b
 }
 fn purse(g) {
@@ -156,6 +163,7 @@ fn reading(g,id,opt,s) {
 fn preserved(g,id,opt,before) {
     i=us(g) n=18*season(g) h=g[11]
     if h[n]!=id or h[n+1]!=opt {objection(g,"Private record missing")}
+    if g[12][2048+season(g)]!=128+agentTrust(g,i)-before[5] {objection(g,"Trust history changed")}
     if h[n+3]!=bookman(g,i) {objection(g,"Partner history changed")}
     for k in 0 .. 5 {
         if h[n+7+k]!=128+g[1][i][k]-before[k] {objection(g,"Store change misreported")}
@@ -181,6 +189,28 @@ fn testify(book,g,id,opt) {
     if not answer(new_,us(g),opt) {objection(g,"Reload could not answer")}
     return bind(new_)
 }
+fn rulerOption(g,id,opt,a) {
+    i=us(g)
+    key=105+id-70
+    if id<70 {key=i*7+id-63}
+    a[SC_BRANCHES][key*2+opt]=1
+    if bookman(g,i)!=cargoBuyer(g,i) or not alive(g,bookman(g,i)) {objection(g,"Inactive buyer")}
+    if bookman(g,i)==i {a[SC_PARTNERS]+=1}
+}
+fn otherSide(c,g,id,opt) {
+    # Complete the counterfactual choice on a separate reload.
+    # The primary campaign continues with the designated strategy.
+    if id<70 {return 0}
+    if c[1][SC_BRANCHES][(105+id-70)*2+opt] {return 0}
+    t=readSealed(c[0],g,1) i=us(g)
+    before=purse(t)
+    expect=expected(t,join(before),note(t,i,id,2+opt)[0])
+    rulerOption(t,id,opt,c[1])
+    if not answer(t,i,opt) or purse(t)[0:7]!=expect[0:7] {objection(g,"Wrong secondary tariff")}
+    preserved(t,id,opt,before)
+    c[1][SC_RECONSIDER]+=1
+    return 1
+}
 fn processCard(c,g,s,id) {
     a=c[1] i=us(g)
     rightSeason(g,id,s,a)
@@ -191,11 +221,20 @@ fn processCard(c,g,s,id) {
         s[1]+=1
         if s[1]==3 {a[SC_ARCS][i*8+c[2]%8]=1}
     }
+    rulerOption(g,id,opt,a)
+    otherSide(c,g,id,1-opt)
     c_=note(g,i,id,2+opt)[0]
     a[SC_ACTIONS][find(CASE_KEY,c_,0)]=1
-    if bookman(g,i)!=cargoBuyer(g,i) {
+    if number(g[13][i][8])!=cargoBuyer(g,i) {
         a[SC_BUYER]+=1
-        if c_=='D' or c_=='V' {a[SC_DORMANT]+=1}
+        if c_=='D' or c_=='V' {
+            a[SC_DORMANT]+=1
+            if a[SC_DORMANT]<=12 {
+                put(title(g,i)," seed ",decimal(get4(g[0],YSEED))," path ",decimal(c[2]),
+                 " in ",decimal(stamp(g))," ",note(g,i,id,0)," ",c_," original ",title(g,number(g[13][i][8])),
+                 " live ",title(g,cargoBuyer(g,i))," effect ",title(g,bookman(g,i)),"\n")
+            }
+        }
     }
     before=purse(g)
     expect=expected(g,join(before),c_)
@@ -210,6 +249,8 @@ fn processCard(c,g,s,id) {
     if answer(g,i,1-opt) or bind(g)!=snap {objection(g,"Repeated answer changed ledger")}
     if agentTrust(g,i)<25 {a[SC_HURT]+=1}
     s[6+season(g)*2]=id s[7+season(g)*2]=opt
+    s[112+season(g)]=128+agentTrust(g,i)-before[5]
+    s[162+season(g)]=bookman(g,i)
 }
 fn campLife(g,i,a) {
     r=g[1][i] q=r[TARGET]
@@ -287,7 +328,9 @@ fn laterRecord(g,s,a) {
         if not s[n] {continue}
         if g[11][k]!=s[n] or g[11][k+1]!=s[n+1] {objection(g,"Record lost after age change")}
         proofReading(g,i,s[n])
-        a[SC_KEPT]+=1
+        if g[12][2048+y]!=s[112+y] or g[11][k+3]!=s[162+y] {objection(g,"Lost historical trust or buyer")}
+        if season(g)==50 {a[SC_KEPT]+=1}
+        if season(g)==200 {a[SC_ENDPAPERS]+=1}
     }
     if family(g,i)[5]!=s[5] or family(g,i)[1]!=s[3] {objection(g,"Verdict or visitor memory lost")}
 }
@@ -305,7 +348,7 @@ fn activeYear(c,g,s) {
     }
     if alive(g,i) {
         if family(g,i)[1]!=s[3] or family(g,i)[2]!=s[0] {objection(g,"Court displaced a ruling")}
-        if bookman(g,i)!=cargoBuyer(g,i) {a[SC_SWAPS]+=1}
+        if number(g[13][i][8])!=cargoBuyer(g,i) {a[SC_SWAPS]+=1}
         campLife(g,i,a)
         for n in 0 .. 2 {
             if not sealOrder(g,i,c[2],a) {break}
@@ -324,10 +367,29 @@ fn activeYear(c,g,s) {
     if s[3] and cargoLaw(g,i)!=s[3] {objection(g,"Law did not persist")}
     if not alive(g,i) and not s[108] {s[108]=season(g)}
 }
+fn carrySeals(c,g,s) {
+    # One case per crown passes through all four ages. First-age
+    # hearings must stay quiet and all old letters must still open.
+    extra=initSeals() i=us(g)
+    for y in 50 .. 200 {
+        if pending(g) {
+            id=g[1][i][INBOX]
+            if id>=63 and id<=74 {objection(g,"Repeated first-age petition")}
+            if not answer(g,i,y%2) {objection(g,"Unanswered after the transition")}
+        }
+        if alive(g,i) {
+            campLife(g,i,extra)
+            for n in 0 .. 2 {if not sealOrder(g,i,i%3,extra) {break}}
+        }
+        if not years(g) {objection(g,"Blocked later winter")}
+    }
+    if season(g)!=200 or years(g) {objection(g,"Wrong campaign length")}
+    laterRecord(readSealed(c[0],g,0),s,c[1]) c[1][SC_EXTENDED]+=1
+}
 fn campaignSeals(c,i,p,seed) {
     g=court(c[0],i,seed)
     a=c[1] c[2]=p
-    s=bytes(112)
+    s=bytes(212)
     openingMail(g)
     for y in 0 .. 50 {activeYear(c,g,s)}
     laterRecord(readSealed(c[0],g,0),s,a) a[SC_RELAY]+=1
@@ -345,6 +407,7 @@ fn campaignSeals(c,i,p,seed) {
     }
     a[SC_WON]+=g[1][i][WON]
     if season(g)!=50 or age(g)!=1 {objection(g,"Wrong age")}
+    if p==i%8 {carrySeals(c,g,s)}
 }
 fn sealRange(a,k,s) {
     put(s)
@@ -353,6 +416,8 @@ fn sealRange(a,k,s) {
     put("\n")
 }
 fn reportSeals(a) {
+    put("Choice effects ",decimal(count(a[SC_BRANCHES],1)),"/220  visitor counterfactuals ",decimal(a[SC_RECONSIDER]),"  domestic routes ",decimal(a[SC_PARTNERS]),"\n")
+    put("Full extensions ",decimal(a[SC_EXTENDED]),"  private entries preserved to 883 ",decimal(a[SC_ENDPAPERS]),"\n")
     put("First-age runs ",decimal(a[SC_POST]),"  exiles ",decimal(a[SC_DEAD]),"  unfinished ",decimal(a[SC_UNFINISHED]),"\n")
     put("Distinct starts ",decimal(count(a[SC_ROOTS],1)),"/15  cards reached ",decimal(count(a[SC_CARDS],1)),"/105  endings ",decimal(count(a[SC_ARCS],1)),"/120\n")
     put("Ruling codes ",decimal(count(a[SC_ACTIONS],1)),"/12  guest pairs ",decimal(count(a[SC_VISIT],1)),"/75  traveler hearings ",decimal(a[SC_PASS]),"\n")
@@ -367,6 +432,23 @@ fn reportSeals(a) {
     put("Letters ",decimal(a[SC_PAPERS]),"  survivor range ",decimal(a[SC_LOW]),"..",decimal(a[SC_HIGH]),"\n")
     put("Orders ",decimal(a[SC_BILLS]),"  field ",decimal(a[SC_TROOPS]),"  escorts ",decimal(a[SC_ESCORT]),"  invasions ",decimal(a[SC_FIGHTS]),"  wins ",decimal(a[SC_WON]),"  campaigns with field returns ",decimal(a[SC_LAST]),"\n")
 }
+fn domesticFixture(book,opt) {
+    # A deliberate test fixture, separate from the played campaigns.
+    # Once Yun holds all four Hei districts a regard transfer would
+    # incorrectly make a ruler the diplomatic partner of its own desk.
+    g=court(book,0,684)
+    j=number(g[13][0][8])
+    for k in 0 .. 4 {annex(g,0,home(j)+k)}
+    if alive(g,j) or bookman(g,0)!=0 {objection(g,"No domestic buyer")}
+    r=g[1][0] r[INBOX]=64
+    fam=family(g,0) fam[2]=1
+    old=join(g[4])
+    before=purse(g)
+    expect=expected(g,join(before),note(g,0,64,2+opt)[0])
+    if not answer(g,0,opt) or purse(g)[0:7]!=expect[0:7] {objection(g,"Domestic verdict")}
+    if g[4]!=old {objection(g,"Domestic regard leak")}
+    preserved(g,64,opt,before)
+}
 fn main(raw,loops) {
     runs=1
     if kind(loops)==2 {runs=number(loops)}
@@ -376,6 +458,8 @@ fn main(raw,loops) {
             campaignSeals(c,i,p,684+i*17+p*271)
         }
     }
+    for opt in 0 .. 2 {domesticFixture(c[0],opt)}
+    put("Domestic buyer fixtures 2/2\n")
     reportSeals(a)
     return 0
 }

@@ -54,8 +54,9 @@ fn holdChrome(ctx,n) {
     ctx[SAVENUM]=ctx[NHITS]-n
 }
 fn repaint(ctx) {
+    ctx[99]=0
     if ctx[DRIFT] and not ctx[MODAL] and not ctx[STAR] and kind(ctx[SAVEHITS])==2 {
-        ctx[DRIFT]=0 resetFrame(ctx)
+        ctx[99]=1 ctx[DRIFT]=0 resetFrame(ctx)
         printWorld(ctx) zoomPad(ctx)
         paste(ctx[HITS],12*ctx[NHITS],ctx[SAVEHITS]) ctx[NHITS]+=ctx[SAVENUM]
         readout(ctx)

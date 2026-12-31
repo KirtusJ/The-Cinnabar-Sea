@@ -51,6 +51,7 @@ fn changes(g,b) {
 }
 fn postscript(g,b) {
     i=us(g) k=b[0] opt=b[1]
+    if k>=75 {return join(combatLine(g,i,k),"    /    ",fieldTerms(k,opt))}
     if k>=66 and k<70 {return join("Charter entered for ",g[13][i][1],"    /    ",contractName(opt+1))}
     if k>=70 {return join("Road company    /    ",g[13][k-55][1])}
     if k>=63 {return join("A letter from ",g[13][i][2]," of ",g[13][i][1])}
@@ -84,7 +85,9 @@ fn recordPage(ctx) {
     para(ctx,rect(614,345,600,2),deposition(g,b),0x2b3230)
     label(ctx,pen(614,541,0),"RULING ENTERED IN RED",0x96392b)
     label(ctx,pen(614,568,2),after(note(g,i,b[0],2+b[1]),1),0x96392b)
-    para(ctx,rect(614,610,598,1),changes(g,b),0x2b3230)
+    note_=changes(g,b)
+    if g[12][2048+y] {note_=join(note_,"    ",plus(g[12][2048+y]-128)," trust")}
+    para(ctx,rect(614,610,598,1),note_,0x2b3230)
     footer=postscript(g,b)
     if g[11][3600+y] {footer=join("Chart entered    /    ",shore(g[11][3600+y]-1),"    /    +18 legacy")}
     para(ctx,rect(614,676,598,1),footer,0x67412a)

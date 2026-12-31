@@ -1,0 +1,74 @@
+use companies
+# A standing company keeps two bundles of field letters. Both the place and
+# opposing command are fixed at first contact. A recall can save lives but
+# does not undo a loan or the obligation to take a frightened family home.
+data FIELD_POST =
+"Knots in the dark|A charcoal burner has tied knots of grass along the path. One turn means water, two a stretch of bad ground. Our scouts have reached the first knot with three turns. The burner walks into camp carrying two empty purses. One is for his sister on the other side.|a Pay for both guides|b Take his son as a guide|"
+"The third turning|A girl with soot on her muzzle has brought the missing entry from the field book. Three turns means a place to leave the wounded. Her mother kept our pay and spent the whole of it on blankets. The girl wants to serve in the scouts.|c Pay her a teacher's wage|d Put the page in the annals|"
+"A boy with a bell|A boy came in today with a little bell of fired clay. It makes no sound. The scouts know him by it. They hung it on his belt so he could not slip into the brush while he was leading them. He asks for a different belt this time.|e Discharge the guides|f Give him a rank|"
+"Lights above the ford|The families on the near bank have put paper lanterns on their roofs. Across the water another line of lights has just appeared. Our watch captain thinks the two villages are signaling. A laundress says it is the night the dead come home.|g Keep a double watch|h Open the granary as shelter|"
+"The second watch|For three springs the night guard has claimed a second ration. Our captain says he doubled the watch, as instructed. A blind veteran taps the night roster with a claw. His name appears once for each eye, in two very different hands.|i Set him over the accounts|j Recover the rations|"
+"Rice in the rafters|The last families have taken down their screens in the public storehouse. Brooms wear out. Children find the old grains wedged in the rafters. There is a school up there now, with a sack for a door and thirty little ink pots.|k Grant the upper floor|l Reopen the full store"
+data FIELD_TERMS =
+"-9 silver   +15 supply   -8 fatigue|+7 drill   -6 peace|-10 silver   +12 drill|+7 fame   -5 fatigue|+10 peace   -5 host|+9 host   -7 silver|-9 silver   +3 years watch|-16 rice   +9 peace   +9 supply|-7 silver   +8 drill   +6 fame|+19 rice   -5 peace|-12 silver   +11 fame|+20 rice   -3 peace"
+fn fieldLetter(g,i,id,k) {return split(FIELD_POST,124)[(id-75)*4+k]}
+fn postBag(g,i,q) {n=2304+i*16+q*8 return g[12][n:n+8]}
+fn billet(g,i,id) {return postBag(g,i,id>=78)}
+fn callUp(g,i) {
+    r=g[1][i] y=season(g)
+    if y<2 or y>=50 {return 0}
+    for q in 0 .. 2 {
+        b=postBag(g,i,q)
+        if b[0] and b[0]<=2 and y>=b[1] {return 75+3*q+b[0]}
+    }
+    if y>=46 or r[WITNESS]+1>=y {return 0}
+    b=postBag(g,i,1)
+    if not b[0] {
+        for j in 0 .. 15 {
+            z=g[1][j] p=z[TARGET]
+            if p!=NONE and g[2][p]==i and z[CLAIM]==i {
+                b[2]=p b[3]=j
+                return 78
+            }
+        }
+    }
+    b=postBag(g,i,0)
+    if r[TARGET]!=NONE and not b[0] {
+        b[2]=r[TARGET] b[3]=r[CLAIM] return 75
+    }
+    return 0
+}
+fn fieldAnswer(g,i,id,opt) {
+    b=billet(g,i,id) r=g[1][i]
+    a=company(g,i) settleRoll(g,i)
+    k=(id-75)*2+opt
+    if id==75 or id==78 {b[0]=1+opt b[1]=season(g)+3}
+    else {b[0]=3}
+    if k==0 {settle(r,VAULT,-9) fileChange(a,CO_RICE,15) fileChange(a,CO_TIRE,-8)}
+    if k==1 {fileChange(a,CO_DRILL,7) calm(r,-6)}
+    if k==2 {settle(r,VAULT,-10) fileChange(a,CO_DRILL,12)}
+    if k==3 {moveBy(r,FAME,7) fileChange(a,CO_TIRE,-5)}
+    if k==4 {calm(r,10) settle(r,HOST,-5)}
+    if k==5 {moveBy(r,HOST,9) settle(r,VAULT,-7)}
+    if k==6 {settle(r,VAULT,-9) r[WARD]=hi(3,r[WARD])}
+    if k==7 {settle(r,RICE,-16) calm(r,9) fileChange(a,CO_RICE,9)}
+    if k==8 {settle(r,VAULT,-7) fileChange(a,CO_DRILL,8) moveBy(r,FAME,6)}
+    if k==9 {moveBy(r,RICE,19) calm(r,-5)}
+    if k==10 {settle(r,VAULT,-12) moveBy(r,FAME,11)}
+    if k==11 {moveBy(r,RICE,20) calm(r,-3)}
+    r[INBOX]=0
+    if i==us(g) {line(g,4,vec3(i,id,opt))}
+    return 1
+}
+fn fieldAI(g,i,id) {
+    r=g[1][i]
+    if id==75 {return r[VAULT]<17 or fed(g,i)>90 and quality(g,i)<58}
+    if id==78 {return r[WARD] or r[VAULT]<9 and r[RICE]>=16}
+    if id==77 {return r[HOST]<40 and r[VAULT]>=7}
+    return r[RICE]<45 or r[VAULT]<16 or quality(g,i)>80
+}
+fn fieldTerms(id,k) {return split(FIELD_TERMS,124)[2*(id-75)+k]}
+fn combatLine(g,i,id) {
+    b=billet(g,i,id)
+    return join(companyTitle(i),"    /    ",locale(g,b[2]),"    /    ",title(g,b[3]))
+}

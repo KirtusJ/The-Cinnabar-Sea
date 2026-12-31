@@ -4,7 +4,7 @@ use ledger,ferries
 fn allegianceName(k) {
     return split("Charter vassal|Free city|Service guild|Outlaw band|Secret society|Household",124)[k]
 }
-fn bookman(g,i) {return number(g[13][i][8])}
+fn bookman(g,i) {return cargoBuyer(g,i)}
 fn seatLand(g,i) {return number(g[13][i][5])}
 fn family(g,i) {return g[12][24*i:24*i+24]}
 fn contractName(n) {return split("Unsettled|Local license|Crown monopoly",124)[n]}
@@ -35,8 +35,10 @@ fn ledgerChoice(t,c) {
 fn seatVerdict(g,i,id,opt) {
     r=g[1][i] a=family(g,i)
     x=ledgerChoice(r,localCard(g,i,id,2+opt)[0])
+    trust=a[0]
     a[0]=lim(a[0]+x[0],0,100)
-    warm(g,i,bookman(g,i),x[1])
+    if i==us(g) {g[12][2048+season(g)]=128+a[0]-trust}
+    if bookman(g,i)!=i {warm(g,i,bookman(g,i),x[1])}
     if id>=70 {
         a[4]=season(g)
         a[5]|=1<<(id-70)
@@ -66,7 +68,7 @@ fn weighHouse(g,i,id) {
     a=family(g,i) r=g[1][i] c=localCard(g,i,id,2)[0] acc=50-a[0]
     if c=='C' {acc+=65-r[PEACE]}
     if c=='F' {acc+=hi(0,53-r[RICE])}
-    if c=='D' {acc+=hi(0,42-regard(g,i,bookman(g,i)))}
+    if c=='D' and bookman(g,i)!=i {acc+=hi(0,42-regard(g,i,bookman(g,i)))}
     if c=='H' {acc+=hi(0,47-r[HOST])}
     if r[VAULT]<12 and (c=='C' or c=='F' or c=='D') {acc-=42}
     if r[RICE]<14 and (c=='P' or c=='H') {acc-=40}

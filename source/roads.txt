@@ -62,7 +62,9 @@ fn deskRoute(ctx,k) {
     }
     col=JADE if cargoState(g,k) {col=HOT}
     right(ctx,pen(1289,498,1),join(decimal(agentTrust(g,k))," trust    /    ",wayProblem(cargoState(g,k))),col)
-    para(ctx,rect(x,536,674,1),a[9],BONE)
+    purpose=a[9]
+    if cargoBuyer(g,k)!=number(a[8]) {purpose=join("Original charter    /    ",purpose)}
+    para(ctx,rect(x,536,674,1),purpose,BONE)
     para(ctx,rect(x,588,677,0),cargoRouteText(g,i),WARM)
     n=transit(g,k)
     label(ctx,pen(x,637,1),join(contractName(cargoLaw(g,k)),"     /     ",plus(n[0])," silver     ",plus(n[1])," rice     ",plus(n[2])," host"),JADE)

@@ -32,7 +32,9 @@ fn indexMark(ctx,x,y) {
     u=1536+sar((x-753+v[1]*v[0]/GLASS)*z+z/2,16)
     b=1536+sar((y-560+v[2]*v[0]/GLASS)*z+z/2,16)
     if u<0 or b<0 or u>=PAPERW or b>=PAPERW {return -1}
-    return ctx[RELIEF][(b*PAPERW+u)*4+3]-1
+    value=get4(ctx[102],(b*PAPERW+u)*4)
+    if value<16777216 {return -1}
+    return (value-16777216)>>14
 }
 fn mapPick(ctx,x,y) {
     p=indexMark(ctx,x,y)

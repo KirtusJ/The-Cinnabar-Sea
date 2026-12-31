@@ -151,3 +151,91 @@ fn helio_night(f: write u32[n], n) -> u64
     -> pixels
   link good
     return 1
+
+# District material space. A pass stores the district * 16384 plus a
+# normal-map coordinate in the colour target. Bit 24 marks such samples.
+fn helio_uv(m: write u32[n], n, district) -> u64
+    if n != 16384 -> bad
+    if district >= 57 -> bad
+    base = district << 14
+    base += 16777216
+    j = 0
+  link more
+    if j >= n -> done
+    q: u32 = base
+    m[j] = q
+    base += 1
+    j += 1
+    -> more
+  link done
+    return 1
+  link bad
+    return 0
+
+# Changing state no longer calls for a new geometry pass. Water,
+# ridgelines and permanent marks remain on the printed sheet.
+fn helio_ink(f: write u32[n], n, src: read u32[m], m, palette: read u32[k], k) -> u64
+    if n != m -> bad
+    j = 0
+  link scan
+    if j >= m -> done
+    slot = src[j]
+    if slot < 16777216 -> skip
+    slot -= 16777216
+    if slot >= k -> bad
+    color: u32 = palette[slot]
+    if j >= n -> bad
+    f[j] = color
+  link skip
+    j += 1
+    -> scan
+  link done
+    return 1
+  link bad
+    return 0
+
+# Bounds always include the projected foot. The margin for samples on a
+# fractional centre is handled by the lens.
+fn helio_trim(b: write u32[k], k, src: read u32[n], n) -> u64
+    if k < 4 -> bad
+    if n != 82944 -> bad
+    left = 144
+    right = 144
+    bottom = 221
+    top = 221
+    y = 0
+    j = 0
+  link rows
+    if y >= 288 -> done
+    x = 0
+  link pixels
+    if x >= 288 -> row
+    if j >= n -> bad
+    pixel = src[j]
+    if pixel == 0 -> step
+    if left <= x -> one
+    left = x
+  link one
+    if right >= x -> two
+    right = x
+  link two
+    if top <= y -> three
+    top = y
+  link three
+    if bottom >= y -> step
+    bottom = y
+  link step
+    j += 1
+    x += 1
+    -> pixels
+  link row
+    y += 1
+    -> rows
+  link done
+    b[0] = left
+    b[1] = top
+    b[2] = right
+    b[3] = bottom
+    return 1
+  link bad
+    return 0

@@ -1,0 +1,96 @@
+# The company returns
+
+At Nacre Steps each diver has a partner ashore. When the bell sounds, one goes in with the line between her teeth. The other takes two turns around the stone. The company roll has one box for both names. There is room on the back for the name of whoever hauled them out.
+
+## A first war to try
+
+Take **Dais** in 684. Open **Army** or press **A** to find the Veils of White Bowl. Muster, then select Guest Rim, station your company there and select Nacre Steps across the border. Send the host. You have used your two state seals and your one camp order. The signal can still change while the army is on the road.
+
+In spring 685 the salt mistress has a visitor with a folding chair. Try paying for a feast uphill. Muster again, see what Miro's divers are doing, and compare Hold with Breach. A second campaign can save that silver by calling out the pan crews instead. Check the peace of your household before you choose.
+
+These three plays used the same campaign seed, 684. The two signal columns give the two courts' signals at contact. The arithmetic includes recruits, an answering watch and the cost of the letter.
+
+| Dais in spring 685 | Dais | Miro | Host / silver / peace before close | Winter result | Dais / Miro losses |
+|---|---|---|---|---|---|
+| Feast, second muster | Hold | Hold | 56 / 4 / 68 | Turned back | 19 / 7 |
+| Feast, second muster | Breach | Hold | 56 / 4 / 68 | Took the steps | 18 / 15 |
+| Pan crews, no second muster | Breach | Hold | 54 / 27 / 62 | Took the steps | 18 / 15 |
+
+The odds in the war council describe the armies as they stand today. A land expedition takes two winters, a sea expedition three. Miro can send a signal, call another levy or bring a watch to the steps before the rolls. A march may end without a battle if the launching district falls, the target changes hands, the army runs out of troops or a new agreement bars the attack.
+
+## The year in camp
+
+Each country has one persistent standing company. Its host total covers three branches. Each member appears once in the count, including irregular recruits and the last survivors of a rout. The treasury pays the same host that the map shows.
+
+One **signal** and one **camp order** are available per year in addition to state seals. A signal is free and travels to the front. Camp orders require a company at rest. A state muster can still reinforce a march. Fresh recruits bring less drill than veterans and may dilute the supply per soldier.
+
+| Camp order | Price | Effect |
+|---|---|---|
+| More guards, scouts or pioneers | 6 silver | Transfer up to ten percentage points from the larger of the two other branches. Every share stays between 15% and 60%. |
+| Station here | 4 rice | Move through friendly territory, adding 5 fatigue. Two charts connect friendly ports. |
+| Drill | 8 silver, 5 rice | Gain 15 drill and 9 fatigue. Rest first above 70 fatigue. |
+| Rest and refit | 10 rice | Remove 32 fatigue and restore 24 supply. |
+
+A company posted in the threatened district, or at the actual gate of an expedition, gets 5 points. One road away it gets 1. Farther afield it loses 5, softened to 2 if scouts make up at least 40%. A marching company leaves a thin watch at home. Its home posting changes to a penalty of a quarter of its host, capped at 25. A successful invader sets camp in the captured district. A displaced garrison falls back to the surviving court.
+
+### Read the signal
+
+| Signal | Strong branch | Counters | Favors | Price of failure |
+|---|---|---|---|---|
+| Hold | Guards | Flank | Fields, fort defense | Pioneers can open the ranks. Hold saves two lives before other loss adjustments. |
+| Flank | Scouts | Breach | Wooded hills, passes, steppe | Guards stop a scattered approach. |
+| Breach | Pioneers | Hold | Coast, ash, tower assault | An exposed column loses three more troops before other adjustments. |
+
+A counter gives the favored side 4 points and takes 4 from its opponent. A strong branch and ground suited to its work can outweigh the signal. In the Age of Soundings a flanking attack gains 2 in port districts. From the Kilns onward a company with at least 35% guards adds 2 when advancing in Hold. Once the Free Charts circulate, 30% scouts secure another 3 on a flanking attack. No battle is prescribed for any age.
+
+Supply measures what reaches camp. An open road from the capital, working paddies and local markets help. A disrupted route lowers the winter flow by 9. Isolation costs another 14. A surviving paid escort brings 6 supply. National rice shortages and marching also drain reserves. A captured depot remains idle during occupation. A battle leaves fatigue and draws down stores immediately, so a second enemy can arrive before the first engagement's survivors have eaten.
+
+### The fifteen watches
+
+Columns G, S and P give the starting percentages of guards, scouts and pioneers. The final column records how their work follows them into the field.
+
+| Court | Company | G | S | P | Custom |
+|---|---|---:|---:|---:|---|
+| Yun | Clean Palm Guard | 55 | 20 | 25 | The guard shows its palms at the palace gate. +4 at the capital with authority of at least 50. |
+| Tao | Peach Pit Rafters | 30 | 45 | 25 | A hollow pole tests the banks. +4 in woods or irrigated districts. |
+| Lin | The Silent Buckles | 30 | 50 | 20 | Felt keeps the climbing irons quiet. +5 among the peaks. |
+| Sen | Cooks of Nine Bins | 50 | 20 | 30 | The cooks carry the banner. +3 with at least 75 supply. |
+| Hei | Seventh Lock Swimmers | 35 | 20 | 45 | A recruit must shed the coat underwater. +5 in port districts. |
+| Orun | Double Brand Riders | 25 | 55 | 20 | A second brand keeps a post mare on the rolls. +4 beyond the first road from camp. |
+| Kha | Six Furnace Guard | 35 | 20 | 45 | Iron aprons turn flying chips. +4 storming towers or fighting on ash. |
+| Miro | The Rope Pairs | 40 | 40 | 20 | Every diver has a witness. +4 on the coast, +2 elsewhere in defense. |
+| Dais | Veils of White Bowl | 40 | 25 | 35 | A guest gets the spare veil. +5 on ash or below 50 supply. |
+| Pel | Bough Ferry Company | 30 | 50 | 20 | Ferry masons know where to lift a bridge stone. +4 on lowlands or wooded hills. |
+| Nar | Watch of the Spoon | 50 | 25 | 25 | One gong calls the watch to dig or eat. +4 defending peaks or towers. |
+| Vel | Red Tie Yardmen | 25 | 25 | 50 | Red cloth keeps the sleeve off the hook. +5 attacking ports. |
+| Suy | The White Cords | 45 | 30 | 25 | A cord across the shoulders lifts a guard clear of the mud. +4 defending lowland or irrigated ground. |
+| Iro | Diving Whale Crews | 30 | 40 | 30 | The pilots taste the sand. +5 attacking by sea, +2 on other port engagements. |
+| Ami | The Saffron Hoods | 25 | 50 | 25 | A knock beneath the boards buys supper. +4 on the coast or at a market. |
+
+These advantages are quoted for a host of at least 24. Smaller companies receive a proportional share of positive readiness, formation and posting terms. The roll still belongs to the whole company. Battle records keep four engagements per side, with each side's own casualties first.
+
+## Field trials
+
+The [standing army rules](../source/companies.txt) and [campaign trials](../source/playcompanies.txt) use Humboldt. The field trials ran the production campaign code headlessly. They exercised all 15 courts through 200 years each under scripted player orders, including repeated commands, 150 reloads, and the Dais trials above. Separate fixtures covered every legal branch split from 0 to 250 troops, empty and overextended companies, rival occupation of the barracks, cut roads, charted ports, food shortages, shipment escorts, tower closures, and four successive ages of the forecast.
+
+In a first 64-seed comparison Breach accounted for 1,586 of 2,450 final-age attacks. Generals now weigh the price of a breach more carefully when their company is small, tired or serving an unsettled court. Later charts reward a scout detachment and the new armor helps a disciplined advance. In the next 64-seed trial Breach accounted for 1,187 of 2,350 attacks in that age.
+
+### Observer run, seeds 1 through 512
+
+| Age | Battles | Invader won | Hold | Flank | Breach | Surviving courts across all campaigns |
+|---|---:|---:|---:|---:|---:|---:|
+| Sluices | 12,943 | 6,608 | 3,770 | 3,166 | 6,007 | 6,488 |
+| Soundings | 21,401 | 10,387 | 5,831 | 5,303 | 10,267 | 5,600 |
+| Kilns | 22,025 | 9,550 | 7,430 | 4,021 | 10,574 | 4,962 |
+| Free Charts | 19,653 | 7,860 | 5,822 | 3,876 | 9,955 | 4,466 |
+
+The 512 observer campaigns closed 102,400 years and fought 76,022 battles. The three signal columns count the **attacking** posture at contact. The defenders could answer it. Each realm launched successful or unsuccessful attacks during this run. These figures describe a development build. The scripts check roster conservation, stored orders, legal bounds, winter reports against battle totals, and the final close. They cannot establish that two different court starts are equally difficult.
+
+To repeat after generating the packed book in [the build](../BUILD.md), run these commands from the game directory with the paths from that build.
+
+```sh
+"$HB" run source/weave.txt =playcompanies --read source --output "$B/playcompanies.txt"
+"$HB" run "$B/playcompanies.txt" "$B/book" =1 =512 --steps 80000000000 --memory 900000000
+```
+
+The trial above used a linked program with SHA-256 `f5b940aa4da5499d70b7f5d7acf2586d5714fa5815a9c6f80a95a6e125541380` and a packed book with SHA-256 `043c1ea25dad3a37056e790e5d19fe454eace8fa2137d022c83d6daa09d8fe95`. Later changes to the roads, letters or AI can change the count.

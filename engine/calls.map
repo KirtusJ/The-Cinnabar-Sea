@@ -1,6 +1,6 @@
 # Linux SDL2. One logical surface. Each byte buffer is checked by the gate.
 0 0 - SDL_Init 32
-1 8 window SDL_CreateWindow &title 0x2fff0000 0x2fff0000 +0 +4 0x2024
+1 8 window SDL_CreateWindow &title 0x2fff0000 0x2fff0000 +0 +4 0x24
 2 0 renderer SDL_CreateRenderer *window -1 1
 3 0 - SDL_RenderSetLogicalSize *renderer 1920 1080
 4 0 texture SDL_CreateTexture *renderer 0x16161804 1 1920 1080
@@ -44,4 +44,13 @@
 43 0 - SDL_SetWindowBordered *window 1
 44 40960 - SDL_RWread *ledger buf 40960 1
 45 40960 - SDL_RWwrite *ledger buf 40960 1
-46 8 - SDL_GetRendererOutputSize *renderer buf buf4
+47 0 screen SDL_GetWindowSurface *window
+48 8294400 image SDL_CreateRGBSurfaceWithFormatFrom buf 1920 1080 32 7680 0x16161804
+49 0 - SDL_UpperBlit *image 0 *screen 0
+50 16 - SDL_UpperBlitScaled *image 0 *screen buf
+51 0 - SDL_FreeSurface *image
+52 0 - SDL_UpdateWindowSurface *window
+53 0 - SDL_FillRect *screen 0 0
+54 16 - SDL_UpperBlit *image buf *screen buf
+55 16 - SDL_UpdateWindowSurfaceRects *window buf 1
+56 0 - SDL_UpperBlit *screen 0 *image 0
