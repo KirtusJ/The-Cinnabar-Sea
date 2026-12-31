@@ -58,6 +58,16 @@ fn normal(g,i,world) {
     n[0]=(x*126/d)&255 n[1]=(y*126/d)&255 n[2]=(z*126/d)&255
     return n
 }
+fn feed(g,b,i,cfg) {
+    j=cfg[0] t=cfg[1] sided=cfg[2]
+    n=normal(g,i,cfg[3])
+    for r in 0 .. 3 {
+        v=j*3+r p=get4(g[1],i+4+r*4)*6
+        paste(b,12+v*9,g[0][p:p+6]) paste(b,18+v*9,n)
+        set2(b,12+t*27+j*6*sided+r*2,v)
+        if sided==2 {set2(b,22+t*27+j*12-r*2,v)}
+    }
+}
 fn submit(g,id,m) {
     k=(id*160+m)*8
     i=get4(g[2],k)
@@ -65,17 +75,16 @@ fn submit(g,id,m) {
     if t==0 {return 0}
     if t>21845 {stop("Chunk too large")}
     h=bytes(2) h[0]=id h[1]=m
-    b=bytes(12+t*39)
-    set4(b,0,t*3) set4(b,4,t*2) set4(b,8,15500)
+    # Studio solids and the planetary sheets have outward winding.
+    # Deliberately open chart lines stay visible from both sides.
+    sided=1
+    if id==85 or id==84 and m<100 {sided=2}
+    b=bytes(12+t*(27+sided*6))
+    set4(b,0,t*3) set4(b,4,t*sided) set4(b,8,15500)
     if id<83 {set4(b,8,3300)}
+    cfg=arr(4,0) cfg[1]=t cfg[2]=sided cfg[3]=id>=83
     for j in 0 .. t {
-        n=normal(g,i,id>=83)
-        for r in 0 .. 3 {
-            v=j*3+r p=get4(g[1],i+4+r*4)*6
-            paste(b,12+v*9,g[0][p:p+6]) paste(b,18+v*9,n)
-            set2(b,12+t*27+j*12+r*2,v)
-            set2(b,22+t*27+j*12-r*2,v)
-        }
+        cfg[0]=j feed(g,b,i,cfg)
         i=get4(g[1],i)
     }
     put(h) writePart(b)

@@ -1,0 +1,41 @@
+use petitions
+# Eight anchorages fixed to the back of the same planet. The charts are
+# public. Tower and harbor miniatures appear after a crew brings soundings.
+fn report(k) {
+    if k==0 {return "Look for a school of red kites over the west reef. The keepers fly one for each boat safe inside the bar. Never try the passage at dusk. You cannot count them."}
+    if k==1 {return "A small eel will cross a wet deck to find the bait well. The pilots put their hammocks up first, then lower a boot over the side for supper."}
+    if k==2 {return "The black rocks here once formed the lip of a single crater. Anchor in the middle and you can see the three drowned roads spreading out below."}
+    if k==3 {return "The grit cuts the ropes. Carry fresh hemp. The glass pickers barter a bale of lenses for an iron pot with no crack in it."}
+    if k==4 {return "Steam does not always mean shoals. At the deep berth under the ice the tide comes in warm. The laundress has the only key to the quay."}
+    if k==5 {return "Two ridges of red stone face one another across a channel blue as ink. A deep current sets south even when the foam travels north."}
+    if k==6 {return "Five of the towers take whale oil. The sixth is a hole in a cliff. At dawn the light comes through it and points straight at the landing place."}
+    return "The far pilots call this the first island. On their chart our continent is a little smudge under the elbow of a steersman. His other paw holds the world."
+}
+fn focusHarbor(ctx,j) {
+    ctx[STAR]=j+1
+    p=anchorage(j)
+    v=ctx[8]
+    v[0]=2840 v[1]=p[0] v[2]=-p[1]
+    ctx[TOAST]="Click All or press Home to return to the basin."
+    ctx[READY]=1
+}
+fn seaStory(ctx) {
+    j=ctx[STAR]-1
+    g=ctx[G] r=g[1][us(g)]
+    p=anchorage(j)
+    a=xy(ctx[8],rise(ctx,p,522))
+    if a[2]<32500 and a[0]>=135 and a[0]<880 and a[1]>247 and a[1]<702 {
+        x=a[0] y=a[1]
+        if j<r[SIGHT] {ring(ctx,at(x,y),31,LIGHT)}
+        pane(ctx,rect(x-124,y-114,248,38),INK,COPPER)
+        mid(ctx,pen(x,y-105,3),shore(j),BONE)
+        register(ctx,rect(x-124,y-114,248,40),700+j)
+    }
+    s=join("The pilots will open this passage in the age of ",epoch(j/2),".")
+    if j/2<=age(g) {s="The route is open. Send a junk to chart the next reach in order. A complete chart brings a harbor and a page of sailing directions."}
+    if j<r[SIGHT] {s=report(j)}
+    layer(ctx,rect(240,625,603,167))
+    label(ctx,pen(267,648,0),join("PILOT BOOK   /   ",upper(shore(j))),WARM)
+    para(ctx,rect(267,678,550,1),s,BONE)
+    button(ctx,rect(674,638,144,31),11,"Return to basin")
+}

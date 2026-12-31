@@ -28,6 +28,17 @@ fn points() {
     return p
 }
 fn d2(x,y) {return x*x+y*y}
+# Longitudes of the pilot stations, in order of first opening.
+fn anchorage(k) {
+    if k==0 {return vec3(-2210,483,0)}
+    if k==1 {return vec3(2220,-385,0)}
+    if k==2 {return vec3(-2320,-677,0)}
+    if k==3 {return vec3(2310,532,0)}
+    if k==4 {return vec3(3120,985,0)}
+    if k==5 {return vec3(-3620,-575,0)}
+    if k==6 {return vec3(3080,-75,0)}
+    return vec3(3996,353,0)
+}
 fn landrole(i) {
     if not i {return 0}
     if i==2 or i==5 or i==10 {return 2}

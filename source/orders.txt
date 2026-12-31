@@ -118,6 +118,8 @@ fn permits(g,i,a,p) {
     if i==us(g) and g[0][SEALS]==0 {return "No seals left this year"}
     if r[INBOX] {return "Read the dispatch first"}
     if a<=0 or a>24 or p<0 or p>=57 {return "Unknown order"}
+    if (a==SELL or a==LEVY) and r[VAULT]>=250 {return "Treasury full"}
+    if a==BUY and r[RICE]>=250 {return "Granary full"}
     if a==MUSTER and r[HOST]>=155 {return "Companies at capacity"}
     if a==DEFEND and r[WARD]>1 {return "Watch is already posted"}
     if a==CHART and season(g)+2+(age(g)==0 and not skill(r,'N'))>200 {return "Beyond the last account"}

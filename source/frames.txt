@@ -1,0 +1,19 @@
+use interface
+# Host-side smoke test. The timeline is stopped. Wall-clock milliseconds
+# include software transforms, depth, composition and the letterpress.
+fn sampleTime(ctx,n) {
+    t0=time()
+    repaint(ctx) t1=time()
+    put(decimal(n)," ",decimal(t1-t0),"\n")
+}
+fn main(pack) {
+    ctx=initialize(pack)
+    sampleTime(ctx,0)
+    for i in 1 .. 8 {rotateMap(ctx,19,2) sampleTime(ctx,i)}
+    action(ctx,1)
+    for i in 8 .. 12 {sampleTime(ctx,i)}
+    action(ctx,600)
+    for i in 12 .. 18 {zoom(ctx,1,470,302) sampleTime(ctx,i)}
+    for i in 18 .. 22 {sampleTime(ctx,i)}
+    return 0
+}

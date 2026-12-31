@@ -35,20 +35,35 @@ fn globe(g) {
     }
 }
 fn coord(i,j) {
-    return vec3(i*20-1400+noise(i,j,103)%13-6,j*20-860+noise(i,j,104)%13-6,0)
+    return vec3(i*12-1404+noise(i,j,103)%5-2,j*12-864+noise(i,j,104)%5-2,0)
 }
 fn loc(g,i,j) {
     pt=coord(i,j)
-    return fieldAt(g,pt[0]+10,pt[1]+10)
+    return fieldAt(g,pt[0]+6,pt[1]+6)
+}
+fn unit(t,v) {
+    if t<0 {return -((-t+v/2)/v)}
+    return (t+v/2)/v
+}
+fn surfacePt(t,x,y) {
+    k=height(t,x,y)
+    for j in 0 .. 4 {k=hi(k,height(t,x+(j%2)*16-8,y+(j/2)*16-8))}
+    return k+41
 }
 fn stripe(g,a,b,w) {
     x=a[0] y=a[1] u=b[0] v=b[1]
     dx=v-y dy=x-u
     d=hi(1,root(d2(dx,dy)))
-    dx=dx*w/d dy=dy*w/d
+    dx=unit(dx*w,d) dy=unit(dy*w,d)
     t=g[0]
-    r=12000+height(t,x,y)+13
-    s=12000+height(t,u,v)+13
+    r=12000+height(t,x,y)+20
+    s=12000+height(t,u,v)+20
+    if g[3]==66 {
+        r=12000+surfacePt(t,x,y)
+        s=12000+surfacePt(t,u,v)
+    }
+    h=unit((u-x)*lo(2,w),d) k=unit((v-y)*lo(2,w),d)
+    x-=h y-=k u+=h v+=k
     j=vtx(g,sphere(t,x+dx,y+dy,r))
     vtx(g,sphere(t,x-dx,y-dy,r))
     vtx(g,sphere(t,u-dx,v-dy,s))
@@ -68,34 +83,96 @@ fn edge(g,ab,p,q) {
         quad(x,x+1,x+2,x+3)
         mat(g,63) stripe(g,a,b,2)
     } else if house(p-1)!=house(q-1) {
-        mat(g,64) stripe(g,a,b,3)
+        mat(g,64) stripe(g,a,b,2)
     } else {mat(g,65) stripe(g,a,b,1)}
     return 0
+}
+fn corner(c,i,j,n) {
+    p=coord(i,j)
+    if i==0 or j==0 {return p}
+    k=i+j*n
+    a=c[k-n-1] b=c[k-n] d=c[k-1] e=c[k]
+    if a==b and a==d and e!=a {p[0]+=4 p[1]+=4}
+    if b==e and b==a and d!=b {p[0]-=4 p[1]+=4}
+    if d==e and d==a and b!=d {p[0]+=4 p[1]-=4}
+    if e==b and e==d and a!=e {p[0]-=4 p[1]-=4}
+    return p
 }
 fn clay(g) {
     put("o W01\n") g[3]=-1
     base=g[2]+1
-    n=141 cells=bytes(n*87)
-    for j in 0 .. 87 {
+    n=235 cells=bytes(n*145)
+    for j in 0 .. 145 {for i in 0 .. n {cells[j*n+i]=hi(0,loc(g,i,j))}}
+    for j in 0 .. 145 {
         for i in 0 .. n {
-            p=coord(i,j)
-            k=loc(g,i,j)
-            cells[j*n+i]=hi(0,k)
+            p=corner(cells,i,j,n)
             vtx(g,site(g[0],p,0))
         }
     }
-    for j in 1 .. 86 {
-        for i in 1 .. 140 {
+    for j in 1 .. 144 {
+        for i in 1 .. 234 {
             z=j*n+i k=cells[z]
             if k>0 {
                 id=base+z
                 mat(g,99+k)
                 quad(id,id+n,id+n+1,id+1)
             }
-            if cells[z-1]!=k {edge(g,vec3(coord(i,j),coord(i,j+1),0),k,cells[z-1])}
-            if cells[z-n]!=k {edge(g,vec3(coord(i,j),coord(i+1,j),0),k,cells[z-n])}
+            if cells[z-1]!=k {edge(g,vec3(corner(cells,i,j,n),corner(cells,i,j+1,n),0),k,cells[z-1])}
+            if cells[z-n]!=k {edge(g,vec3(corner(cells,i,j,n),corner(cells,i+1,j,n),0),k,cells[z-n])}
         }
     }
+}
+fn shoreRadius(t,a,seed,j) {
+    return 90+qsin(t,a*3+seed*271)/900+qcos(t,a*5+seed*88)/1700+noise(seed,j,4)%19
+}
+fn tip(g,pt,c,j) {
+            seed=c[0] scale=c[1] level=c[2]
+            a=j*8192/31
+            r=scale*shoreRadius(g[0],a,seed,j)/100
+            if level<3 {r=r*vec3(116,100,78)[level]/100}
+            if level==3 {r=r*4/10}
+            if level==4 {r=r/8}
+            h=11922
+            if level==1 {h=12025}
+            if level==2 {h=12100+noise(j,seed,4)%40}
+            if level==3 {h=12100+scale*3+noise(j,seed,7)%85}
+            if level==4 {h=12110+scale*5}
+            x=pt[0]+r*qsin(g[0],a)/16384
+            y=pt[1]+r*qcos(g[0],a)/21000
+            corner_=sphere(g[0],x,y,h)
+            vtx(g,corner_)
+}
+fn islet(g,pt,seed,scale) {
+    n=31 start=g[2]+1
+    for level in 0 .. 5 {
+        for j in 0 .. n {tip(g,pt,vec3(seed,scale,level),j)}
+    }
+    for j in 0 .. n {
+        a=start+j b=start+(j+1)%n
+        mat(g,63) quad(a,b,b+n,a+n)
+        mat(g,67) quad(a+n,b+n,b+n*2,a+n*2)
+        mat(g,68) quad(a+2*n,b+2*n,b+3*n,a+3*n)
+        if pt[1]>700 or scale>140 {mat(g,61)} else {mat(g,62)}
+        quad(a+3*n,b+3*n,b+4*n,a+4*n)
+        if j>0 and j<n-1 {mat(g,60) tri(start+4*n,a+4*n,b+4*n)}
+    }
+}
+fn soundings(g) {
+    for k in 0 .. 8 {
+        p=anchorage(k)
+        islet(g,p,k,107+(k*11)%53)
+        for a in 0 .. 2+k%4 {
+            theta=a*1142+k*114
+            r=186+noise(k,a,4)%141
+            islet(g,vec3(p[0]+r*qsin(g[0],theta)/16384,p[1]+r*qcos(g[0],theta)/16384,0),k+a+11,31+noise(a,k,4)%29)
+        }
+    }
+}
+fn bend(l,k,j,n) {
+    a=number(l[hi(k%2,k-2)])
+    b=number(l[k]) c=number(l[k+2]) d=number(l[lo(len(l)-2+k%2,k+4)])
+    t=j*1024/n
+    return b+((c-a)*t+(2*a-5*b+4*c-d)*t*t/1024+(-a+3*b-3*c+d)*t*t*t/1048576)/2048
 }
 fn stream(g,points_,w) {
     mat(g,66)
@@ -103,10 +180,10 @@ fn stream(g,points_,w) {
     a=vec3(number(l[0]),number(l[1]),0)
     for i in 1 .. len(l)/2 {
         b=vec3(number(l[2*i]),number(l[2*i+1]),0)
-        n=1+root(d2(a[0]-b[0],a[1]-b[1]))/13
+        n=1+root(d2(a[0]-b[0],a[1]-b[1]))/8
         p=a
         for j in 1 .. n+1 {
-            u=vec3(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,0)
+            u=vec3(bend(l,i*2-2,j,n),bend(l,i*2-1,j,n),0)
             stripe(g,p,u,w) p=u
         }
         a=b
@@ -114,16 +191,16 @@ fn stream(g,points_,w) {
 }
 fn waters(g) {
     put("o W02\n") g[3]=-1
-    stream(g,"-464 315 -438 245 -403 211 -420 180 -350 112 -325 54 -243 30 -193 52 -99 22",5)
-    stream(g,"-225 -457 -198 -401 -221 -310 -190 -287 -190 -232 -150 -177 -160 -65 -98 -42",5)
-    stream(g,"-136 42 -79 10 -10 30 13 20 32 -16 95 -42 156 7 216 -11 312 44 410 33 456 64 519 31 656 52 705 19 842 43 984 61",7)
-    stream(g,"455 64 503 126 586 99 689 139 774 131 857 194",4)
-    stream(g,"660 47 708 -28 792 -39 854 -106",4)
-    stream(g,"112 435 176 340 161 239 193 198 223 165 245 77 278 28",4)
+    stream(g,"-464 315 -438 245 -403 211 -420 180 -350 112 -325 54 -248 40 -229 29 -189 50 -145 24",3)
+    stream(g,"-225 -457 -198 -401 -221 -310 -190 -287 -190 -232 -150 -177 -172 -124 -160 -65 -135 -52",3)
+    stream(g,"-87 27 -46 15 -10 30 13 20 32 -16 95 -42 132 -18 156 7 216 -11 283 32 327 29 362 48 410 33 456 64 499 35 542 30 581 53 628 47 705 19 762 48 806 32 842 43 876 54 910 43 948 53",5)
+    stream(g,"455 64 503 126 586 99 689 139 774 131 857 194",3)
+    stream(g,"660 47 708 -28 792 -39 854 -106",3)
+    stream(g,"112 435 176 340 161 239 193 198 223 165 245 77 278 28",3)
 }
 fn main(t) {
     g=list(4) g[0]=t g[1]=points() g[2]=0 g[3]=-1
     put("mtllib earth.mtl\n")
-    globe(g) clay(g) waters(g)
+    globe(g) clay(g) waters(g) soundings(g)
     return 0
 }

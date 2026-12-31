@@ -1,4 +1,4 @@
-use dispatch,folio
+use dispatch,folio,ships
 # Dispatch user input against the same rectangular targets we draw.
 # 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
 # 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
@@ -7,6 +7,7 @@ fn popup(ctx,k) {
     ctx[READY]=1
 }
 fn overview(ctx) {
+    ctx[STAR]=0
     ctx[8][0]=1327 ctx[8][1]=6 ctx[8][2]=-46
     ctx[READY]=1
 }
@@ -42,6 +43,7 @@ fn views(ctx,which) {
 fn repaint(ctx) {
     resetFrame(ctx)
     if ctx[STAGE] {playing(ctx)} else {newGame(ctx)}
+    if ctx[STAR] and ctx[STAGE] and ctx[TAB]==3 {seaStory(ctx)}
     readout(ctx)
     if ctx[MODAL] {
         ctx[NHITS]=0 veil(ctx)
@@ -67,7 +69,7 @@ fn stepYear(ctx) {
     return 1
 }
 fn chooseLand(ctx,p) {
-    ctx[PICK]=p ctx[OFFSET]=0 ctx[TOAST]="" ctx[READY]=1
+    ctx[STAR]=0 ctx[PICK]=p ctx[OFFSET]=0 ctx[TOAST]="" ctx[READY]=1
     if ctx[STAGE] {
         if ctx[TAB]!=2 or chosen(ctx)==us(ctx[G]) {ctx[TAB]=1}
         ctx[SPEED]=0
@@ -109,11 +111,10 @@ fn jump(ctx,id) {
     if id==25 or id==26 {chooseLand(ctx,(ctx[PICK]+57+2*id-51)%57)}
     if id==27 {centerAt(ctx,ctx[PICK])}
     if id==29 {
-        for i in 0 .. 15 {
-            r=g[1][i]
-            if r[TARGET]!=NONE and g[2][r[TARGET]]==us(g) {
-                chooseLand(ctx,r[TARGET]) centerAt(ctx,r[TARGET]) return 0
-            }
+        j=incoming(ctx)
+        if j!=NONE {
+            p=g[1][j][TARGET]
+            ctx[MARK]=(j+1)%15 chooseLand(ctx,p) centerAt(ctx,p) return 0
         }
         popup(ctx,12)
     }
@@ -125,8 +126,9 @@ fn perform(ctx,id) {
     g=ctx[G] i=us(g) p=ctx[PICK]
     no=permits(g,i,id,p)
     if len(no) {ctx[TOAST]=no return 0}
+    effect=resultText(g,i,id)
     if order(g,i,id,p) {
-        ctx[TOAST]=join(orderName(id),"    /    ",resultText(g,i,id))
+        ctx[TOAST]=join(orderName(id),"    /    ",effect)
         ctx[SPEED]=0
         if id==UNION or id==LIBERATE or id==INVASION {ctx[TOAST]=passage(g,entry(g,0))}
         return 1
@@ -189,11 +191,12 @@ fn action(ctx,id) {
     else if id>=101 and id<=157 {chooseLand(ctx,id-101)}
     else if id>=201 and id<=215 {chooseLand(ctx,g[1][id-201][CITY])}
     else if id>=301 and id<=324 {perform(ctx,id-300)}
-    else if id>=400 and id<=403 {ctx[TAB]=id-400}
+    else if id>=400 and id<=403 {ctx[TAB]=id-400 if id!=403 and ctx[STAR] {overview(ctx)}}
     else if id>=501 and id<=515 {
         chooseLand(ctx,g[1][id-501][CITY]) ctx[TAB]=2 popup(ctx,0)
         if not visible(ctx,ctx[PICK]) {overview(ctx)}
-    } else if id>=650 and id<=653 {ctx[PAGE]=id-650}
+    } else if id>=700 and id<=707 {focusHarbor(ctx,id-700)}
+    else if id>=650 and id<=653 {ctx[PAGE]=id-650}
     else if id>=35 and id<=40 or id>=621 and id<=633 {bindChoice(ctx,id)}
     else {jump(ctx,id)}
     return 1

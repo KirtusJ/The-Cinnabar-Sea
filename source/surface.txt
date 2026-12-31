@@ -66,7 +66,7 @@ fn shadow(ctx,p,w) {
 fn landscape(ctx) {
     g=ctx[G] v=ctx[8][0]
     for p in 1 .. 57 {
-        if seat(p) or not visible(ctx,p) {continue}
+        if g[1][g[2][p]][CITY]==p or not visible(ctx,p) {continue}
         a=ctx[6][p] d=biome(house(p))
         b=76
         if d==1 {b=79}
@@ -89,11 +89,34 @@ fn landscape(ctx) {
         if v>2050 and p%2 and d==0 {plant(ctx,vec3(a[0]-36,a[1]-17,0),80,312)}
     }
 }
+fn overlaps(ctx,b) {
+    if xp(b)<67 and yp(b)+tall(b)>679 {return 1}
+    for i in 0 .. ctx[NHITS] {
+        q=get8(ctx[HITS],i*12)
+        if tall(q)!=26 and tall(q)!=20 {continue}
+        if xp(b)+wide(b)+3<=xp(q) or xp(q)+wide(q)+3<=xp(b) {continue}
+        if yp(b)+tall(b)+3<=yp(q) or yp(q)+tall(q)+3<=yp(b) {continue}
+        return 1
+    }
+    return 0
+}
+fn relocate(ctx,x,y,w) {
+    if x-w/2<66 and y>660 {x=68+w/2}
+    for j in 0 .. 7 {
+        h=y+((j+1)/2)*(1-j%2*2)*30
+        if h<142 or h>796 or overlaps(ctx,rect(x-w/2,h-13,w,26)) {continue}
+        return at(x,h)
+    }
+    return 0
+}
 fn banner(ctx,p,id,t) {
     x=xp(p) y=yp(p)
     width=extent(ctx,t,3)+31
     x=lim(x,width/2+8,1017-width/2)
     if y<140 or y>800 {return 0}
+    p=relocate(ctx,x,y,width)
+    if not p {return 0}
+    x=xp(p) y=yp(p)
     g=ctx[G]
     pick=id==chosen(ctx)
     active=pick or ctx[HOVER]==201+id
@@ -156,13 +179,14 @@ fn localFlag(ctx,k) {
     g=ctx[G] p=projection(ctx,k)
     x=xp(p) y=yp(p)
     if ctx[PICK]==k {ring(ctx,p,14,LIGHT) ring(ctx,p,15,0x703f20)}
-    if seat(k) {return 0}
+    if g[1][g[2][k]][CITY]==k {return 0}
     gem(ctx,p,5,0x2c2520) gem(ctx,p,3,BONE)
     register(ctx,rect(x-6,y-6,13,13),101+k)
     if ctx[8][0]>=2190 {
         text=locale(g,k) w=extent(ctx,text,0)+12
         if y>=120 and y<=784 and x-w/2>=4 and x+w/2<1018 {
             b=rect(x-w/2,y+8,w,20)
+            if overlaps(ctx,b) {return 0}
             pane(ctx,b,INK,EDGE)
             mid(ctx,pen(x,y+11,0),text,PAPER)
             register(ctx,b,101+k)
@@ -191,13 +215,56 @@ fn realmTag(ctx,i) {
     banner(ctx,at(xp(p)-7,y),i,upper(title(g,i)))
     return 0
 }
+fn islands(ctx) {
+    if not ctx[STAGE] {return 0}
+    g=ctx[G] r=g[1][us(g)]
+    for j in 0 .. 8 {
+        p=anchorage(j)
+        q=rise(ctx,p,555)
+        if q[2]>32600 {continue}
+        if j<r[SIGHT] {
+            plant(ctx,vec3(p[0]-125,p[1]-90,0),75+us(g)*100,579)
+            position(ctx[3],q,410)
+            turn(ctx,0,-688)
+            glaze(ctx,60+(j*7+4)%15,us(g))
+        }
+    }
+}
+fn mapKey(ctx) {
+    # A complete list of inputs used to place or dye geometry.
+    # Unrelated court and pointer operations reuse this depth-tested layer.
+    b=bytes(520) v=ctx[8] g=ctx[G]
+    for j in 0 .. 3 {set4(b,j*4,v[j])}
+    b[12]=chosen(ctx) b[13]=ctx[STAGE] b[14]=season(g) b[15]=us(g)
+    paste(b,16,g[2]) paste(b,73,g[3]) paste(b,130,ctx[9])
+    for j in 0 .. 15 {
+        n=189+j*12 r=g[1][j]
+        b[n]=r[CITY] b[n+1]=r[TARGET] b[n+2]=r[FROM] b[n+3]=r[VOYAGE]
+        b[n+4]=r[SIGHT] b[n+5]=r[SIZE] b[n+6]=r[DUTY]
+    }
+    b[400]=ctx[MODE]
+    return b
+}
+fn topography(ctx) {
+    g=ctx[G]
+    earth(ctx)
+    landscape(ctx) sea(ctx) islands(ctx)
+    for i in 0 .. 15 {if alive(g,i) and g[1][i][TARGET]!=NONE {advanceLine(ctx,g[1][i][FROM],g[1][i][TARGET])}}
+    for i in 0 .. 15 {if alive(g,i) {village(ctx,i)}}
+}
 fn printWorld(ctx) {
     g=ctx[G]
     for p in 0 .. 57 {ctx[9][p]=districtInk(ctx,p)}
-    earth(ctx)
-    landscape(ctx) sea(ctx)
-    for i in 0 .. 15 {if alive(g,i) and g[1][i][TARGET]!=NONE {advanceLine(ctx,g[1][i][FROM],g[1][i][TARGET])}}
-    for i in 0 .. 15 {if alive(g,i) {village(ctx,i)}}
+    key=mapKey(ctx)
+    if key==ctx[MAPKEY] {
+        paste(ctx[0],0,ctx[MAPPIC])
+        paste(ctx[HITS],0,ctx[MAPIDS]) ctx[NHITS]=ctx[MAPNUM]
+    } else {
+        topography(ctx)
+        paste(ctx[MAPKEY],0,key)
+        paste(ctx[MAPPIC],0,ctx[0][0:AREA])
+        paste(ctx[MAPIDS],0,ctx[HITS]) ctx[MAPNUM]=ctx[NHITS]
+    }
     for p in 0 .. 57 {localFlag(ctx,p)}
     for i in 0 .. 15 {if i!=chosen(ctx) {realmTag(ctx,i)}}
     realmTag(ctx,chosen(ctx))

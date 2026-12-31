@@ -204,6 +204,17 @@ fn stampArt(ctx,p,k,c) {
     for j in 0 .. 3 {slab(ctx,rect(x-k/3+j*k/3-1,y-k/3,hi(1,k/10),k/3),c)}
     gem(ctx,at(x,y-k*6/10),k/8,c)
 }
+const MAPKEY=48
+const MAPPIC=49
+const MAPIDS=50
+const MAPNUM=51
+const COVER=52
+const REST=53
+const SAILOR=54
+const LOOM=55
+const DISH=56
+const DATE=57
+const READYMAP=58
 fn wallpaper(ctx) {
     tone(ctx,rect(0,0,1440,900),0x112e37,0x07151f)
     for i in 0 .. 1140 {
@@ -232,6 +243,7 @@ fn layer(ctx,b) {
 }
 fn initialize(pack) {
     ctx=openPack(pack)
+    ctx[MAPKEY]=bytes(520) ctx[MAPPIC]=bytes(AREA) ctx[MAPIDS]=bytes(2400)
     ctx[HITS]=bytes(2400) ctx[TOAST]="" ctx[STORE]=arr(4,0)
     ctx[PILL]=684 ctx[G]=court(ctx[10],0,684)
     ctx[8][0]=1327 ctx[8][1]=6 ctx[8][2]=-46

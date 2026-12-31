@@ -1,0 +1,8 @@
+Added eight real archipelagos to the reverse of the planet. Revised 12-step basin, corner smoothing and continuous rivers were retessellated in Blender. Eliminated a half-turn discontinuity and precedence of oversized figure hitboxes. See Playbasin, Playmariner and Playtypography for field evidence. Cold redraw cost remains a limitation. Single-sided closed solids, preserved two-sided chart strips, reusable world coverage and opacity masks reduce unnecessary work.
+
+Pin input
+[[1,1,2,2,2,2,2,3,2,3,4,2,3,4,2,1,2,2,3,3,2,3,3,2,3,3,2,3,4,2,2,3,2,3,3,1,1,2,1,0,0,1],14,[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":1,"a2":[0,0,2,2,2,2,0,0,0,2,2,0,1,0]}
+Impact input
+[[0,4,8,11,13,15,17,21,23,25,27,28,29,30,30],14,[1,2,3,4,5,6,7,8,3,5,6,4,9,9,10,6,9,7,8,9,11,9,11,9,11,10,12,12,13,13],30,[1,1,0,0,0,0,1,1,1,0,0,1,0,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+{"result":12,"a4":[4294967295,4294967295,0,0,0,0,1,2,2,0,0,2,0,1],"a5":[2,3,4,5,9,10,12,6,13,7,8,11,0,0]}

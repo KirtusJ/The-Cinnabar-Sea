@@ -27,8 +27,8 @@ fn resultText(g,i,a) {
     r=g[1][i]
     if a==MUSTER {return join("+",decimal(14+4*skill(r,'S'))," host")}
     if a==HOSPICE {return "+14 peace, 2 fame"}
-    if a==BUY {return "+28 rice"}
-    if a==SELL {return "+16 silver"}
+    if a==BUY {return join("+",decimal(lo(28,250-r[RICE]))," rice")}
+    if a==SELL {return join("+",decimal(lo(16,250-r[VAULT]))," silver")}
     if a==CHART {return "Chart a sea or carry cargo"}
     if a==FEED {return join("+",decimal(6+2*skill(r,'R'))," fame, 3 peace")}
     if a==DEFEND {return "+14 defense, 3 years"}
@@ -47,7 +47,7 @@ fn resultText(g,i,a) {
     if a==RECALL {return "Stop march, +7 rice"}
     if a==SUBMIT {return "Pay tribute, +12 fame"}
     if a==REVOKE {return "End aid, -30 regard"}
-    if a==LEVY {return "+20 silver, -9 peace"}
+    if a==LEVY {return join("+",decimal(lo(20,250-r[VAULT]))," silver, -9 peace")}
     return "Drain 29 silver, -3 peace"
 }
 fn detailOrder(g,i,a) {
@@ -254,7 +254,7 @@ fn voyagePage(ctx) {
     g=ctx[G] i=us(g) r=g[1][i]
     label(ctx,pen(1058,97,4),"Sailing tables",BONE)
     pairText(ctx,143,"Completed voyages",decimal(r[SAIL]))
-    pairText(ctx,175,"Charter",wordAt("Inland Port",holdsPort(g,i)))
+    pairText(ctx,175,"Charter",wordAt("Overland Port",holdsPort(g,i)))
     pair(ctx,216,CHART,SELL)
     if r[VOYAGE]==1 {pairText(ctx,313,"At sea","Due this year")}
     else if r[VOYAGE] {pairText(ctx,313,"At sea",join(decimal(r[VOYAGE])," years to return"))}
@@ -264,6 +264,7 @@ fn voyagePage(ctx) {
         color=HAZE s=epoch(j/2)
         if j<r[SIGHT] {color=JADE s="Charted"}
         else if j<2+age(g)*2 {color=WARM s="Open"}
+        hot(ctx,rect(1054,y-8,353,34),700+j,ctx[STAR]==j+1)
         gem(ctx,at(1066,y+8),5,color)
         label(ctx,pen(1083,y,1),shore(j),BONE) right(ctx,pen(1406,y,0),s,color)
     }

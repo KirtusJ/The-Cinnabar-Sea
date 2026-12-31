@@ -54,15 +54,15 @@ fn fieldAt(g,x,y) {
     }
     reach=68
     if id==0 {reach=42}
-    a=hi(land,reach-root(best))+(noise(x,y,1)%21)-10
+    a=hi(land,reach-root(best))+(noise(x,y,1)%9)-4
     if a<0 {return hi(-500,a)}
     return 1+id
 }
 fn height(t,x,y) {
     h=summit(t,x,y)
-    h=h*(57+noise(x/22,y/22,5)%58)/100
+    h=h*(74+noise(x/22,y/22,5)%37)/100
     if mag(x)<200 and mag(y)<125 {h=h/3}
-    return 122+noise(x,y,3)%45+h+qcos(t,x*15-y*31)/683
+    return 122+noise(x,y,3)%22+h+qcos(t,x*15-y*31)/683
 }
 fn site(t,pt,k) {
     return sphere(t,pt[0],pt[1],12000+height(t,pt[0],pt[1])+k)

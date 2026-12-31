@@ -61,7 +61,10 @@ fn decision(ctx) {
     }
     s="Unpaid costs fall on public peace. This ruling takes no seal."
     if id==1 {s="The petitioners will remember. Unpaid costs fall on public peace."}
-    if id==53 {s="The tutor favors a civilian ruler. The escort favors a commander. Peace falls by 4."}
+    if id==53 {
+        s="Tutor for civil office, escort for arms. The succession costs 4 peace."
+        if i==crown(g) {s=join(s," Imperial authority falls by 11.")}
+    }
     if id==54 {s="The marches favor the first ruling. The ports favor the second. Loyalty will shift."}
     para(ctx,rect(350,663,729,0),s,0x74402c)
 }
@@ -137,7 +140,7 @@ fn ending(ctx) {
     mid(ctx,pen(720,304,5),join(title(g,j)," leads the histories"),BONE)
     r=g[1][i]
     mid(ctx,pen(720,383,2),join(title(g,crown(g))," holds Red Stair. ",title(g,j)," leaves ",decimal(legacy(g,j))," legacy."),JADE)
-    para(ctx,rect(376,443,694,2),join("Your house, ",title(g,i),", kept ",decimal(r[QDONE])," public promises, won ",decimal(r[WON])," battles and sent out ",decimal(r[SAIL])," voyages. It ends the year with ",decimal(r[SIZE])," districts and ",decimal(legacy(g,i))," legacy."),PAPER)
+    para(ctx,rect(376,443,694,2),join("Your house, ",title(g,i),", kept ",quantity(r[QDONE],"public promise"),", won ",quantity(r[WON],"battle")," and sent out ",quantity(r[SAIL],"voyage"),". It ends the year with ",quantity(r[SIZE],"district")," and ",decimal(legacy(g,i))," legacy."),PAPER)
     rail(ctx,375,563,690)
     mid(ctx,pen(720,600,1),"The clerk puts away the red paste. Tomorrow the pilots will use another calendar.",HAZE)
     button(ctx,rect(376,681,206,54),13,"Final standings")

@@ -6,7 +6,9 @@ fn earthInk(i) {
     if i==63 {return 0xffda82}
     if i==64 {return 0x472728}
     if i==65 {return 0xffdda4}
-    if i==66 {return 0x66d7cd}
+    if i==66 {return 0x479a9f}
+    if i==67 {return 0x5eae76}
+    if i==68 {return 0x407357}
     if i<100 {return 0x296979}
     return crownink(house(i-100))
 }
@@ -24,3 +26,4 @@ fn main() {
     }
     return 0
 }
+

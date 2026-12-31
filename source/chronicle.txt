@@ -40,6 +40,25 @@ fn news(g) {
     }
     return passage(g,entry(g,0))
 }
+fn quantity(n,s) {
+    if n==1 {return join("1 ",s)}
+    return join(decimal(n)," ",s,"s")
+}
+fn incoming(ctx) {
+    g=ctx[G]
+    for n in 0 .. 15 {
+        i=(n+ctx[MARK])%15
+        a=g[1][i]
+        if a[TARGET]!=NONE and g[2][a[TARGET]]==us(g) {return i}
+    }
+    return NONE
+}
+fn alertText(ctx) {
+    g=ctx[G] i=incoming(ctx) a=g[1][i] n=threats(g,us(g))
+    s=join(title(g,i)," at ",locale(g,a[TARGET])," in ",quantity(a[DUE]-season(g),"year"),".")
+    if n==1 {return join(s," Click for the district.")}
+    return join(decimal(n)," fronts. ",s," Click to cycle.")
+}
 fn lettersBar(ctx) {
     g=ctx[G] r=g[1][us(g)]
     tone(ctx,rect(0,814,1026,86),0x162f34,0x08161d)
@@ -47,14 +66,7 @@ fn lettersBar(ctx) {
     s=ctx[TOAST] col=JADE cap="ORDER"
     if len(s)==0 {s=news(g) col=WARM cap="NEWS"}
     if threats(g,us(g)) {
-        for i in 0 .. 15 {
-            a=g[1][i]
-            if a[TARGET]!=NONE and g[2][a[TARGET]]==us(g) {
-                cap="THREAT" col=HOT
-                s=join(title(g,i)," approaches ",locale(g,a[TARGET]),". Battle in ",decimal(a[DUE]-season(g))," accounts. Click for the district.")
-                break
-            }
-        }
+        cap="THREAT" col=HOT s=alertText(ctx)
     }
     label(ctx,pen(24,827,0),cap,col)
     label(ctx,pen(107,826,1),s,BONE)
@@ -146,7 +158,7 @@ fn bookPage(ctx) {
         label(ctx,pen(414,y-1,1),passage(g,e),c)
     }
     button(ctx,rect(336,753,128,37),32,"<  Newer")
-    mid(ctx,pen(720,765,0),join("THE LAST ",decimal(g[0][ROWS])," ENTRIES"),HAZE)
+    mid(ctx,pen(720,765,0),join("CHRONICLE   /   ",decimal(g[0][ROWS])),HAZE)
     button(ctx,rect(979,753,125,37),33,"Older  >")
 }
 fn scoreBoard(ctx) {
