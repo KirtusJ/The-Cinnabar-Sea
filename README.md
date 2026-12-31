@@ -2,7 +2,7 @@
 
 # The Cinnabar Sea · Courts of Smoke
 
-[Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Campaign review](checks/SmokeReview.md) · [Build for Linux](BUILD.md) · [Tailorbird OS port](tailorbird/README.md)
+[Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Campaign review](checks/SmokeReview.md) · [Windows x64](windows/README.md) · [Build and review](DesktopPorts.md) · [Build for Linux](BUILD.md) · [Tailorbird OS port](tailorbird/README.md)
 
 Two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 

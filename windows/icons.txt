@@ -1,0 +1,15 @@
+# Derive all five resource sizes from the game's own signet.
+data SIZES = 10 20 30 40 80
+fn main(s) {
+    if len(s)!=16384 {stop("Expected a 64px BGRA seal")}
+    for j in 0 .. 5 {
+        n=SIZES[j] out=bytes(n*n*4)
+        for y in 0 .. n {
+            for x in 0 .. n {
+                a=4*((2*y+1)*32/n*64+(2*x+1)*32/n)
+                set4(out,4*(y*n+x),get4(s,a))
+            }
+        }
+        put(out)
+    }
+}

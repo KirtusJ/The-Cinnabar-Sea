@@ -33,6 +33,14 @@ fn main() {
     }
     trialNeed(season(ctx[G])==200 and ctx[MODAL]==61 and not years(ctx[G]),"end")
     z=trialRound(ctx)
+    other=host(5,12,"compare.sav",0)
+    if kind(other)==2 {
+        trialNeed(len(other)==SHEET and bind(z)==other,"different ending")
+        trialNeed(kind(write(filePath(9),other))!=0,"external ledger write")
+        z=fileRead(ctx[10],9)
+        trialNeed(kind(z)==3 and bind(z)==other,"external ledger read")
+        log("CINNABAR PASS matching 57344-byte ending and external save reload\n")
+    }
     loaded(ctx,z)
     commandKey(ctx,27) commandKey(ctx,98)
     trialNeed(ctx[MODAL]==CASES and z[11][0],"letters")

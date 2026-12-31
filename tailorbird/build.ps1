@@ -6,6 +6,7 @@ param(
     [Parameter(Mandatory)][string]$Canary,
     [Parameter(Mandatory)][string]$Out,
     [string]$Modules,
+    [string]$TrialLedger,
     [switch]$Trial
 )
 # Host orchestration only. No original checkout is modified.
@@ -19,6 +20,11 @@ $elf=Join-Path $homeHB 'humboldt'
 $hb=if($IsWindows){Join-Path $homeHB 'humboldt.exe'}else{$elf}
 $cc=(Resolve-Path -LiteralPath $Canary).Path
 if($Modules){$Modules=(Resolve-Path -LiteralPath $Modules).Path}
+if($TrialLedger){
+    if(!$Trial){throw 'A comparison ledger is only for the diagnostic image.'}
+    $TrialLedger=(Resolve-Path -LiteralPath $TrialLedger).Path
+    if((Get-Item -LiteralPath $TrialLedger).Length -ne 57344){throw 'Expected a 56 KiB test ledger.'}
+}
 if(Test-Path -LiteralPath $Out){throw 'Use a fresh output directory.'}
 $dest=(New-Item -ItemType Directory -Path $Out).FullName
 $tree=(New-Item -ItemType Directory -Path "$dest/os").FullName
@@ -86,6 +92,10 @@ file sea.pack sea.pack
 file programs/cinnabar.txt programs/cinnabar.txt
 "@
     Add-BirdLines 'assets/apps.txt' 'cinnabar|The Cinnabar Sea|Grand strategy. Lead one of fifteen courts through two hundred harvests|files single|512'
+    if($TrialLedger){
+        Copy-Item -LiteralPath $TrialLedger -Destination "$tree/compare.sav"
+        Add-BirdLines 'system.txt' 'file compare.sav compare.sav'
+    }
     Set-Location $tree
     if($Modules){
         foreach($file in 'kernel.canary','hall.canary'){

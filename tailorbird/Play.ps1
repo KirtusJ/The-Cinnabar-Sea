@@ -13,7 +13,18 @@ $disk=Join-Path $Folder 'Cinnabar-World.img'
 if(!(Test-Path -LiteralPath $disk)){
     $expected=(Get-Content -LiteralPath "$iso.sha256" -First 1).Split(' ')[0]
     if((Get-FileHash -LiteralPath $iso -Algorithm SHA256).Hash -ne $expected){throw 'The boot image does not match its checksum.'}
-    [IO.File]::Copy($iso,$disk,$false)
+    # Never expose a partial first copy as an existing campaign.
+    # File.Move without overwrite also protects another launcher's world.
+    $candidate="$disk.$([Guid]::NewGuid().ToString('N')).partial"
+    try{
+        [IO.File]::Copy($iso,$candidate,$false)
+        if((Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash -ne $expected){
+            throw 'The new disk was not copied intact. Check the drive before trying again.'
+        }
+        [IO.File]::Move($candidate,$disk)
+    }finally{
+        if([IO.File]::Exists($candidate)){[IO.File]::Delete($candidate)}
+    }
 }
 if((Get-Item -LiteralPath $disk).Length -ne 101732352){throw 'Unexpected campaign disk size. Keep a backup of your disk and check the build.'}
 if($PrepareOnly){return $disk}

@@ -1,0 +1,68 @@
+# Private slots hold Win32 handles and the running byte count.
+0 0 - SetProcessDPIAware
+1 0 module GetModuleHandleA 0
+2 0 cursor LoadCursorA 0 32512
+3 0 - RegisterClassA &wc
+4 16 window CreateWindowExA 0 &title &title 0x00cf0000 +0 +4 +8 +12 0 0 *module 0
+5 64 - PeekMessageA buf 0 0 0 1
+6 64 - DispatchMessageA buf
+7 0 dc GetDC *window
+8 16 - GetClientRect *window buf
+10 4 - Sleep +0
+11 0 - ReleaseDC *window *dc
+12 0 - DestroyWindow *window
+13 0 - IsWindow *window
+14 16 - FillRect *dc buf *black
+18 0 black GetStockObject 4
+19 16 - @viewport +0 +4 +8 +12
+20 8 - QueryPerformanceFrequency buf
+21 8 - QueryPerformanceCounter buf
+22 0 testdc CreateCompatibleDC *dc
+23 0 bmp CreateCompatibleBitmap *dc 1920 1080
+24 0 prior SelectObject *testdc *bmp
+25 8294400 - StretchDIBits *testdc 0 0 1920 1080 0 0 1920 1080 buf &bitmap2 0 0x00cc0020
+26 8294440 - GetDIBits *testdc *bmp 0 1080 buf40 buf 0
+27 0 - SelectObject *testdc *prior
+28 0 - DeleteDC *testdc
+29 0 - DeleteObject *bmp
+30 0 icon LoadIconA *module 1
+31 0 - IsIconic *window
+32 0 - ShowWindow *window 1
+33 0 - UpdateWindow *window
+34 0 - IsWindowVisible *window
+35 16 - SystemParametersInfoA 48 0 buf 0
+36 16 - AdjustWindowRectEx buf 0x00cf0000 0 0
+37 0 focus GetFocus
+38 0 - SetCapture *window
+39 0 - ReleaseCapture
+40 8 - ScreenToClient *window buf
+41 0 - SetStretchBltMode *dc 4
+42 0 - SetBrushOrgEx *dc 0 0 0
+43 16 - GetWindowRect *window buf
+44 0 monitor MonitorFromWindow *window 2
+45 40 - GetMonitorInfoW *monitor buf
+46 0 - SetWindowLongW *window -16 0x90000000
+47 0 - SetWindowLongW *window -16 0x10cf0000
+48 16 - SetWindowPos *window 0 +0 +4 +8 +12 0x24
+49 0 - IsZoomed *window
+50 0 - ShowWindow *window 9
+51 0 - ShowWindow *window 3
+52 8294400 - StretchDIBits *dc *dx *dy *dw *dh 0 0 1920 1080 buf &bitmap2 0 0x00cc0020
+53 16 - PostMessageA *window +0 +4 +8
+54 0 - SetWindowLongW *window -16 0x80000000
+55 0 - SetWindowLongW *window -16 0x00cf0000
+56 8 - ClientToScreen *window buf
+# Paths are absolute UTF-16 and entirely internal to the game.
+60 4096 - GetModuleFileNameW 0 buf 2048
+61 4096 ledger CreateFileW buf 0x80000000 1 0 3 0x80 0
+62 4096 ledger CreateFileW buf 0x40000000 0 0 2 0x80 0
+63 8 - GetFileSizeEx *ledger buf
+64 32768 - ReadFile *ledger buf 32768 &transferred 0
+65 40960 - ReadFile *ledger buf 40960 &transferred 0
+66 57344 - ReadFile *ledger buf 57344 &transferred 0
+67 57344 - WriteFile *ledger buf 57344 &transferred 0
+68 0 - FlushFileBuffers *ledger
+69 0 - CloseHandle *ledger
+70 8192 - MoveFileExW buf buf4096 9
+71 4096 - DeleteFileW buf
+72 0 - @count

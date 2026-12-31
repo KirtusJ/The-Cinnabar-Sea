@@ -1,0 +1,55 @@
+#requires -Version 7.2
+# Recheck the portable release without reading or overwriting a player slot.
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$Folder,
+    [Parameter(Mandatory)][string]$Scratch,
+    [string]$GuestLedger
+)
+$ErrorActionPreference='Stop'
+if(Test-Path -LiteralPath $Scratch){throw 'Use a new scratch folder.'}
+$dir=(New-Item -ItemType Directory -Path $Scratch).FullName
+$name='The Cinnabar Sea.exe'
+$source=Join-Path $Folder $name
+$expected=(Get-Content -LiteralPath (Join-Path $Folder 'SHA256SUMS.txt') -First 1).Split(' ')[0]
+$box=(New-Item -ItemType Directory -Path (Join-Path $dir 'Courts 松 Δ')).FullName
+$exe=Join-Path $box $name
+Copy-Item -LiteralPath $source -Destination $exe
+if((Get-FileHash -LiteralPath $exe).Hash -ne $expected){throw 'Unexpected program'}
+function Invoke-SeaTrial([string]$Mode,[string]$Tag,[int]$Status=0){
+    $log=Join-Path $dir "$Tag.log"
+    $err=Join-Path $dir "$Tag.err"
+    $proc=Start-Process -FilePath $exe -WorkingDirectory $dir -ArgumentList $Mode -PassThru -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError $err
+    if(!$proc.WaitForExit(90000)){throw "Test process $($proc.Id) timed out"}
+    $proc.Refresh()
+    if($proc.ExitCode -ne $Status){throw "$Tag expected $Status, received $($proc.ExitCode), see $err"}
+    Write-Host "$Tag passed with exit $Status"
+}
+Invoke-SeaTrial '--self-test' 'campaign'
+$done=Join-Path $box 'Cinnabar-check.sav'
+$ledger=Join-Path $box 'Cinnabar-1.sav'
+$first=(Get-FileHash -LiteralPath $done).Hash
+if((Get-Item -LiteralPath $done).Length -ne 57344 -or (Test-Path (Join-Path $dir 'Cinnabar-check.sav'))){throw 'Unexpected ledger placement or size'}
+Copy-Item -LiteralPath $done -Destination $ledger
+Invoke-SeaTrial '--check-save' 'finished'
+if($GuestLedger){
+    Copy-Item -LiteralPath $GuestLedger -Destination $ledger -Force
+    Invoke-SeaTrial '--check-save' 'guest'
+    if((Get-FileHash -LiteralPath $ledger).Hash -ne (Get-FileHash -LiteralPath $GuestLedger).Hash){throw 'Changed imported game'}
+}
+$b=[IO.File]::ReadAllBytes($done)
+$b[14000]=$b[14000] -bxor 1
+[IO.File]::WriteAllBytes($ledger,$b)
+Invoke-SeaTrial '--check-save' 'checksum' 12
+[IO.File]::WriteAllBytes($ledger,$b[0..1734])
+Invoke-SeaTrial '--check-save' 'truncated' 12
+$guard=[IO.File]::Open($done,'Open','Read','Read')
+try{Invoke-SeaTrial '--self-test' 'lock' 13}finally{$guard.Dispose()}
+if((Get-FileHash -LiteralPath $done).Hash -ne $first -or (Test-Path "$done.tmp")){throw 'Failure damaged the previous ledger or left an incomplete write'}
+Invoke-SeaTrial '--preview' 'preview'
+$frame=(Get-FileHash -LiteralPath "$dir/preview.log").Hash
+if($frame -ne '72CF70BC1AF23488B75401260AB9FC79104374561FBAEA02B31065DCCF935248'){throw 'Opening frame differs from the reference rendering'}
+[IO.File]::Move("$dir/preview.log","$dir/preview.bmp")
+Write-Host "Verified EXE $expected"
+Write-Host "Final ledger $first"
+Write-Host "Opening BMP $frame"

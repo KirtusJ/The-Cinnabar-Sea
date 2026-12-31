@@ -1,0 +1,30 @@
+Native release, unpacked in a new directory. Exit 12 and exit 13 are expected failures.
+
+PASS resize, letterbox, F11 round trip, 21 wheel messages
+PASS Win32 click, keys, close confirmation, pending save and atlas rewind
+PASS 200 winters, completed save, letters, final atlas and four full GDI frame comparisons
+PASS disk round trip Yun 684 pending 1
+Second ruling in memory. Silver 122 peace 52
+PASS disk round trip Yun 883 pending 0
+
+Adverse controls
+[truncated]
+Ledger 1 missing or invalid.
+[checksum]
+Ledger 1 missing or invalid.
+[lock]
+Could not write scratch ledger.
+
+Tailorbird diagnostic ISO running the same orders, comparing a Windows fixture
+CINNABAR PASS window, dispatch, map, first winter and pending save
+CINNABAR winter 50
+CINNABAR winter 100
+CINNABAR winter 150
+CINNABAR winter 200
+CINNABAR PASS matching 57344-byte ending and external save reload
+CINNABAR PASS 200 winters, completed ledger, letters and atlas
+
+Filesystem response to the scratch disk with a replaced data region
+damaged: /notes/Cinnabar-1.sav
+
+The four distinct scenes compared in the Windows trial are the opening, letter, map and atlas. The opening also runs after a resize.

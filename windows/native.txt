@@ -1,0 +1,25 @@
+use desktop,checkwin
+fn main() {
+    host(6,16,host(6,13,5))
+    ctx=initialize(host(6,13,4))
+    test=winArg("--self-test")
+    check=winArg("--check-save")
+    preview=winArg("--preview")
+    if not winOpen(ctx,test or check or preview) {log("The Cinnabar Sea needs a Win32 desktop.\n") return 10}
+    d=inputRecord()
+    result=0
+    if preview {result=previewWin(ctx)}
+    else if check {result=checkLedger(ctx,d)}
+    else if test {result=winTest(ctx,d)}
+    else {
+        ctx[PILL]=1+counter()%9999 ctx[G]=court(ctx[10],0,ctx[PILL])
+        readSlots(ctx)
+        loop {
+            s=tick(ctx,d)
+            if s<0 {result=11 break}
+            if not s {break}
+        }
+    }
+    host(7,11,"") host(7,12,"")
+    return result
+}
