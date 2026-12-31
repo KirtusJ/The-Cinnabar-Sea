@@ -1,6 +1,6 @@
 # The Cinnabar Sea · Field guide
 
-Start `./Cinnabar` from a writable folder on an x86-64 Linux desktop with SDL2. Click a name on the globe or use the arrows beside a portrait. Inspect the court's four ideas and three missions before committing. The default world seed is 684. Settings lets you change the seed before the game begins.
+Start `./Cinnabar` from a writable folder on an x86-64 Linux desktop with SDL2. Click a name on the globe or use the arrows beside a portrait. Inspect the court's four ideas and three missions before committing. The default world seed is 684. The Settings menu lets you change the seed before the game begins.
 
 ## The first two winters
 
@@ -20,7 +20,7 @@ Press **Enter** once. Read the petition for your own house. Someone will be back
 | Ring around the diamond | A tributary pays two silver every third year. It keeps its foreign policy. |
 | Hollow diamond | An independent court. Ami and Dais use family titles for the emperor but owe nothing. |
 
-The opening map groups vassals by color. Tribute ports and independents keep their own colors and distinct marks. **Tab** cycles allegiance, individual house colors, terrain and treaties. On the treaty view green identifies you, jade an ally, red your historic rival and gold a truce. At distant zoom a name can cover a small district. Zoom in or cycle with the district arrows.
+The opening map groups vassals by color. Tribute ports and independents keep their own colors and distinct marks. **Tab** cycles allegiance, individual house colors, terrain, treaties and trade. On the treaty view green identifies you, jade an ally, red your historic rival and gold a truce. At distant zoom a name can cover a small district. Zoom in or cycle with the district arrows.
 
 ## The other fourteen courts
 
@@ -32,11 +32,34 @@ Every court can exchange gifts, sign pacts, build defenses, open routes or prepa
 - If you are a subject, choose the imperial seat under **Treaties** to see the price of freedom. Loyalty makes leaving expensive. A tributary can wage war without leaving.
 - Capturing Red Stair breaks the existing contracts and seats the conqueror. A defeated house moves its court if it still has land. In exile you may watch the remaining years.
 
-## The host
+## The standing army
+
+Press **A**. Each nation fields a single standing army. The soldiers have names for their regiments and habits about where they fight. Dais, for instance, issues a second veil to every rank. The veils are worth five points on ash or when the expedition's supply falls below 50, at full company strength.
+
+Each year you have a signal and a camp order in addition to your two seals.
+
+- **Hold** checks Flank. Your guards close up and casualties fall.
+- **Flank** catches Breach. Bring scouts for high ground, woodland and steppe.
+- **Breach** breaks Hold. Pioneers can take a tower, at a price in lives.
+- Split your rolls among guards, scouts and pioneers. You can also spend a camp order to drill, refit or march the garrison to a friendly district. Station at the gate before you set out. You get one signal even on the road, but no camp order until you return.
+
+Zoom close enough to read the place names. Click a company's flag to follow it or a district to set your target. When a signal is available the small figures beneath the three orders compare your chances against the enemy's current formation. Hover to see expected losses in both outcomes. A watch, fresh troops or an answering signal can change everything before contact. Your garrison contributes less at home while it marches.
 
 Select a foreign district. **War council** compares the two hosts, the ground, posted watches, works and help from other courts. It counts all 961 pairs of rolls at current strength. Each side adds 0–30. Ties favor the defender.
 
-A march takes two accounts over land. A sea crossing takes three and requires two charts plus a port at both ends. The campaign clock stops to warn you of an approaching enemy. Click the warning to visit the threatened district. An army can be recalled. Its claim fails if it loses the starting district, the target changes hands or a treaty intervenes. The chronicle shows the winner's total first.
+A march takes two winters over land. A sea crossing takes three and requires two charts plus a port at both ends. The clock stops to warn you of an approaching enemy. Click the warning to visit the threatened district. An army can be recalled. Its claim fails if it loses the starting district, the target changes hands or a treaty intervenes.
+
+**Battle records** keeps the last four engagements. The left column belongs to the attacker. Each company's seven entries add up to its power before the roll. Read the letter from the ranks on the right. Press **Space** to replay, **Enter** to return, or **Visit the district** to inspect the new border. If two battles happened in the same winter, check both returns.
+
+### A first war on seed 684
+
+Choose **Dais** and open Army. Muster, click Guest Rim, station there and select Nacre Steps in Miro. Check War council, return to Field orders and send the host. Close the year. In spring 685, pay for the feast uphill and muster again. Now compare Hold and Breach. Make a save before you signal. Close the year, read your mail and watch the return. Try waiting a year before the invasion and check your rear at Sour Lake.
+
+## Where the stores come from
+
+Press **R**. Each household has a ward, a good to sell and a customer. A charter vassal inside a court can raise troops. A free city collects tolls. Outlaws can feed you cheaply or let a consignment go missing. These are local powers inside the fifteen states. They have no separate foreign policy. Click a name to inspect its patron, follow the route and see why a shipment failed. Click **Escort this year** on your own account to spend six silver and four rice on the carriers. Look under **Freight and tolls** in the accounts.
+
+In Sluices, your local representative can return three times. The first two decisions determine which settlement reaches you. The last decides who may use the road. Your answers affect trust and the terms of future deliveries. When the customer is gone, see whose banner now flies over its old warehouse. Five unlanded companies follow need and opportunity between the courts. Look for their visits under **Trade**.
 
 ## The sea and the calendar
 
@@ -61,10 +84,13 @@ The public chronicle rolls over after 160 entries. Your private letters cover th
 | --- | --- |
 | Start selected court or end one year | Enter |
 | Run or pause | Space, or the three speed buttons |
-| Turn and zoom | Drag, arrows, wheel, + or − |
+| Pan and zoom | Drag, arrows, wheel, + or − |
 | Return to the basin | Home |
 | Map colors | Tab |
-| Court, district, treaties, sail | 1–4 |
+| Court, district, treaties, sail, army | 1–5 |
+| Find the army or open the road register | A or R |
+| Turn the globe one eighth | O |
+| Replay an engagement or return to court | Space or Enter in a battle report |
 | Answer a dispatch | 1 or 2, or click a ruling |
 | Missions, chronicle, private letters, atlas | M, L, B, Y |
 | Models, cities and ship | G or click the court portrait |
@@ -77,6 +103,6 @@ The public chronicle rolls over after 160 entries. Your private letters cover th
 
 ## Keeping a game
 
-The game writes `Cinnabar-1.sav` through `Cinnabar-3.sav` to the working directory. The decade ledger `Cinnabar-0.sav` updates every tenth account before the final winter. Make a manual save before quitting, including after the verdict if you want to keep your last atlas. Each file holds one 32 KiB account. Use separate folders for different players or campaigns you want to archive.
+The game writes `Cinnabar-1.sav` through `Cinnabar-3.sav` to the working directory. The decade ledger `Cinnabar-0.sav` updates every tenth account before the final winter. Make a manual save before quitting, including after the verdict if you want to keep your last atlas. Each file holds one 40 KiB account. You can open a 32 KiB First Edition ledger. Your armies and roads will be initialized on entry. Save into a new slot to keep a copy for the old game. Use separate folders for different players or campaigns you want to archive.
 
-The application needs no network. It has no audio. The bundled `--self-test` exercises display and disk access and writes `cinnabar-selftest.sav` in its working directory. It leaves the four campaign files alone.
+Press **F11** for a borderless view. The picture is 1920 × 1080. Other aspect ratios have margins so the seals and lower controls remain visible. The application needs no network. It has no audio. The bundled `--self-test` exercises display and disk access and writes `cinnabar-selftest.sav` in its working directory. It leaves the four campaign files alone.

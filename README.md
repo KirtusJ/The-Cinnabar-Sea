@@ -1,20 +1,20 @@
-![The Cinnabar Sea. Miro's surveyor, Yun's palace guard and Ami's lancer stand before the sun.](docs/plates/Cover.png)
+![The Cinnabar Sea. A surveyor, palace guard and lancer before the sun.](docs/plates/Cover.png)
 
-# The Cinnabar Sea
+# The Cinnabar Sea · Roads and Regiments
 
-**[Download the Linux game](https://github.com/KirtusJ/Panda-Universalis/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [How to play](PLAY.md) · [All fifteen courts](docs/Courts.md) · [Gallery](docs/Collection.md) · [Build from source](BUILD.md) · [Campaign trials](checks/Census.md) · [1,000 more histories](checks/Afterword.md)
+**[Download for Linux x86-64](https://github.com/KirtusJ/Panda-Universalis/releases/latest/download/The-Cinnabar-Sea-linux-x86_64.tar.gz)** · [Watch the battle at Nacre Steps](https://github.com/KirtusJ/Panda-Universalis/releases/download/v1.1.0/Nacre-Steps.mp4) · [Field guide](PLAY.md) · [All fifteen courts](docs/Courts.md) · [Build](BUILD.md)
 
-In the spring of 684, two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
+In spring 684 two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
-Yun owns a single district, the great lock at Red Stair. Nearly every court in the Sweetwater Basin owes it grain, soldiers or silver. The rest have learned to write very affectionate letters.
+Yun owns a single district, the great lock at Red Stair. Seven vassals, three marches and two tribute ports owe the throne grain, soldiers or silver. The two remaining courts have learned to write very affectionate letters.
 
-Choose any of **fifteen panda courts** and live with its decisions for **exactly two hundred years**. One player, fourteen computer rivals, a turning world and a clock that waits for your reply. The final harvest is winter 883.
+Choose any of **fifteen panda courts** and live with its decisions for **exactly two hundred years**. One player, fourteen computer rivals and a clock that waits for your reply. The last harvest is winter 883.
 
-[![The opening register of allegiance. Seven vassals in warm shades, three gold marches, two tributaries and two independent courts around the one-district empire.](docs/plates/Opening.png)](docs/plates/Opening.png)
+[![The opening register of allegiance in the Sweetwater Basin.](docs/plates/Opening.png)](docs/plates/Opening.png)
 
-## A first campaign
+## Take a seat
 
-Download the archive above. On an x86-64 Linux desktop with SDL2 installed, extract it into a writable folder and launch from there.
+Extract the archive into a writable folder on an x86-64 Linux desktop with SDL2. On Debian 12 the runtime package is `libsdl2-2.0-0`. Everything runs offline.
 
 ~~~sh
 tar -xzf The-Cinnabar-Sea-linux-x86_64.tar.gz
@@ -22,46 +22,46 @@ cd The-Cinnabar-Sea
 ./Cinnabar
 ~~~
 
-On Debian 12 the runtime package is `libsdl2-2.0-0`. The game runs offline. No engine installation or account is required.
+**Yun** has the authority to bring a vassal into the empire and just one district to lose. **Miro** can pay tribute while its divers chart the western sea. **Dais** can put an army on the road to Miro in its first spring.
 
-Try **Miro** on the west coast. Pay tribute, send a junk out beyond the Rain Teeth and give Orun a reason to defend you. The salt merchants next door will come for Nacre Steps. If you lose the capital, look for the new seat of your court before you give up.
+| At court | In the passes |
+|---|---|
+| [![The emperor's first ruling on a pale bamboo register](docs/plates/Warrants.png)](docs/plates/Warrants.png) | [![Yun's standing army and the nearby courts](docs/plates/Gatehouse.png)](docs/plates/Gatehouse.png) |
+| Spend two seals per year. **Enter** closes an account. **Space** starts or stops time. | **A** finds the army. Drag to pan, scroll to zoom, **Home** to see the basin and **O** to turn the globe. |
 
-If you want a fight, take **Hei**. Two [replays on the same seed](checks/Playbasin.md) put its host at Red Stair in winter 712. One lost by a point. The other took the empire.
+## One army, two fronts
 
-Or take **Yun**. Feed the border posts, cultivate a reliable vassal and build enough authority to bring its districts under the seal. Every succession gives your rivals an opening.
+[![Dais and Miro fighting at Nacre Steps in 685](docs/plates/Honours.png)](docs/plates/Honours.png)
 
-| In the basin | At court |
-| --- | --- |
-| [![The house map and annual accounts](docs/plates/Court.png)](docs/plates/Court.png) | [![The frontier and the captains ask for the same grain](docs/plates/Warrants.png)](docs/plates/Warrants.png) |
-| **Tab** changes the map. Drag to turn, scroll to zoom, press **Home** to find the basin. | Spend two seals a year. **Enter** closes one account. **Space** runs or pauses time. |
+In one campaign Dais stationed the Veils of White Bowl at Guest Rim and set out for Nacre Steps. By the time they arrived, Miro had closed ranks. The salt crews had 49 soldiers, a stock of spare veils and one signal left to send.
 
-## A letter can outlive a kingdom
+**Hold** sent them home nineteen short. **Breach**, against the same defenders on the same seed, took the steps by three points. Waiting an extra year for supplies gave Pel time to take Sour Lake behind them.
 
-In one playtest, Miro sent a cousin to a printer in Dais in 715. Yun absorbed Dais in 721. Two years later the cousin came home carrying the master's press. It was still set for a coronation.
+Try the [matched openings](design/Armies.md). Each army keeps its post, drill, fatigue, supply and balance of guards, scouts and pioneers. The war council shows where the odds come from. A victory costs real troops. The last four returns keep a replay and a note from the ranks.
 
-Other histories brought back a book of river engineering or a bundle of widows' claims. The game checks who survived and what you asked her to do. **B** opens the original letters and the rulings you entered in red. There are 118 authored dispatches across the courts and their circumstances. You will see a fraction of them in one reign.
+| Compare three signals | Count the winning rolls |
+|---|---|
+| [![Dais at the frontier](docs/plates/Orders.png)](docs/plates/Orders.png) | [![War council comparing Dais with Miro](docs/plates/War.png)](docs/plates/War.png) |
 
-[![A Gate in Exile. The family correspondence still shows the apprenticeship eight years earlier.](docs/plates/Gate.png)](docs/plates/Gate.png)
+## The duck has stopped
 
-## The table turns
+[![Ulu and the Spring Keepers bring a complaint to Orun](docs/plates/Arc.png)](docs/plates/Arc.png)
 
-The western cones cast a rain shadow. The southern farms live by the returning monsoon. The old empire collected its fortune where the barges met a step in the river. Then sailors began copying tables of the wind.
+Ulu gives every officer in line at the spring a number. The cedar duck floating in his box tells him whose turn it is to water the mules. Someone has wedged it in place. Kha is waiting for its pack train.
 
-Each of the four ages gives each house its own idea and a new field miniature. The fifteen courts make three public promises apiece. A player can keep a charter, negotiate release, go to war, sail to the eight distant anchorages or claim the imperial seat. Capturing Red Stair dissolves the old bonds. The winner is the surviving house with the greatest legacy at the end of 883.
+In Sluices, each court has a local dispute that can return twice. Your rulings change who appears next and who earns the right to trade. Five unlanded companies travel the basin. Soldiers write home from the road. A promise to take in a family at the ford can turn into a school in the granary three years later.
 
-[![The fifteen field guards in the Age of Sluices](docs/plates/Sluices.png)](docs/Collection.md)
+Open **R** to trace deliveries and meet the carriers. **B** keeps private letters. **Y** opens the record of every winter. The [road charters](design/Trade.md) explain the obligations of guilds, free cities, vassals, underground societies, outlaws and households. These are local interests within the fifteen states. They have no independent diplomatic turn.
 
-**Y** replays every completed winter. Here, in a different Miro game, the former tributary seized Red Stair in 874. Yun survived in the west. Read the [seven Miro campaigns](checks/Playmariner.md) or compare [456 simulated histories](checks/Census.md).
-
-[![Winter 883. Miro holds Red Stair and seventeen districts. A ribbon charts each court's land through two hundred accounts.](docs/plates/Atlas.png)](docs/plates/Atlas.png)
+[![The twenty new residents and travelling agents](docs/plates/Companies.png)](docs/Collection.md)
 
 ## Inside the box
 
-- [Every court's ruler, ideas, missions and uniform changes](docs/Courts.md)
-- [The world's almanac](design/Almanac.md), [legal compact](design/Covenant.md), [basin](design/basin.md), [western spine](design/spine.md) and [eastern tide](design/tide.md)
-- [Design sources](docs/Sources.md) and [what we learned from Pandaria](docs/Pandaria.md)
-- [Planet](art/earth.blend), [architecture](art/cities.blend) and [sixty guards](art/pandas.blend) in editable Blender scenes. Open the rotating collection with **G**.
-- [Humboldt sources](source), [Heliograph integration](engine) and [the four ages in pictures](docs/Collection.md)
-- [Lattice baseline board](checks/Board.md), [review and limitations](checks/Review.md) and [component notices](notices/Game.md)
+- [The four ages in pictures](docs/Collection.md) · [Rulers, ideas and missions](docs/Courts.md) · [Almanac](design/Almanac.md) · [Legal compact](design/Covenant.md)
+- [Basin](design/basin-roads.md) · [Western spine](design/spine-roads.md) · [Eastern tide](design/tide-roads.md) · [Portraits and tools](design/People.md)
+- [Planet](art/earth.blend) · [Architecture](art/cities.blend) · [Sixty guards](art/pandas.blend) · [Twenty residents](art/residents.blend). Turn the pieces with **G**.
+- [Design references](docs/Sources.md) · [Lessons from Pandaria](docs/Pandaria.md) · [Heliograph extension](engine/lens.txt) · [Emperor family sources](source)
+- [Lattice board](checks/Board.md) · [Campaigns](design/Armies.md) · [First-age paths](checks/PetitionTrials.md) · [Lean and Splendida](proof/README.md)
+- [Input and clipping](checks/MapTrials.md) · [Linux frame timings](checks/FrameTime.md) · [Credits](notices/Game.md) · [First Edition archive](https://github.com/KirtusJ/Panda-Universalis/releases/tag/v1.0.0)
 
-This first edition is a silent, single-player desktop strategy game. Its 3D figures are posed game pieces. The game runs on an annual clock and renders a 1440 × 900 logical surface. Windowed mode is recommended on small screens. [On a virtual display without a window manager](checks/Afterword.md), the F11 transition can crop the map. The project uses the original repository address **Panda-Universalis**.
+This is a silent, single-player desktop game. The native surface is 1920 × 1080. F11 fits it to the current display. The renderer caches projected terrain and miniature views from the 3D scenes. The battle returns stage the resolved encounter on its actual district. Campaign orders determine the outcome. First Edition saves can be opened and written to a new slot. Older campaign studies in `checks` describe the balance of their own build.

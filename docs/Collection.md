@@ -2,6 +2,12 @@
 
 Press **G** in the game. Rotate a miniature with the arrows, choose an age to see its uniform, or switch to the same house's city and ship. **Space** stops the turntable. The portraits, these plates and the miniatures on the world all use the same geometry.
 
+## Twenty names on the road
+
+![Twenty residents in the road register](plates/Companies.png)
+
+Look at Ulu's duck, the pit hammer at Seki's belt and the scroll slipping through Lei's paws. Press **R**, choose the carrier, then **Inspect figure**. The [workshop register](../design/People.md) describes how each piece was built.
+
 ## Sluices · 684–733
 
 The original guards serve on wet stairs, in high passes and among the furnaces. The wicker shield has to be light enough to carry back up the towpath. Look for the iron tooth at Kha and the notched spoon of Nar.

@@ -1,0 +1,29 @@
+Sample 685  Took Coal Lotus / Kha / Flank v Breach / lost 15 to 23
+PASS 15 player policies and 150 reloads
+Orders / Hold 385 / Flank 373 / Breach 358 / More Guards 203 / More Scouts 223 / More Pioneers 200 / Station here 53 / Drill 167 / Rest and refit 162 / recalls 7 / offensives 58
+Dais / option 1 / 2 musters / Hold / 56 host, 4 silver, 68 peace / 685  Stopped at Nacre Steps / Miro / Hold v Hold / lost 19 to 7
+Dais / option 1 / 2 musters / Breach / 56 host, 4 silver, 68 peace / 685  Took Nacre Steps / Miro / Breach v Hold / lost 18 to 15
+Dais / option 2 / 1 musters / Breach / 54 host, 27 silver, 62 peace / 685  Took Nacre Steps / Miro / Breach v Hold / lost 18 to 15
+PASS 15 rosters through 250 host, signal counters, camp orders, road and sea supply, winter returns
+Age | fights | taken | Hold | Flank | Breach | H won | F won | B won | active winters | frontier | camp orders | low supply | drill sum | attacker losses | defender losses | final survivors
+Sluices | 12732 | 6388 | 3641 | 3098 | 5993 | 1733 | 1440 | 3215 | 358339 | 100251 | 39163 | 18722 | 17215770 | 304496 | 191456 | 6463
+Soundings | 21278 | 10199 | 5838 | 5189 | 10251 | 2633 | 2433 | 5133 | 298675 | 142344 | 74877 | 8354 | 16640972 | 509999 | 330409 | 5598
+Kilns | 21942 | 9816 | 7425 | 3859 | 10658 | 3040 | 1756 | 5020 | 262474 | 131671 | 76936 | 8466 | 14701080 | 524487 | 336609 | 4951
+Free-Charts | 19665 | 7860 | 5720 | 3823 | 10122 | 2043 | 1520 | 4297 | 235095 | 120208 | 69948 | 8457 | 13389323 | 486695 | 302893 | 4494
+Attacks by company
+Clean Palm Guard  2106
+Peach Pit Rafters  5799
+The Silent Buckles  4269
+Cooks of Nine Bins  7010
+Seventh Lock Swimmers  3522
+Double Brand Riders  5689
+Six Furnace Guard  6693
+The Rope Pairs  3323
+Veils of White Bowl  4427
+Bough Ferry Company  5935
+Watch of the Spoon  3800
+Red Tie Yardmen  6888
+The White Cords  7592
+Diving Whale Crews  5163
+The Saffron Hoods  3401
+PASS 512 campaigns, 102400 annual closes

@@ -20,3 +20,19 @@ This project runs the Lattice backend directly on Canary 0.1.2. The board is car
 |13|Delivery| |
 
 Upstream Lattice modules carry SHA-256 2d6b901067e206941ccc0b0fd6b7e9f258c32f589d3151c66091f81e91fdb034 (lattice) and bb0c8106444e00c0689f2af97d70647a90f9a41132de26d075cc61a17a30fff7 (graph). [Lattice](https://github.com/KirtusJ/Lattice) provides the original backend, independently of its desktop interface. The reach input uses row offsets, N, destination indices, M, seed distances and an empty queue. The pin input uses triples of previous revision, current revision and role, N and output space.
+
+## Roads and Regiments
+
+Baselines 15 through 21 track the new projection, suppliers, standing armies, hearing paths and the recorded outcome of contact. Follow the latest replay, simulation and delivery pins back to those inputs. The numbers above describe dependencies between projects. A second graph tests the content itself.
+
+[Linkage](../source/linkage.txt) reads the packed book, checks the court, stage and choice codes, then emits a 281-vertex graph for the Lattice reach kernel. [All sources](Reach-15.txt) reach 276 vertices. Each of the [Yun](Reach-0.txt), [Orun](Reach-5.txt) and [Suy](Reach-12.txt) runs reaches 25. The independent trials in [PetitionTrials](PetitionTrials.md) traverse the actual schedule, save and answer paths.
+
+| Vertices | Meaning |
+|---|---|
+| 0–239 | Sixteen per court. Offset 0 starts the household, 1–7 select authored cards, 8–15 name the eight rulings at the leaves. |
+| 240–254 | Opening customer seats. Five seats have no inbound charter at the start. They can be reached as successor buyers after a conquest. |
+| 255–269 | Standing companies. Each receives consequences from the local decisions and supplies. |
+| 270–274 | Unlanded companies, linked to the host chosen by the opening winter. |
+| 275–280 | Two field stories, each with a first letter and two possible replies. |
+
+An edge records a possible dependency. The graph assigns no probability to that event. The [512 histories](campaigns-512.txt), [input tests](MapTrials.md), [frame log](frames-1080.txt) and [arithmetic checks](../proof/README.md) address different claims.

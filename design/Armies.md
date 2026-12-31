@@ -92,7 +92,7 @@ In a first 64-seed comparison Breach accounted for 1,586 of 2,450 final-age atta
 | Kilns | 21,942 | 9,816 | 7,425 | 3,859 | 10,658 | 4,951 |
 | Free Charts | 19,665 | 7,860 | 5,720 | 3,823 | 10,122 | 4,494 |
 
-The 512 observer campaigns closed 102,400 years and fought 75,617 battles. Invaders won 34,263. The three signal columns count the **attacking** posture at contact. The defenders could answer it. Each realm launched successful or unsuccessful attacks during this run. These figures describe a development build. The scripts check roster conservation, stored orders, legal bounds, winter reports against battle totals, and the final close. They cannot establish that two different court starts are equally difficult.
+The 512 observer campaigns closed 102,400 years and fought 75,617 battles. Invaders won 34,263. The three signal columns count the **attacking** posture at contact. The defenders could answer it. Each realm launched successful or unsuccessful attacks during this run. The [release rerun](../checks/campaigns-512.txt) reproduced those totals. The scripts check roster conservation, stored orders, legal bounds, winter reports against battle totals, and the final close. They cannot establish that two different court starts are equally difficult.
 
 To repeat after generating the packed book in [the build](../BUILD.md), run these commands from the game directory with the paths from that build.
 
@@ -101,7 +101,7 @@ To repeat after generating the packed book in [the build](../BUILD.md), run thes
 "$HB" run "$B/playcompanies.txt" "$B/book" =1 =512 --steps 80000000000 --memory 900000000
 ```
 
-The trial above used a linked program with SHA-256 `8b124ece563e08215b1f9c665ecb27eb450ecc121cff013e152187c47e1e9f15` and a packed book with SHA-256 `043c1ea25dad3a37056e790e5d19fe454eace8fa2137d022c83d6daa09d8fe95`. Later changes to the roads, letters or AI can change the count.
+The trial above used a linked program with SHA-256 `8b124ece563e08215b1f9c665ecb27eb450ecc121cff013e152187c47e1e9f15` and a packed book with SHA-256 `6ea97d3acf59025164df8c6e062f4c347c7552e7bef80806d9373841f530508d`. Later changes to the roads, letters or AI can change the count.
 
 ### Letters on the march
 
@@ -125,4 +125,4 @@ The fixture run orders a crossing from a charted harbor, then turns the boats ba
 "$HB" run "$B/census.txt" "$B/book" =1 =8 =4 --steps 80000000000 --memory 900000000
 ```
 
-The linked census used SHA-256 `5361f95c144d3464ce5f6f8f7ed1bfd581a725c557c9145cf41bb574ea5bd67d` and the same packed book.
+The linked census used SHA-256 `5361f95c144d3464ce5f6f8f7ed1bfd581a725c557c9145cf41bb574ea5bd67d` and the development book. That book included an extra line-ending byte after the last entry. The release reader strips that byte when packing.

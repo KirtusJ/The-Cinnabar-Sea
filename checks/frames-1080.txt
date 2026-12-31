@@ -1,0 +1,63 @@
+412974c51a257254fb23220c519744f2755ad03964dd61daf79b365a880bacd6  Cinnabar
+Trial 1
+Render target 1920x1080. Output 1920x1080 pixels.
+Standing army, 30 varied frames warmed
+Draw frames 360 us. mean 6772 p50 6983 p95 8289 p99 9032 max 9152 within 60 Hz 360 >=100 ms 0
+Present frames 360 us. mean 2162 p50 2078 p95 2551 p99 3900 max 9982 within 60 Hz 360 >=100 ms 0
+Total frames 360 us. mean 8935 p50 9118 p95 10721 p99 11226 max 16895 within 60 Hz 359 >=100 ms 0
+Caravans, 30 varied frames warmed
+Draw frames 240 us. mean 7584 p50 7414 p95 11829 p99 14287 max 26019 within 60 Hz 238 >=100 ms 0
+Present frames 240 us. mean 2289 p50 2161 p95 3141 p99 3678 max 4754 within 60 Hz 240 >=100 ms 0
+Total frames 240 us. mean 9874 p50 9611 p95 15008 p99 16299 max 28612 within 60 Hz 238 >=100 ms 0
+SDL mouse and wheel at 1920x1080. Eased lens 1006 to 5509. Frames in flight 270/270.
+Wheel frames 240 us. mean 9033 p50 9132 p95 10823 p99 11777 max 13765 within 60 Hz 240 >=100 ms 0
+Trial 2
+Render target 1920x1080. Output 1920x1080 pixels.
+Standing army, 30 varied frames warmed
+Draw frames 360 us. mean 6798 p50 7003 p95 8391 p99 9181 max 16934 within 60 Hz 359 >=100 ms 0
+Present frames 360 us. mean 2145 p50 2082 p95 2552 p99 3010 max 4528 within 60 Hz 360 >=100 ms 0
+Total frames 360 us. mean 8945 p50 9129 p95 10533 p99 11545 max 19323 within 60 Hz 359 >=100 ms 0
+Caravans, 30 varied frames warmed
+Draw frames 240 us. mean 7414 p50 7447 p95 11835 p99 13161 max 18482 within 60 Hz 239 >=100 ms 0
+Present frames 240 us. mean 2237 p50 2101 p95 3028 p99 3734 max 10706 within 60 Hz 240 >=100 ms 0
+Total frames 240 us. mean 9652 p50 9567 p95 14788 p99 16484 max 22834 within 60 Hz 238 >=100 ms 0
+Over target on 87 at 3501 / input 35 / draw 7235 / present 12520 us
+SDL mouse and wheel at 1920x1080. Eased lens 1006 to 5509. Frames in flight 270/270.
+Wheel frames 240 us. mean 9539 p50 9552 p95 11437 p99 13044 max 19791 within 60 Hz 239 >=100 ms 0
+Trial 3
+Render target 1920x1080. Output 1920x1080 pixels.
+Standing army, 30 varied frames warmed
+Draw frames 360 us. mean 6734 p50 7004 p95 8380 p99 9131 max 10179 within 60 Hz 360 >=100 ms 0
+Present frames 360 us. mean 2148 p50 2091 p95 2590 p99 2937 max 3966 within 60 Hz 360 >=100 ms 0
+Total frames 360 us. mean 8882 p50 9128 p95 10625 p99 11629 max 12572 within 60 Hz 360 >=100 ms 0
+Caravans, 30 varied frames warmed
+Draw frames 240 us. mean 7476 p50 7491 p95 11643 p99 12581 max 13082 within 60 Hz 240 >=100 ms 0
+Present frames 240 us. mean 2229 p50 2129 p95 2953 p99 3259 max 4606 within 60 Hz 240 >=100 ms 0
+Total frames 240 us. mean 9705 p50 9667 p95 14590 p99 15581 max 16014 within 60 Hz 240 >=100 ms 0
+SDL mouse and wheel at 1920x1080. Eased lens 1006 to 5509. Frames in flight 270/270.
+Wheel frames 240 us. mean 8844 p50 9085 p95 10413 p99 10872 max 11344 within 60 Hz 240 >=100 ms 0
+Trial 4
+Render target 1920x1080. Output 1920x1080 pixels.
+Standing army, 30 varied frames warmed
+Draw frames 360 us. mean 6691 p50 6946 p95 8334 p99 9154 max 14160 within 60 Hz 360 >=100 ms 0
+Present frames 360 us. mean 2103 p50 2066 p95 2464 p99 2865 max 2968 within 60 Hz 360 >=100 ms 0
+Total frames 360 us. mean 8794 p50 9054 p95 10581 p99 11576 max 16287 within 60 Hz 360 >=100 ms 0
+Caravans, 30 varied frames warmed
+Draw frames 240 us. mean 7285 p50 7392 p95 11499 p99 12824 max 13765 within 60 Hz 240 >=100 ms 0
+Present frames 240 us. mean 2194 p50 2104 p95 2933 p99 3249 max 4078 within 60 Hz 240 >=100 ms 0
+Total frames 240 us. mean 9480 p50 9535 p95 14496 p99 16008 max 17015 within 60 Hz 239 >=100 ms 0
+Over target on 175 at 3970 / input 37 / draw 8982 / present 14047 us
+SDL mouse and wheel at 1920x1080. Eased lens 1006 to 5509. Frames in flight 270/270.
+Wheel frames 240 us. mean 9110 p50 9182 p95 11193 p99 12756 max 23067 within 60 Hz 239 >=100 ms 0
+Trial 5
+Render target 1920x1080. Output 1920x1080 pixels.
+Standing army, 30 varied frames warmed
+Draw frames 360 us. mean 7585 p50 7011 p95 8838 p99 21943 max 91066 within 60 Hz 355 >=100 ms 0
+Present frames 360 us. mean 2193 p50 2097 p95 2562 p99 3088 max 9777 within 60 Hz 360 >=100 ms 0
+Total frames 360 us. mean 9779 p50 9172 p95 11046 p99 24421 max 93958 within 60 Hz 355 >=100 ms 0
+Caravans, 30 varied frames warmed
+Draw frames 240 us. mean 7496 p50 7489 p95 11795 p99 13135 max 14632 within 60 Hz 240 >=100 ms 0
+Present frames 240 us. mean 2333 p50 2148 p95 3217 p99 3994 max 9192 within 60 Hz 240 >=100 ms 0
+Total frames 240 us. mean 9830 p50 9737 p95 14999 p99 16747 max 18065 within 60 Hz 237 >=100 ms 0
+SDL mouse and wheel at 1920x1080. Eased lens 1006 to 5509. Frames in flight 270/270.
+Wheel frames 240 us. mean 8791 p50 9053 p95 10502 p99 12479 max 12951 within 60 Hz 240 >=100 ms 0
