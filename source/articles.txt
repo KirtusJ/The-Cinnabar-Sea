@@ -96,7 +96,7 @@ fn enactTerms(g,i,d) {
         k=i if n {k=j}
         r=g[1][k]
         if g[2][r[CITY]]!=k {
-            for p in 0 .. 57 {if g[2][p]==k {r[CITY]=p break}}
+            resettle(g,k)
         }
         relieveWar(g,k,9)
     }

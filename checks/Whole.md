@@ -26,13 +26,12 @@ This branch joins The Ninth Mouth, The Empire Below and The Common Table from ma
 
 ## Size
 
-260,227 bytes on Linux and 259,713 on Windows, of 262,144. The table test build has 280 bytes left. The next pack will need room made for it first.
+On Windows the game takes 259,819 of 262,144 bytes. The table test build has 174 bytes left. On Linux it takes 260,332, and that build passes its self-test on Debian. The next pack will need room made for it first.
 
 ## Not done
 
 - No Tailorbird or macOS build.
 - No frame rate on a real graphics card. The planet has 409,160 triangles, six times as many as before.
-- Nobody has played one campaign by hand through all 200 winters with every pack.
 - House books are quiet in the 881 opening. It is too short for them.
 
 ## The last look before the push
@@ -45,4 +44,25 @@ Six reviewers played and attacked the joined game on Windows and Debian. Every f
 - **A good save that another program held while the game started was listed as Empty** too, and one press of Save destroyed it. The strongbox now reads the disk each time it opens, and on Windows a file that is there but cannot be opened is never called Empty. Tried on Windows with a locked, a damaged and a missing ledger, before and after the change.
 - **The Tailorbird data was too large** for its partition. It is folded with `source/squeeze.txt` now. No image with this source has been built or booted.
 
-Nobody has played all 200 winters by hand: the longest were 70 winters on Windows and 9 on Debian. Most screens of the other 14 courts have not been walked through one by one.
+At that time nobody had played all 200 winters by hand: the longest were 70 winters on Windows and 9 on Debian. Most screens of the other 14 courts have not been walked through one by one.
+
+## Two hundred winters by hand
+
+Iro was played from 684 to the close of 883 in the Windows game, with every pack awake and every order given through the window. Nothing was reloaded to undo a result. Once the game was closed before a save was confirmed, and two winters were given the same orders again. They ended in the same numbers.
+
+Iro lost Red Stair to the whale in 702, led the fleet in the second and third wakes, gave no name to any mountain, and was chosen by the street assembly in 882. It finished first with 1,313 legacy.
+
+What the campaign turned up, all mended:
+
+- **A court that lost its seat moved to its lowest-numbered district,** not to its home, and its army was cut off there. It now goes home if it still holds it. `successionCheck` in `source/census.txt` covers this, and fails when the old rule is put back.
+- **In the last winter of a pact its button turned into End pact.** Three treaties were torn up that way by a player who meant to renew. The card now stays on Sign pact until the old one has run out.
+- A lost district was marked SUY / HELD, which reads as if Suy held it. It now says HELD FROM SUY.
+- The school cards counted promises. The rule counts arts. Once the count is met, the card names the craft that is missing.
+- Three pacts per court was the answer even when only the other court was full.
+- Post watch was shown in red while the old watch still stood. The adviser sent you to read peace offers nobody had made. The Palace said 1 winters left.
+
+Not changed: End pact takes one click and asks nothing. Two more pacts were lost to a click on the wrong district.
+
+### What going home does to the numbers
+
+It is the only one of these that changes the simulation. Main with that one rule added gives the same checksum as this tree at 67 of 67 points while the new packs sleep. This tree with the old rule put back gives the sums and the tables of main as they were. So `main.sums`, five published tables and the text that quotes them were measured again. Every claim about the post, the petitions and the assembly held. The order of the three back room policies did not, and [that page](pocket/README.md) now says fifteen campaigns cannot rank them.

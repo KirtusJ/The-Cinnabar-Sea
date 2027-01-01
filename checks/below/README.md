@@ -39,17 +39,17 @@ The same [market trial](market.csv) lends 20 silver to Tao in exile in 715. Leav
 | Policy | Deliveries | Seized | Net courier silver | Station distress | Winters on throne |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 0 · Original campaign | 0 | 0 | 0 | — | 33 |
-| 1 · Open post, dispatch nothing | 0 | 0 | 0 | 7.07% | 33 |
-| 2 · Sealed post | 3,491 | 0 | 11,041 | 7.65% | 33 |
-| 3 · Mothmilk, ordinary route | 2,426 | 2,157 | 9,961 | 40.40% | 33 |
-| 4 · Mothmilk, lower exposure | 2,541 | 1,838 | 11,526 | 41.19% | 33 |
-| 5 · Clinics and passage | 3,515 | 0 | 4,887 | 2.14% | 33 |
-| 6 · Same, request assembly | 3,510 | 0 | 5,000 | 2.40% | 181 |
-| 7 · Secrets, then ordinary post | 3,295 | 457 | 19,258 | 7.09% | 33 |
+| 1 · Open post, dispatch nothing | 0 | 0 | 0 | 7.20% | 33 |
+| 2 · Sealed post | 3,497 | 0 | 11,150 | 7.34% | 33 |
+| 3 · Mothmilk, ordinary route | 2,417 | 2,157 | 9,048 | 40.77% | 33 |
+| 4 · Mothmilk, lower exposure | 2,591 | 1,827 | 12,678 | 41.92% | 33 |
+| 5 · Clinics and passage | 3,513 | 0 | 4,715 | 2.14% | 33 |
+| 6 · Same, request assembly | 3,503 | 0 | 4,917 | 2.12% | 181 |
+| 7 · Secrets, then ordinary post | 3,297 | 451 | 19,901 | 7.42% | 33 |
 
-- **The underground helped carriers.** Lower exposure increased tunnel use and reduced seizure counts on all 45 starts. It delivered more Mothmilk on 30, fewer on 13 and the same number on two. Station distress was higher on 24 of the 45 lower-exposure runs. The advantage for carriers did little to protect the towns.
-- **Post work continued in exile.** The sealed service delivered 1,022 letters in winters the player ended without land. One civilian shipment on Kha's seed 3111 ran out of time at winter 883. It counts as expired, outside both the delivery and seizure columns.
-- **Capture and survival diverged.** Assemblies produced 41 coups, three endorsements and one restoration. Comparing policies 6 and 5, final legacy rose on 14 starts, fell on 15 and tied on 16. The campaign tallies show a route to the throne. They do not prove an advantage at the final reckoning.
+- **The underground helped carriers.** Lower exposure increased tunnel use and reduced seizure counts on 44 of 45 starts and left one level. It delivered more Mothmilk on 32, fewer on 12 and the same number on one. Station distress was higher on 25 of the 45 lower-exposure runs. The advantage for carriers did little to protect the towns.
+- **Post work continued in exile.** The sealed service delivered 912 letters in winters the player ended without land. A parcel still on the road at winter 883 would count as expired, outside both the delivery and seizure columns. None did.
+- **Capture and survival diverged.** Assemblies produced 41 coups, three endorsements and one restoration. Comparing policies 6 and 5, final legacy rose on 16 starts, fell on 14 and tied on 15. The campaign tallies show a route to the throne. They do not prove an advantage at the final reckoning.
 
 **Reading the numbers.** Counts and silver are totals across each policy's 45 games. Net courier silver uses actual payments credited after the treasury cap, less parcel purchase costs including seized cargoes. Ordinary taxes, tolls and other court transactions fall outside that figure. Station distress is the fraction of 108,000 end-of-winter station observations with harm at least five. A station may have just recovered by one point after the annual harm check. Throne time counts the player's winter closes as emperor.
 
@@ -73,4 +73,4 @@ The [long-run driver](pressure.txt) checked ledger fields after every winter and
 
 ## Run identification
 
-The final simulation driver produced SHA-256 **B6222E47B1D781AF16119614C7BC9686101B0894A9E44027591877C529EB8142** for pressure.hb. The 360 campaign records in results.csv produced **47DFC7A86EED7DDE3740DA4647BE52E1689B9FA3CBB027DD18CE5E305D4798D3**. Comparing every field with the earlier run after adding the permanent letter album showed a change only in ledger_check. All measured campaign outcomes stayed the same. See [the build review](../Below.md) for desktop input, art, hearings and packaged checks.
+The final simulation driver produced SHA-256 **8A41BEF4FEDE05AD2EEE8D872537D5B4257630B82F8F66099F03DF76B7654887** for pressure.hb. The 360 campaign records in results.csv produced **92EF9C4B49B94964A5E2DAF0BA07E5A83EC62E8922E8F56289E0318EE8E54474**. Both were measured again when [displaced courts began to go home](../Whole.md#two-hundred-winters-by-hand). In the release before that, comparing every field with the earlier run after adding the permanent letter album showed a change only in ledger_check. All measured campaign outcomes stayed the same. See [the build review](../Below.md) for desktop input, art, hearings and packaged checks.

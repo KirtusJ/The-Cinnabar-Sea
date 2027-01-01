@@ -34,11 +34,11 @@ Aggregate results over fifteen campaigns per policy. Lost counts postal losses, 
 
 | Policy | Lost | Silver after 40 closes | Trust after 40 closes | Harm | Landed at end | Final legacy |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Post | 0 | 3,165 | 1,474 | 34,812 | 6 | 5,137 |
-| Broker | 14 | 3,111 | 1,373 | 35,339 | 7 | 5,971 |
-| Neighbors | 17 | 3,117 | 1,478 | 31,222 | 8 | 6,588 |
+| Post | 0 | 3,040 | 1,474 | 35,169 | 7 | 6,005 |
+| Broker | 14 | 3,135 | 1,374 | 36,328 | 9 | 7,746 |
+| Neighbors | 17 | 3,104 | 1,482 | 31,218 | 8 | 6,630 |
 
-The broker earned eleven extra silver on each successful matched delivery. By turn 40 its courts collectively held 54 less silver than ordinary Post. Spending, losses and political changes all affect that total. The small cohort leaves the strongest long-term strategy uncertain. The comparisons at individual stations isolate the immediate payoff more cleanly.
+The broker earned eleven extra silver on each successful matched delivery. By turn 40 its courts collectively held 95 more silver than ordinary Post, and they ended with the most legacy. Before [displaced courts went home](../Whole.md#two-hundred-winters-by-hand) the same seeds gave 54 less silver, and the neighbors finished first. One small change in who sits where was enough to turn the order round. Fifteen campaigns cannot rank the three. The comparisons at individual stations isolate the immediate payoff more cleanly.
 
 ## From a wake to a usable relic
 

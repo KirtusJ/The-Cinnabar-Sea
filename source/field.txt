@@ -228,7 +228,7 @@ fn fieldFocus(ctx,j) {
     else if u[TARGET]!=NONE {q=RECALL}
     no=permits(g,i,q,p)
     style=2
-    if q==RECALL {style=0}
+    if q==RECALL or q==DEFEND and g[1][i][WARD] {style=0}
     if len(no) {style=4}
     button(ctx,rect(1279,618,127,37),(style<<16)|(300+q),orderName(q))
     if q==INVASION {

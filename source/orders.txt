@@ -113,7 +113,8 @@ fn treatyLaw(g,i,a,p) {
         if accord(g,i,j)>0 {return "Already allied"}
         if truce(g,i,j) {return "An armistice is in force"}
         if siegeBy(g,i,j) or siegeBy(g,j,i) {return "Hostile forces on the road"}
-        if allyCount(g,i)>=3 or allyCount(g,j)>=3 {return "Three pacts per court"}
+        if allyCount(g,i)>=3 {return "Three pacts per court"}
+        if allyCount(g,j)>=3 {return join(title(g,j)," has three pacts already")}
         if regard(g,i,j)<allianceNeed(g,i,j) {return join("Need ",decimal(allianceNeed(g,i,j))," regard")}
     }
     if a==WOO {

@@ -90,7 +90,7 @@ fn waysPage(ctx) {
     label(ctx,pen(150,142,3),w[1],WARM)
     para(ctx,rect(150,177,500,1),w[3],PAPER)
     label(ctx,pen(150,246,1),effectWords(g,w[2],1),JADE)
-    slab(ctx,rect(690,122,1,146),EDGE)
+    slab(ctx,rect(690,122,1,116),EDGE)
     label(ctx,pen(720,121,0),"KEEPSAKE    One in seven years at most",HAZE)
     label(ctx,pen(720,142,3),join(quantity(r[W_KEEP],w[4][0:len(w[4])-1])," of nine"),WARM)
     for n in 0 .. 9 {
@@ -117,7 +117,11 @@ fn riteBand(ctx) {
 }
 fn ageRow(ctx,j,y) {
     g=ctx[G] i=ctx[OWNER] r=g[1][i] a=g[6][i][6+j]
-    c=HAZE s="" if tradition(g,i)>=j {c=BONE} else {s=join("    after ",decimal(2*j)," promises")}
+    c=HAZE s="" if tradition(g,i)>=j {c=BONE} else {
+        n=0 for k in 0 .. 9 {n+=knows(g,i,k)}
+        s=join("    after ",decimal(2*j)," arts")
+        if n>=2*j {s=split("|    after fire pots|    after land survey",124)[j-1]}
+    }
     label(ctx,pen(150,y+8,0),join("SCHOOL ",wordAt("I II III IV",j),s),HAZE)
     para(ctx,rect(150,y+30,205,3),after(a,1),c)
     para(ctx,rect(150,y+76,205,0),benefit(a[0]),HAZE)

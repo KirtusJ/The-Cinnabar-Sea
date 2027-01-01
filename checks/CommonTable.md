@@ -10,7 +10,7 @@ The existing post driver ran eight policies for 45 seeds. All six comparison tab
 
 The [household tests](people/README.md) cover 48 paths, 96 paired deliveries, six late openings and 32 bad records. A rerun of seed 7460 compared a court without the mat to a court carrying it. With 33 silver and one seal in both cases, the rating rose from 78 to 86. Only the second landing succeeded. In the following winter Tao still owned Twin Rafts. This is a controlled campaign pair, not a guarantee of victory on every seed.
 
-The [back room tests](pocket/README.md) include 200 observations and 45 campaigns. Over fifteen matched trios, the broker paid more per completed job. Those courts held less silver in aggregate at turn 40. The neighbors came out ahead on total legacy in this small sample. More seeds and varied player strategies would be needed to rank the choices.
+The [back room tests](pocket/README.md) include 200 observations and 45 campaigns. Over fifteen matched trios, the broker paid more per completed job. Which policy ended with the most silver or legacy changed when one rule elsewhere changed, so this small sample does not rank them. More seeds and varied player strategies would be needed to rank the choices.
 
 The [item trials](pocket/items-all.csv) include twelve purchases, three earned claims, separate [gift trials](pocket/items-gifts.csv) and 30 invalid records. At the last wake, Suy could still use the crown for 16 turns of play. The 25-winter recharge could not mature a second time.
 

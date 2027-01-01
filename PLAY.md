@@ -63,7 +63,7 @@ Press **M**. Then **1** for ideas, **2** for roads and **3** for the public prom
 - **Tradition:** always on.
 - **Keepsake:** from zero to nine of a thing your house treasures. It can grow every seven years and shrink every two. The Ideas page names both conditions. Every three give a bonus.
 - **Rite:** one act no other house knows. It costs three keepsakes, so weigh it against the bonus you lose.
-- **Ideas:** each school of practice you reach has two ways to live it. The choice is final. An idea waits until you decide.
+- **Ideas:** each school of practice you reach has two ways to live it. The choice is final. An idea waits until you decide. Schools open with the arts your court has mastered, found under **T** and **Nine arts**: the second at two arts, or one and three voyages, the third at four and the fourth at six. The third also wants powder, or steel with an academy, and the fourth a land survey, or matchlocks with printing.
 - **Roads:** three roads of three deeds. The second deeds open in 734 and the last in 784. You can finish only one road. It adds 40 or more legacy and gives your house a new name.
 
 ## The first two winters

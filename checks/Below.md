@@ -10,13 +10,13 @@ The tests below separate the effects of a single order from longer policy runs, 
 
 Each pair starts with the same court and seed. Both branches use ordinary campaign history. In the [winter records](below/events.csv) Tao on seed 7431 is landless before the decision in 720. Omitting the assembly left Tao in exile through 725. Calling it returned one district. Hei on 1027 won five winters on the throne beginning in 731, then fell to Suy in 736. Leaving the halls quiet kept Yun on the throne in 731. The [strong emperor trial](below/veto.csv) refused a challenge with five and six halls. Seven sufficed.
 
-One hand-picked game says little about overall balance. Across 45 paired starts, an assembly raised cumulative time on the throne from 33 to 181 winters. The final legacy score rose on 14 starts, fell on 15 and tied on 16. Even sealed post alone delivered 1,022 letters in winters the player finished in exile. These results cover the published policies and seeds. The tests used the first court reply and left the whale alone.
+One hand-picked game says little about overall balance. Across 45 paired starts, an assembly raised cumulative time on the throne from 33 to 181 winters. The final legacy score rose on 16 starts, fell on 14 and tied on 15. Even sealed post alone delivered 912 letters in winters the player finished in exile. These results cover the published policies and seeds. The tests used the first court reply and left the whale alone.
 
 ### Can couriers ignore the empire?
 
 Closing the pepper cut diverted Yun's bag and removed trade from that link for six winters. Of 132 directed station pairs, the closure raised quoted costs for 28 ordinary routes and 46 low-profile routes. A separate solver checked [5,544 journeys](below/routes.txt) at the game's quoted prices. It verifies routing for that winter, leaving the fairness of the prices and future congestion open.
 
-Mothmilk carriers switched to lower exposure and lost fewer bags on every matched start. They made more deliveries in 30 games and fewer in 13. Severe dependence still occupied 41.19% of station observations under that policy. Clinics and passage reduced it to 2.14%. Route choice helps a smuggler. The cargo itself shapes what happens to the receiving towns.
+Mothmilk carriers switched to lower exposure and lost fewer bags on 44 of 45 matched starts and as many on the other. They made more deliveries in 32 games and fewer in 12. Severe dependence still occupied 41.92% of station observations under that policy. Clinics and passage reduced it to 2.14%. Route choice helps a smuggler. The cargo itself shapes what happens to the receiving towns.
 
 ### Is a petition just a button that chooses a law?
 
@@ -25,7 +25,7 @@ A counting error in development skipped the fifteen office votes at a change of 
 | Script | Campaigns | Hearings | Pledge carried | Palace | Benches | Exchange |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Ship to support your pledge](below/votes.csv) | 45 | 180 | 180 | 60 | 60 | 60 |
-| [Ship for a rival cause](below/opposed.csv) | 45 | 180 | 0 | 62 | 60 | 58 |
+| [Ship for a rival cause](below/opposed.csv) | 45 | 180 | 0 | 61 | 60 | 59 |
 
 These were extreme strategies designed to test both directions. Ninety campaigns closed 18,000 winters with a reload at every hearing. In [four controls](below/control.txt) the court filed late or skipped petitions entirely. Even 50 Palace deliveries passed no law without a petition. The [independent counter](below/count.py) checks the exported totals, keys, winners and Exchange recipients. It cannot infer individual ballots from the totals.
 

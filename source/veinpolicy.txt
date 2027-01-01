@@ -39,7 +39,7 @@ fn vPalace(ctx) {
     label(ctx,pen(37,119,0),join("IMPERIAL WRIT      /      ",upper(title(g,crown(g))),"      /      ",decimal(g[0][AUTH])," AUTHORITY"),WARM)
     nFit(ctx,rect(36,153,652,4),vLaw(g),LIGHT)
     s="The first session is open."
-    if b[8] {s=join(decimal(b[8])," winters left. A change of emperor can end it sooner.")}
+    if b[8] {s=join(quantity(b[8],"winter")," left. A change of emperor can end it sooner.")}
     label(ctx,pen(38,210,1),s,HAZE)
     rail(ctx,35,253,637)
     label(ctx,pen(38,275,0),"CHOOSE A CHOKE POINT",JADE)

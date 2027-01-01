@@ -1,7 +1,7 @@
 #!/bin/sh
 # Usage: sh checks/whole/run.sh HUMBOLDT BOOK OUT [LEDGER...]
 # Run it from the game folder. BOOK is the packed library of a build, OUT a new folder.
-# main.sums holds the sums of main at 8179377. The script ends with 1 if anything is wrong.
+# main.sums holds the sums of main at 8179377 with one rule added: a displaced court goes home (see Whole.md). The script ends with 1 if anything is wrong.
 set -e
 HB=$1 BOOK=$2 OUT=$3; shift 3
 L="--memory 1500000000 --steps 90000000000"

@@ -76,7 +76,7 @@ fn detailOrder(g,i,a) {
     if a==LEAVE {return g[20][99]}
     if a==TRADE {return join(resultText(g,i,a),g[20][100])}
     if a==PADDY {return join(resultText(g,i,a),g[20][101])}
-    if a==DEFEND {return g[20][102]}
+    if a==DEFEND {if g[1][i][WARD]==1 {return "The watch stands this winter. Renew it for three years."} return g[20][102]}
     if a==REVOKE {return g[20][103]}
     if a==PACT {return g[20][104]}
     if a==GIFTS and i==crown(g) {return "The recipient also gains 10 loyalty and 5 silver."}

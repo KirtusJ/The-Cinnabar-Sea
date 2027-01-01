@@ -84,7 +84,7 @@ fn counselLead(g,i) {
     if season(g)>=200 {return vec3(1161,"Read the last winter","The final account is sealed.")}
     if threats(g,i) {return vec3(1040,"Rally the guard","The road watchers have seen an army.")}
     if marching(g,i) {return vec3(1040,"Go to the columns","Scout, change the objective or run grain.")}
-    if warCount(g,i) {return vec3(1300,"Read the peace offers","Review the keys before the envoys leave.")}
+    if warCount(g,i) {return vec3(1300,"Go to the peace table","See what each court would sign.")}
     if not len(electionLaw(g,i)) {return vec3(1405,"Take the oath at Red Stair","Your witnesses and silver are ready.")}
     if not len(foundLaw(g,i)) {return vec3(1400,join("A seal for ",annal(g,i,2)),"The stewards recognize the old claim.")}
     if not len(serviceRule(g,i)) {return vec3(1080+i,serviceText(g,i)[0],join(residentName(g,i)," will ask for 18 trust."))}
@@ -271,7 +271,7 @@ fn treatyPage(ctx) {
     else {pairText(ctx,310,"Loyalty to seat",decimal(z[LOYAL]))}
     pairText(ctx,338,"Their strength",forceText(g,j))
     a=PACT
-    if accord(g,i,j) {a=REVOKE}
+    if accord(g,i,j)>1 {a=REVOKE}
     pair(ctx,379,GIFTS,a)
     if crown(g)==i {
         if z[DUTY]==4 {pair(ctx,463,WOO,EMBARGO)}

@@ -141,6 +141,12 @@ fn demise(g,i) {
     withdrawWars(g,i)
     outlawed(g,i)
 }
+# A court that loses its seat goes home if home is still its own.
+fn resettle(g,i) {
+    q=home(i)
+    for p in 0 .. 57 {if g[2][q]==i {break} q=p}
+    g[1][i][CITY]=q
+}
 fn annex(g,i,p) {
     j=g[2][p] r=g[1][i] z=g[1][j]
     g[12][CLAIMANT+p]=0
@@ -149,7 +155,7 @@ fn annex(g,i,p) {
     if p==0 {investSeat(g,j,i)}
     if z[SIZE]==0 {demise(g,j)}
     else if z[CITY]==p {
-        for q in 0 .. 57 {if g[2][q]==j {z[CITY]=q break}}
+        resettle(g,j)
         calm(z,-5)
     }
     checkPatrons(g,j)

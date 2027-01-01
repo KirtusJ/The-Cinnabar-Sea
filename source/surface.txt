@@ -201,7 +201,7 @@ fn localFlag(ctx,k) {
         v=occupiedBy(g,k)
         if v!=NONE or sacked(g,k) and ctx[135][k] {
             s="SACKED"
-            if v!=NONE {s=join(upper(title(g,v)),"  /  HELD")}
+            if v!=NONE {s=join("HELD FROM ",upper(title(g,v)))}
             w=extent(ctx,s,0)+16
             b=rect(x-w/2,y-46,w,20)
             pane(ctx,b,0x75251f,WARM)

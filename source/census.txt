@@ -725,6 +725,8 @@ fn successionCheck(b) {
         if pending(g) and not auditedAnswer(g,0,0) {fail(g,"Unanswerable exile dispatch")}
     }
     if stamp(g)!=884 or years(g) {fail(g,"Exile closure")}
+    g=court(b,0,9) annex(g,3,2) annex(g,3,0) annex(g,2,0)
+    if g[1][3][CITY]!=home(3) {fail(g,"Seat goes home")}
 }
 fn marchCheck(b) {
     g=court(b,14,98) r=g[1][14] p=home(7)
