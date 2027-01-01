@@ -356,6 +356,8 @@ The rent collector at Four Reels has taken payment from Aunt Ven in the form of 
 
 At ebb a small wet panda walks into the pilot house dragging a wooden duck. "I came from High Tooth," he says. The pilots sell a very dear passage over the water he crossed on foot.
 
+[A full campaign as Iro, told by its cook](reports/README.md)
+
 ## Ami
 
 ![Cloves Under the Tongue](plates/Ami.png)

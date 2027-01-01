@@ -125,6 +125,12 @@ Tao has lost everything above ground by 720. It still has a courier at Peach For
 
 Press **Y** and click a district. In this campaign Root Market went from Ami to Iro in 724, back to Ami in 761 and to Suy in 769. Select a deed to go straight to the winter it changed hands.
 
+### What the cook wrote down
+
+[![The Last Roll, a campaign report from the House of Iro](docs/reports/The-Last-Roll.webp)](docs/reports/README.md)
+
+One campaign as Iro, all two hundred winters, told from the kitchen at Keel Bowl. [About the report](docs/reports/README.md) · [Read it (PDF)](docs/reports/The-Last-Roll.pdf). It gives away the ending.
+
 <p align="center"><img src="docs/brand/Sea.svg" width="100%" alt=""></p>
 
 ## Inside the box
@@ -140,7 +146,7 @@ Press **Y** and click a district. In this campaign Root Market went from Ami to 
 - [Lattice board](checks/Board.md) · [Army trials](checks/FrontTrials.md) · [The high table](checks/Banquet.md) · [First-age paths](checks/PetitionTrials.md) · [Lean and Splendida](proof/README.md)
 - [Controls and playtests](checks/CourtUI.md) · [Previous desktop trials](checks/SupperReview.md) · [Credits](notices/Game.md) · [First Edition archive](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.0.0)
 - [Claims and sources](design/Courts.md) · [Three petitions](design/Contenders.md) · [Schools and private works](checks/WorksPaths.md) · [The pilots and founders](design/Tides.md) · [Battle studies](checks/WarPaths.md) · [Government in exile](checks/Exile.md)
-- [The long past](design/Past.md) · [Postal routes](docs/BelowRoutes.md) · [The Empty Address](docs/letters/README.md) · [Canal studio and film](art/below/README.md) · [Example campaigns](docs/table/Campaigns.zip) · [Post trials](checks/Below.md) · [Common Table trials](checks/CommonTable.md) · [Markets](checks/Markets.md) · [Story paths](checks/StoryPaths.md)
+- [The long past](design/Past.md) · [Postal routes](docs/BelowRoutes.md) · [The Empty Address](docs/letters/README.md) · [Canal studio and film](art/below/README.md) · [Example campaigns](docs/table/Campaigns.zip) · [Campaign reports](docs/reports/README.md) · [Post trials](checks/Below.md) · [Common Table trials](checks/CommonTable.md) · [Markets](checks/Markets.md) · [Story paths](checks/StoryPaths.md)
 
 </details>
 

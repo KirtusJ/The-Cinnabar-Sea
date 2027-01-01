@@ -27,3 +27,5 @@ checks/people/*.csv text eol=lf
 checks/pocket/*.csv text eol=lf
 docs/table/*.html linguist-generated
 docs/table/Campaigns.zip binary
+docs/reports/*.pdf binary
+docs/reports/*.webp binary
