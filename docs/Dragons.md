@@ -41,7 +41,7 @@ The other courts send crews if they can pay for them. Killing a dragon pays well
 
 ## Buzhou, 870 to 883
 
-![Buzhou above the basin in 874](plates/MountainsMap.png)
+![Buzhou above the basin in 874](shots/Nar874.webp)
 
 There are three ways to end it, and one way not to. What you heard on the other five decides how many of them are open to you. I will not say more here. [The design notes](../design/Dragons.md) tell everything, including the ending; read them afterwards.
 

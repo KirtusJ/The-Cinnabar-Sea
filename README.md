@@ -1,8 +1,8 @@
-![The Cinnabar Sea. A surveyor, palace guard and lancer before the sun.](docs/plates/Cover.png)
+<p align="center"><a href="#play-courts-of-smoke"><img src="docs/brand/Banner.webp" width="100%" alt="The Cinnabar Sea. Fifteen courts, two hundred winters, two warrants for one harvest. A painted planet rises out of a red sea and two junks sail past."></a></p>
+
+<p align="center"><b><a href="#play-courts-of-smoke">Play</a></b> · <a href="PLAY.md">How to play</a> · <a href="docs/Courts.md">Fifteen courts</a> · <a href="#everything-in-one-game">Five packs</a> · <a href="docs/Collection.md">Pictures</a> · <a href="BUILD.md">Build</a> · <a href="docs/Releases.md">Releases</a></p>
 
 # The Cinnabar Sea · Courts of Smoke
-
-[The Common Table](docs/CommonTable.md) · [The Empire Below](docs/EmpireBelow.md) · [The Ninth Mouth](docs/Ninth.md) · [Download v1.3.0](#play-courts-of-smoke) · [Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [House books](docs/HouseBooks.md) · [The long past](design/Past.md) · [Release history](docs/Releases.md)
 
 Two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
@@ -10,51 +10,62 @@ Yun owns a single district, the great lock at Red Stair. Seven vassals, three ma
 
 Choose a court and carry its seal from spring 684 through winter 883. Exactly two hundred years. One player and fourteen computer rivals. Even if your last garrison falls you can carry on from a borrowed roof.
 
+[![Red Stair in spring 684. Guards stand on both sides of the great lock.](docs/shots/RedStair684.webp)](PLAY.md#read-the-map)
+
+*Red Stair, spring 684. Everybody here would like to help you look after the lock.*
+
+## The world
+
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/brand/PlanetStill.webp"><img src="docs/brand/Planet.webp" width="420" alt="The planet turning slowly from the western coast to the eastern islands. A pillar with a red dragon wound round it stands in the north."></picture></p>
+
+Fifty-seven districts, each with a landmark of its own. A dragon is wound round the pillar in the north. Another has wrapped itself round a peak in the eastern islands. In the game you drag to turn it and scroll to come down and look. [Open the planet in Blender](art/earth.blend).
+
+## The fifteen courts
+
+<p align="center">
+<a href="docs/Courts.md#yun"><img src="docs/brand/courts/Yun.webp" width="156" alt="Yun. Princes of the Spillway."></a>
+<a href="docs/Courts.md#tao"><img src="docs/brand/courts/Tao.webp" width="156" alt="Tao. Houses of Split Cane."></a>
+<a href="docs/Courts.md#lin"><img src="docs/brand/courts/Lin.webp" width="156" alt="Lin. Wardens of Nine Bells."></a>
+<a href="docs/Courts.md#sen"><img src="docs/brand/courts/Sen.webp" width="156" alt="Sen. Keepers of the Causeway."></a>
+<a href="docs/Courts.md#hei"><img src="docs/brand/courts/Hei.webp" width="156" alt="Hei. Pilots of Seven Locks."></a>
+<a href="docs/Courts.md#orun"><img src="docs/brand/courts/Orun.webp" width="156" alt="Orun. Two Brands per Mare."></a>
+<a href="docs/Courts.md#kha"><img src="docs/brand/courts/Kha.webp" width="156" alt="Kha. Fires Under Black Snow."></a>
+<a href="docs/Courts.md#miro"><img src="docs/brand/courts/Miro.webp" width="156" alt="Miro. One Breath Below Rain."></a>
+<a href="docs/Courts.md#dais"><img src="docs/brand/courts/Dais.webp" width="156" alt="Dais. Guests Above the Salt."></a>
+<a href="docs/Courts.md#pel"><img src="docs/brand/courts/Pel.webp" width="156" alt="Pel. Roots in Running Water."></a>
+<a href="docs/Courts.md#nar"><img src="docs/brand/courts/Nar.webp" width="156" alt="Nar. Spoons Above the Firs."></a>
+<a href="docs/Courts.md#vel"><img src="docs/brand/courts/Vel.webp" width="156" alt="Vel. Cradles in the Pines."></a>
+<a href="docs/Courts.md#suy"><img src="docs/brand/courts/Suy.webp" width="156" alt="Suy. Silk Against the Flood."></a>
+<a href="docs/Courts.md#iro"><img src="docs/brand/courts/Iro.webp" width="156" alt="Iro. Where Whales Turn West."></a>
+<a href="docs/Courts.md#ami"><img src="docs/brand/courts/Ami.webp" width="156" alt="Ami. Cloves Under the Tongue."></a>
+</p>
+
+Click a card for the ruler, the rival and the ideas. Each one also has a [house book](docs/HouseBooks.md). If you cannot decide, try **Dais** and follow the [first two winters](PLAY.md#the-first-two-winters).
+
+<p align="center"><img src="docs/brand/Sea.svg" width="100%" alt=""></p>
+
 ## Everything in one game
+
+<p align="center">
+<a href="PLAY.md"><img src="docs/brand/packs/CourtsOfSmoke.webp" width="266" alt="Courts of Smoke, the game itself. Fifteen courts, 684 to 883. Press Enter."></a>
+<a href="docs/HouseBooks.md"><img src="docs/brand/packs/HouseBooks.webp" width="266" alt="House Books. A tradition, a rite and three roads each. Press M."></a>
+<a href="docs/Dragons.md"><img src="docs/brand/packs/MountainsAreCounting.webp" width="266" alt="The Mountains Are Counting. Five dragons, six mountains. Press D."></a>
+<a href="docs/Ninth.md"><img src="docs/brand/packs/NinthMouth.webp" width="266" alt="The Ninth Mouth. A whale with a city on its back. Press N."></a>
+<a href="docs/EmpireBelow.md"><img src="docs/brand/packs/EmpireBelow.webp" width="266" alt="The Empire Below. The night post and its routes. Press U."></a>
+<a href="docs/CommonTable.md"><img src="docs/brand/packs/CommonTable.webp" width="266" alt="The Common Table. Households, back rooms, fifteen items. Press U, then P."></a>
+</p>
 
 | Pack | What it brings | Key |
 | --- | --- | --- |
-| [House books](docs/HouseBooks.md) | A tradition, a keepsake, a rite, eight ways and three roads for each of the fifteen courts | M |
-| [The Mountains Are Counting](docs/Dragons.md) | Five dragons, six mountains | D |
-| [The Ninth Mouth](docs/Ninth.md) | A whale with a city on its back | N |
-| [The Empire Below](docs/EmpireBelow.md) | The night post and its routes | U, V |
-| [The Common Table](docs/CommonTable.md) | Households, back room jobs and fifteen items | U, then P, B or I |
+| [House Books](docs/HouseBooks.md) | A tradition, a keepsake, a rite, eight ways and three roads for each of the fifteen courts | M |
+| [The Mountains Are Counting](docs/Dragons.md) | Most of the basin calls them gods. You ask for rain, it costs nothing. On the sixth mountain a small voice is saying numbers | D |
+| [The Ninth Mouth](docs/Ninth.md) | Three hunts for a whale with a city on its back. One crew can decide who keeps the throne | N, or J at the title |
+| [The Empire Below](docs/EmpireBelow.md) | A night post under the capital. Carry freight, sell letters, call a street assembly, even in exile | U, V |
+| [The Common Table](docs/CommonTable.md) | Twelve households, twelve back room jobs and fifteen items | U, then P, B or I |
 
-All of them share one campaign, one save file and one [sculpted planet](art/earth.blend). [How that was checked](checks/Whole.md).
+All of them share one campaign, one save file and one planet. [How that was checked](checks/Whole.md).
 
-## The Mountains Are Counting · six mountains, one family
-
-[![The dragon Jiao awake at Rainstairs in 716](docs/plates/MountainsJiao.png)](docs/Dragons.md)
-
-Five dragons lie round five mountains. Most of the basin calls them gods. You climb up, you ask for rain, it costs nothing. On the sixth mountain nobody asks for anything. From a long way off you can hear a small voice saying numbers. **Press D** on the map. [The chapter](docs/Dragons.md) has the rules and the old books behind them.
-
-## The Empire Below · on main
-
-[![The night post beneath Red Stair](docs/plates/BelowStation.png)](docs/EmpireBelow.md)
-
-A boatwoman needs a legal address for her daughter. A clerk offers the underside of a bench. Two hundred winters later the same bench decides who may live at the imperial lock.
-
-**[Download main](https://github.com/KirtusJ/The-Cinnabar-Sea/archive/refs/heads/main.zip)** and [build the expansion](BUILD.md#the-common-table). Press **U** at the title for [four campaign openings](docs/Releases.md#on-main--the-empire-below). All fifteen houses can carry freight, sell correspondence and call a street assembly, even in exile. The older v1.3.0 downloads below predate the night post.
-
-[Postal guide](docs/EmpireBelow.md) · [Routes and chokepoints](docs/BelowRoutes.md) · [The Empty Address](docs/letters/README.md) · [Blender studio and film](art/below/README.md) · [Campaign trials](checks/Below.md)
-
-### The Common Table
-
-[![Min and the paper dragon](docs/plates/CommonTable.png)](docs/CommonTable.md)
-
-Press **U**, then **4** for the last boat home. Someone has stitched six signatures into the underside of a mat. Can they bring an exiled court home before the last winter?
-
-In the post, **P** visits a household, **B** opens the back room and **I** opens the collection. To explore without building the game, extract the source and open **docs/table/Start.html**. The [reading room](docs/table/README.md) includes the household album, fifteen illustrated objects and six versions of a journey from Peach Ford to Foldwater.
-
-[Player guide](docs/CommonTable.md) · [Example campaigns](docs/table/Campaigns.zip) · [Illustrations](docs/Collection.md) · [Verification](checks/CommonTable.md)
-
-## The Ninth Mouth · world boss on main
-
-Fifteen courts hold the basin. A sixteenth has arrived on the back of a whale. At Red Stair in winter 707, the fleet has nine damage to offer against ten life. One crew from Iro can decide who keeps the throne.
-
-[![The Ninth Mouth at Red Stair in winter 707](docs/plates/NinthBell.png)](docs/Ninth.md)
-
-**Press J, then 2** in a [new source build](BUILD.md#the-ninth-mouth) to play that winter. The [chapter catalogue](docs/Ninth.md) includes all four starting positions. The [offline atlas](docs/atlas/README.md) lets you try the decision without installing the game. The v1.3.0 downloads below predate this pack.
+The packs and the new planet are in the source on main. **They are not in the v1.3.0 downloads below.** To play them now, [download main](https://github.com/KirtusJ/The-Cinnabar-Sea/archive/refs/heads/main.zip) and [build it](BUILD.md). To look around without building, try the [reading room](docs/table/README.md) or the whale's [offline atlas](docs/atlas/README.md).
 
 ## Play Courts of Smoke
 
@@ -72,57 +83,65 @@ Choose an installer or extract a portable archive to a writable folder. Both Win
 
 [Save locations and upgrades](PLAY.md#keeping-a-game) · [Platform tests](DesktopPorts.md) · [Build from source](BUILD.md)
 
-[![The fifteen courts at the opening of spring 684](docs/plates/FirstSpring.png)](PLAY.md)
+Click a banner and press **Enter** to take its seal. **Space** runs or pauses, **Enter** closes a year, **S** opens the strongbox and **F11** fills the screen. You can save with a ruling still on the table. At speed two allow about an hour and a half with time to think, or roughly 45 minutes at the fastest setting with brisk decisions. [How we estimated that](checks/SmokeReview.md#time-at-the-desk).
 
-## A winter on two fronts
+<p align="center"><img src="docs/brand/Sea.svg" width="100%" alt=""></p>
 
-Dais has sent the Veils to Nacre Steps. Tao is coming for Sour Lake. Oto and the Small Heirs are still at home, the Tower Watch has yet to assemble, and the flood has swallowed the road.
+## A few winters
 
-[![Two approaches marked with their winters of contact](docs/plates/TwoFronts.png)](PLAY.md#the-standing-armies)
+These pictures come from the game as it is on main. [Where each one was taken](docs/brand/README.md#screenshots).
 
-**A** opens the army roll. Inspect an approach, change your last signal, feed the march or call it home. An ambush can hide a column. A reader at another court can find it. The War Council knows when a pact expires. What its signatories will do between now and contact is another matter.
+### Two warrants, one harvest
 
-**P** opens the peace table. Select a war, offer occupied land back, keep a pass for merchants or press the occupation. Look at the other side's terms. An exhausted court may offer a greater prize than you expected. In a total war it can lose every district it has.
+[![The first letter to reach Yun. Feed the border posts, or pay the captains first.](docs/shots/Letter684.webp)](PLAY.md#letters-from-home)
 
-[![A proposed settlement with Miro, including a road for merchants](docs/plates/Capitulation.png)](PLAY.md#a-peace-you-can-live-with)
+Half the grain is already aboard. Somebody will be pleased whatever you do. The small print says who.
 
-## Who owned Tar Shoal?
+### One district left
 
-[![The title deeds at Tar Shoal in winter 883](docs/plates/Deeds.png)](PLAY.md#the-winter-of-883)
+[![Suy in 868, down to one district. Hei holds Four Reels and Nar holds Moth Dyke.](docs/shots/Front868.webp)](PLAY.md#the-standing-armies)
 
-Press **Y** and click a district. Follow the narrow strip over the chart for the history of that one place. Select a deed to go straight to the winter it changed hands. In this campaign Tar Shoal passed from Iro to Suy, back to Iro, then to Vel in six years.
+By 868 Suy has a single district. Hei is sitting in Four Reels and Nar in Moth Dyke, and the red labels remember whose towns they were. **A** opens the army roll. Change a signal, feed a march or call it home.
 
-## Who inherits the seal?
+[![The peace table at Four Reels. Carp Dike returns to Suy, Hei keeps Four Reels.](docs/shots/Treaty868.webp)](PLAY.md#a-peace-you-can-live-with)
 
-**C** opens the country's old claim and the present struggle for it. Hei can put the clerks and the guard under Liang. Lin can make a kingdom of the dispossessed. Vel can bind the ports by oath. A petitioner may lose office or die before any of that happens. Yun can win back the throne and still lose the histories.
+**P** opens the peace table. This war with Hei began in 714. The draft on the table gives Carp Dike back to Suy, leaves Four Reels with Hei and buys four years. In a total war a court can lose every district it has.
 
-[![The claim of Iro to Whale Passage](docs/plates/Petition.png)](design/Contenders.md)
+### A house with its own ideas
 
-**T** opens the accounts. A schoolmaster, bargeman or captain may already have started a work with private funds. Pick who gets first refusal on the public purse and how much the state will match. Delegate grain purchases, watches or exploration. A foreign graduate can carry more home than a diploma.
+[![Three roads for Nar in 716: the Long Table, the Ice Road and Both Slopes](docs/shots/NarRoads716.webp)](docs/HouseBooks.md#nar)
 
-[![Sen's public accounts and the priorities of its estates](docs/plates/Registers.png)](checks/Markets.md)
+Nar can set ten places for whoever knocks, or stake the road, or lean on the snow. Only one road can be finished. That gives the house a new name.
 
-## When the war comes home
+### When the lights go out upstairs
 
-In one campaign Dais had a single district left in 867. The court spent eight of its last fifteen rice to keep families off the army roll. Three years later it sold the right to issue their tickets.
+[![The night map in 720. Post roads, canals and tunnels join twelve towns.](docs/shots/NightPost720.webp)](docs/EmpireBelow.md)
 
-[![Clink, the school at Tapstone, winter 867](docs/plates/Clink.png)](checks/StoryPaths.md)
+Tao has lost everything above ground by 720. It still has a courier at Peach Ford. **V** turns the day map into the night one.
 
-The four ages give a name to what is changing. A ship's pilot, a founder at a hot furnace and a pupil carrying a list of names each have their own business. Their stories can cross an age boundary. The last harvest is the only deadline they all share.
+### Who owned Root Market?
 
-## At the table
+[![The title deeds of Root Market in winter 883](docs/shots/RootMarket883.webp)](PLAY.md#the-winter-of-883)
 
-Click a banner and press **Enter** to take its seal. Try **Dais** for the [first two winters](PLAY.md#the-first-two-winters). **F11** expands the view, **Space** runs or pauses, **Enter** closes a year and **S** opens the strongbox. You can save with a ruling still on the table.
+Press **Y** and click a district. In this campaign Root Market went from Ami to Iro in 724, back to Ami in 761 and to Suy in 769. Select a deed to go straight to the winter it changed hands.
 
-At speed two allow about an hour and a half with time to think, or roughly 45 minutes at the fastest setting with brisk decisions. [How we estimated that](checks/SmokeReview.md#time-at-the-desk). Emulation can take longer.
+<p align="center"><img src="docs/brand/Sea.svg" width="100%" alt=""></p>
 
 ## Inside the box
 
+<details>
+<summary>Every guide, source file and trial</summary>
+
 - [Campaign review](checks/SmokeReview.md) · [Linux build](BUILD.md#native-assembly-and-check) · [Windows build](DesktopPorts.md#reproduce) · [Tailorbird build](tailorbird/README.md#build-from-source)
-- [The four ages in pictures](docs/Collection.md) · [Rulers, ideas and missions](docs/Courts.md) · [Almanac](design/Almanac.md) · [Legal compact](design/Covenant.md)
+- [Mark, colors and every picture](docs/brand/README.md) · [The four ages in pictures](docs/Collection.md) · [Rulers, ideas and missions](docs/Courts.md) · [Almanac](design/Almanac.md) · [Legal compact](design/Covenant.md)
 - [Basin](design/basin-roads.md) · [Western spine](design/spine-roads.md) · [Eastern tide](design/tide-roads.md) · [Portraits and tools](design/People.md)
 - [Planet](art/earth.blend) · [Architecture](art/cities.blend) · [Sixty guards](art/pandas.blend) · [Twenty residents](art/residents.blend). Turn the pieces with **G**.
 - [Design references](docs/Sources.md) · [Lessons from Pandaria](docs/Pandaria.md) · [Heliograph extension](engine/lens.txt) · [Emperor family sources](source)
 - [Lattice board](checks/Board.md) · [Army trials](checks/FrontTrials.md) · [The high table](checks/Banquet.md) · [First-age paths](checks/PetitionTrials.md) · [Lean and Splendida](proof/README.md)
 - [Controls and playtests](checks/CourtUI.md) · [Previous desktop trials](checks/SupperReview.md) · [Credits](notices/Game.md) · [First Edition archive](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.0.0)
 - [Claims and sources](design/Courts.md) · [Three petitions](design/Contenders.md) · [Schools and private works](checks/WorksPaths.md) · [The pilots and founders](design/Tides.md) · [Battle studies](checks/WarPaths.md) · [Government in exile](checks/Exile.md)
+- [The long past](design/Past.md) · [Postal routes](docs/BelowRoutes.md) · [The Empty Address](docs/letters/README.md) · [Canal studio and film](art/below/README.md) · [Example campaigns](docs/table/Campaigns.zip) · [Post trials](checks/Below.md) · [Common Table trials](checks/CommonTable.md) · [Markets](checks/Markets.md) · [Story paths](checks/StoryPaths.md)
+
+</details>
+
+<p align="center"><img src="docs/brand/Seal.svg" width="56" alt="The seal of Red Stair"></p>

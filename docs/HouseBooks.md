@@ -2,7 +2,7 @@
 
 Press **M** in a campaign to open yours. Everything here works the same way for rival courts. An idea opens when your court reaches its school of practice. In the written openings under **U** and the chapters under **J** the house books sleep until you take the seal. A keepsake grows at most once in seven years and shrinks at most once in two. In the one that begins in 881 they stay asleep. How it plays is in the [field guide](../PLAY.md#your-house-book).
 
-![Three roads for Nar in 874](plates/HouseRoads.png)
+![Three roads for Nar in 716](shots/NarRoads716.webp)
 
 [Yun](#yun) · [Tao](#tao) · [Lin](#lin) · [Sen](#sen) · [Hei](#hei) · [Orun](#orun) · [Kha](#kha) · [Miro](#miro) · [Dais](#dais) · [Pel](#pel) · [Nar](#nar) · [Vel](#vel) · [Suy](#suy) · [Iro](#iro) · [Ami](#ami)
 

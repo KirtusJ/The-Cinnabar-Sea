@@ -25,3 +25,7 @@ Codex and ten specialist agents created this expansion for The Cinnabar Sea. The
 ## The Mountains Are Counting, the planet and the house books
 
 The [dragon expansion](../docs/Dragons.md) with its seven plates, the resculpted planet and the [house books](../docs/HouseBooks.md) were written, modeled and tested by Claude. The plates and the planet were made in Blender. The dragons come from old Chinese books that the chapter names. Their family, their words and what they ask are invented.
+
+## The front page
+
+The [banner, cards and turning planet](../docs/brand/README.md) were made by Claude from the game's own models, plates, seal and lettering. The wave pattern is the traditional *seigaiha*, drawn again for this page.

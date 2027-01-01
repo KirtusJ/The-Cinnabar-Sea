@@ -73,10 +73,10 @@ The court at Red Stair can still bar a door against a surveyor. It cannot recall
 
 The sixty guards share the table with fifteen original capital sculptures, one three-sail expedition ship, four kinds of trees, a mountain group, rice terraces and a bridge. The world has a spherical ocean, a thickly triangulated relief with district material groups, smaller anchorages on the reverse and separate river geometry. The color under the cursor is also used for district picking.
 
-[![The central lock, neighboring districts and the imperial trade basin](plates/Basin.png)](plates/Basin.png)
+[![The lock at Red Stair, its guards and the neighboring districts in spring 684](shots/RedStair684.webp)](shots/RedStair684.webp)
 
 The same company can look formidable in a parade and hopelessly outmatched below the lock. Check **War council** from a foreign district.
 
-[![A calculation of Hei's prospects against Red Stair at the opening](plates/War.png)](plates/War.png)
+[![Hei asks its war council about Red Stair in 684. The chance of victory is under five percent.](shots/Council684.webp)](shots/Council684.webp)
 
-[Return to the game](../README.md) · [Winter 883, with spoilers](plates/Winter.png)
+[Return to the game](../README.md) · [Winter 883, with spoilers](shots/TwoGates883.webp)

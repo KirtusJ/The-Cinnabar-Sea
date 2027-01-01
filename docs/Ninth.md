@@ -6,7 +6,7 @@ A cub steps off an armored whale at Red Stair carrying a chipped rice bowl. The 
 
 [Windows build](../BUILD.md#the-ninth-mouth) · [Field atlas](atlas/README.md) · [Hunt controls](../PLAY.md#the-ninth-mouth) · [Rules](../design/Ninth.md) · [Trial results](../checks/NinthTrials.md)
 
-[![Four chapter starts beneath the arrival, the winter crossing and the last invitation](plates/NinthChapters.png)](plates/NinthChapters.png)
+[![Four chapter starts beneath the arrival, the winter crossing and the last invitation](shots/WhaleChapters.webp)](shots/WhaleChapters.webp)
 
 The pack is part of the source tree. Build the game and press **J** at the title. For a first visit choose **2**. Iro has one winter left, Suy has already sent a ferry and Yun holds Red Stair. The whale has ten life. The fleet can deal nine damage.
 
@@ -25,7 +25,7 @@ All four chapters [play the intervening years](../source/ninthroads.txt) from sp
 
 ## The ninth bell
 
-[![The whale has ten life at Red Stair. The fleet brings nine damage. Iro can send a Harpoon, Evacuate or pay Ransom.](plates/NinthBell.png)](plates/NinthBell.png)
+[![The whale has ten life at Red Stair. The fleet brings nine damage. Iro can send a Harpoon, Evacuate or pay Ransom.](shots/Whale707.webp)](shots/Whale707.webp)
 
 Choose a beneficiary in **The fleet**. It receives your standing, which can decide the succession. You keep your votes. After choosing a crew, return to the map with **Esc** and close the year with **Enter**. Letting the bell pass is also a choice.
 
@@ -36,23 +36,23 @@ Choose a beneficiary in **The fleet**. It receives your standing, which can deci
 
 Iro sent a harpoon under Suy's flag. The two courts were tied after eight bells. Suy now commands the imperial lock.
 
-[![Suy's banner over Red Stair, with the change recorded in the news strip](plates/NinthCrown.png)](plates/NinthCrown.png)
+[![Suy's banner over Red Stair, with the change recorded in the news strip](shots/SuyCrown708.webp)](shots/SuyCrown708.webp)
 
 Another ruling in the same winter brought Hei back from exile. **Borders** compares the households and the 57 districts. Click through to see the deed at that winter's close.
 
-[![Hei goes from exile to an independent court with one district after the ninth bell](plates/NinthBorders.png)](plates/NinthBorders.png)
+[![Hei goes from exile to an independent court with one district after the ninth bell](shots/Borders707.webp)](shots/Borders707.webp)
 
 ### Winter 767 · A key to the city
 
 Kha began the second wake without land. Nine rescue calls later, the court had a home again.
 
-[![The snowy moonlit whale and Kha's homecoming by Lanterns](plates/NinthFerry.png)](plates/NinthFerry.png)
+[![The snowy moonlit whale and Kha's homecoming by Lanterns](shots/KhaHome767.webp)](shots/KhaHome767.webp)
 
 ### Winter 867 · A throne of driftwood
 
 Pel took Red Stair. Four points of life separated its coronation from victory over the whale. The [paired run](../checks/ninth/solutions.txt) used the same crews and a different diplomatic policy toward Tao.
 
-[![The whale survives with four life as Pel takes the crown](plates/NinthOrchard.png)](plates/NinthOrchard.png)
+[![The whale survives with four life as Pel takes the crown](shots/PelCrown867.webp)](shots/PelCrown867.webp)
 
 </details>
 

@@ -26,7 +26,7 @@ This branch joins The Ninth Mouth, The Empire Below and The Common Table from ma
 
 ## Size
 
-260,207 bytes on Linux and 259,650 on Windows, of 262,144. The table test build has 343 bytes left. The next pack will need room made for it first.
+260,227 bytes on Linux and 259,713 on Windows, of 262,144. The table test build has 280 bytes left. The next pack will need room made for it first.
 
 ## Not done
 
