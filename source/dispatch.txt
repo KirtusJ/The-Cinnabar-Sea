@@ -269,6 +269,7 @@ fn ask(ctx) {
     mid(ctx,pen(720,339,4),"Are you sure?",WARM)
     s="Unsaved orders will be lost. Save in the strongbox to keep the current year."
     if ctx[WHERE]>=621 and ctx[WHERE]<=623 {s="The new record will replace the chosen ledger. Other ledgers will be left alone."}
+    if ctx[WHERE]==322 {s=join("This ends the pact with ",title(ctx[G],chosen(ctx)),". It costs 9 fame, 30 regard there and 6 with each other ally.")}
     para(ctx,rect(453,399,533,1),s,BONE)
     button(ctx,rect(452,508,244,50),39,"Go back")
     button(ctx,rect(727,508,254,50),40|(2<<16),"Confirm")

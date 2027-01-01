@@ -239,6 +239,7 @@ fn commission(ctx,id) {
     no=permits(g,i,id,p)
     if len(no) {ctx[TOAST]=no return 0}
     if id==FEED {popup(ctx,70) return 1}
+    if id==REVOKE and not ctx[MODAL] {ctx[WHERE]=322 popup(ctx,62) return 1}
     effect=resultText(g,i,id)
     if order(g,i,id,p) {
         ctx[TOAST]=join(orderName(id),"    /    ",effect)
@@ -259,6 +260,7 @@ fn rest(ctx,id) {
         if kind(z)==3 {loaded(ctx,unbind(ctx[10],bind(z)))}
     } else if id>=621 and id<=623 {popup(ctx,5) ctx[QUICK]=id}
     else if id==38 {ctx[QUICK]=38}
+    else {perform(ctx,REVOKE) popup(ctx,0)}
 }
 fn bindChoice(ctx,id) {
     if id==37 {ctx[QUICK]=37 return 0}
@@ -267,7 +269,8 @@ fn bindChoice(ctx,id) {
         ctx[G]=court(ctx[10],0,ctx[PILL])
     }
     if id==39 {
-        if ctx[WHERE]>=620 {popup(ctx,5)} else {popup(ctx,7)}
+        k=7 if ctx[WHERE]>=620 {k=5} if ctx[WHERE]==322 {k=0}
+        popup(ctx,k)
     }
     if id==40 {rest(ctx,ctx[WHERE]) return 0}
     if id==35 or id==38 or (id>=630 and id<=633) or (id>=621 and id<=623) {

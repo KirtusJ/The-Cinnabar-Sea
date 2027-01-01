@@ -26,7 +26,7 @@ This branch joins The Ninth Mouth, The Empire Below and The Common Table from ma
 
 ## Size
 
-On Windows the game takes 259,819 of 262,144 bytes. The table test build has 174 bytes left. On Linux it takes 260,332, and that build passes its self-test on Debian. The next pack will need room made for it first.
+On Windows the game takes 259,921 of 262,144 bytes. The table test build has 72 bytes left. On Linux it takes 260,434, and that build passes its self-test on Debian. The next pack will need room made for it first.
 
 ## Not done
 
@@ -61,7 +61,7 @@ What the campaign turned up, all mended:
 - Three pacts per court was the answer even when only the other court was full.
 - Post watch was shown in red while the old watch still stood. The adviser sent you to read peace offers nobody had made. The Palace said 1 winters left.
 
-Not changed: End pact takes one click and asks nothing. Two more pacts were lost to a click on the wrong district.
+Two more pacts were lost to a click on the wrong district, because End pact acted at once. It now asks first, names the court and gives the full price: 9 fame, 30 regard there and 6 with each other ally. The card had only mentioned the 30. Tried in the Windows game: Go back and Esc change nothing, Enter is ignored, Confirm takes what it says, and without a seal it refuses without asking.
 
 ### What going home does to the numbers
 
