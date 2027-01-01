@@ -1,0 +1,46 @@
+use playdragonskit
+# A reproducible challenge run. No special grants or state edits.
+fn arRoute(g) {
+    for z in 0 .. 6 {
+        k=(rdHome(us(g))+z)%6
+        if rdAnswer(g,k,1) or rdAnswer(g,k,0) {return 1}
+    }
+}
+fn arReply(g) {
+    if ashCase(g)>=30 {return 0}
+    k=0
+    if ashDelta(g,1,4)-ashDelta(g,1,5)>ashDelta(g,0,4)-ashDelta(g,0,5) {k=1}
+    if not ashAnswer(g,k) {ashAnswer(g,1-k)}
+}
+fn arPolicy(g,mode) {
+    i=us(g) a=ash(g) h=ashLife(g) p=g[1][i][CITY]
+    ptMail(g)
+    if nActive(g) {nSend(g,ninth(g)[8])}
+    arRoute(g)
+    if ashGod(g) and not h[65] and mode!=1 and season(g)>=30 and rdDone(g)==5 and a[32+i]>=82 and g[1][i][FAME]>=42 {
+        ashInvoke(g,3)
+    }
+    arReply(g)
+    if ashGod(g) {
+        if h[65] and mode!=2 {
+            if ashBell(g) and (season(g)+1-h[65])%6==0 {rdUse(g,ashFront(g,season(g)+1))}
+            if a[32+i]<40 {ashInvoke(g,0)}
+            if ashChimes(g)==3 or a[6]>28 and season(g)+1-h[65]>=5 {
+                if not ashAct(g,5,p) and not ashAct(g,1,p) {ashAct(g,2,p)}
+            } else if a[32+i]<90 {ashAct(g,1,p)}
+        } else if a[32+i]<90 and mode!=1 and not h[65] {
+            if not ashAct(g,1,p) {ashAct(g,0,p)}
+        } else {ashAct(g,0,p)}
+    }
+    ptHome(g) ptVisit(g,6)
+}
+fn arTry(book,seed,mode,until_) {
+    g=ashStart(book,seed%15,seed,2)
+    while season(g)<until_ {
+        arPolicy(g,mode)
+        if not ashGod(g) and mode!=1 {return g}
+        if not years(g) {stop("No calendar")}
+    }
+    ptMail(g)
+    return g
+}

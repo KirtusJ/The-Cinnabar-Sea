@@ -1,0 +1,10 @@
+use silk,letters,council
+fn openPack(pack) {
+    ctx=arr(177,0)
+    pos=arr(1,4)
+    m=readPart(pack,pos)
+    studio(ctx,m,readPart(pack,pos))
+    ctx[1]=typeOpen(readPart(pack,pos))
+    ctx[10]=books(readPart(pack,pos))
+    return ctx
+}

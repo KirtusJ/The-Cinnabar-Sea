@@ -1,0 +1,327 @@
+use halls,messengers,witnesses
+# A ruling has one address, held until both the reply and its entry are
+# sealed. Numbers 81..84 select one of four different cases per household.
+# Rows 85..126 have their own identifiers. See checks/StoryPaths.md.
+fn secondLetter(g,i,id,k) {
+    if blocLetter(id) and k==1 {return writBody(g,id,audienceBook(g,i)[5])}
+    row=id
+    if id<85 {row=21+4*i+id-81}
+    if id>=127 {row=id+50}
+    if benchLetter(id) {row=225+2*i+id-172}
+    if id>=174 {row=id+81}
+    if id>=191 {row=id+67}
+    return split(g[16][row],124)[k]
+}
+fn deathNotice(id) {return id==53 or id>=120 and id<=126 or exileDeath(id)}
+fn paperAt(g,i,id,address) {
+    a=shrine(g,i)
+    a[6]=address%57 a[7]=address/57
+    return id
+}
+fn homePaper(g,i,id) {return paperAt(g,i,id,g[1][i][CITY]+57*i)}
+# Clink is a children's game in one school. A loss, blockade or closure
+# can interrupt the hearing. Only a return to that school can finish it.
+fn rationRoll(g,i) {
+    a=shrine(g,i) r=g[1][i]
+    if not alive(g,i) or a[37] or len(g[16])<261 {return 0}
+    if not a[34] {
+        q=cargoOrigin(g,i)
+        if not warCount(g,i) and r[RICE]>=18 and (g[2][q]==i or not homeFreight(g,i)) {return 0}
+        for n in 0 .. 57 {
+            p=(r[CITY]+n)%57
+            if rollSchool(g,i,p) {return paperAt(g,i,191,p+57*i)}
+        }
+        return 0
+    }
+    p=a[35]
+    if season(g)<a[36] or not rollSchool(g,i,p) {return 0}
+    if a[34]==1 and (sacked(g,p) or threats(g,i) or r[RICE]<24 or r[PEACE]<55) {return 0}
+    if a[34]==2 and r[WARLAST]<a[36] {return 0}
+    return paperAt(g,i,191+a[34],p+57*i)
+}
+fn deathLetter(g,i) {
+    a=shrine(g,i)
+    if not a[12] {return 53}
+    return homePaper(g,i,120+(a[12]-1)%7)
+}
+fn refugeePaper(g,i) {
+    a=shrine(g,i) y=season(g) host=exileHost(g,i)
+    if host>=15 or not alive(g,host) {host=g[2][home(i)]}
+    if y<g[1][i][WITNESS]+3 {return 0}
+    if not a[80] {return paperAt(g,i,113,home(i)+57*host)}
+    if a[13] and y>=a[80]+4 and not a[81] and not a[82] {return paperAt(g,i,113+a[13],home(i)+57*host)}
+    return 0
+}
+fn publicGrief(g,i) {
+    a=shrine(g,i)
+    if not a[58] and warCount(g,i) {
+        for p in 0 .. 57 {
+            if g[2][p]!=i {continue}
+            j=occupiedBy(g,p)
+            if j<15 and canRaiseWar(g,i,j) {return paperAt(g,i,91,p+57*j)}
+        }
+    }
+    if not a[59] {
+        for p in 0 .. 57 {
+            if g[2][p]==i and sacked(g,p) {return paperAt(g,i,92,p+57*i)}
+        }
+    }
+    if not a[60] and contractMen(g,i)>0 and warCount(g,i) {return homePaper(g,i,93)}
+    if not a[61] and warWear(g,i)>=10 {
+        for j in 0 .. 15 {
+            if totalWar(g,i,j) {return paperAt(g,i,94,g[1][i][CITY]+57*j)}
+        }
+    }
+    if not a[64] and manpower(g,i)<12 and warCount(g,i) {return homePaper(g,i,97)}
+    return 0
+}
+fn differentDistrict(g,i) {
+    q=home(i)
+    for p in 0 .. 57 {
+        if g[2][p]!=i or occupiedBy(g,p)!=NONE {continue}
+        if customIndex(p)!=customIndex(q) or riteIndex(p)!=riteIndex(q) {return p}
+    }
+    return NONE
+}
+# No expiry counter. A holder's word is good for one personal service.
+# A request also gives the next holder standing to reopen the old license.
+fn serviceText(g,i) {return split(g[16][210+i],124)}
+fn serviceGain(g,i,take) {
+    d=number(serviceText(g,i)[2])
+    if i==8 or i==13 {
+        j=cargoBuyer(g,i)
+        if j==i {return 0}
+        d=lo(d,100-regard(g,i,j))
+        if take {warm(g,i,j,d)}
+        return d
+    }
+    a=g[1][i] k=VAULT cap=250
+    if i==3 or i==9 {k=RICE}
+    if i==2 or i==4 {a=levyBook(g,i) k=0}
+    if i==5 or i==10 {k=PEACE cap=100}
+    if not i or i==11 or i>=12 {
+        a=throne(g,i) k=HONEST cap=100
+        if i==11 {k=SCHOLARS}
+        if i==14 {k=READERS}
+    }
+    d=lo(d,cap-a[k])
+    if take {a[k]+=d}
+    return d
+}
+fn serviceRule(g,i) {
+    a=shrine(g,i)
+    if a[31]==1 {return "The free bench owes no further service."}
+    if a[29]==1+officeGeneration(g,i) {return join(residentName(g,i)," gave +",decimal(a[30])," ",serviceText(g,i)[1],". One favor per holder.")}
+    if not alive(g,i) or season(g)>=200 {return "The court is closed"}
+    if g[1][i][INBOX] {return "Read the dispatch first"}
+    if not cargoLaw(g,i) {return "Settle the charter first"}
+    if g[2][seatLand(g,i)]!=i or occupiedBy(g,seatLand(g,i))!=NONE {return "Recover the household seat first"}
+    if a[31]==2 {
+        if agentTrust(g,i)<40 {return "Need 40 trust for sworn service"}
+    } else if agentTrust(g,i)<55 {return "Need 55 trust for a household favor"}
+    if warCount(g,i) {return "A household favor requires peace"}
+    if not serviceGain(g,i,0) {return "No gain from this favor now"}
+    return ""
+}
+fn callHouse(g,i) {
+    if len(serviceRule(g,i)) {return 0}
+    a=shrine(g,i) a[29]=1+officeGeneration(g,i)
+    a[30]=serviceGain(g,i,1) leanOn(g,i,-18)
+    return 1
+}
+fn generations(g,i) {
+    a=shrine(g,i) y=season(g)
+    if a[80] and not a[83] {return homePaper(g,i,116)}
+    if a[8] and not a[62] and not a[63] and y>=a[58]+3 {return paperAt(g,i,94+a[8],a[9]+57*a[10])}
+    if a[11] and not a[74] and not a[75] and y>=a[73]+4 {return homePaper(g,i,106+a[11])}
+    charter=cargoLaw(g,i)
+    if charter and g[2][seatLand(g,i)]==i {
+        if a[2]==3 and not a[31] and (a[29] or a[8] or a[11]) and knows(g,i,8) and officeGeneration(g,i)>=hi(2,a[32]) and occupiedBy(g,seatLand(g,i))==NONE {
+            return paperAt(g,i,171+charter,seatLand(g,i)+57*i)
+        }
+        if a[2] and a[2]<3 and y>=a[3] {return paperAt(g,i,82+a[2],seatLand(g,i)+57*i)}
+        if not a[2] and officeGeneration(g,i) and (a[29] or y>=a[0]+15 and (agentTrust(g,i)<45 or knows(g,i,1) or mandate(g,i) or warCount(g,i))) {
+            return paperAt(g,i,80+charter,seatLand(g,i)+57*i)
+        }
+    }
+    return 0
+}
+fn localFaith(g,i) {
+    a=shrine(g,i)
+    if a[56] or a[57] {return 0}
+    if a[1] and (not knows(g,i,8) or season(g)<a[5]+15) {return 0}
+    if not a[1] and not cargoLaw(g,i) and not knows(g,i,3) {return 0}
+    p=differentDistrict(g,i)
+    if not a[1] {
+        if p==NONE and not knows(g,i,3) {return 0}
+        if p==NONE {p=g[1][i][CITY]}
+        return paperAt(g,i,85+riteIndex(home(i)),p+57*i)
+    }
+    if p!=NONE {return paperAt(g,i,88+a[1],p+57*i)}
+    return 0
+}
+# An unfinished craft can provide a problem. A reference to a completed
+# invention always requires a real workshop or a known technique.
+fn liveCase(g,i,id) {
+    if id==98 {return knows(g,i,1) and not knows(g,i,3)}
+    if id==99 {return projectRank(g,i,1)>0}
+    if id==100 {return knows(g,i,8) and throne(g,i)[WRIT]==2}
+    if id==101 {return projectRank(g,i,0)>0 and g[1][i][RICE]>=65}
+    if id==102 {return powder(g,i) and not knows(g,i,6)}
+    if id==103 {return knows(g,i,6) and g[1][i][WARLAST]}
+    if id==104 {return knows(g,i,7)}
+    if id==105 {return projectRank(g,i,2)>0 and knows(g,i,2) and not knows(g,i,7)}
+    if id==106 {return knows(g,i,3) and not knows(g,i,8)}
+    if id==109 {return i==0 and crown(g)==0 and restored(g,i)}
+    if id==110 {return formed(g,i)}
+    if id==111 {return crown(g)==i and i!=0}
+    if id==112 {return agentAt(g,i)<15 and not knows(g,i,3)}
+    if id==118 {return cargoLaw(g,i) and officeGeneration(g,i) and tableRoll(g,i)[0] and oldPlate(g,i)}
+    if id==119 {return agentAt(g,i)<15 and atWar(g,i,agentAt(g,i))}
+    return 0
+}
+fn bookOfSmoke(g,i,w) {
+    a=shrine(g,i)
+    if examLaw(g,i) and literacy(g,i)>=22 {
+        k=126+examLaw(g,i)
+        if not a[k-33] {return homePaper(g,i,k)}
+        if a[14] and not a[97] and season(g)>=a[14]+6 and throne(g,i)[HONEST]<58 {return homePaper(g,i,130)}
+    }
+    for n in 0 .. 22 {
+        id=98+(n+w)%22
+        if a[id-33] {continue}
+        if id==117 and cargoState(g,i)==0 {
+            j=bookman(g,i)
+            if j!=i and accord(g,i,j) {return paperAt(g,i,id,cargoPort(g,i)+57*j)}
+        }
+        if liveCase(g,i,id) {
+            if id==112 or id==119 {j=agentAt(g,i) return paperAt(g,i,id,g[1][j][CITY]+57*j)}
+            return homePaper(g,i,id)
+        }
+    }
+    return 0
+}
+fn memento(g,i) {
+    r=g[1][i]
+    if r[TAGS+4] or r[PATH]!=4 or not officeGeneration(g,i) or g[2][home(i)]!=i {return 0}
+    if i==2 {return alive(g,10) and not atWar(g,i,10)}
+    if i==4 and not alive(g,12) {return 0}
+    if i==1 or i==3 or i==8 or i==9 {return knows(g,i,0) or wind(g,i)==2}
+    if i==4 or i==7 or i==13 {return knows(g,i,4) and knows(g,i,1)}
+    return knows(g,i,2) and knows(g,i,1)
+}
+fn otherBooks(g,i) {
+    r=g[1][i]
+    if not r[TAGS+5] and (wind(g,i) or r[RICE]<60) {return 5}
+    if not r[TAGS+6] and cargoLaw(g,i) {return 6}
+    if not r[TAGS+7] and (knows(g,i,4) or r[SAIL]) {return 7}
+    if not r[TAGS+8] and r[SAIL]>=2 {return 8}
+    if not r[TAGS+9] and knows(g,i,2) and knows(g,i,1) and examLaw(g,i)>=2 {return 9}
+    if not r[TAGS+10] and knows(g,i,2) and projectRank(g,i,1) {return 10}
+    if not r[TAGS+11] and knows(g,i,1) and knows(g,i,3) {return 11}
+    if not r[TAGS+12] and knows(g,i,1) and knows(g,i,4) and r[SIGHT]>=3 {return 12}
+    return 0
+}
+# A second letter carries an ordinary account code followed, where
+# appropriate, by one named consequence. A digit is an art. The preview
+# and the actual ruling read this same settlement. No preview mutates g.
+fn redDocket(g,i,id,opt) {
+    t=secondLetter(g,i,id,opt+2) c=t[0] extra=t[1]
+    r=g[1][i] z=join(r) d=0
+    if c=='!' {
+        calm(z,-6) extra='!' d=lo(18,250-manpower(g,i))
+    } else if c=='u' {
+        extra='e' d=lo(100-exileSupport(g,i),lo(12,1+r[VAULT]))
+        moveBy(z,VAULT,-hi(0,d-1))
+    } else if c=='v' {
+        extra='e' d=-lo(8,exileSupport(g,i))
+        moveBy(z,VAULT,6-d)
+    } else {
+        apply(z,c)
+        if deathNotice(id) {calm(z,-4)}
+        if id<=84 {extra='l' d=lim(12-22*opt,-agentTrust(g,i),100-agentTrust(g,i))}
+        if benchLetter(id) {extra='l' d=lim(20-32*opt,-agentTrust(g,i),100-agentTrust(g,i))}
+        if extra>='0' and extra<='8' {d=lo(18,100-artSkill(g,i,extra-'0'))}
+        if extra=='q' {d=-lo(warWear(g,i),12)}
+        if extra=='m' {d=lo(250-manpower(g,i),10)}
+        if extra=='a' {d=lo(100-g[0][AUTH],9)}
+        if extra=='h' or extra=='b' {
+            v=throne(g,i)[HONEST] d=lim(12-24*opt,-v,100-v)
+        }
+        if extra=='+' or extra=='-' {
+            v=regard(g,i,shrine(g,i)[7]) d=lim(12-27*opt,-v,100-v)
+        }
+    }
+    return vec3(z,extra,d)
+}
+fn newVerdict(g,i,id,opt) {
+    a=shrine(g,i) r=g[1][i] y=season(g)
+    j=a[7] q=redDocket(g,i,id,opt) extra=q[1] d=q[2]
+    if blocLetter(id) and entersBloc(id,opt) and not canBlocChoose(g,i,audienceBook(g,i)[7]) {return 0}
+    if extra=='!' {
+        if not raiseWar(g,i,j) {return 0}
+    } else if deathNotice(id) and id<174 {
+        apply(r,secondLetter(g,i,id,2+opt)[0]) invest(g,i,opt)
+    } else {
+        paste(r,0,q[0])
+        if extra=='l' {leanOn(g,i,d)}
+        if extra=='e' {petitioners(g,i,d)}
+        if extra=='m' {enlist(g,i,d)}
+        if extra=='a' {sway(g,d)}
+        if extra=='h' or extra=='b' {examiner(g,i,d)}
+        if extra=='q' {relieveWar(g,i,-d)}
+        if extra=='+' or extra=='-' {warm(g,i,j,d)}
+        if extra>='0' and extra<='8' {teach(g,i,extra-'0',d)}
+    }
+    if blocLetter(id) {answeringWrit(g,i,id,opt)} else if id<131 {a[id-33]=y+1}
+    if exileDeath(id) {a[33]+=1 invest(g,i,opt)}
+    if id==191 {a[34]=1+opt a[35]=a[6] a[36]=y+1}
+    if id>191 {a[37]=y+1}
+    if benchLetter(id) {a[31]=1+opt f=family(g,i) f[1]=1+opt}
+    if id<=82 {a[2]=1+opt a[3]=y+5+roll(g,i,297)%6}
+    if id==83 or id==84 {a[2]=3 a[32]=officeGeneration(g,i)+1 f=family(g,i) f[1]=1+opt}
+    if id>=85 and id<=90 {a[1]=1+opt a[5]=y+1}
+    if id==91 {a[8]=1+opt a[9]=a[6] a[10]=j}
+    if id==106 {a[11]=1+opt}
+    if id==113 {a[13]=1+opt}
+    if id>=127 and id<=129 and opt {a[14]=y+1}
+    if i==us(g) {
+        b=officeYear(g,y) b[0]=a[6]+1 b[1]=j+1 b[2]=128+d b[3]=extra
+        b[4]=officeGeneration(g,i) b[5]=id
+        if blocLetter(id) {b[6]=audienceBook(g,i)[5] b[7]=audienceBook(g,i)[7]}
+        if extra=='l' {g[12][2048+y]=128+d}
+        line(g,4,vec3(i,id,opt))
+    }
+    r[INBOX]=0
+    return 1
+}
+fn cityVoice(g,i,id) {
+    r=g[1][i] w=roll(g,i,2619)%100
+    if exileDeath(id) {return r[VAULT]<12 or exileSupport(g,i)>86}
+    if id==191 {return r[RICE]<8 or warCount(g,i) and manpower(g,i)<24 or patron(g,i)==2 and r[PEACE]>55 and w<58}
+    if id>191 {return r[VAULT]<14 or throne(g,i)[HONEST]<40 and w<48}
+    if benchLetter(id) {return agentTrust(g,i)>=51 and w<24+24*(throne(g,i)[WRIT]==2)+16*(patron(g,i)==2)+12*(r[VAULT]<36)}
+    if id>=134 and id<=136 or id>=143 and id<=145 or id==157 {return chooseWrit(g,i,id)}
+    if id<=84 {
+        if agentTrust(g,i)<40 {return r[VAULT]<12 and r[RICE]<12}
+        return w<30+20*(patron(g,i)==2)+25*(r[VAULT]<25)
+    }
+    if id>=85 and id<=90 {
+        same=0 other=0
+        for p in 0 .. 57 {
+            if g[2][p]!=i or occupiedBy(g,p)!=NONE {continue}
+            if riteIndex(p)==riteIndex(home(i)) {same+=1}
+            if riteIndex(p)!=riteIndex(home(i)) or customIndex(p)!=customIndex(home(i)) {other+=1}
+        }
+        return 2*same-r[SIZE]>=other-1+(w<25)
+    }
+    if id==91 {
+        if not canRaiseWar(g,i,shrine(g,i)[7]) or r[PEACE]<46 or warWear(g,i)>35 or r[RICE]<35 or r[VAULT]<22 {return 0}
+        return w<16+15*ironSchool(g,i)+12*(patron(g,i)==2)+8*(occupationCount(g,i)>1)
+    }
+    if id>=113 and id<=115 {return r[VAULT]<8 or exileSupport(g,i)>80}
+    if id==117 and regard(g,i,shrine(g,i)[7])>=75 {return 0}
+    if deathNotice(id) {return r[PEACE]>45 and (warCount(g,i) or w<28+12*ironSchool(g,i))}
+    d=preference(r,secondLetter(g,i,id,3)[0])-preference(r,secondLetter(g,i,id,2)[0])
+    return 50+d>w
+}

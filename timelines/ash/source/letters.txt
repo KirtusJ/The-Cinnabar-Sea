@@ -1,0 +1,124 @@
+# The Cinnabar Sea | label compositor for 1920 x 1080 XRGB
+#
+# index     face           em px   cap   baseline   max height   line step
+#   0       Lato Bold        14     10      11          14           18
+#   1       Lato Bold        17     12      13          17           22
+#   2       Lato Bold        20     15      16          20           25
+#   3       Cinzel           18     13      14          19           23
+#   4       Cinzel           27     19      21          28           34
+#   5       Cinzel           44     31      34          45           54
+#
+# Coordinates give the top-left of the typographic line. Ascenders and
+# descenders are relative to the same baseline, including the swash of Q.
+# Use extent on each complete line to include its kerning and right overhang.
+#
+# SEATYPE1 starts with a 16-byte header, then six tables of 96 records.
+# Record 95 is the null predecessor for the first character. At byte 0
+# comes the offset of four consecutive alpha masks at quarter-pixel origins.
+# Byte 4 gives advance (u16, 1/64 px), 6 and 7 signed bearings, 8 and 9
+# dimensions, 10..13 right ink limits per phase, 16..205 pair adjustments
+# (signed 16, 1/64 px). Character codes are indexed from ASCII space.
+
+fn typeOpen(atlas) {
+    if len(atlas)<119824 or atlas[0:8]!="SEATYPE1" or get4(atlas,8)!=len(atlas) {
+        stop("Expected SEATYPE1 atlas")
+    }
+    return atlas
+}
+
+fn ftIndex(c) {
+    if c<32 or c>126 {return 31}
+    return c-32
+}
+
+# Keep a leading serif or the hook of j inside the caller's left margin.
+fn ftInset(a,base,text) {
+    if len(text)==0 {return 0}
+    bearing=signed(a[base+ftIndex(text[0])*208+6],8)
+    if bearing<0 {return -64*bearing}
+    return 0
+}
+
+fn extent(ctx,text,fontindex) {
+    a=ctx[1] base=16+fontindex*19968 prev=base+19760
+    x=ftInset(a,base,text) right=0
+    for i in 0 .. len(text) {
+        k=ftIndex(text[i])
+        x+=signed(get2(a,prev+16+k*2),16)
+        prev=base+k*208
+        p=(x+8)>>4
+        end=(p>>2)+a[prev+10+(p&3)]
+        if end>right {right=end}
+        x+=get2(a,prev+4)
+    }
+    x=(x+32)>>6
+    if x>right {return x}
+    return right
+}
+
+# The products for all three channels fit in one 64-bit value. Each color
+# occupies a 16-bit lane with a guard byte for the fractional component.
+# r packs the framebuffer byte offset and 8-bit width, height, source stride
+# at bit positions 0, 24, 32 and 40. No per-glyph scratch buffer is needed.
+fn ftPaint(ctx,src,r,ink) {
+    dst=ctx[0] a=ctx[1]
+    out=r&8388607
+    count=(r>>24)&255
+    rows=(r>>32)&255
+    stride=r>>40
+    mixed=(ink&16711935)|((ink&65280)<<24)
+    while rows>0 {
+        end=src+count
+        while src<end {
+            alpha=a[src]
+            src+=1
+            out+=4
+            if alpha==0 {continue}
+            if alpha==255 {set4(dst,out-4,ink) continue}
+            old=get4(dst,out-4)
+            alpha+=alpha>>7
+            v=((old&16711935)|((old&65280)<<24))*(256-alpha)
+            v+=mixed*alpha
+            v=(v+549764202624)>>8
+            v=(v&16711935)|((v>>24)&65280)
+            set4(dst,out-4,v)
+        }
+        out+=7680-count*4
+        src+=stride-count
+        rows-=1
+    }
+}
+
+fn ftStamp(ctx,rec,pos,ink) {
+    a=ctx[1]
+    w=a[rec+8] h=a[rec+9]
+    x=((pos&16777215)>>6)+signed(a[rec+6],8)
+    y=(pos>>24)+signed(a[rec+7],8)
+    if x>=1920 or y>=1080 {return 0}
+    src=get4(a,rec)+((pos>>4)&3)*w*h
+    stride=w
+    if x<0 {src-=x w+=x x=0}
+    if y<0 {src-=y*stride h+=y y=0}
+    if x+w>1920 {w=1920-x}
+    if y+h>1080 {h=1080-y}
+    if w<=0 or h<=0 {return 0}
+    rect=(y*7680+x*4)|(w<<24)|(h<<32)|(stride<<40)
+    return ftPaint(ctx,src,rect,ink)
+}
+
+fn label(ctx,pos,text,ink) {
+    pos+=ctx[72]+(ctx[73]<<16)
+    a=ctx[1] base=16+(pos>>32)*19968 prev=base+19760
+    if ((pos>>16)&65535)>=1080 {return 0}
+    x=(pos&65535)*64+ftInset(a,base,text)
+    y=((pos>>16)&65535)<<24
+    for i in 0 .. len(text) {
+        if x>1920*64 {break}
+        k=ftIndex(text[i])
+        x+=signed(get2(a,prev+16+k*2),16)
+        prev=base+k*208
+        if k!=0 {ftStamp(ctx,prev,y+x+8,ink)}
+        x+=get2(a,prev+4)
+    }
+    return 0
+}

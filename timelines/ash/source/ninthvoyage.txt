@@ -1,0 +1,29 @@
+use folio
+# Reproducible campaign voyage. No writes to the player's installed game.
+# Arguments book, house, seed, season to stop at, responses (0 = none,
+# 1..3 = order, 4 = counter), ordinary policy (0 = delegated, 1 = court),
+# optional beneficiary ID, bell only. Omit the last field for your own flag.
+fn main(data_,plan) {
+    house_=wordAt(plan,0) seed_=wordAt(plan,1) stop_=wordAt(plan,2)
+    choices_=wordAt(plan,3) policy_=wordAt(plan,4)
+    flag_=wordAt(plan,5)
+    i=number(house_) seed=number(seed_) b=books(data_) g=court(b,i,seed)
+    openingMail(g)
+    for t in 0 .. number(stop_) {
+        if pending(g) {answer(g,i,0)}
+        if nActive(g) and not ninth(g)[6] {
+            if len(flag_) {nChoose(g,number(flag_))}
+            a=choices_[nScene(g)%len(choices_)]-48
+            if a==4 {a=ninth(g)[8]}
+            if a and not nSend(g,a) {
+                for k in 1 .. 4 {if nSend(g,k) {break}}
+            }
+        }
+        if number(policy_) and t>=6 and alive(g,i) {policyYear(g,i)}
+        if not years(g) or not intact(g) {stop("Bad winter ",decimal(t+684))}
+    }
+    save=bind(g) back=unbind(b,save)
+    if kind(back)!=3 or bind(back)!=save {stop("Bad readback")}
+    put(save)
+    return 0
+}

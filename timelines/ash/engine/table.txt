@@ -1,0 +1,13 @@
+# Extract the checked table alone from a Canary-bound Linux receiver.
+fn main(command) {
+    if len(command)<192 {stop("short receiver")}
+    if get4(command,0) != 0x464c457f { stop("expected a Linux Humboldt command") }
+    a = get8(command,184)
+    if get4(command,a) != 11 { stop("expected Humboldt 0.6 archive") }
+    a += 4
+    for i in 0 .. 10 { a += 4+get4(command,a) }
+    if get4(command,a) == 0 or a+4+get4(command,a) != len(command) {
+        stop("Humboldt has no Canary functions")
+    }
+    return command[a+4:len(command)]
+}

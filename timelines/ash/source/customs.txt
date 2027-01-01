@@ -1,0 +1,102 @@
+use land
+# The roll follows the governing house. Language and worship follow the place.
+const LASTLETTER=193
+fn pilotLetter(id) {return id>=160 and id<=171}
+fn blocLetter(id) {return id>=131 and id<=159}
+fn benchLetter(id) {return id==172 or id==173}
+fn exileDeath(id) {return id>=174 and id<=176}
+fn firingLetter(id) {return id>=177 and id<=190}
+# 100 bytes to a household. 0 first charter, 1 roll law, 2..5 two new
+# hearings, 6..10 address and original cage, 11..14 case decisions,
+# 15..26 resident generations. 29..30 personal service, 31..32 last
+# charter, 33 displaced successions, 34..37 ration roll choice, school,
+# opening and return years plus one. Letters 81..130 keep their years
+# at 48..97. The old 18 byte correspondence fields stay intact.
+fn shrine(g,i) {n=16384+i*100 return g[12][n:n+100]}
+fn rollSchool(g,i,p) {return g[2][p]==i and schoolSite(g,p) and worksOpen(g,p)}
+fn officeYear(g,y) {n=18000+8*y return g[12][n:n+8]}
+fn customIndex(p) {
+    if p==4 or p==54 {return 0}
+    if p==28 {return 3}
+    if p==40 {return 5}
+    if p==47 {return 4}
+    return "012005343124044"[house(p)]-'0'
+}
+fn riteIndex(p) {
+    if p==14 or p==42 {return 0}
+    if p==30 or p==19 {return 1}
+    if p==12 or p==47 {return 2}
+    if p==28 or p==43 {return 3}
+    return "001021323012022"[house(p)]-'0'
+}
+fn custom(p) {return split("Reed Script|Root Singers|Ridge Kin|Cinder Houses|Keel Clans|Felt Courts",124)[customIndex(p)]}
+fn faith(p) {return split("Bowl of Names|Open Door|Second Tide|Low Fire",124)[riteIndex(p)]}
+fn ordinance(g,i) {return split("Local shrines|Open rolls|Court altar",124)[shrine(g,i)[1]]}
+fn riteBonus(g,i,p) {
+    k=shrine(g,i)[1]
+    if not k {return 0}
+    q=home(i) same=riteIndex(q)==riteIndex(p)
+    if k==2 {return 2*same-1}
+    if g[1][i][CITY]==p {return -1}
+    return not same or customIndex(q)!=customIndex(p)
+}
+fn communion(g,i,p) {
+    n=1+shrine(g,i)[1]
+    if n==1 and p==home(house(p)) {n=0}
+    s=split(g[16][81+riteIndex(p)],124)[n]
+    if occupiedBy(g,p)!=NONE {return join(s," Tax suspended.")}
+    if not riteBonus(g,i,p) {return s}
+    if riteBonus(g,i,p)<0 {return join(s," -1 silver.")}
+    return join(s," +1 silver.")
+}
+# A chair changes hands every 31 to 43 years according to its founding
+# company. A portrait is still the founder. A dinner guest is not.
+fn officeGeneration(g,i) {return season(g)/(31+noise(get4(g[0],YSEED)%100003,i,488)%13)}
+fn holder(g,i,n) {
+    if not n {return g[13][i][2]}
+    return wordAt(split(g[16][142+i],124)[0],n-1)
+}
+fn residentName(g,i) {return holder(g,i,officeGeneration(g,i))}
+fn restoreWitnesses(g) {
+    if us(g)>=15 {return 0}
+    a=shrine(g,us(g))
+    for y in 0 .. lo(200,season(g)+1) {
+        id=g[11][y*18]
+        if id>=63 and id<=74 {a[15+id-63]=1}
+        if id>=66 and id<=69 {a[0]=y+1}
+        if id==57 {b=officeYear(g,y) b[7]=1}
+    }
+    return 1
+}
+fn validShrines(g) {
+    for i in 0 .. 15 {
+        a=shrine(g,i)
+        if a[1]>2 or a[2]>3 or a[6]>=57 or a[7]>=15 or a[9]>=57 or a[10]>=15 {return 0}
+        if a[29]>officeGeneration(g,i)+1 or a[30]>42 or (not a[29])!=(not a[30]) {return 0}
+        if a[31]>2 or a[32]>7 or a[33]>a[12] {return 0}
+        if exileDeath(g[1][i][INBOX]) and alive(g,i) {return 0}
+        if a[34]>2 or a[35]>=57 or (not a[34])!=(not a[36]) or a[36]>season(g)+1 or a[37]>season(g)+1 {return 0}
+        if a[37] and (not a[36] or a[37]<=a[36]) {return 0}
+        id=g[1][i][INBOX]
+        if id>=191 and (not alive(g,i) or id!=191+a[34] or a[37] or len(g[16])<261) {return 0}
+        if id>=191 and (not rollSchool(g,i,a[6]) or a[7]!=i or id>191 and a[35]!=a[6]) {return 0}
+        t=audienceBook(g,i)
+        if t[1]>159 or t[2] and t[2]!=1 and (t[2]<137 or t[2]>142) or t[4]>3 or t[5]>=40 or t[7]>3 or t[8]>3 {return 0}
+        for k in 15 .. 27 {if a[k]>7 {return 0}}
+        for k in 48 .. 98 {if a[k]>season(g)+1 or a[k]>200 {return 0}}
+    }
+    for y in 0 .. lo(200,season(g)+1) {
+        b=officeYear(g,y)
+        if b[0]>57 or b[1]>15 or b[4]>6 {return 0}
+        if b[5]>LASTLETTER or pilotLetter(b[5]) or firingLetter(b[5]) or b[6]>=40 or b[7]>3 {return 0}
+        id=g[11][18*y]
+        if id>=81 and not firingLetter(id) and not pilotLetter(id) and id!=b[5] {return 0}
+        if id>=191 {
+            a=shrine(g,us(g))
+            if len(g[16])<261 or a[36+(id>191)]!=1+y or b[0]!=1+a[35] {return 0}
+            if id==191 and a[34]!=1+g[11][18*y+1] or id>191 and id!=191+a[34] {return 0}
+        }
+        if pilotLetter(id) and (g[11][18*y+3]>=15 or g[11][18*y+3]==us(g)) {return 0}
+    }
+    return 1
+}

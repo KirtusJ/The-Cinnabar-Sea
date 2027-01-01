@@ -1,0 +1,24 @@
+use ninthroads
+fn main(raw) {
+    book=books(raw)
+    for i in 0 .. 15 {
+        g=court(book,i,684+i) openingMail(g)
+        if not vStart(g) {stop("Charter")}
+        for y in 0 .. 200 {
+            if pending(g) {answer(g,i,0)}
+            b=vState(g)
+            if not b[3] {vSend(g,(b[1]+1+y%6)%12,1+y%6,y%2)}
+            if y%4==0 {vWrit(g,y%5,y%18)}
+            if not years(g) {stop("Stalled")}
+            if not vValid(g) or not intact(g) {stop("Invalid ",decimal(i)," ",decimal(y))}
+            if y%20==0 {
+                z=unbind(book,bind(g))
+                if kind(z)!=3 or bind(z)!=bind(g) {stop("Reload")}
+                g=z
+            }
+        }
+        b=vState(g)
+        put(title(g,i)," ",decimal(b[13])," delivered ",decimal(b[20])," seized ",decimal(b[27])," vote\n")
+    }
+    return 0
+}

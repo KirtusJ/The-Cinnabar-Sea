@@ -1,0 +1,14 @@
+use land
+fn main(t) {
+ ps=points()
+ for p in 0 .. 57 {
+    put(two(p)," ",decimal(house(p))," ")
+    deg=0
+    for q in 0 .. 57 {
+        if road(ps[p],ps[q]) {put(two(q)," ") deg+=1}
+    }
+    put("\n")
+    if not deg {stop("orphan ",decimal(p))}
+ }
+ return 0
+}

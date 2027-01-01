@@ -1,0 +1,106 @@
+fn vPreviewMode() {return 0}
+fn vProof(ctx,d,m) {return 0}
+fn nPreviewMode() {
+    names=split("test home signed map tool winter meet sky east all cold third bell chime rare",32)
+    for k in 0 .. len(names) {if winArg(join("--ash-",names[k])) {return k+1}}
+    return 0
+}
+fn rdCheck(ctx) {
+    g=ctx[G]
+    if not intact(g) {stop("Bad ledger")}
+    h=unbind(ctx[10],bind(g))
+    if kind(h)!=3 or bind(h)!=bind(g) {stop("Reload failed")}
+}
+fn rdExpect(ctx,m) {
+    if ctx[MODAL]!=m {stop("Modal ",decimal(ctx[MODAL])," wanted ",decimal(m))}
+}
+fn rdWaitUntil(ctx,n) {
+    while season(ctx[G])<n {
+        if pending(ctx[G]) {action(ctx,600)}
+        if ctx[MODAL]==NDESK or ctx[MODAL]==DDESK {action(ctx,4)}
+        if ctx[MODAL] {stop("Modal stuck ",decimal(ctx[MODAL]))}
+        if not stepYear(ctx) {stop("Calendar stuck")}
+        ctx[QUICK]=0
+    }
+    if pending(ctx[G]) {action(ctx,600)}
+    if ctx[MODAL]==NDESK or ctx[MODAL]==DDESK {action(ctx,4)}
+    rdCheck(ctx)
+}
+fn nProof(ctx,d,m) {
+    winProof(ctx) events(ctx,d)
+    i=8
+    if m==9 {i=13}
+    g=ashStart(ctx[10],i,1508,2)
+    loaded(ctx,g)
+    testKey(ctx,d,74) rdExpect(ctx,ROADDESK)
+    if m==2 {return previewWin(ctx)}
+    if ctx[RD_K]!=rdHome(i) {stop("Incorrect home")}
+    testClick(ctx,d,1255,584)
+    if rdSteps(g,rdHome(i))!=1 {stop("Click")}
+    if m==3 {return previewWin(ctx)}
+    testKey(ctx,d,85)
+    if not ashRoadsUsed(g) {stop("Tool")}
+    rdCheck(ctx)
+    orig=bind(g)
+    testKey(ctx,d,85) testKey(ctx,d,50) testKey(ctx,d,39) testKey(ctx,d,37)
+    if bind(g)!=orig {stop("Replay")}
+    if m==11 {return previewWin(ctx)}
+    testKey(ctx,d,84) rdExpect(ctx,ASHSKY)
+    if m==8 {return previewWin(ctx)}
+    testKey(ctx,d,73) rdExpect(ctx,ASHVAULT)
+    testKey(ctx,d,74) rdExpect(ctx,ROADDESK)
+    testKey(ctx,d,27) rdExpect(ctx,0)
+    for u in 0 .. 5 {
+        k=(rdHome(i)+u)%5
+        for z in rdSteps(g,k) .. 4 {
+            rdWaitUntil(ctx,season(g)+2)
+            testKey(ctx,d,74) rdExpect(ctx,ROADDESK)
+            action(ctx,3000+k)
+            if m==9 and not u and z==1 {return previewWin(ctx)}
+            if m==12 and not u and z==2 {return previewWin(ctx)}
+            if m==4 and u==3 and z==2 {return previewWin(ctx)}
+            if ctx[RD_N]!=z {stop("Wrong page")}
+            if m==15 and not u and z==3 {testKey(ctx,d,50) return previewWin(ctx)}
+            testKey(ctx,d,49+i%2)
+            if rdSteps(g,k)==z {testKey(ctx,d,50-i%2)}
+            if rdSteps(g,k)!=z+1 {stop("No reply ",decimal(k)," ",decimal(z)," ",ctx[RD_MSG])}
+            rdCheck(ctx)
+            if m==5 and not u and z==3 {return previewWin(ctx)}
+            testKey(ctx,d,27) rdExpect(ctx,0)
+        }
+        if u==2 or u==4 {
+            rdWaitUntil(ctx,season(g)+2)
+            testKey(ctx,d,74) action(ctx,3005)
+            if m==7 and u==4 {return previewWin(ctx)}
+            testKey(ctx,d,50)
+            if rdSteps(g,5)!=(u/2) {stop("Assembly")}
+            if m==10 and u==4 {return previewWin(ctx)}
+            rdCheck(ctx)
+            testKey(ctx,d,27)
+        }
+    }
+    if m==13 or m==14 {
+        testKey(ctx,d,73) rdExpect(ctx,ASHVAULT)
+        testKey(ctx,d,66) testKey(ctx,d,66)
+        if not ashBell(g) {stop("Bell unavailable: ",ashPrice(g,3))}
+        testKey(ctx,d,27)
+        for j in 0 .. 3 {
+            if j {rdWaitUntil(ctx,season(g)+6)}
+            testKey(ctx,d,74) rdExpect(ctx,ROADDESK)
+            if m==13 and j==2 {return previewWin(ctx)}
+            z=bind(g)
+            action(ctx,3000+(ashFront(g,season(g)+1)+1)%5) testKey(ctx,d,85)
+            if bind(g)!=z or not ctx[RD_CONFIRM] {stop("Off pitch")}
+            action(ctx,3000+ashFront(g,season(g)+1))
+            testKey(ctx,d,85) rdCheck(ctx)
+            if ashChimes(g)!=j+1 {stop("Missed chime ",decimal(j))}
+            if m==14 and j==2 {return previewWin(ctx)}
+            testKey(ctx,d,27)
+        }
+    }
+    rdWaitUntil(ctx,200)
+    testKey(ctx,d,74) rdExpect(ctx,ROADDESK)
+    if m==6 {return previewWin(ctx)}
+    testKey(ctx,d,27) rdExpect(ctx,61)
+    put("PASS native Five Roads. J from campaign and winter 883, mouse reply, 22 letters, U tool and cooldown, 5 rare tools, two assemblies and save/load.\n")
+}

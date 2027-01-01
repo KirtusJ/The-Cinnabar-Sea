@@ -1,0 +1,4 @@
+fn nPreviewMode() {return 0}
+fn nProof(ctx,d,m) {return 0}
+fn vPreviewMode() {return 0}
+fn vProof(ctx,d,m) {return 0}

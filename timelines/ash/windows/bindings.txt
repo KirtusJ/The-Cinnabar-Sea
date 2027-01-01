@@ -1,0 +1,112 @@
+# Generate the native import thunks for the Humboldt gate. The map fixes
+# each API, its arguments and the exact size of the single data buffer.
+# No address arguments or function names are supplied by a running app.
+data SYSV = "rdi\0rsi\0rdx\0rcx\0r8\0r9\0"
+data WIN64 = "rcx\0rdx\0r8\0r9\0"
+data USER = "SetProcessDPIAware GetDC ReleaseDC GetClientRect PeekMessageA DispatchMessageA IsWindow PostMessageA RegisterClassA DefWindowProcA LoadCursorA LoadIconA ShowWindow UpdateWindow IsWindowVisible SystemParametersInfoA AdjustWindowRectEx GetFocus IsIconic DestroyWindow CreateWindowExA FillRect SetCapture ReleaseCapture ScreenToClient GetWindowRect MonitorFromWindow GetMonitorInfoW SetWindowLongW SetWindowPos IsZoomed ClientToScreen"
+data GDI = "StretchDIBits GetStockObject GetDIBits SetStretchBltMode SetBrushOrgEx CreateCompatibleDC CreateCompatibleBitmap SelectObject DeleteDC DeleteObject"
+
+fn word(s,n,sep) {
+    p = 0
+    for i in 0 .. n {
+        p = find(s,sep,p)+1
+        if p >= len(s) { return "" }
+    }
+    return s[p:find(s,sep,p)]
+}
+fn imports(name,syms) {
+    put(".macro ",name," m\n")
+    for i in 0 .. count(syms,32)+1 { put("    \\m ",word(syms,i,32),"\n") }
+    put(".endm\n")
+}
+fn value(r,v) {
+    if v == "buf" { put("mov ",r,",r13\n") }
+    else if v == "buf40" { put("lea ",r,",[r13+40]\n") }
+    else if v == "buf4096" { put("lea ",r,",[r13+4096]\n") }
+    else if v == "buf4" { put("lea ",r,",[r13+4]\n") }
+    else if v[0] == '&' { put("lea ",r,",[rip+hg_",v[1:len(v)],"]\n") }
+    else if v[0] == '*' { put("mov ",r,",[rip+hg_",v[1:len(v)],"]\n") }
+    else if v[0] == '+' { put("mov eax,[r13+",v[1:len(v)],"]\nmov ",r,",rax\n") }
+    else { put("mov ",r,",",v,"\n") }
+}
+fn setup_class() {
+    put("lea rax,[rip+hg_wc]\nmov dword ptr [rax],35\n")
+    put("lea rdx,[rip+hg_wndproc]\nmov [rax+8],rdx\n")
+    put("mov rdx,[rip+hg_module]\nmov [rax+24],rdx\n")
+    put("mov rdx,[rip+hg_icon]\nmov [rax+32],rdx\n")
+    put("mov rdx,[rip+hg_cursor]\nmov [rax+40],rdx\n")
+    put("mov qword ptr [rax+48],0\n")
+    put("lea rdx,[rip+hg_title]\nmov [rax+64],rdx\n")
+}
+fn thunk(row,win) {
+    id = word(row,0,32)
+    size = word(row,1,32)
+    result = word(row,2,32)
+    api = word(row,3,32)
+    put("cmp qword ptr [rbp],",id,"\njne hg_next",id,"\n")
+    put("cmp ecx,",size,"\njne refuse\n")
+    if size != "0" { put("cmp dword ptr [rbp+8],0x80000000\njb refuse\n") }
+    put("mov r13,rsi\nmov r12,rsp\nand rsp,-16\n")
+    if api == "@count" { put("mov eax,[rip+hg_transferred]\n") }
+    else if api == "@viewport" {
+        for i in 0 .. 4 {
+            put("mov eax,[r13+",decimal(i*4),"]\nmov [rip+hg_",word("dx dy dw dh",i,32),"],rax\n")
+        }
+        put("xor eax,eax\n")
+    } else {
+        regs = SYSV
+        if win { regs = WIN64 put("sub rsp,112\n") }
+        if api == "RegisterClassA" { setup_class() }
+        for i in 0 .. count(row,32)-3 {
+            a = word(row,i+4,32)
+            if i < count(regs,0) { value(word(regs,i,0),a) }
+            else {
+                if win == 0 or i >= 14 { stop("too many arguments in ",row) }
+                value("r11",a)
+                put("mov [rsp+",decimal(i*8),"],r11\n")
+            }
+        }
+        if win { put("call [rip+I_",api,"]\n") }
+        else { put("call ",api,"@PLT\n") }
+    }
+    if result == "ledger" {
+        put("mov [rip+hg_ledger],rax\ncmp rax,-1\nsetne al\nmovzx eax,al\n")
+    } else if result != "-" {
+        put("mov [rip+hg_",result,"],rax\ntest rax,rax\nsetne al\nmovzx eax,al\n")
+    }
+    put("mov rsp,r12\njmp number\nhg_next",id,":\n")
+}
+fn main(map,os) {
+    win = os == "windows"
+    if win { imports("windowcalls",USER) imports("paintcalls",GDI) }
+    put(".balign 8\nhg_title: .asciz \"The Cinnabar Sea\"\nhg_output: .asciz \"wb\"\nhg_input: .asciz \"rb\"\n")
+    put("hg_acceleration: .asciz \"SDL_FRAMEBUFFER_ACCELERATION\"\nhg_disabled: .asciz \"0\"\n")
+    put(".balign 4\nhg_bitmap2: .long 40,1920,-1080,0x200001,0,8294400,0,0,0,0\n")
+    # Permanent private storage separate from caller data.
+    slots = "window renderer texture module cursor black dc dx dy dw dh focus icon testdc bmp prior wc wc1 wc2 wc3 wc4 wc5 wc6 wc7 wc8 ledger monitor transferred"
+    for i in 0 .. count(slots,32)+1 {
+        put(".set hg_",word(slots,i,32),", HG_SLOTS + ",decimal(i*8),"\n")
+    }
+    # A close can be sent directly by Windows during a system command.
+    # Queue it for the campaign's normal unsaved-work dialog instead.
+    if win {
+        put("hg_wndproc:\ncmp edx,16\nje hg_request_close\njmp [rip+I_DefWindowProcA]\nhg_request_close:\nmov edx,32769\nxor r8d,r8d\nxor r9d,r9d\njmp [rip+I_PostMessageA]\n")
+    }
+    put("hg_dispatch:\ncall own\ncmp byte ptr [rbp+128],1\njne refuse\nmov edi,1\ncall bytes\n")
+    at = 0
+    while at < len(map) {
+        end = find(map,10,at)
+        last = end
+        if last > at and map[last-1] == 13 { last -= 1 }
+        if last > at and map[at] != '#' { thunk(map[at:last],win) }
+        at = end+1
+    }
+    put("jmp refuse\n")
+    if win == 0 {
+        put(".section .bss\n.balign 4096\n")
+        put("CELL0: .skip 8\nARGS: .skip 8\nRUNNING: .skip 8\nWITHIN: .skip 8\nFUNCTIONS: .skip 8\n")
+        put("HG_SLOTS: .skip 256\n.balign 4096\nNAME: .skip 4096\nWORDS: .skip 40960\n")
+        put("ALTSTACK: .skip 65536\n.section .rodata\n.balign 16\nARCHIVE: .incbin \"app.arc\"\n.text\n")
+    }
+    return 0
+}

@@ -1,0 +1,7 @@
+use base
+fn main(world,towns,people,dyes) {
+    troop=read("residents.hg")
+    if kind(troop)!=2 {stop("Missing residents")}
+    writePart(dyes) put(world,towns,people,troop)
+    return 0
+}

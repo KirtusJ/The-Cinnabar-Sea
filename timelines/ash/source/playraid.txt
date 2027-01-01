@@ -1,0 +1,80 @@
+use ashraid
+fn arCheck(book,g) {
+    b=bind(g)
+    if not intact(g) {stop("Invalid at ",decimal(season(g)))}
+    clone_=unbind(book,b)
+    if kind(clone_)!=3 or b!=bind(clone_) {stop("Reload failed at ",decimal(season(g)))}
+}
+fn arCheckFirst(book,g) {
+    h=ashLife(g) a=ash(g)
+    if not h[69] or not h[68] or not h[67] {stop("Missing trophy")}
+    if not h[72] {stop("Hour not spent")}
+    if ashInvoke(g,2) or ashInvoke(g,1) or rdUse(g,rdHome(us(g))) {stop("Double item")}
+    if g[0][SEALS]!=4 or not a[5] or not a[152] {stop("Wrong settlement")}
+    for j in 0 .. 15 {
+        if warCount(g,j) or occupationCount(g,j) {stop("Unfinished war")}
+        for i in 0 .. j {if truce(g,i,j)<10 {stop("Missing truce")}}
+    }
+    arCheck(book,g)
+}
+fn arReceipt(g,seed) {
+    a=ash(g) h=ashLife(g)
+    put(decimal(seed)," ",decimal(season(g))," ",decimal(a[6])," ",decimal(a[153])," ",decimal(a[32+us(g)])," ",decimal(a[25])," ",decimal(h[64])," ",decimal(h[65])," ",decimal(h[66])," ",decimal(h[68])," ",decimal(h[69])," ",decimal(rdDone(g))," ",decimal(h[73])," ",decimal(h[74]),"\n")
+}
+fn arMisprint(book,g,z) {
+    b=bind(g) d=32768+14920
+    if z==0 {b[d+69]=0}
+    if z==1 {b[d+67]=0}
+    if z==2 {b[d+75]=b[d+76]}
+    if z==3 {b[d+66]=49}
+    if z==4 {b[d+65]=0}
+    if z==5 {b[d+71]=1}
+    if z==6 {b[32768+17904+6]=3}
+    if z==7 {b[32768+17904+22]=240}
+    if z==8 {b[d+68]=1}
+    set4(b,8,fold(b))
+    if kind(unbind(book,b))==3 {stop("Accepted altered trophy ",decimal(z))}
+}
+fn arDemo(book,mode) {
+    g=arTry(book,1502,0,30)
+    if mode=="civic" {g=arTry(book,1508,1,46)}
+    if mode=="prize" {
+        g=arTry(book,1502,0,63)
+        if ashSpent(g) {years(g) ptMail(g)}
+        if not ashLife(g)[69] or len(ashPrice(g,2)) {stop("Missing usable Hour")}
+        for z in 0 .. 9 {arMisprint(book,g,z)}
+    }
+    if mode=="bell" and len(ashPrice(g,3)) {stop("Not ready for siege")}
+    if mode=="civic" and (not ashGod(g) or rdDone(g)!=5 or ash(g)[25]!=12) {stop("Unfinished roads")}
+    arCheck(book,g)
+    put(bind(g))
+}
+fn main(raw,mode,seed,n) {
+    book=books(raw)
+    if mode=="prize" or mode=="bell" or mode=="civic" {arDemo(book,mode) return 0}
+    if mode=="long" {
+        for z in 0 .. number(n) {
+            s=number(seed)+z g=arTry(book,s,1,200) i=us(g)
+            arCheck(book,g)
+            put(decimal(s)," ",decimal(i)," ",decimal(ashGod(g))," ",decimal(ash(g)[62+i])," ",decimal(ash(g)[137+i])," ",decimal(legacy(g,i))," ",decimal(first(g))," ",decimal(legacy(g,first(g)))," ",decimal(rdDone(g)),"\n")
+        }
+        return 0
+    }
+    for z in 0 .. number(n) {
+        s=number(seed)+z g=arTry(book,s,number(mode),63)
+        arCheck(book,g)
+        if ashLife(g)[69] {
+            if ashSpent(g) {years(g) ptMail(g)}
+            if not ashInvoke(g,2) {stop("Hour refused")}
+            arCheckFirst(book,g)
+        }
+        arReceipt(g,s)
+        if ashLife(g)[72] {
+            years(g) ptMail(g)
+            if not ashInvoke(g,1) or ashInvoke(g,2) or g[0][SEALS]!=4 {stop("Fang or one-shot")}
+            arCheck(book,g)
+            for q in 0 .. 12 {years(g) ptMail(g)}
+            arCheck(book,g)
+        }
+    }
+}

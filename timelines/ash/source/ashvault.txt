@@ -1,0 +1,212 @@
+use vitrine
+const ASHVAULT=95
+const AV_RETURN=166
+const AV_SHEET=167
+const AV_CONFIRM=168
+const AV_NOTE=169
+fn ashVisit(ctx,id) {
+    m=ctx[MODAL] nested=m==ROADDESK or m==ASHVAULT or m==ASHSKY
+    if id==2998 {
+        if not nested {return 0}
+        popup(ctx,ctx[AV_RETURN]) ctx[PAGE]=ctx[AV_SHEET]
+        return 1
+    }
+    if not nested {
+        if m and m!=61 and m!=ASHDESK and m!=VDESK {return 0}
+        ctx[AV_RETURN]=m ctx[AV_SHEET]=ctx[PAGE]
+    }
+    ctx[AV_CONFIRM]=0 ctx[AV_NOTE]=""
+    if id==2900 {popup(ctx,ASHVAULT)}
+    if id==2997 {popup(ctx,ASHSKY)}
+    if id==2999 {popup(ctx,ROADDESK) roadsOpen(ctx)}
+    return 1
+}
+fn ashVisitKey(ctx,k) {
+    m=ctx[MODAL] nested=m==ROADDESK or m==ASHVAULT or m==ASHSKY
+    if nested and (k==27 or m==ASHVAULT and k=='i' or m==ASHSKY and k=='t') {return action(ctx,2998)}
+    if (not m or m==61 or m==ASHDESK or nested) and m!=ASHVAULT and k=='i' {return action(ctx,2900)}
+    if (not m or m==61 or m==ASHDESK or m==ASHVAULT or m==ASHSKY) and k=='j' {return action(ctx,2999)}
+    if (m==ASHDESK or m==ROADDESK or m==ASHVAULT) and k=='t' {return action(ctx,2997)}
+    if m==ROADDESK {roadsKey(ctx,k) return 1}
+    if m==ASHVAULT {
+        if k>='1' and k<='3' {action(ctx,2901+k-49)}
+        if k=='b' {action(ctx,2904)}
+    }
+    return nested
+}
+# Inlaid silver. Each object is drawn on the cabinet's own silk backing.
+fn avShuttle(ctx,x,y) {
+    for j in 0 .. 43 {
+        z=j*3-63
+        r=3+16*(63-mag(z))/63
+        slab(ctx,rect(x+z,y-z/2-r,4,r*2),0x935134)
+        slab(ctx,rect(x+z,y-z/2-r,4,3),WARM)
+        if mag(z)<38 {slab(ctx,rect(x+z,y-z/2-r+4,4,2*r-8),0x291b1c)}
+        if mag(z)<22 {
+            stroke(ctx,at(x+z-6,y-z/2-11),at(x+z+6,y-z/2+12),LIGHT)
+            stroke(ctx,at(x+z-5,y-z/2-11),at(x+z+7,y-z/2+12),0xcc815c)
+        }
+    }
+    for j in 0 .. 3 {
+        ring(ctx,at(x+24,y+18),27+j,0xc2703a)
+        gem(ctx,at(x-35+j*37,y+48),2+j,WARM)
+    }
+}
+fn avFang(ctx,x,y) {
+    for j in 0 .. 126 {
+        z=x+37-j*j/141 r=(126-j)*(126-j)/535+2
+        c=0xeee4bf if j<21 {c=0x70402d}
+        slab(ctx,rect(z-r,y-62+j,2*r,1),0xaa593e)
+        slab(ctx,rect(z-r,y-62+j,r+r/2,1),c)
+        if j>=21 {slab(ctx,rect(z-r+2,y-62+j,hi(1,r/3),1),LIGHT)}
+    }
+    for j in 0 .. 4 {
+        stroke(ctx,at(x+9,y-58+5*j),at(x+63,y-46+5*j),WARM)
+        ring(ctx,at(x+4,y-36+j*12),6,0xe7b36c)
+    }
+    circle(ctx,at(x+32,y-45),10,0x6a2926)
+    gem(ctx,at(x+32,y-45),7,HOT) gem(ctx,at(x+30,y-47),3,LIGHT)
+    gem(ctx,at(x+4,y+11),9,0xe85b38) gem(ctx,at(x+4,y+9),4,LIGHT)
+}
+fn avHour(ctx,x,y) {
+    for j in 0 .. 7 {
+        p=at(x,y) ring(ctx,p,59+j,0x448d96)
+        ring(ctx,p,54+j%2,0xe0b46d)
+        gem(ctx,at(x+56-18*j,y+62),2,AZ_MINT)
+    }
+    for j in 0 .. 48 {
+        u=48-j
+        stroke(ctx,at(x-u,y-46),at(x+u/3,y),0x27617a)
+        stroke(ctx,at(x+u,y+46),at(x-u/3,y),0x3e8995)
+        if j%9==0 {
+            stroke(ctx,at(x-u,y-46),at(x+u/3,y),0x8dd4c5)
+            stroke(ctx,at(x+u,y+46),at(x-u/3,y),0x99ece5)
+        }
+    }
+    for j in 0 .. 8 {
+        slab(ctx,rect(x-43+j,y-53+j,86-2*j,1),WARM)
+        slab(ctx,rect(x-43+j,y+53-j,86-2*j,1),0xd89456)
+    }
+    for j in 0 .. 2 {
+        ring(ctx,at(x,y),32+3*j,0x8eefef)
+        gem(ctx,at(x+55-110*j,y),11,0x977341)
+        gem(ctx,at(x+55-110*j,y),7,LIGHT)
+    }
+    gem(ctx,at(x,y),24,0x288ba8) gem(ctx,at(x,y),18,0xb2ffff)
+    gem(ctx,at(x,y),9,LIGHT)
+    slab(ctx,rect(x-1,y-72,3,144),LIGHT)
+}
+fn avArtifact(ctx,k,x,c) {
+    p=at(x,252)
+    for j in 0 .. 57 {
+        u=noise(j,23,k)%371 v=noise(k,j,46)%164
+        gem(ctx,at(x+u-185,170+v),1+(j%7==1),c)
+    }
+    circle(ctx,p,88,0x0d1a21)
+    for j in 0 .. 4 {ring(ctx,p,71+6*j,0x354952)}
+    ring(ctx,p,82,c)
+    if not k {avShuttle(ctx,x,252)}
+    if k==1 {avFang(ctx,x,252)}
+    if k==2 {avHour(ctx,x,252)}
+}
+fn avProvenance(k) {
+    if k==0 {return "Six petitions heard while paying tribute. The women wove a whole lost village back onto the tax map."}
+    if k==1 {return "Bring down Nacre yourself or deal 35 power before another court does. One side is still growing."}
+    return "Ring the bell. Match three tides with rare tools, deal 50 power and end the reign yourself within 14 winters."
+}
+fn avPower(k) {
+    if not k {return "All mortal courts gain 12 peace and 18 rice. Exiles gain 18 support. Cancel five collections and 25 debt. Gain 20 resolve."}
+    if k==1 {return "Refill all four seals. Gain 40 rice, 20 fame, 60 troops and 42 reserves. In exile gain 65 support in place of troops."}
+    return "End every war. Ten winters of truce. Return exiles to spare ancestral land. Refill four seals. Feed the world. Gain 60 fame."
+}
+fn avCard(ctx,k) {
+    g=ctx[G] h=ashLife(g) x=38+460*k c=rColor(3+k)
+    tone(ctx,rect(x,111,444,535),0x243842,0x12252b)
+    edgeBox(ctx,rect(x,111,444,535),AZ_LINE)
+    if h[67+k] {edgeBox(ctx,rect(x,111,444,535),c)}
+    label(ctx,pen(x+23,132,1),split("LEGENDARY|WORLD BOSS|GODLIKE",124)[k],c)
+    s="Unclaimed"
+    if h[67+k] {s=join("Won in ",decimal(lo(883,683+h[67+k])))}
+    right(ctx,pen(x+420,132,1),s,BONE)
+    avArtifact(ctx,k,x+222,c)
+    mid(ctx,pen(x+222,351,3),ashJewel(k),c)
+    para(ctx,rect(x+24,401,398,1),avProvenance(k),PAPER)
+    para(ctx,rect(x+24,485,398,1),avPower(k),BONE)
+    s=ashPrice(g,k)
+    if not h[67+k] {
+        s=join(decimal(lo(6,ash(g)[25]))," / 6    petitions heard")
+        if k==1 {s=join(decimal(lo(35,h[64]))," / 35    power dealt")}
+        if k==2 {s=join(decimal(ashChimes(g))," / 3    tides matched")}
+    }
+    if len(s) {nFit(ctx,rect(x+28,589,394,2),s,HAZE)}
+    else {
+        s=join(decimal(k+1),"    /    Use    /    15-year rest")
+        if k==2 {s="3    /    Turn back the hour once"}
+        if ctx[AV_CONFIRM]==k+1 {s="Confirm    /    Use now"}
+        button(ctx,rect(x+22,577,400,48),2901+k,s)
+    }
+}
+fn avTrial(ctx) {
+    g=ctx[G] a=ash(g) h=ashLife(g)
+    tone(ctx,rect(38,664,1364,137),0x362a31,0x1e2026)
+    s="The drowned bell"
+    if h[65] {s="The sound carries"}
+    if h[69] {s="The first morning"}
+    else if h[65] and not ashBell(g) {s="The sound has died"}
+    label(ctx,pen(61,682,3),s,WARM)
+    s=join("Power dealt    ",decimal(h[64]),"     /     Peak tribute    ",decimal(a[153]))
+    if h[65] {s=join("Ordeal    ",decimal(h[66])," / 50     +     Personal victory")}
+    nFit(ctx,rect(62,744,329,1),s,PAPER)
+    s="One try. Nacre rises to 100 power. Demand +14, debt +4 per winter. Use a rare tool matching the next tide now, then twice more at six-winter intervals."
+    if h[65] {s="The last echo leaves the cistern. The bell can never ring again. A court that brings down Nacre still wins the Last Fang."}
+    if h[65] and a[8] {s="A distant bell rings for the last time. The people hang their washing in the empty frame. A young man whistles back."}
+    if ashBell(g) {
+        s=join("Chimes ",decimal(ashChimes(g))," / 3. Use the rare tool on J for the incoming tide in ",rdRegion(ashFront(g,season(g)+1)),". Three different roads. Leave six winters between replies.")
+        if ashChimes(g)==3 {s="Three roads answered. Strike Nacre down yourself before the sound dies. Capturing his seat counts too."}
+        else if h[65]+13-season(g)<1+(2-ashChimes(g))*6 {s="Too late for three chimes. You can still win the Fang. The ordeal will end when the last echo fades."}
+    }
+    if h[69] {s="There is an hour before the first tax, the first border, the first declaration of war. You hold it between your finger and thumb."}
+    if h[72] {s=join(quantity(h[74],"war")," ended. ",quantity(h[73],"exiled house")," given back a hearth. At the bottom of the glass, an ordinary grain of rice.")}
+    para(ctx,rect(426,689,566,1),s,BONE)
+    why=ashPrice(g,3)
+    if not len(why) {
+        s="B    /    Ring the bell"
+        if ctx[AV_CONFIRM]==4 {s="B    /    Confirm ordeal"}
+        button(ctx,rect(1031,708,346,48),2904,s)
+    } else {
+        if ashBell(g) {why=join(decimal(h[65]+13-season(g))," winters left")}
+        if h[69] {why="The bell is yours."}
+        nFit(ctx,rect(1035,723,330,2),why,rColor(5))
+    }
+}
+fn vaultDesk(ctx) {
+    g=ctx[G]
+    layer(ctx,rect(0,0,1440,900))
+    azSign(ctx,at(66,51))
+    label(ctx,pen(113,27,5),"The cabinet of arrears",AZ_PEARL)
+    button(ctx,rect(905,30,168,42),2999,"Five Roads    J")
+    button(ctx,rect(1085,30,158,42),2997,"Tides    T")
+    button(ctx,rect(1254,30,144,42),2998,"Close    Esc")
+    azVein(ctx,at(38,96),1364)
+    for k in 0 .. 3 {avCard(ctx,k)}
+    avTrial(ctx)
+    s=ctx[AV_NOTE]
+    if not len(s) {s="One item each winter across the cabinet, roads and market. The Shuttle and Fang return after fifteen winters."}
+    nFit(ctx,rect(45,838,1345,2),s,AZ_MINT)
+}
+fn vaultControl(ctx,id) {
+    if id<2901 or id>2904 {return 0}
+    k=id-2901 g=ctx[G] why=ashPrice(g,k)
+    if len(why) {ctx[AV_NOTE]=why ctx[AV_CONFIRM]=0 return 0}
+    if ctx[AV_CONFIRM]!=k+1 {
+        ctx[AV_CONFIRM]=k+1
+        ctx[AV_NOTE]="Press again to commit. Escape leaves the cabinet without spending anything."
+        return 1
+    }
+    ctx[AV_CONFIRM]=0
+    if not ashInvoke(g,k) {return 0}
+    if k<3 {ctx[AV_NOTE]=join(ashJewel(k),"    /    ",split("The next five boats sail without an assessor.|Four seals ready. The last tooth draws breath.|The world wakes a second time.",124)[k])}
+    else {ctx[AV_NOTE]="The drowned bell rings. For fourteen winters, the whole continent can hear you."}
+    ctx[TOAST]=ctx[AV_NOTE]
+    return 1
+}

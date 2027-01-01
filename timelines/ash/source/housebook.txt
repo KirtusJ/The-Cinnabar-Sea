@@ -1,0 +1,253 @@
+use dispatch,houseways
+# The house book: page 0 ideas and keepsake, page 1 the three roads,
+# page 2 the public promises. Ids 2700..2707 adopt an idea, 2720..2722
+# claim a deed and 2730..2732 turn the page.
+fn craftNoun(g,c) {
+    return split(g[47][0],124)[c-97]
+}
+fn effectWords(g,s,k) {
+    a=split(s,32) t=""
+    for j in 0 .. len(a) {
+        if j {t=join(t,",  ")}
+        t=join(t,plus(amount(a[j])*k)," ",single(craftNoun(g,a[j][0]),amount(a[j])*k))
+    }
+    return t
+}
+fn giftWords(s) {
+    a=split(s,32) t=""
+    for j in 0 .. len(a) {
+        if j {t=join(t,", ")}
+        c=a[j][0]
+        w=wordAt("silver rice regulars fame peace authority",find("VRHFPU",c,0))
+        t=join(t,plus(number(a[j][1:len(a[j])]))," ",w)
+    }
+    return t
+}
+# The first word of a counted thing loses its plural when there is one.
+fn single(s,n) {
+    k=find(s,32,0)
+    if n!=1 or k<2 or s[k-1]!='s' {
+        if n==1 and k>=len(s) and s[len(s)-1]=='s' and len(s)>4 {return s[0:len(s)-1]}
+        return s
+    }
+    return join(s[0:k-1],s[k:len(s)])
+}
+fn count2(v,n,s) {return join(decimal(v)," / ",decimal(n)," ",single(s,n))}
+fn needWords(g,i,s) {
+    c=s[0] n=number(s[1:len(s)])
+    if c=='O' {return join("Hold ",locale(g,n))}
+    if c=='K' {return "Sit on Red Stair's throne"}
+    if c=='D' {return "Answer to no throne"}
+    if c=='!' {return "a battle is lost"}
+    if c=='?' {return "a voyage comes home"}
+    if c=='G' {
+        if not alive(g,n/100) {return join(title(g,n/100)," is remembered")}
+        return count2(regard(g,i,n/100),n%100,join("regard with ",title(g,n/100)))
+    }
+    low=small(c) if low {c-=32}
+    w=split("districts|silver|rice|troops|peace|fame|battles won|voyages|works built|pacts|shores charted|battles lost|authority|towers|markets|paddies|conquests|quiet years",124)[find("ZVRHPFWSBACLUTMYEQ",c,0)]
+    if low {
+        if n==0 {return join("No ",w)}
+        return join(w," at ",decimal(n)," or less")
+    }
+    if c=='Y' and n==1 {w="paddys"}
+    return count2(measure(g,i,c,n),n,w)
+}
+fn whenWords(g,i,s) {
+    # The keepsake wants the rule and not today's count.
+    a=split(s,32) t=""
+    for j in 0 .. len(a) {
+        if j {t=join(t," and ")}
+        z=needWords(g,i,a[j]) k=find(z,'/',0)
+        if k<len(z) {z=z[k+2:len(z)]}
+        t=join(t,z)
+    }
+    return t
+}
+fn pageTab(ctx,x,k,s) {
+    b=rect(x,53,112,33)
+    if ctx[PAGE]==k {slab(ctx,rect(x+10,87,92,3),LIGHT)}
+    button(ctx,b,2730+k,s)
+}
+fn bookFrame(ctx,s) {
+    modalWindow(ctx,rect(120,32,1200,836),s)
+    pageTab(ctx,836,0,"Ideas") pageTab(ctx,956,1,"Roads") pageTab(ctx,1076,2,"Promises")
+}
+fn houseTitle(g,i) {
+    k=destiny(g[1][i])
+    if k==NONE {return join(title(g,i),"   /   ",g[6][i][5])}
+    return join(title(g,i),"   /   ",deedAt(g,i,k,0)[2])
+}
+fn houseBook(ctx) {
+    if ctx[PAGE]==2 {ideas(ctx) return 0}
+    g=ctx[G] i=ctx[OWNER]
+    bookFrame(ctx,houseTitle(g,i))
+    if ctx[PAGE]==1 {roadsPage(ctx)} else {waysPage(ctx)}
+}
+fn waysPage(ctx) {
+    g=ctx[G] i=ctx[OWNER] r=g[1][i] w=g[45][i]
+    label(ctx,pen(150,121,0),"TRADITION",HAZE)
+    label(ctx,pen(150,142,3),w[1],WARM)
+    para(ctx,rect(150,177,500,1),w[3],PAPER)
+    label(ctx,pen(150,246,1),effectWords(g,w[2],1),JADE)
+    slab(ctx,rect(690,122,1,116),EDGE)
+    label(ctx,pen(720,121,0),"KEEPSAKE    One in seven years at most",HAZE)
+    label(ctx,pen(720,142,3),join(quantity(r[W_KEEP],w[4][0:len(w[4])-1])," of nine"),WARM)
+    for n in 0 .. 9 {
+        p=at(1038+n*26+(n/3)*9,155)
+        if n<r[W_KEEP] {gem(ctx,p,8,LIGHT)} else {gem(ctx,p,8,EDGE)}
+    }
+    para(ctx,rect(720,177,570,0),w[8],PAPER)
+    label(ctx,pen(720,222,0),join("Grows when    ",whenWords(g,i,w[5]),"          Shrinks when    ",whenWords(g,i,w[6])),HAZE)
+    label(ctx,pen(720,246,1),join("Every three    ",effectWords(g,w[7],1)),JADE)
+    rail(ctx,150,284,1140)
+    riteBand(ctx)
+    for j in 0 .. 4 {ageRow(ctx,j,374+j*119)}
+}
+fn riteBand(ctx) {
+    g=ctx[G] i=ctx[OWNER] w=g[45][i] no=riteRule(g,i)
+    label(ctx,pen(150,297,0),"RITE",HAZE)
+    label(ctx,pen(150,317,3),w[33],WARM)
+    para(ctx,rect(430,298,600,0),w[34],PAPER)
+    para(ctx,rect(430,334,860,0),w[35],JADE)
+    if i!=us(g) {return 0}
+    if len(no) {right(ctx,pen(1290,300,0),no,HAZE)}
+    else {button(ctx,rect(1090,294,200,32),2710,join("Spend three ",w[4]))}
+    rail(ctx,150,361,1140)
+}
+fn ageRow(ctx,j,y) {
+    g=ctx[G] i=ctx[OWNER] r=g[1][i] a=g[6][i][6+j]
+    c=HAZE s="" if tradition(g,i)>=j {c=BONE} else {
+        n=0 for k in 0 .. 9 {n+=knows(g,i,k)}
+        s=join("    after ",decimal(2*j)," arts")
+        if n>=2*j {s=split("|    after fire pots|    after land survey",124)[j-1]}
+    }
+    label(ctx,pen(150,y+8,0),join("SCHOOL ",wordAt("I II III IV",j),s),HAZE)
+    para(ctx,rect(150,y+30,205,3),after(a,1),c)
+    para(ctx,rect(150,y+76,205,0),benefit(a[0]),HAZE)
+    for k in 1 .. 3 {
+        wayCard(ctx,rect(375+(k-1)*465,y,450,110),j,k)
+    }
+}
+# Card states: 0 out of reach, 1 open, 2 chosen or done, 3 under the hand,
+# 4 ready to claim, 5 ready and under the hand.
+fn cardBox(ctx,b,q) {
+    if q==0 {pane(ctx,b,0x10242a,EDGE)}
+    if q==1 {pane(ctx,b,0x10242a,COPPER)}
+    if q==2 {pane(ctx,b,0x163c3c,JADE)}
+    if q==3 {pane(ctx,b,0x1b3a3d,LIGHT)}
+    if q==4 {pane(ctx,b,0x4a2520,LIGHT)}
+    if q==5 {pane(ctx,b,0x7a2d22,LIGHT)}
+}
+fn headInk(q) {
+    if q==0 {return HAZE}
+    if q==1 {return BONE}
+    if q==2 {return WARM}
+    return LIGHT
+}
+fn bodyInk(q) {if q {return PAPER} return HAZE}
+fn gainInk(q) {if q {return JADE} return HAZE}
+fn wayState(ctx,j,k) {
+    g=ctx[G] i=ctx[OWNER] id=2699+j*2+k
+    if wayOf(g[1][i],j)==k {return 2}
+    if i!=us(g) or not canAdopt(g,i,j) {return 0}
+    if ctx[HOVER]==id {return 3}
+    return 1
+}
+fn wayCard(ctx,b,j,k) {
+    q=wayState(ctx,j,k)
+    cardBox(ctx,b,q)
+    if q==1 or q==3 {register(ctx,b,2699+j*2+k)}
+    if q==2 {right(ctx,pen(xp(b)+434,yp(b)+15,0),"OUR WAY",JADE)}
+    wayText(ctx,at(xp(b)+16,yp(b)),6+6*j+3*k,q)
+}
+fn wayText(ctx,p,n,q) {
+    w=ctx[G][45][ctx[OWNER]] x=xp(p) y=yp(p)
+    label(ctx,pen(x,y+13,2),w[n],headInk(q))
+    para(ctx,rect(x,y+43,418,0),w[n+2],bodyInk(q))
+    label(ctx,pen(x,y+84,1),effectWords(ctx[G],w[n+1],1),gainInk(q))
+}
+fn roadShut(r,k,w) {return w==2 and destiny(r)!=NONE and destiny(r)!=k}
+fn deedState(ctx,k,w) {
+    g=ctx[G] i=ctx[OWNER] done=walked(g[1][i],k)
+    if w<done {return 2}
+    if w>done or roadShut(g[1][i],k,w) or age(g)<w {return 0}
+    if i!=us(g) or not deedReady(g,i,k) {return 1}
+    return 4+(ctx[HOVER]==2720+k)
+}
+fn deedNote(ctx,k,w,q) {
+    r=ctx[G][1][ctx[OWNER]]
+    if q==2 {return "DONE"}
+    if q>=4 {return "CLAIM"}
+    if roadShut(r,k,w) {return "CLOSED"}
+    if age(ctx[G])<w {return join("FROM ",decimal(684+50*w))}
+    return ""
+}
+fn roadsPage(ctx) {
+    g=ctx[G] i=ctx[OWNER] r=g[1][i]
+    for k in 0 .. 3 {
+        x=150+k*387
+        gone=destiny(r)!=NONE and destiny(r)!=k
+        c=WARM if gone {c=HAZE}
+        label(ctx,pen(x,116,3),deedAt(g,i,k,0)[1],c)
+        label(ctx,pen(x,145,0),join("To become    ",deedAt(g,i,k,0)[2]),HAZE)
+        for w in 0 .. 3 {
+            if w {
+                c=EDGE if walked(r,k)>=w {c=JADE}
+                slab(ctx,rect(x+181,172+w*216-12,4,12),c)
+            }
+            deedCard(ctx,rect(x,172+w*216,366,204),k,w)
+        }
+    }
+    s="A new stretch of road opens with each age. Only one road can be finished, and its last deed gives the house a new name."
+    if destiny(r)!=NONE {s=join("The house is known as ",deedAt(g,i,destiny(r),0)[2],". The other two roads end here.")}
+    mid(ctx,pen(720,832,1),s,HAZE)
+}
+fn deedCard(ctx,b,k,w) {
+    q=deedState(ctx,k,w)
+    cardBox(ctx,b,q)
+    if q>=4 {register(ctx,b,2720+k)}
+    right(ctx,pen(xp(b)+351,yp(b)+15,0),deedNote(ctx,k,w,q),headInk(q))
+    deedText(ctx,at(xp(b)+15,yp(b)),deedAt(ctx[G],ctx[OWNER],k,w),q)
+    deedNeeds(ctx,at(xp(b)+21,yp(b)+102),split(deedAt(ctx[G],ctx[OWNER],k,w)[4],32),q)
+}
+fn deedText(ctx,p,a,q) {
+    x=xp(p) y=yp(p)
+    label(ctx,pen(x,y+13,2),a[3],headInk(q))
+    para(ctx,rect(x,y+43,336,0),a[7],bodyInk(q))
+    label(ctx,pen(x,y+163,0),effectWords(ctx[G],a[6],1),gainInk(q))
+    label(ctx,pen(x,y+183,0),join("Once    ",giftWords(a[5])),HAZE)
+}
+fn deedNeeds(ctx,p,n,q) {
+    g=ctx[G] i=ctx[OWNER]
+    for j in 0 .. len(n) {
+        y=yp(p)+19*j c=EDGE s=needWords(g,i,n[j])
+        if q==2 {s=whenWords(g,i,n[j])}
+        if q==2 or metOne(g,i,n[j]) {c=JADE}
+        gem(ctx,at(xp(p),y+8),5,c)
+        c=HAZE if q {c=BONE}
+        label(ctx,pen(xp(p)+14,y,0),s,c)
+    }
+}
+fn houseAction(ctx,id) {
+    g=ctx[G] i=us(g)
+    if ctx[MODAL]!=14 {return 0}
+    if id>=2730 and id<=2732 {ctx[PAGE]=id-2730 return 1}
+    if ctx[OWNER]!=i or i>14 {return 0}
+    done=0
+    if id<=2707 {done=adopt(g,i,(id-2700)/2,1+(id-2700)%2)}
+    if id==2710 {done=rite(g,i)}
+    if id>=2720 and id<=2722 {done=deed(g,i,id-2720)}
+    if done {ctx[TOAST]=passage(g,entry(g,0))}
+    return done
+}
+fn houseLore(ctx) {
+    g=ctx[G]
+    label(ctx,pen(309,247,3),"Press M for your House Book",WARM)
+    para(ctx,rect(309,282,807,1),g[47][1],BONE)
+    for j in 0 .. 5 {
+        y=347+j*76
+        label(ctx,pen(309,y,1),wordAt("Tradition Keepsake Rite Ideas Roads",j),LIGHT)
+        para(ctx,rect(439,y,677,1),g[47][2+j],BONE)
+    }
+}

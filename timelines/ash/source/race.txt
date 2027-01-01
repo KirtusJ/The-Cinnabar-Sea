@@ -1,0 +1,115 @@
+use window
+# 1080p Linux desktop timing trial. Deliberately unsynchronised with
+# vblank. Deadline counts use the hardware counter, not rounded frames.
+fn noteTiming(a,n,us_) {
+    j=n
+    while j>0 and a[j-1]>us_ {a[j]=a[j-1] j-=1}
+    a[j]=us_
+}
+fn timing(a,s) {
+    n=len(a) over=0 t=0 stalled=0
+    for j in 0 .. n {
+        if a[j]*60>1000000 {over+=1}
+        if a[j]>=100000 {stalled+=1}
+        t+=a[j]
+    }
+    put(s," frames ",decimal(n)," us. mean ",decimal(t/n)," p50 ",decimal(a[n/2])," p95 ",decimal(a[n*95/100])," p99 ",decimal(a[n*99/100])," max ",decimal(a[n-1])," within 60 Hz ",decimal(n-over)," >=100 ms ",decimal(stalled),"\n")
+}
+fn jerk(ctx,n) {
+    x=77+noise(n,5,6)%1366 y=145+noise(n,2,4)%807
+    delta=1+noise(n,3,4)%3
+    if n%23<11 {delta=-delta}
+    if n%4==3 {delta=-delta}
+    zoom(ctx,delta,x,y)
+    if n%3==0 {rotateMap(ctx,noise(n,4,5)%149-74,noise(n,3,8)%155-77)}
+    # Push back towards the actual contested provinces.
+    v=ctx[8]
+    v[1]=lim(v[1],-644,644)
+    v[2]=lim(v[2],-336,336)
+    track(ctx,x,y)
+}
+fn sprint(ctx,n) {
+    a=list(n) b=list(n) c=list(n) step=hz()
+    for j in 0 .. n {
+        t0=counter()
+        jerk(ctx,j)
+        repaint(ctx)
+        t1=counter()
+        if not flip(ctx) {stop("Frame lost")}
+        t2=counter()
+        noteTiming(a,j,(t1-t0)*1000000/step)
+        noteTiming(b,j,(t2-t1)*1000000/step)
+        noteTiming(c,j,(t2-t0)*1000000/step)
+    }
+    timing(a,"Draw") timing(b,"Present") timing(c,"Total")
+}
+# Route motion and reversals through SDL_PushEvent. Use the desktop's
+# queue, actual interpolator and blit. Never write to a player's slots.
+fn fling(d,j) {
+    e=bytes(64)
+    set4(e,0,1024)
+    set4(e,20,553+noise(2,j,9)%400) set4(e,24,360+noise(3,j,1)%400)
+    if host(7,15,e)!=1 {stop("Motion queue failed")}
+    nd=1+noise(17,3,j)%3
+    if j%33>=16 {nd=-nd}
+    if j%11==4 or j%11==8 {nd=-nd}
+    set4(e,0,1027) set4(e,20,nd&0xffffffff) set4(e,24,0)
+    if host(7,15,e)!=1 {stop("Wheel queue failed")}
+}
+fn stressTick(ctx,d,j,t) {
+    if not events(ctx,d) or not advanceTime(ctx,d) {stop("Queue failure")}
+    wheelFrame(ctx,d)
+    if not ctx[READY] {stop("Wheel was not consumed")}
+    a=counter()
+    repaint(ctx)
+    b=counter()
+    if not flip(ctx) {stop("Present failure")}
+    c=counter()
+    if (c-t)*60>d[9] and j>=30 {
+        put("Over target on ",decimal(j-30)," at ",decimal(ctx[8][0])," / input ",decimal((a-t)*1000000/d[9]),
+         " / draw ",decimal((b-a)*1000000/d[9])," / present ",decimal((c-b)*1000000/d[9])," us\n")
+    }
+    return c-t
+}
+fn wheelTest(ctx,d) {
+    theatre(ctx) delay(150) events(ctx,d)
+    if not ctx[100] {stop("Wheel test needs a 1920x1080 display")}
+    repaint(ctx) flip(ctx)
+    action(ctx,1) action(ctx,600) action(ctx,1040)
+    repaint(ctx) flip(ctx)
+    n=240 a=arr(n,0) clear=0 step=hz()
+    low=5600 high=850
+    for j in 0 .. 270 {
+        t=counter()
+        fling(d,j)
+        lap=stressTick(ctx,d,j,t)
+        if kind(ctx[AIM])==3 {clear+=1}
+        low=lo(low,ctx[8][0]) high=hi(high,ctx[8][0])
+        if j>=30 {noteTiming(a,j-30,lap*1000000/step)}
+    }
+    put("SDL mouse and wheel at 1920x1080. Eased lens ",decimal(low)," to ",decimal(high),". Frames in flight ",decimal(clear),"/270.\n")
+    if high-low<3000 or clear<150 {stop("Insufficient wheel movement")}
+    timing(a,"Wheel")
+    return 0
+}
+fn cameraTest(ctx,d) {
+    theatre(ctx)
+    delay(140) events(ctx,d)
+    dim=bytes(8)
+    host(7,39,dim)
+    put("Render target 1920x1080. Output ",decimal(get4(dim,0)),"x",decimal(get4(dim,4))," pixels.\n")
+    repaint(ctx) flip(ctx) events(ctx,d)
+    action(ctx,1) action(ctx,600) action(ctx,1040)
+    if ctx[MODAL] {stop("Trial letter")}
+    repaint(ctx) flip(ctx)
+    for j in 0 .. 30 {jerk(ctx,j+181) repaint(ctx) flip(ctx)}
+    events(ctx,d)
+    put("Standing army, 30 varied frames warmed\n")
+    sprint(ctx,360)
+    action(ctx,8) action(ctx,8) action(ctx,8) action(ctx,8)
+    repaint(ctx) flip(ctx)
+    for j in 0 .. 30 {jerk(ctx,j+181) repaint(ctx) flip(ctx)}
+    put("Caravans, 30 varied frames warmed\n")
+    sprint(ctx,240)
+    return 0
+}

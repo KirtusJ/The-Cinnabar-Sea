@@ -1,0 +1,64 @@
+use base
+fn clean(s) {
+    n=len(s)
+    while n>0 and (s[n-1]==13 or s[n-1]==10) {n-=1}
+    return s[0:n]
+}
+fn chapter(which) {
+    s=read(join(which,".txt"))
+    if kind(s)!=2 {stop("Missing ",which)}
+    return clean(s)
+}
+fn threeLedgers(name) {
+    return join(chapter(join("basin-",name)),"\n",chapter(join("spine-",name)),"\n",chapter(join("tide-",name)))
+}
+fn historyPart(name) {
+    t=read(name)
+    if kind(t)==2 {writePart(clean(t))}
+    else {writePart("")}
+}
+fn main(a,b,c,d) {
+    writePart(join(clean(a),"\n",clean(b),"\n",clean(c)))
+    writePart(join(clean(d),"\n"))
+    writePart(join(threeLedgers("seats"),"\n",chapter("strangers-seats")))
+    writePart(threeLedgers("tales"))
+    writePart(chapter("strangers-tales"))
+    writePart(chapter("shrines"))
+    historyPart("annals.txt")
+    historyPart("past.txt")
+    writePart(chapter("tides"))
+    writePart(chapter("leaves"))
+    writePart(chapter("kilns"))
+    writePart(chapter("ninth"))
+    for k in 0 .. 3 {
+        art=read(wordAt("ninth.bgra ninth2.bgra ninth3.bgra",k))
+        if kind(art)!=2 or len(art)!=1137120 {stop("Ninth plate must be 690 by 412")}
+        writePart(art)
+    }
+    writePart(chapter("undercurrent"))
+    for i in 0 .. 8 {
+        frame=read(wordAt("stair.bgra boat.bgra post.bgra market.bgra cook.bgra dragon.bgra coat.bgra yard.bgra",i))
+        if kind(frame)!=2 or len(frame)!=960000 {stop("The night post needs eight 600 by 400 plates")}
+        writePart(frame)
+    }
+    writePart(chapter("people"))
+    writePart(chapter("keepsakes"))
+    writePart(chapter("voices"))
+    writePart(chapter("backroom"))
+    writePart(chapter("objects"))
+    plates=read("mini.bgra")
+    if kind(plates)!=2 or len(plates)!=983040 {stop("Missing object plates")}
+    writePart(plates)
+    writePart(chapter("dragons"))
+    for k in 0 .. 7 {
+        art=read(join(wordAt("jiao zang ying pan qiu zhu zhu2",k),".bgra"))
+        if kind(art)!=2 or len(art)!=1137120 {stop("Dragon plate must be 690 by 412")}
+        writePart(art)
+    }
+    for k in 0 .. 3 {writePart(chapter(wordAt("ways roads lore",k)))}
+    writePart(chapter("ash"))
+    plate=read("ash.bgra")
+    if kind(plate)!=2 or len(plate)!=1137120 {stop("Ash needs one 690 by 412 plate")}
+    writePart(plate)
+    return 0
+}

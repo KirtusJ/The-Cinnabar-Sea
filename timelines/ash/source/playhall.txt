@@ -1,0 +1,136 @@
+use testdesk,gestures
+# Send SDL-shaped input through the same pointer translator as the game.
+fn point(ctx,d,ty,p) {
+    e=bytes(64) set4(e,0,ty) e[16]=1
+    if ty==1027 {set4(e,20,2)}
+    else {set4(e,20,xp(p)) set4(e,24,yp(p))}
+    pointerEvent(ctx,d,e)
+    trialDraw(ctx)
+}
+fn actualHit(ctx,id) {
+    trialDraw(ctx)
+    for m in 0 .. ctx[NHITS] {
+        n=(ctx[NHITS]-1-m)*12
+        if get4(ctx[HITS],n+8)!=id {continue}
+        r=get8(ctx[HITS],n)
+        p=at(xp(r)+wide(r)/2,yp(r)+tall(r)/2)
+        if hit(ctx,xp(p),yp(p))==id {return p}
+    }
+    stop("Invisible control ",decimal(id))
+}
+fn mousePress(ctx,d,id) {
+    p=actualHit(ctx,id)
+    point(ctx,d,1024,p) point(ctx,d,1025,p) point(ctx,d,1026,p)
+}
+fn isolated(ctx,d) {
+    g=ctx[G] paper=bind(g) v=ctx[8]
+    x=v[1] y=v[2] z=v[0]
+    for n in 0 .. 32 {
+        p=at(1499*(n%2)+3,130+(43*n)%851)
+        point(ctx,d,1024,p)
+        point(ctx,d,1027,p)
+        if kind(ctx[AIM])==3 {stop("Wheel reached an obscured map")}
+    }
+    if x!=v[1] or y!=v[2] or z!=v[0] or paper!=bind(g) {stop("Edge navigation leaked")}
+    # Negative control. Bypass the menu gate, as an edge-scroll loop
+    # might do. The measurement must detect the displaced viewport.
+    rotateMap(ctx,34,50)
+    if x==v[1] and y==v[2] {stop("Insensitive to a forced edge scroll")}
+    v[1]=x v[2]=y v[0]=z
+    ctx[DRIFT]=0
+}
+fn cleanHands(ctx,d) {
+    g=ctx[G] hold=bind(g)
+    mousePress(ctx,d,208)
+    if ctx[PICK]!=25 or bind(g)!=hold {stop("Inspecting a rival sent an army")}
+    # Positive detector for an illegal one-click invasion. Discard this
+    # isolated simulation. All other assertions use the unmodified game.
+    bad=unbind(ctx[10],hold)
+    if kind(bad)!=3 or not order(bad,8,INVASION,25) or bind(bad)==hold {stop("Insensitive to a one-click march")}
+    a=actualHit(ctx,315) b=actualHit(ctx,763)
+    point(ctx,d,1025,b) point(ctx,d,1024,a) point(ctx,d,1026,a)
+    if bind(g)!=hold or ctx[MODAL] {stop("Release accepted another order")}
+    point(ctx,d,1027,a)
+    if kind(ctx[AIM])==3 {stop("Wheel in command panel")}
+    mousePress(ctx,d,763) isolated(ctx,d)
+    trialKey(ctx,27)
+    mousePress(ctx,d,400) mousePress(ctx,d,306)
+    if ctx[MODAL]!=70 {stop("No banquet")}
+    isolated(ctx,d)
+    a=actualHit(ctx,1200)
+    point(ctx,d,1025,a) trialKey(ctx,27) point(ctx,d,1026,a)
+    if bind(g)!=hold or ctx[MODAL] {stop("Release reached through a closed menu")}
+    put("Inspection, crossed press, scroll, menu release, feast cancellation passed. Both forced faults detected.\n")
+}
+fn inspectArmyTab(ctx,d) {
+    trialKey(ctx,'a') mousePress(ctx,d,208)
+    g=ctx[G] r=g[1][8]
+    mousePress(ctx,d,315)
+    if r[TARGET]!=25 or ctx[COMMAND] {stop("Wrong regular")}
+    old=join(r) hold=bind(g)
+    mousePress(ctx,d,1111)
+    if ctx[PICK]!=25 or bind(g)!=hold {stop("Command switch spent a resource")}
+    mousePress(ctx,d,315)
+    if bind(g)!=hold {stop("Duplicate siege")}
+    # Select a foreign district by clicking the actual political map.
+    centerAt(ctx,34) trialDraw(ctx)
+    mousePress(ctx,d,135)
+    mousePress(ctx,d,763) mousePress(ctx,d,1041)
+    if ctx[COMMAND]!=1 or bind(g)!=hold {stop("Forecast changed command")}
+    b=staff(g,8,1)
+    pick=(b[CO_POST]+2)%3
+    mousePress(ctx,d,1030+pick)
+    if b[CO_POST]!=pick or company(g,8)[CO_SIGNAL] {stop("A signal leaked")}
+    mousePress(ctx,d,315)
+    u=army(g,8,1)
+    if g[0][SEALS] or u[TARGET]!=34 or r[TARGET]!=25 or b[CO_POST]!=pick {stop("Second front failed")}
+    trialLoad(ctx)
+    trialKey(ctx,91) trialKey(ctx,'a')
+    if ctx[PICK]!=25 {stop("Regular location")}
+    trialKey(ctx,93) trialKey(ctx,'a')
+    if ctx[PICK]!=34 {stop("Charter location")}
+    trialKey(ctx,13)
+    if pending(g) {trialStory(ctx,0)}
+    if b[CO_POST]!=pick or r[TARGET]!=25 or u[TARGET]!=34 {stop("Captain reversed the player's order")}
+    mousePress(ctx,d,320)
+    if u[TARGET]!=NONE or r[TARGET]!=25 {stop("Wrong army returned")}
+    trialKey(ctx,13)
+    if pending(g) {trialStory(ctx,0)}
+    if not ctx[NOTICE] or r[TARGET]!=NONE {stop("Missing return")}
+    hold=bind(g)
+    multi=staff(g,8,0)[CO_TALLY]>1 and staff(g,8,0)[CO_BOOK+8]==season(g)
+    if multi {mousePress(ctx,d,1042) if ctx[MODAL]!=REPORTS {stop("No fronts")}}
+    mousePress(ctx,d,1100)
+    if ctx[MODAL]!=CONTACT {stop("Return did not open")}
+    trialKey(ctx,27)
+    if multi and ctx[MODAL]==REPORTS {trialKey(ctx,27)}
+    if ctx[MODAL] or hold!=bind(g) {stop("Replay side effects")}
+    trialLoad(ctx)
+    put("Two paid fronts. Independent signal held, charter recalled separately, regular resolved, replay preserved save.\n")
+}
+fn thirdBanner(ctx,d) {
+    trialCourt(ctx,8)
+    trialKey(ctx,53) mousePress(ctx,d,1112)
+    g=ctx[G] i=us(g)
+    if not sponsor(g,i,2) {mousePress(ctx,d,310)}
+    if not sponsor(g,i,2) or army(g,i,2)[HOST] {stop("Free watch recruits")}
+    mousePress(ctx,d,301)
+    if army(g,i,2)[HOST]<14 or ctx[COMMAND]!=2 {stop("No watch")}
+    trialLoad(ctx)
+    put("Tower and paid watch muster passed.\n")
+}
+fn main(pack) {
+    ctx=initialize(pack)
+    d=arr(14,0)
+    ctx[98]=rectData()
+    repaint(ctx)
+    trialCourt(ctx,8)
+    cleanHands(ctx,d)
+    inspectArmyTab(ctx,d)
+    thirdBanner(ctx,d)
+    return 0
+}
+fn rectData() {
+    a=bytes(16) set4(a,8,1920) set4(a,12,1080)
+    return a
+}

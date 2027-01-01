@@ -1,0 +1,21 @@
+use desktop
+# Pass legacy, modern or already upgraded files as Cinnabar-0..3.sav.
+# Run only in a scratch directory. Never replace the four inputs.
+fn main() {
+    host(6,16,host(6,13,5))
+    ctx=initialize(host(6,13,4))
+    if not display(1) or not physical(ctx) {stop("Display")}
+    readSlots(ctx)
+    for k in 0 .. 4 {
+        g=ctx[STORE][k]
+        if kind(g)!=3 {stop("Cannot open slot ",decimal(k))}
+        loaded(ctx,g) repaint(ctx)
+        if not checkScreen(ctx) {stop("Panel failed")}
+        if not fileSave(g,9) {stop("No writing")}
+        h=fileRead(ctx[10],9)
+        if kind(h)!=3 or bind(g)!=bind(h) {stop("Round trip")}
+        put("Slot ",decimal(k),"    ",title(g,us(g)),"    ",decimal(season(g))," winters, ",decimal(len(bind(h)))," bytes.\n")
+    }
+    gone()
+    return 0
+}

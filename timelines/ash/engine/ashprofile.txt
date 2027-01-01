@@ -1,0 +1,45 @@
+# The Ash Interregnum • static desktop profile for Humboldt 0.6.0
+# Only the two local build stages see the larger linked application.
+# A runtime cell still has its stock limit. The desktop, translator checks
+# and independent Emperor receiver keep their ordinary execution rules.
+fn unique(t, pattern) {
+    at = 0 hit = -1
+    while at < len(t) {
+        at = find(t, pattern[0], at)
+        if at + len(pattern) > len(t) { break }
+        if t[at : at + len(pattern)] == pattern {
+            if hit >= 0 { stop("Ambiguous profile anchor ", pattern) }
+            hit = at
+        }
+        at += 1
+    }
+    if hit < 0 { stop("Unsupported Humboldt source at ", pattern) }
+    return hit
+}
+fn replaceOne(t, pattern, value) {
+    n = unique(t, pattern)
+    return join(t[0:n], value, t[n+len(pattern):len(t)])
+}
+fn main(t, stage) {
+    if stage == "make" {
+        t = replaceOne(t, "const LARGEST = 0x40000", "const LARGEST = 0x60000")
+        t = replaceOne(t, "fn main(text, more) {", "fn compileApplication(text, more) {")
+        # The CLI normally splits off source notes after the last HB03 byte.
+        # This stage only needs the HB03 stream, so omit those notes.
+        a = unique(t, "    base = 7 + s[IAT]")
+        b = unique(t, "    return base + s[OAT] + 1")
+        put(t[0:a], "    return 0", t[b+len("    return base + s[OAT] + 1"):len(t)])
+        put("\nfn main(text) {\n    n = compileApplication(text, nil)\n    if n < 0 { stop(\x22Application source line \x22, decimal(0-n)) }\n    return 0\n}\n")
+        return 0
+    }
+    if stage == "code" {
+        t = replaceOne(t, "if len(f) > 0x40000 { return 2 }", "if len(f) > 0x60000 { return 2 }")
+        t = replaceOne(t, "fn main(file, setup) {", "fn translateApplication(file, setup) {")
+        # Identical setup to the CLI code command. The checked application
+        # still runs under the fixed display bindings in the desktop gate.
+        put(t, "\nfn main(file) {\n    out = translateApplication(file, \x22\\xff\\x04\\x01\x22)\n")
+        put("    if kind(out) != 2 { stop(\x22Invalid static application at \x22, decimal(out >> 8), \x22 reason \x22, decimal(out & 255)) }\n    put(out)\n    return 0\n}\n")
+        return 0
+    }
+    stop("Expected make or code")
+}

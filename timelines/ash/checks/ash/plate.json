@@ -1,0 +1,19 @@
+{
+  "name": "The Last Census",
+  "blender": "4.5.18 LTS",
+  "engine": "CYCLES",
+  "samples": 10,
+  "meshes": 19,
+  "lights": 7,
+  "materials": 113,
+  "polygons": 340890,
+  "verifiedPixels": 284280,
+  "format": "690x412 top-down opaque BGRA",
+  "sha256": {
+    "ash.bgra": "7578f1f57b2f72943236644f07e70c01b9d05e788c44b8249ef9377b00ffaa27",
+    "ash.png": "70d9b319b22ea9dc03af8902f2fbc413cf7fb03c31f9fd785cb0dffb9787b429",
+    "LastCensus.png": "f4b97186c077009b1ae27f3d8d17097fb6f483b2eccdcc3d8a7e8317b4255d88",
+    "LastCensus.blend": "1c2ec27ce5cd8af00acd6652e23457ca72ce8933dcb55f239096f0aba196849c",
+    "last_census.py": "b088106de00ae1fcedd2a5dac033af3151857e6ba3f920355ef6a4f25203b0d7"
+  }
+}

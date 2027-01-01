@@ -1,0 +1,18 @@
+use folio
+# Run with a pending decision and a completed annual ledger from First Edition.
+fn main(raw,early,last) {
+    b=books(raw)
+    for k in 0 .. 2 {
+        old=early if k {old=last}
+        if old[0:8]!="SEA684.D" {stop("expected a first-edition save")}
+        g=unbind(b,old)
+        if kind(g)!=3 {stop("migration failed")}
+        if not k and not pending(g) {stop("missing decision")}
+        if k and season(g)!=200 {stop("missing final year")}
+        e=bind(g) h=unbind(b,e)
+        if kind(h)!=3 or bind(h)!=e {stop("round trip")}
+        if old[16:32750]!=e[16:32750] {stop("prior history changed")}
+        put("PASS first edition to current, ",decimal(season(g))," annual closes, ",decimal(len(e))," bytes.\n")
+    }
+    return 0
+}

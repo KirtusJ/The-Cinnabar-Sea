@@ -1,0 +1,507 @@
+# Offline typefoundry for The Cinnabar Sea.
+# From game/, run humboldt run source/typebake.txt fonts/Lato-Bold.ttf
+# fonts/Cinzel.ttf --output art/letters.pack (all arguments on one line).
+# The two OFL faces use TrueType outlines. Use the default instance of Cinzel.
+# This reader expects the two trusted assets shipped with the game.
+#
+# The face work list f contains the scanline buffer, units per em, pixel
+# size, left edge, baseline within the scratch mask, TrueType source, tone
+# table, output pack, next free offset, baseline within the line and
+# vertical scale in 16.16 fixed point. See letters.txt for the pack layout.
+
+fn ftTable(b,name) {
+    for i in 0 .. get2b(b,4) {
+        p=12+i*16
+        if b[p:p+4]==name {return get4b(b,p+8)}
+    }
+    stop("No ",name," table")
+}
+
+fn ftMap(b) {
+    t=ftTable(b,"cmap")
+    for i in 0 .. get2b(b,t+2) {
+        u=t+get4b(b,t+8+8*i)
+        if get2b(b,u)==4 {return u}
+    }
+    stop("No Unicode map")
+}
+
+fn ftCode(b,t,c) {
+    span=get2b(b,t+6)
+    for i in 0 .. span/2 {
+        p=t+14+i*2
+        if c<=get2b(b,p) {
+            p+=span+2
+            start=get2b(b,p)
+            if c<start {break}
+            delta=get2b(b,p+span)
+            p+=span*2
+            offset=get2b(b,p)
+            if offset==0 {return (delta+c)&65535}
+            g=get2b(b,p+offset+2*(c-start))
+            if g!=0 {return (delta+g)&65535}
+            break
+        }
+    }
+    stop("Missing ",c)
+}
+
+fn ftOutline(b,g) {
+    p=ftTable(b,"loca")
+    start=ftTable(b,"glyf")
+    if get2b(b,ftTable(b,"head")+50)==0 {
+        return b[start+get2b(b,p+g*2)*2:start+get2b(b,p+g*2+2)*2]
+    }
+    return b[start+get4b(b,p+g*4):start+get4b(b,p+g*4+4)]
+}
+
+fn ftUnit(b,p) {return signed(get2b(b,p),16)}
+
+# PairPos. The kerning feature of each supplied face uses lookup zero.
+# Cinzel stores a VariationIndex after each adjustment. At the default
+# instance it contributes zero. Lato wraps its subtables in extensions.
+fn ftPairs(b) {
+    t=ftTable(b,"GPOS")
+    u=t+get2b(b,t+8)
+    v=u+get2b(b,u+2)
+    a=list(get2b(b,v+4))
+    for i in 0 .. len(a) {
+        p=v+get2b(b,v+6+i*2)
+        if get2b(b,v)==9 {
+            if get2b(b,p+2)!=2 {stop("Unsupported GPOS extension")}
+            p+=get4b(b,p+4)
+        } else if get2b(b,v)!=2 {stop("Unsupported lookup")}
+        f=get2b(b,p+4)
+        if (f!=4 and f!=68) or get2b(b,p+6)!=0 {stop("Unsupported pair")}
+        a[i]=p
+    }
+    return a
+}
+
+# Binary search for the last record whose first element is <= g.
+fn ftFloor(b,p,stride,g) {
+    l=0 r=get2b(b,p-2)
+    while l<r {
+        m=(l+r)/2
+        if get2b(b,p+m*stride)<=g {l=m+1} else {r=m}
+    }
+    return l-1
+}
+
+fn ftCoverage(b,p,g) {
+    if get2b(b,p)==1 {
+        i=ftFloor(b,p+4,2,g)
+        if i>=0 and get2b(b,p+4+i*2)==g {return i}
+    } else {
+        i=ftFloor(b,p+4,6,g)
+        p+=4+i*6
+        if i>=0 and get2b(b,p+2)>=g {return get2b(b,p+4)+g-get2b(b,p)}
+    }
+    return -1
+}
+
+fn ftClass(b,p,g) {
+    if get2b(b,p)==1 {
+        i=g-get2b(b,p+2)
+        if i>=0 and i<get2b(b,p+4) {return get2b(b,p+6+i*2)}
+    } else {
+        i=ftFloor(b,p+4,6,g)
+        p+=4+i*6
+        if i>=0 and get2b(b,p+2)>=g {return get2b(b,p+4)}
+    }
+    return 0
+}
+
+fn ftKern(b,lookups,g,h) {
+    for j in 0 .. len(lookups) {
+        p=lookups[j]
+        cov=ftCoverage(b,p+get2b(b,p+2),g)
+        if cov<0 {continue}
+        stride=2
+        if get2b(b,p+4)==68 {stride=4}
+        if get2b(b,p)==1 {
+            t=p+get2b(b,p+10+2*cov)+2
+            i=ftFloor(b,t,stride+2,h)
+            t+=i*(stride+2)
+            if i>=0 and get2b(b,t)==h {return ftUnit(b,t+2)}
+        } else {
+            x=ftClass(b,p+get2b(b,p+8),g)
+            y=ftClass(b,p+get2b(b,p+10),h)
+            return ftUnit(b,p+16+stride*(x*get2b(b,p+14)+y))
+        }
+    }
+    return 0
+}
+
+# Points use 1/256 px units. An implicit on-curve point lies halfway
+# between every consecutive pair of off-curve points.
+fn ftPoint(x,y,on) {
+    a=list(3) a[0]=x a[1]=y a[2]=on
+    return a
+}
+
+fn ftMiddle(a,b) {return ftPoint((a[0]+b[0])/2,(a[1]+b[1])/2,1)}
+
+# Crossings are sorted in each of 16 subpixel scanlines per pixel.
+# Store the winding direction in bit zero so overlapping serifs stay solid.
+fn ftInsert(s,p,v) {
+    n=s[p]
+    if n>=95 {stop("Too many crossings")}
+    s[p]=n+1
+    i=p+1+n*2
+    while i>p+1 and get2(s,i-2)>v {
+        set2(s,i,get2(s,i-2))
+        i-=2
+    }
+    set2(s,i,v)
+}
+
+fn ftLine(f,a,b) {
+    d=0
+    if a[1]==b[1] {return 0}
+    if a[1]>b[1] {d=1 tmp=a a=b b=tmp}
+    y=(a[1]+7)/16
+    end=(b[1]+7)/16
+    dx=b[0]-a[0]
+    dy=b[1]-a[1]
+    while y<end {
+        x=a[0]+(y*16+8-a[1])*dx/dy
+        ftInsert(f[0],y*192,x*2+d)
+        y+=1
+    }
+    return 0
+}
+
+fn ftAbs(x) {if x<0 {return -x} return x}
+
+fn ftArc(f,a,c,b) {
+    if ftAbs(a[0]+b[0]-2*c[0])+ftAbs(a[1]+b[1]-2*c[1])<24 {
+        return ftLine(f,a,b)
+    }
+    u=ftMiddle(a,c) v=ftMiddle(c,b) m=ftMiddle(u,v)
+    ftArc(f,a,u,m)
+    return ftArc(f,m,v,b)
+}
+
+fn ftContour(f,pts,i,j) {
+    a=pts[i] b=pts[j]
+    if a[2] {i+=1}
+    else if b[2] {a=b j-=1}
+    else {a=ftMiddle(a,b)}
+    start=a
+    while i<=j {
+        p=pts[i]
+        i+=1
+        if p[2] {ftLine(f,a,p) a=p}
+        else {
+            q=start
+            if i<=j {q=pts[i]}
+            if q[2] {i+=1} else {q=ftMiddle(p,q)}
+            ftArc(f,a,p,q)
+            a=q
+        }
+    }
+    ftLine(f,a,start)
+}
+
+# Keep the x-height and capital height on pixel boundaries for small
+# labels. The ascenders, curved overshoots and descenders stay distinct.
+fn ftY(f,y) {
+    return f[4]*256+ftHeight(f,y)*f[10]/65536
+}
+
+fn ftHeight(f,y) {
+    em=f[1] size=f[2]
+    if y<0 {return -y*size*256/em}
+    x=1026 cap=1446
+    if em==1000 {x=600 cap=700}
+    a=(x*size+em/2)/em
+    b=(cap*size+em/2)/em
+    if size==20 {b=15}
+    if y<x {return -y*a*256/x}
+    if y<cap {return -a*256-(y-x)*(b-a)*256/(cap-x)}
+    return -b*256-(y-cap)*size*256/em
+}
+
+fn ftFlags(p,at,n) {
+    flags=bytes(n)
+    i=0 t=at[0]
+    while i<n {
+        k=p[t] t+=1
+        run=1
+        if k&8 {run+=p[t] t+=1}
+        for j in 0 .. run {flags[i]=k i+=1}
+    }
+    at[0]=t
+    return flags
+}
+
+fn ftCoords(p,at,flags,mask) {
+    a=list(len(flags))
+    t=at[0] v=0
+    for i in 0 .. len(a) {
+        plus=flags[i]&(mask*8)
+        if flags[i]&mask {
+            if plus {v+=p[t]} else {v-=p[t]}
+            t+=1
+        } else if not plus {v+=ftUnit(p,t) t+=2}
+        a[i]=v
+    }
+    at[0]=t
+    return a
+}
+
+fn ftPoints(f,p,dx,dy) {
+    t=10+get2b(p,0)*2
+    n=get2b(p,t-2)+1
+    at=list(1) at[0]=t+2+get2b(p,t)
+    flags=ftFlags(p,at,n)
+    xs=ftCoords(p,at,flags,2)
+    ys=ftCoords(p,at,flags,4)
+    for i in 0 .. n {
+        x=(xs[i]+dx)*f[2]*256/f[1]-f[3]*256
+        y=ftY(f,ys[i]+dy)
+        xs[i]=ftPoint(x,y,flags[i]&1)
+    }
+    return xs
+}
+
+fn ftShape(f,p,dx,dy) {
+    if len(p)==0 {return 0}
+    n=ftUnit(p,0)
+    if n>0 {
+        pts=ftPoints(f,p,dx,dy)
+        i=0
+        for c in 0 .. n {
+            j=get2b(p,10+2*c)
+            ftContour(f,pts,i,j)
+            i=j+1
+        }
+    } else if n<0 {
+        # ASCII composites in these fonts only use translated components.
+        t=10
+        loop {
+            mode=get2b(p,t)
+            piece=ftOutline(f[5],get2b(p,t+2))
+            t+=4
+            if (mode&202)!=2 {stop("Unexpected transform")}
+            if mode&1 {
+                ftShape(f,piece,dx+ftUnit(p,t),dy+ftUnit(p,t+2))
+                t+=4
+            } else {
+                ftShape(f,piece,dx+signed(p[t],8),dy+signed(p[t+1],8))
+                t+=2
+            }
+            if (mode&32)==0 {break}
+        }
+    }
+    return 0
+}
+
+# Integrate the horizontal overlap of each ink span. Four quarter-pixel
+# origins preserve fractional advances without tinting the edges.
+fn ftSpan(a,row,x,end) {
+    while x<end {
+        i=row+(x>>8)*2
+        next=(x&-256)+256
+        if next>end {next=end}
+        set2(a,i,get2(a,i)+next-x)
+        x=next
+    }
+}
+
+fn ftRow(s,area,row,spread) {
+    winding=0 start=0
+    size=len(area)/4
+    for i in 0 .. s[0] {
+        v=get2(s,1+2*i)
+        if winding==0 {start=(v>>1)-spread}
+        winding+=1-2*(v&1)
+        if winding==0 {
+            end=(v>>1)+spread
+            for shift in 0 .. 4 {
+                ftSpan(area,row+shift*size,start+64*shift,end+64*shift)
+            }
+        }
+    }
+    if winding!=0 {stop("Open outline")}
+}
+
+fn ftScan(s,w,h,spread) {
+    area=bytes(w*h*8)
+    for y in 0 .. h*16 {
+        ftRow(s[y*192:y*192+192],area,(y>>4)*w*2,spread)
+    }
+    return area
+}
+
+fn ftTone(size) {
+    # Slight compensation for thin light strokes over dark paper.
+    amount=30
+    if size==18 {amount=80}
+    if size==27 {amount=60}
+    if size==44 {amount=40}
+    a=bytes(4097)
+    for i in 0 .. len(a) {
+        v=(i*255+2048)/4096
+        a[i]=v+amount*v*(255-v)/65536
+    }
+    return a
+}
+
+fn ftMask(f,w,h) {
+    spread=0
+    if f[2]==18 {spread=22}
+    if f[2]==27 {spread=16}
+    if f[2]==44 {spread=8}
+    area=ftScan(f[0],w,h,spread)
+    mask=bytes(w*h*4)
+    tone=f[6]
+    for i in 0 .. len(mask) {
+        a=get2(area,2*i)
+        if a>4096 {a=4096}
+        mask[i]=tone[a]
+    }
+    return mask
+}
+
+fn ftTrim(mask,w,h) {
+    box=list(6)
+    box[0]=w box[1]=h box[2]=0 box[3]=0
+    for j in 0 .. h*4 {
+        y=j%h
+        for x in 0 .. w {
+            if mask[j*w+x]==0 {continue}
+            if x<box[0] {box[0]=x}
+            if y<box[1] {box[1]=y}
+            if x>=box[2] {box[2]=x+1}
+            if y>=box[3] {box[3]=y+1}
+        }
+    }
+    return box
+}
+
+fn ftRight(mask,i,width,right) {
+    while width>right and mask[i+width-1]==0 {width-=1}
+    return width
+}
+
+fn ftCopy(f,rec,mask,box) {
+    out=f[7]
+    addr=f[8]
+    width=out[rec+8]
+    for phase in 0 .. 4 {
+        right=0
+        for y in box[1] .. box[3] {
+            i=(phase*box[5]+y)*box[4]+box[0]
+            paste(out,addr,mask[i:i+width])
+            addr+=width
+            right=ftRight(mask,i,width,right)
+        }
+        out[rec+10+phase]=(f[3]+box[0]+right)&255
+    }
+    f[8]=addr
+}
+
+fn ftSave(f,rec,mask,w) {
+    h=len(mask)/4/w
+    box=ftTrim(mask,w,h)
+    out=f[7]
+    addr=f[8]
+    set4(out,rec,addr)
+    out[rec+6]=(f[3]+box[0])&255
+    out[rec+7]=(f[9]-f[4]+box[1])&255
+    width=box[2]-box[0]
+    height=box[3]-box[1]
+    out[rec+8]=width
+    out[rec+9]=height
+    box[4]=w box[5]=h
+    ftCopy(f,rec,mask,box)
+}
+
+fn ftGlyph(f,rec,g) {
+    p=ftOutline(f[5],g)
+    if len(p)==0 {return 0}
+    f[4]=0
+    # A few punctuation marks (notably the standalone grave accent)
+    # rise above the type block. Fit these marks inside its top edge.
+    f[10]=65536
+    rise=-ftHeight(f,ftUnit(p,8))
+    if rise>f[9]*256 {f[10]=f[9]*256*65536/rise}
+    top=sar(ftY(f,ftUnit(p,8)),8)-1
+    h=sar(ftY(f,ftUnit(p,4)),8)+2-top
+    left=sar(ftUnit(p,2)*f[2]*256/f[1],8)-1
+    w=sar(ftUnit(p,6)*f[2]*256/f[1],8)+3-left
+    f[0]=bytes(h*16*192) f[3]=left f[4]=-top
+    ftShape(f,p,0,0)
+    ftSave(f,rec,ftMask(f,w,h),w)
+    return 0
+}
+
+fn ftScale(n,size,em) {
+    x=n*size*64
+    if x<0 {return (x-em/2)/em}
+    return (x+em/2)/em
+}
+
+fn ftRecord(f,rec,k,kerns) {
+    b=f[5] em=f[1] size=f[2] out=f[7]
+    t=ftTable(b,"hmtx")
+    limit=get2b(b,ftTable(b,"hhea")+34)-1
+    track=4
+    if em==1000 {track=size*3/2}
+    if k>limit {k=limit}
+    advance=ftScale(get2b(b,t+k*4),size,em)
+    set2(out,rec+4,advance+track)
+    for j in 0 .. 95 {
+        delta=get2(kerns,j*2)-32768
+        set2(out,rec+16+j*2,ftScale(delta,size,em))
+    }
+}
+
+fn ftMetrics(f,base,codes,kerns) {
+    for i in 0 .. 95 {
+        rec=base+i*208
+        ftRecord(f,rec,codes[i],kerns[i*190:i*190+190])
+        ftGlyph(f,rec,codes[i])
+    }
+}
+
+data ftSizes = 0e 11 14 12 1b 2c
+data ftBases = 0b 0d 10 0e 15 22
+
+data ftCover = 0e 11 14 19 30 68
+data ftCoverBase = 0b 0d 10 13 25 50
+fn ftFamily(b,out,addr,first) {
+    large=first>=10 first=first%10
+    codes=list(95) cmap=ftMap(b)
+    for i in 0 .. 95 {codes[i]=ftCode(b,cmap,32+i)}
+    lookups=ftPairs(b)
+    kerns=bytes(95*95*2)
+    for i in 0 .. 95 {
+        for j in 0 .. 95 {
+            v=ftKern(b,lookups,codes[i],codes[j])
+            set2(kerns,(i*95+j)*2,v+32768)
+        }
+    }
+    f=list(11)
+    f[1]=get2b(b,ftTable(b,"head")+18)
+    f[5]=b f[7]=out f[8]=addr
+    for i in first .. first+3 {
+        f[2]=ftSizes[i] f[9]=ftBases[i]
+        if large {f[2]=ftCover[i] f[9]=ftCoverBase[i]}
+        f[6]=ftTone(f[2])
+        ftMetrics(f,16+i*19968,codes,kerns)
+    }
+    return f[8]
+}
+
+fn main(lato,cinzel,purpose) {
+    out=bytes(4194304)
+    paste(out,0,"SEATYPE1")
+    addr=ftFamily(lato,out,16+6*19968,0)
+    addr=ftFamily(cinzel,out,addr,3+10*(kind(purpose)==2))
+    set4(out,8,addr)
+    put(out[0:addr])
+    return 0
+}

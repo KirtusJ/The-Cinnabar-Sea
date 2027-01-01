@@ -1,0 +1,114 @@
+use folio
+fn pollWindow(ctx,d,e) {return host(7,5,e)}
+fn flag(f) {a=host(5,1) return kind(a)==2 and a==f}
+fn hz() {return host(7,18,"")}
+fn counter() {return host(7,19,"")}
+fn delay(n) {b=bytes(4) set4(b,0,n) host(7,10,b)}
+fn room() {
+    b=bytes(16) w=1280
+    if host(7,23,b)==0 {
+        w=lim(lo(get4(b,8)-52,(get4(b,12)-78)*16/9),640,1920)
+    }
+    size=bytes(8)
+    set4(size,0,w) set4(size,4,w*9/16)
+    return size
+}
+# Some window managers leave a desktop-sized SDL window at its
+# previous origin. Use the display that actually contains our window.
+fn theatre(ctx) {
+    if ctx[81] {
+        host(7,43,"")
+        host(7,41,ctx[83]) host(7,40,ctx[82])
+        ctx[81]=0
+    } else {
+        b=bytes(16) set4(b,0,host(7,36,""))
+        if host(7,37,b)!=0 or not get4(b,8) or not get4(b,12) {return 0}
+        ctx[82]=bytes(8) ctx[83]=bytes(8)
+        host(7,38,ctx[82]) host(7,39,ctx[83])
+        host(7,42,"")
+        host(7,40,b[0:8]) host(7,41,b[8:16])
+        host(7,40,b[0:8])
+        ctx[81]=1
+    }
+    return physical(ctx)
+}
+fn display(test) {
+    # Present the already rendered surface without requesting a GL context.
+    host(7,28,"")
+    if host(7,0,"")!=0 {return 0}
+    if test {
+        if not host(7,17,"") {return 0}
+    } else if not host(7,1,room()) {return 0}
+    host(7,27,"")
+    if host(7,20,host(6,13,6)) {host(7,21,"") host(7,22,"")}
+    return host(7,47,"")
+}
+fn gone() {host(7,13,"") host(7,14,"")}
+# One owned Heliograph frame. Borrow it for the duration of a blit.
+# SDL owns the window pixels and invalidates them on every resize.
+fn physical(ctx) {
+    b=bytes(8) host(7,39,b)
+    w=get4(b,0) h=get4(b,4)
+    if not w or not h {return 0}
+    dx=lo(w,h*16/9) dy=lo(h,w*9/16)
+    box=bytes(16)
+    set4(box,0,(w-dx)/2) set4(box,4,(h-dy)/2)
+    set4(box,8,dx) set4(box,12,dy)
+    ctx[98]=box
+    ctx[100]=w==1920 and h==1080
+    ctx[101]=bytes(16)
+    set4(ctx[101],4,126) set4(ctx[101],8,1506) set4(ctx[101],12,868)
+    ctx[99]=0
+    return 1
+}
+fn flip(ctx) {
+    box=ctx[98]
+    if not host(7,47,"") {return 0}
+    partial=ctx[99] and ctx[100]
+    if not ctx[100] {host(7,53,"")}
+    if not host(7,48,ctx[0][0:8294400]) {return 0}
+    if partial {ok=host(7,54,ctx[101])}
+    else if ctx[100] {ok=host(7,49,"")}
+    else {ok=host(7,50,box)}
+    host(7,51,"")
+    if ok!=0 {return 0}
+    if partial {return host(7,55,ctx[101])==0}
+    return host(7,52,"")==0
+}
+fn checkScreen(ctx) {
+    b=bytes(8294400)
+    if not flip(ctx) {return 0}
+    if not host(7,47,"") or not host(7,48,b) {return 0}
+    ok=host(7,56,"")==0
+    host(7,51,"")
+    if not ok {return 0}
+    f=ctx[0]
+    for i in 0 .. 2073600 {if (get4(b,i*4)&0xffffff)!=(get4(f,i*4)&0xffffff) {return 0}}
+    return 1
+}
+fn filePath(slot) {
+    p=bytes(24)
+    if slot==9 {paste(p,0,"cinnabar-selftest.sav")}
+    else {paste(p,0,join("Cinnabar-",decimal(slot),".sav"))}
+    return p
+}
+fn fileSave(g,slot) {
+    if not intact(g) {return 0}
+    b=bind(g)
+    if not host(7,31,filePath(slot)) {return 0}
+    ok=host(7,45,b)==1
+    return host(7,34,"")==0 and ok
+}
+fn fileRead(book,slot) {
+    b=bytes(SHEET)
+    if not host(7,30,filePath(slot)) {return 0}
+    size=host(7,35,"")
+    ok=size==SHEET and host(7,46,b)==1
+    if size==40960 {b=bytes(40960) ok=host(7,44,b)==1}
+    if size==32768 {b=bytes(32768) ok=host(7,32,b)==1}
+    host(7,34,"")
+    if not ok {return 1}
+    # 1 is a file that is there and cannot be read.
+    z=unbind(book,b) if kind(z)!=3 {return 1}
+    return z
+}

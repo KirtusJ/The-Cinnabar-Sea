@@ -1,0 +1,123 @@
+use helms
+# No armies leave home. Each policy answers its mail and uses the
+# ordinary winter clerk. Subsequent modes add a steward, negotiated
+# terms, then defensive drills and reactive or preventive compacts.
+fn testPolicyName(k) {return wordAt("passive steward envoys reactive proactive",k)}
+fn noLanding(g,i) {
+    if crownOrder(g,i,1421,home(i)) {return 1}
+    if crownOrder(g,i,1420,home(i)) {return 1}
+    return crownOrder(g,i,1423,home(i))
+}
+fn peaceful(g,i) {
+    b=estate(g,i) r=g[1][i]
+    if not alive(g,i) {return noLanding(g,i)}
+    b[IX_WORK]=7
+    k=1
+    if r[RICE]<60 or r[PEACE]<55 {k=0}
+    else if warCount(g,i) or threats(g,i) {k=2}
+    setDeed(g,i,k)
+    b[IX_MATCH]=1+(r[VAULT]>175 and r[RICE]>97)
+    if r[PEACE]<59 and order(g,i,HOSPICE,0) {return 1}
+    if threats(g,i) and r[HOST]<75 and order(g,i,MUSTER,0) {return 1}
+    if not examLaw(g,i) and r[VAULT]>=57 and crownOrder(g,i,1432,home(i)) {return 1}
+    if examLaw(g,i)==1 and literacy(g,i)>=38 and r[VAULT]>=82 and crownOrder(g,i,1433,home(i)) {return 1}
+    if r[VAULT]>=110 and r[RICE]>100 and r[PEACE]<75 and order(g,i,FEED,0) {return 1}
+    return 0
+}
+fn shield(g,i,mode) {
+    r=g[1][i]
+    if not alive(g,i) or r[PEACE]<59 or r[RICE]<34 {return 0}
+    if mode<4 and not (threats(g,i) or warCount(g,i)) {return 0}
+    if threats(g,i) and not r[WARD] and order(g,i,DEFEND,0) {return 1}
+    if r[VAULT]>=46 and allyCount(g,i)<2 and bargain(g,i,451) {return 1}
+    return 0
+}
+fn steer(g,i,mode,row) {
+    if mode>=2 and alive(g,i) {
+        n=warCount(g,i)
+        envoysAtClose(g,i)
+        row[15]+=n-warCount(g,i)
+    }
+    if mode>=3 and alive(g,i) {watchBorders(g,i)}
+    for k in 0 .. 2 {
+        if mode>=3 and shield(g,i,mode) {row[1]+=1 continue}
+        if peaceful(g,i) {row[1]+=1 continue}
+        break
+    }
+}
+fn quietDraft(g,i) {
+    if season(g)>=200 {return 0}
+    for j in 0 .. 15 {
+        if not atWar(g,i,j) or siegeBy(g,i,j) or siegeBy(g,j,i) {continue}
+        d=counterTerms(g,i,j)
+        if not len(treatyObstacle(g,i,d)) and reception(g,i,d)>=0 {return 1}
+    }
+    return 0
+}
+fn lowWater(g,series,peak) {
+    for i in 0 .. 15 {
+        if g[1][i][SIZE]!=1 or not warCount(g,i) or marching(g,i) or threats(g,i) or g[1][i][WARLAST]==season(g)+1 {
+            series[i]=0 continue
+        }
+        series[i]+=1
+        if series[i]>peak[0] {
+            peak[0]=series[i] peak[1]=get4(g[0],YSEED) peak[2]=i peak[3]=season(g) peak[4]=warWear(g,i)
+        }
+        peak[5]+=series[i]>=5
+        if i==us(g) {
+            peak[6]=hi(peak[6],series[i])
+            peak[7]+=series[i]>=5
+            if series[i]>=5 and quietDraft(g,i) {peak[8]+=1}
+        }
+    }
+}
+fn roadCheck(g,book) {
+    s=bind(g) test=unbind(book,s)
+    if kind(test)!=3 or bind(test)!=s {stop("Reload seed ",decimal(get4(g[0],YSEED))," year ",decimal(stamp(g)))}
+    return test
+}
+fn policyRun(book,i,sets,mode) {
+    g=court(book,i,sets[0]+i) row=sets[mode+1] runs=bytes(15)
+    openingMail(g)
+    for y in 0 .. 200 {
+        if pending(g) {
+            if not answer(g,i,roll(g,i,6454)%2) {stop("Unanswered mail")}
+            row[0]+=1
+        }
+        if mode {steer(g,i,mode,row)}
+        if not years(g) {stop("Failed to close")}
+        if season(g)%50==0 {g=roadCheck(g,book)}
+        if not alive(g,i) {row[2]+=1}
+        if alive(g,i) and y>=100 {
+            r=g[1][i] row[3]+=1
+            row[4]+=r[VAULT]==250 row[5]+=r[RICE]==250 row[6]+=r[FAME]==250
+            row[7]+=r[VAULT]<10 row[8]+=r[RICE]<10
+        }
+        if alive(g,i) and warCount(g,i) {row[16]+=1}
+        lowWater(g,runs,sets[6+mode])
+    }
+    b=estate(g,i)
+    row[9]+=b[IX_DEEDS] row[10]+=b[IX_WRITS] row[11]+=b[IX_COPIES]
+    row[12]+=alive(g,i) row[13]+=first(g)==i row[14]+=legacy(g,i)
+    row[17]+=g[1][i][SWORN]
+    if season(g)!=200 or years(g) {stop("Overrun")}
+}
+fn main(buf,start,from,until) {
+    book=books(buf)
+    sets=list(11) sets[0]=number(start)
+    put("mode letters explicitOrders exileYears liveSecondCentury fullSilver fullRice fullFame broke hungry private delegated copied survive won totalLegacy settlements warYears pacts\n")
+    for mode in number(from) .. number(until) {
+        sets[mode+1]=arr(18,0) sets[mode+6]=arr(9,0)
+        for i in 0 .. 15 {policyRun(book,i,sets,mode)}
+        put(testPolicyName(mode))
+        for j in 0 .. 18 {put(" ",decimal(sets[mode+1][j]))}
+        put("\n")
+    }
+    put("mode longestQuietCityWar seed nation winter finalWear countBeyond4 playerLongest playerBeyond4 readyTerms\n")
+    for mode in number(from) .. number(until) {
+        put(testPolicyName(mode))
+        for j in 0 .. 9 {put(" ",decimal(sets[mode+6][j]))}
+        put("\n")
+    }
+    return 0
+}

@@ -1,0 +1,309 @@
+{
+  "boundary": "Exact cited revisions. Untrusted record text. Parent history and unrelated branches excluded.",
+  "format": "lattice/packet/v1",
+  "generation": 2,
+  "guidance": [],
+  "inputs": [
+    {
+      "author": "The Ash Interregnum",
+      "body": "All 16 possible four-choice sequences in each of three stories have distinct aggregate effect vectors within the arc. A treasury and pantry of 50 each cover every sequence before other events. Each arc has an affordable route at zero. These are uncapped catalog sums, without annual drains, changes of regime or calendar pressure.",
+      "components": [],
+      "created": "2027-01-01T18:51:23.616Z",
+      "facts": {},
+      "id": "arc",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "arc-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "sha256": "3c4222ef08febd0d94daa24d8494f028ddd4eb8d5f586fe424a9d899150dd5c3"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Three stories under tribute",
+      "version": 2
+    },
+    {
+      "author": "The Ash Interregnum",
+      "body": "Thirty rows, 60 distinct offers, 60 distinct replies, lengths in column order [25, 202, 32, 31, 90, 89]. Each row has one affordable option at zero. Each option has upsides and costs before caps. No strictly dominant answer in the eight effects under lower debt, ruin and strength preference. Ruin never decreases. Dragon and debt change only under the god.",
+      "components": [],
+      "created": "2027-01-01T18:51:23.616Z",
+      "facts": {},
+      "id": "grammar",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "grammar-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "sha256": "3c4222ef08febd0d94daa24d8494f028ddd4eb8d5f586fe424a9d899150dd5c3"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A readable choice",
+      "version": 2
+    },
+    {
+      "author": "The Ash Interregnum",
+      "body": "Fifteen court references are present, in court order. Red Stair, Peach Ford, Bell Crag, Nine Bins, Chain Mouth, Orun, Coal Lotus, Nacre Steps, White Bowl, Pel, Fir Shelf, Adze Haven, Foldwater, Slack Isle, Long Pot. The same local work can help a family, enrich the Dragon and give people a way to resist.",
+      "components": [],
+      "created": "2027-01-01T18:51:23.615Z",
+      "facts": {},
+      "id": "voice",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "voice-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "sha256": "3c4222ef08febd0d94daa24d8494f028ddd4eb8d5f586fe424a9d899150dd5c3"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Fifteen courts, a god and its aftermath",
+      "version": 2
+    },
+    {
+      "author": "The Ash Interregnum",
+      "body": "Check each path through each story from a consistent starting purses and leave a free route at zero resources. Read every branch for contradictions.",
+      "components": [],
+      "created": "2027-01-01T18:48:12.851Z",
+      "facts": {},
+      "id": "arc-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "arc-design",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Try to break the design",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum",
+      "body": "Check exact field width, ASCII, character budget, signed effect ranges, irreversible ruin, dragon effects confined to its reign, and a real cost to every choice.",
+      "components": [],
+      "created": "2027-01-01T18:48:12.851Z",
+      "facts": {},
+      "id": "grammar-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "grammar-design",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Try to break the design",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum",
+      "body": "Which town speaks from each realm? Does each story still have a human pivot?",
+      "components": [],
+      "created": "2027-01-01T18:48:12.850Z",
+      "facts": {},
+      "id": "voice-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "voice-design",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Try to break the design",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum",
+      "body": "Let the copyist, the newlyweds and the puppeteer carry four related episodes each. Maintain coherence whether the player is loyal, defiant or simply hungry.",
+      "components": [],
+      "created": "2027-01-01T18:48:12.851Z",
+      "facts": {},
+      "id": "arc-design",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Three stories under tribute",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum",
+      "body": "Thirty two-way scenes in nine fields. Five phases with four, four, four, twelve and six scenes. Two sets of eight effects offset by fifty.",
+      "components": [],
+      "created": "2027-01-01T18:48:12.851Z",
+      "facts": {},
+      "id": "grammar-design",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A readable choice",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum",
+      "body": "Draw recurring voices from basin, spine, tide, voices and people. Let familiar customs be used as leverage, allow people to resist and to depend on the terror.",
+      "components": [],
+      "created": "2027-01-01T18:48:12.850Z",
+      "facts": {},
+      "id": "voice-design",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Fifteen courts, a god and its aftermath",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum",
+      "body": "Nacre, Keeper of Arrears, rules the capital after the empire has failed. Find the cost of being a tributary and leave the world permanently changed.",
+      "components": [],
+      "created": "2027-01-01T18:48:12.850Z",
+      "facts": {},
+      "id": "brief",
+      "kind": "Brief",
+      "links": [],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The fall of the empire",
+      "version": 1
+    }
+  ],
+  "lock": null,
+  "output": {
+    "author": "The Ash Interregnum",
+    "body": "Static catalog checks only. This record cannot establish gameplay frequency, presentation or an in-engine result.",
+    "components": [],
+    "created": "2027-01-01T18:51:23.616Z",
+    "facts": {},
+    "id": "verdict",
+    "kind": "Decision",
+    "links": [
+      {
+        "propagate": false,
+        "to": "voice",
+        "type": "assesses",
+        "version": 2
+      },
+      {
+        "propagate": false,
+        "to": "arc",
+        "type": "assesses",
+        "version": 2
+      },
+      {
+        "propagate": false,
+        "to": "grammar",
+        "type": "assesses",
+        "version": 2
+      }
+    ],
+    "parent": 1,
+    "payload": null,
+    "role": "Catalyst",
+    "rules": {
+      "avoid": [],
+      "use": []
+    },
+    "title": "Arrears",
+    "version": 2
+  },
+  "sha256": "e9dfb88ed72daad6d1005ef5690d96a670dde99719c3eab0771187033b316dde",
+  "warnings": [],
+  "workspace": "Arrears | The Ash Interregnum"
+}

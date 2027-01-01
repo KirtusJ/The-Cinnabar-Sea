@@ -1,0 +1,37 @@
+use playdragonskit
+fn qopen(b,i,k) {
+    g=ashStart(b,i,1500+i,k)
+    raw=bind(g) c=unbind(b,raw)
+    if kind(c)!=3 or raw!=bind(c) or ash(c)[27]!=k {stop("Entry Save ",decimal(i))}
+    if k==1 and (ash(c)[0]!=2 or ash(c)[7]) {stop("Granary")}
+    if k==2 and (not ashGod(c) or ash(c)[7]!=1 or not ash(c)[62+i]) {stop("Witness")}
+    if k==3 and (ashGod(c) or crown(c)!=i or not ash(c)[11]) {stop("Robes")}
+    return c
+}
+fn main(book) {
+    b=books(book)
+    for i in 0 .. 15 {
+        n=court(b,i,1500+i)
+        if ash(n)[27] or ash(n)[7] or not ashEmpire(n) {stop("Default")}
+        qopen(b,i,2) qopen(b,i,3)
+        for ferry in 0 .. 2 {
+            c=qopen(b,i,1)
+            for y in 0 .. 9 {
+                if ash(c)[7] {stop("Nacre too early")}
+                ptMail(c)
+                if ferry and y<3 {
+                    k=2*(y==2)
+                    if not ashAct(c,k,0) {stop("Ferry refusal ",decimal(i)," ",decimal(y)," ",ashBlock(c,k,0))}
+                }
+                if not years(c) {stop("Advance")}
+                raw=bind(c) c=unbind(b,raw)
+                if kind(c)!=3 or raw!=bind(c) {stop("Reload")}
+            }
+            if ferry {
+                if ash(c)[7] or ash(c)[0]!=2 or ash(c)[154] {stop("Ferry veto ",decimal(i))}
+            } else if ash(c)[7]!=9 or not ashGod(c) {stop("No visitation ",decimal(i))}
+        }
+    }
+    put("PASS 15 ordinary openings, 45 chapter openings, 15 ninth-winter visitations and 15 matched ferry vetoes, 270 winter reloads\n")
+    return 0
+}

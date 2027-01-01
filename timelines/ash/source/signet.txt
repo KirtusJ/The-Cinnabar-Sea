@@ -1,0 +1,31 @@
+use silk
+fn imageMark(ctx) {
+    c=ctx[3]
+    f=bytes(384*384*8) ctx[0]=f
+    set4(c,0,384) set4(c,4,384) set4(c,8,1650)
+    position(c,vec3(0,-1585,4530),1024)
+    turn(ctx,128,32) glaze(ctx,0,0)
+    for y in 0 .. 384 {
+        for x in 0 .. 384 {
+            d=d2(x-192,y-192)
+            k=(y*384+x)*4 v=get4(f,k)
+            if d>=189*189 {set4(f,k,0)}
+            else if d>=180*180 {set4(f,k,0xffedbe68)}
+            else if v {set4(f,k,v|0xff000000)}
+            else {set4(f,k,0xff90322c)}
+        }
+    }
+}
+fn down(b,f,x,y) {
+    for k in 0 .. 4 {
+        s=0
+        for v in y*6 .. y*6+6 {for u in x*6 .. x*6+6 {s+=f[(v*384+u)*4+k]}}
+        b[(y*64+x)*4+k]=s/36
+    }
+}
+fn main(models,t) {
+    ctx=arr(48,0) studio(ctx,models,t) imageMark(ctx)
+    b=bytes(64*64*4)
+    for y in 0 .. 64 {for x in 0 .. 64 {down(b,ctx[0],x,y)}}
+    return b
+}

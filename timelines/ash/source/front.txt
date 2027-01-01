@@ -1,0 +1,75 @@
+use interface
+# Catalog cover, rendered by the same lens and renderer as the game.
+fn titlePlate(ctx) {
+    p=at(343,450)
+    c=at(1040,444)
+    for j in 0 .. 20 {ring(ctx,c,250+j*7,0x254043)}
+    for j in 0 .. 605 {
+        a=302-j w=root(302*302-a*a)
+        slab(ctx,rect(1040-w,444+a,2*w+1,1),tint(0xbf492b,0xffd691,j*259/605))
+    }
+    for j in 0 .. 8 {ring(ctx,c,287+j*4,0xad753f)}
+    ring(ctx,c,322,LIGHT) ring(ctx,c,326,COPPER)
+    t=ctx[2]
+    for j in 0 .. 96 {
+        a=cosQ(t,j*1024/96) b=sinQ(t,j*1024/96) r=2
+        if j%4==0 {r=5}
+        gem(ctx,at(1040+a*322/16384,444+b*322/16384),r,WARM)
+    }
+    for j in 0 .. 28 {
+        ring(ctx,p,284+j*4,0x20383a)
+    }
+    for j in 0 .. 2 {
+        y=117+j*665
+        slab(ctx,rect(34,y,1372,1),COPPER)
+        for k in 0 .. 2 {gem(ctx,at(34+k*1372,y),6,WARM)}
+    }
+    stampArt(ctx,at(343,233),50,LIGHT)
+    mid(ctx,pen(343,309,4),"The",WARM)
+    mid(ctx,pen(343,373,5),"Cinnabar",BONE)
+    mid(ctx,pen(343,480,5),"Sea",BONE)
+    rail(ctx,123,604,490)
+    mid(ctx,pen(343,644,3),"Fifteen courts   /   Two centuries",WARM)
+}
+fn place(ctx,model,base,pose) {
+    c=ctx[3] z=pose[2] x=xp(base) y=yp(base)
+    set4(c,8,4096)
+    position(c,vec3((x-720)*z/4096,(450-y)*z/4096,z),pose[1]*z/7969)
+    turn(ctx,pose[0],54)
+    glaze(ctx,model,model%15)
+}
+fn displayLine(ctx) {
+    for j in 0 .. 3 {
+        x=1043+(j-1)*183 y=657+78*(j==1)
+        for k in 0 .. 2 {shadow(ctx,at(x,y),102-k*10)}
+    }
+    place(ctx,52,at(855,663),vec3(810,365,15600))
+    place(ctx,44,at(1223,663),vec3(-366,366,15500))
+    place(ctx,0,at(1035,742),vec3(344,465,11100))
+}
+fn contact(ctx,a) {
+    for i in 0 .. 15 {
+        x=146+287*(i%5) y=i/5*280+277
+        ring(ctx,at(x,y-110),106,0x34494a)
+        circle(ctx,at(x,y-110),99,0x1d3c40)
+        ring(ctx,at(x,y-110),99,COPPER)
+        shadow(ctx,at(x,y-10),51)
+        place(ctx,i+15*a,at(x,y-12),vec3(212+(x-720)/4,204,14400))
+        mid(ctx,pen(x,y+4,3),upper(title(ctx[G],i)),LIGHT)
+    }
+}
+fn main(pack,front,age_) {
+    ctx=initialize(pack)
+    resetFrame(ctx)
+    ctx[1]=typeOpen(front)
+    if kind(age_)==2 {contact(ctx,number(age_)) bitmap(ctx[0]) return 0}
+    titlePlate(ctx)
+    displayLine(ctx)
+    # Trim to the horizontal jacket using integral scan lines.
+    b=bytes(54)
+    paste(b,0,"BM") set4(b,2,54+720*5760) set4(b,10,54) set4(b,14,40)
+    set4(b,18,1440) set4(b,22,-720) set2(b,26,1) set2(b,28,32)
+    set4(b,34,720*5760)
+    put(b,ctx[0][90*5760:810*5760])
+    return 0
+}

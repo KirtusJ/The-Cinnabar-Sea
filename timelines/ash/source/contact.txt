@@ -1,0 +1,290 @@
+use field
+# A contact sheet is a replay, never another throw of the dice.
+# Direction and headcount come from the actual winter report.
+const CONTACT=69
+const FILM=103
+const BANNER=104
+const CUE=105
+const HOUR=106
+const LANDING=107
+const EXCHANGE=108
+const ROUND=109
+const NOTICE=110
+fn contactSheet(ctx,index) {
+    g=ctx[G] i=us(g) a=company(g,i)
+    if index<0 or index>=a[CO_TALLY] {return 0}
+    r=rollSheet(g,i,index)
+    if not r[17] {return 0}
+    k=fieldNotes(g,index)[35+(i==r[1])]
+    if k<3 {ctx[COMMAND]=k}
+    ctx[NOTICE]=0 ctx[FILM]=r ctx[ROUND]=index
+    ctx[BANNER]=a[CO_BOOK+index*8:CO_BOOK+index*8+8]
+    ctx[LANDING]=0 ctx[HOUR]=0 ctx[CUE]=0
+    popup(ctx,CONTACT)
+    return 1
+}
+fn reportName(ctx,side) {return recordedBanner(ctx[G],ctx[ROUND],side)}
+fn combatants(ctx) {
+    a=ctx[FILM] n=(a[17]-1)/50
+    # A separate view of each country's actual Blender figure. March,
+    # engagement and withdrawal all have a different yaw and pitch.
+    c=ctx[3] f=ctx[0] views=list(6)
+    ctx[0]=ctx[CASTER]
+    set4(c,0,288) set4(c,4,288) set4(c,8,2700)
+    for i in 0 .. 2 {
+        for m in 0 .. 3 {
+            paste(ctx[0],0,ctx[FLAT])
+            position(c,vec3(0,-760,26600),1024)
+            turn(ctx,(2*i-1)*vec3(1184,1700,2631)[m],vec3(-319,-130,-496)[m])
+            model=a[i]+15*n
+            if fieldNotes(ctx[G],ctx[ROUND])[34] {model=a[i]+15*recordedSchool(ctx,i)}
+            if fieldNotes(ctx[G],ctx[ROUND])[35+i]==1 {model=86+a[i]}
+            glaze(ctx,model,a[i])
+            views[i*3+m]=trimStatuette(ctx[0][0:288*288*4])
+        }
+    }
+    ctx[0]=f set4(c,0,W) set4(c,4,H)
+    ctx[EXCHANGE]=views
+}
+fn contactTable(ctx,side,x) {
+    f=fieldNotes(ctx[G],ctx[ROUND])
+    if not f[34] {return 0}
+    label(ctx,pen(x,549,0),"BEFORE THE DICE",WARM)
+    rail(ctx,x,579,239)
+    for k in 0 .. 7 {
+        names=split("Host and peace|Ideas and allies|Readiness|Formation|Station and custom|Local help|Ground and works",124)
+        y=596+32*k
+        label(ctx,pen(x,y,1),names[k],HAZE)
+        v=weight(f,k*2+side) c=BONE
+        if v<0 {c=HOT}
+        right(ctx,pen(x+242,y,1),plus(v),c)
+    }
+    rail(ctx,x,830,239)
+    label(ctx,pen(x,850,0),"GUARD    /    SCOUT    /    PIONEER",WARM)
+    t=28+side*3
+    label(ctx,pen(x,877,3),join(decimal(f[t]),"      /      ",decimal(f[t+1]),"      /      ",decimal(f[t+2])),BONE)
+}
+fn recordedSchool(ctx,side) {
+    # Historical impressions were made after the close of the previous winter.
+    r=ctx[FILM] s=ctx[G][12][SIGHTBOOK+(r[17]-1)*15+r[side]]
+    if not s and not contactFlags(ctx) {return (r[17]-1)/50}
+    return (s>>2)&3
+}
+fn contactFlags(ctx) {return fieldNotes(ctx[G],ctx[ROUND])[39]}
+fn recordedPowder(ctx,side) {
+    f=contactFlags(ctx)
+    return (f>>(3+2*side))&3
+}
+fn volleyTurn(ctx) {
+    r=ctx[FILM]
+    if not r[3] {return "Only the district watch stood guard."}
+    if r[18]==r[19] {return "Both captains called the same signal."}
+    v=(r[18]+1)%3==r[19]
+    return join(postureName(r[19-v])," countered ",postureName(r[18+v]),".")
+}
+fn finalAction(ctx) {
+    r=ctx[FILM]
+    if get2(r,12)<=get2(r,14) {
+        if get2(r,12)==get2(r,14) {return join(title(ctx[G],r[1])," holds on a tie")}
+        return join(title(ctx[G],r[1])," holds the ground")
+    }
+    if contactFlags(ctx)&1 {return join(title(ctx[G],r[0])," sacks the district and withdraws")}
+    return join(title(ctx[G],r[0])," takes the district")
+}
+fn wardName(ctx,k) {
+    if contactFlags(ctx)&(2<<k) {return "AMBUSH"}
+    if contactFlags(ctx)&1 and not k {return "RAIDERS"}
+    if not ctx[FILM][2+k] {return "DISTRICT WATCH"}
+    return wordAt("ATTACKING DEFENDING",k)
+}
+fn contactValue(ctx,side,loss) {
+    r=ctx[FILM] x=42+side*1598
+    c=LIGHT if side {c=JADE}
+    tag=title(ctx[G],r[side])
+    label(ctx,pen(x,179,0),wardName(ctx,side),c)
+    label(ctx,pen(x,208,4),tag,BONE)
+    label(ctx,pen(x,260,1),reportName(ctx,side),PAPER)
+    rail(ctx,x,308,239)
+    if ctx[PAGE] {
+        label(ctx,pen(x,346,0),"DRILL     /     SUPPLY     /     FATIGUE",HAZE)
+        label(ctx,pen(x,376,3),join(decimal(r[8+side]),"    /    ",decimal(r[4+side]),"    /    ",decimal(r[6+side])),BONE)
+        label(ctx,pen(x,446,0),"POWER     +     ROLL     =     FINAL",HAZE)
+        end=get2(r,12+2*side)-256
+        label(ctx,pen(x,475,3),join(decimal(end-r[10+side]),"   +   ",decimal(r[10+side]),"   =   ",decimal(end)),c)
+        contactTable(ctx,side,x)
+        return 1
+    }
+    label(ctx,pen(x,360,3),postureName(r[18+side]),c)
+    if recordedPowder(ctx,side) {
+        label(ctx,pen(x,409,1),split("Steel|Powder pots|Powder arms|Cannon",124)[recordedPowder(ctx,side)],HAZE)
+    } else {label(ctx,pen(x,409,1),quantity(r[2+side],"fighter"),HAZE)}
+    if ctx[141] {
+        label(ctx,pen(x,488,0),"FINAL POWER",HAZE)
+        label(ctx,pen(x,525,5),decimal(get2(r,12+2*side)-256),BONE)
+        label(ctx,pen(x,624,1),join(decimal(loss)," lost    /    ",decimal(r[2+side]-loss)," left"),HOT)
+    } else {
+        label(ctx,pen(x,488,0),"BEFORE THE ROLL",HAZE)
+        label(ctx,pen(x,525,5),decimal(get2(r,12+2*side)-256-r[10+side]),BONE)
+        label(ctx,pen(x,624,1),"Awaiting word",HAZE)
+    }
+    rail(ctx,x,686,238)
+    if not side {
+        label(ctx,pen(x,743,0),"FROM",HAZE)
+        label(ctx,pen(x,775,3),locale(ctx[G],r[16]),PAPER)
+        label(ctx,pen(x,842,0),"ATTACK ODDS AT CONTACT",HAZE)
+        odds=chances(get2(r,12)-r[10],get2(r,14)-r[11])
+        label(ctx,pen(x,873,3),rollRate(odds),BONE)
+        label(ctx,pen(x,928,0),"TIES FAVOR THE GUARD",HAZE)
+    } else if ctx[141] {
+        label(ctx,pen(x,743,0),"A WORD FROM THE LINE",WARM)
+        g=ctx[G] i=us(g)
+        won=(get2(r,12)>get2(r,14))==(i==r[0])
+        para(ctx,rect(x,785,246,1),join("\"",g[20][i+15*(1-won)],"\""),PAPER)
+    }
+}
+fn replayKey(ctx,y,id,s) {
+    b=rect(1624,y,265,43)
+    if kind(ctx[LANDING])==2 {register(ctx,b,id)}
+    else {button(ctx,b,id,s)}
+}
+fn theatreKeys(ctx) {
+    b=rect(1696,49,155,52)
+    if kind(ctx[LANDING])==2 {register(ctx,b,4)}
+    else {button(ctx,b,4,"Continue")}
+    for k in 0 .. 3 {
+        b=rect(1054+197*k,49,178,49)
+        key=vec3(1104,1106,1042)[k]
+        s=split("Replay|How it was won|All battles",124)[k]
+        if k==1 and ctx[PAGE] {s="Overview"}
+        if kind(ctx[LANDING])==2 {register(ctx,b,key)}
+        else {button(ctx,b,key,s)}
+    }
+    replayKey(ctx,931,1105,"Visit the district")
+}
+fn winterInks(ctx,p) {
+    g=ctx[G] r=ctx[FILM] y=r[17] b=fieldMap(g,ctx[ROUND])
+    # Older saves have the atlas at the opening of the relevant winter.
+    # Preserve the actual participants even after a change of hands.
+    if not b[57] or b[57]!=y {n=120*hi(0,y-1) b=g[10][n:n+57]}
+    wash=31*(len(ctx[4])>=132*65536)
+    for j in 0 .. 57 {ctx[9][j]=70+b[j]+wash}
+    ctx[9][p]=70+r[1] ctx[9][r[16]]=70+r[0]
+}
+fn battlefield(ctx,p) {
+    old=ctx[8] z=ctx[STAR]
+    ctx[8]=arr(5,0) centerAt(ctx,p) ctx[8][0]=6280
+    winterInks(ctx,p)
+    earth(ctx)
+    # Use the district's actual projected location. The main settlement
+    # and the terrain detail frame the action from beyond the battle line.
+    for j in 0 .. 15 {
+        if home(j)!=p and visible(ctx,home(j)) {plant(ctx,ctx[6][home(j)],60+j+j*100,292)}
+    }
+    q=ctx[6][p] d=biome(house(p))
+    for j in 0 .. 11 {
+        a=noise(q[0],j,d)
+        tree=vec3(77,79,81)[d%3]
+        if d==4 {tree=81}
+        if d==5 {tree=78}
+        if d==0 and j%2 {tree=80}
+        plant(ctx,vec3(q[0]+(1-2*(j%2))*(101+a%52),q[1]+56+(a%80),0),tree,134+a%106)
+    }
+    ctx[8]=old ctx[STAR]=z
+    # Recenter a 1248-wide slice of the native campaign lens.
+    # Copy from independent storage to avoid overlapping writes.
+    for y in 148 .. 898 {
+        a=(1920*y+129)*4
+        paste(ctx[0],a+828,join(ctx[0][a:a+4992]))
+    }
+}
+fn terrainScene(ctx,cue) {
+    g=ctx[G] r=ctx[FILM] p=ctx[BANNER][2]
+    battlefield(ctx,p)
+    l=ctx[BANNER][4] h=ctx[BANNER][5]
+    if us(g)!=r[0] {l=ctx[BANNER][5] h=ctx[BANNER][4]}
+    tone(ctx,rect(0,0,1920,149),0x163233,INK)
+    tone(ctx,rect(0,149,336,931),0x173033,0x08151d)
+    tone(ctx,rect(1584,149,336,931),0x173033,0x08151d)
+    tone(ctx,rect(336,898,1248,182),0x12282b,INK)
+    slab(ctx,rect(0,147,1920,2),COPPER)
+    slab(ctx,rect(334,149,2,931),COPPER)
+    slab(ctx,rect(1584,149,2,931),COPPER)
+    stampArt(ctx,at(85,76),39,LIGHT)
+    label(ctx,pen(161,31,0),join("WINTER ",decimal(r[17]+683),"    /    ",upper(epoch((r[17]-1)/50)),"    /    ",wordAt("LOWLAND WOODLAND PEAKS COAST ASH STEPPE",biome(house(p)))),WARM)
+    label(ctx,pen(158,64,5),locale(g,p),BONE)
+    contactValue(ctx,0,l) contactValue(ctx,1,h)
+    mid(ctx,pen(960,1004,2),volleyTurn(ctx),BONE)
+    theatreKeys(ctx)
+    ctx[LANDING]=join(ctx[0][0:AREA])
+}
+fn advancePhase(t,start,span) {
+    f=lim((t-start)*1024/span,0,1024)
+    return f*f*(3072-2*f)/1048576
+}
+fn detachment(ctx,side,pt,k) {
+    r=ctx[FILM] t=ctx[CUE] post=r[18+side]
+    push=advancePhase(t,110+30*k,1130-120*(post==2))
+    away=advancePhase(t,1620+60*k,835)
+    lost=(get2(r,12)<=get2(r,14))!=side
+    dx=386-push*280/1024
+    if k {dx+=54-91*(post==1)}
+    if lost {dx+=away*236/1024}
+    else {dx-=away*171/1024}
+    x=960+(2*side-1)*dx
+    y=yp(pt)+sinQ(ctx[2],t*3+64*k)*lo(9,push/52)/16384
+    if k and post==1 {y+=(2*k-3)*33*push/1024}
+    if post==2 and not k {x+=(1-2*side)*24*push/1024}
+    if post==0 {x+=(2*side-1)*26*push/1024}
+    frame=(t>=1040 and t<1930)+2*(lost and t>=1930)
+    b=ctx[EXCHANGE][3*side+frame]
+    size=1170 if k {size=850}
+    shadow(ctx,at(x,y),size/20)
+    lensPart(ctx,b[0],at(x,y)|b[2],vec3(b[1],67108864/size,rect(336,149,1248,749)))
+}
+fn dust(ctx,t) {
+    if t<1080 or t>2150 {return 0}
+    for j in 0 .. 46 {
+        a=noise(j,27,3)
+        u=t-1080-a%586
+        if u<0 or u>485 {continue}
+        v=a%185-92
+        x=960+u*v/213
+        y=385+(j*27)%370-u*(480-u)/950
+        color=0xf1d6a0 if j%4 {color=0xb17945}
+        gem(ctx,at(x,y),hi(1,5-u/98),color)
+    }
+}
+fn reenact(ctx) {
+    ctx[READY]=0 ctx[DRIFT]=0 ctx[99]=0
+    shift(ctx,0,0) ctx[NHITS]=0
+    t=ctx[CUE] g=ctx[G] r=ctx[FILM]
+    if ctx[141]!=(t>=1630) {ctx[LANDING]=0}
+    ctx[141]=t>=1630
+    if kind(ctx[LANDING])!=2 {combatants(ctx) terrainScene(ctx,t) ctx[READY]=0}
+    else {
+        paste(ctx[0],0,ctx[LANDING])
+        theatreKeys(ctx)
+    }
+    for k in 0 .. 3 {
+        for j in 0 .. 2 {
+            q=vec3(1,0,2)[k]
+            if r[2+j] and (not q or r[2+j]>=q*16) {detachment(ctx,j,at(960,432+k*182),q)}
+        }
+    }
+    dust(ctx,t)
+    s="Closing ranks"
+    if t>1060 {s="At contact"}
+    if t>1650 {s=finalAction(ctx)}
+    slab(ctx,rect(336,896,1248,3),COPPER)
+    slab(ctx,rect(336,896,1248*t/2700,3),JADE)
+    mid(ctx,pen(960,941,4),s,LIGHT)
+}
+fn replayAction(ctx,id) {
+    if id==1106 {ctx[PAGE]=1-ctx[PAGE] ctx[LANDING]=0 return 1}
+    if id==1104 {ctx[CUE]=0 ctx[HOUR]=0 return 0}
+    if id==1105 {
+        p=ctx[BANNER][2] popup(ctx,0) chooseLand(ctx,p)
+        ctx[TAB]=4 centerAt(ctx,p) return 0
+    }
+    if id>=1100 and id<=1103 {return contactSheet(ctx,id-1100)}
+}

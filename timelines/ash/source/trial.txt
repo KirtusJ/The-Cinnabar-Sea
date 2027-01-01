@@ -1,0 +1,23 @@
+use council
+fn trace(g) {
+    put(decimal(stamp(g)),"    ")
+    for i in 0 .. 15 {put(two(g[1][i][SIZE])," ")}
+    n=0 w=0 h=0 m=0
+    for i in 0 .. 15 {
+        r=g[1][i] n+=bonds(g,i) w+=r[WON] h+=r[QDONE] m+=alive(g,i)
+    }
+    put("   ",decimal(m)," live  ",title(g,crown(g))," / ",decimal(g[0][AUTH])," + ",decimal(n)," bound   fights ",decimal(w),"   missions ",decimal(h),"   leader ",title(g,first(g)),"\n")
+}
+fn tryGame(b,n,interval) {
+    g=court(b,15,n)
+    openingMail(g)
+    if interval {trace(g)}
+    for y in 0 .. 200 {if not years(g) {stop("Incomplete account")} if interval and (y+1)%interval==0 {trace(g)}}
+    if not interval {trace(g)}
+    if years(g) or stamp(g)!=884 {stop("Overrun")}
+}
+fn main(buf,from,n,interval) {
+    b=books(buf)
+    for i in number(from) .. number(from)+number(n) {tryGame(b,i,number(interval))}
+    return 0
+}

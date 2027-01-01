@@ -1,0 +1,406 @@
+use chronicle
+# The guide belongs on the table, outside the clock. The folio headings
+# come from the confiscated copy, the index refers to its paragraph lines.
+fn halfGuide(ctx,a,b,x) {
+    lines=ctx[G][18] y=232
+    for j in a .. b {
+        if j>=len(lines) or not len(lines[j]) or lines[j][0]=='#' {continue}
+        c=0x302c23
+        if j==2 or j==88 {c=0x8e4029}
+        y=para(ctx,rect(x,y,563,2),lines[j],c)+19
+    }
+    if y>770 {stop("Guide overflow ",decimal(a)," ",decimal(y))}
+}
+fn waterPage(ctx) {
+    lines=ctx[G][18] n=lim(ctx[PAGE],0,9)
+    headings="0 8 8 28 38 48 58 68 76 76"
+    cuts="2 10 20 30 40 50 60 70 78 84 90"
+    cols="6 14 24 34 46 54 64 74 82 88"
+    a=number(wordAt(cuts,n)) b=number(wordAt(cuts,n+1))
+    midline=number(wordAt(cols,n))
+    h=lines[number(wordAt(headings,n))]
+    layer(ctx,rect(44,38,1352,823))
+    tone(ctx,rect(60,54,1320,791),0xf5e7bf,0xe3c98e)
+    for j in 0 .. 51 {
+        x=69+j*26
+        slab(ctx,rect(x,55,1,789),0xe6d09e)
+    }
+    amber=0x8e4029 brown=0x302c23
+    label(ctx,pen(115,99,0),"A GUIDE TO THE LOW WATER     /     EAST GATE COPY     /     683",amber)
+    label(ctx,pen(112,140,4),h[3:len(h)],brown)
+    right(ctx,pen(1323,102,1),join(two(n+1),"    /    10"),amber)
+    stroke(ctx,at(115,202),at(1324,202),0xaa8044)
+    slab(ctx,rect(720,234,1,471),0xb99654)
+    halfGuide(ctx,a,midline,114) halfGuide(ctx,midline,b,751)
+    if n==0 {
+        stampArt(ctx,at(1029,503),65,0xeccf92)
+        mid(ctx,pen(1029,601,3),"Office of confiscations",amber)
+    }
+    if n==9 {
+        impression(ctx,60,at(1269,743),957)
+    }
+    slab(ctx,rect(60,752,1320,93),0x102b30)
+    if n {button(ctx,rect(100,775,198,43),1402,"<   Previous leaf")}
+    if n<9 {button(ctx,rect(1143,775,192,43),1403,"Next leaf   >")}
+    button(ctx,rect(605,775,231,43),4,"Put the book away")
+}
+fn ribbonRule(ctx,s,t,y) {
+    label(ctx,pen(775,y,1),s,HAZE)
+    right(ctx,pen(1290,y,1),t,BONE)
+}
+fn agenda(ctx,key,b,s) {
+    g=ctx[G]
+    if season(g)>=200 or not g[0][SEALS] {key=(key&65535)|(4<<16)}
+    button(ctx,b,key,s)
+}
+fn writLink(ctx,a,y,s) {
+    g=ctx[G] i=us(g)
+    if len(s) {mid(ctx,pen(1031,y+11,1),s,HAZE) return 0}
+    t="Petition"
+    if a==1410 {t=join("Found ",annal(g,i,2))}
+    if a==1411 {t="Convene the districts"}
+    if a==1412 {t="Appoint the magistrates"}
+    if a==1413 {t="Take the imperial oath"}
+    if a==1414 {t="Open the toll rolls"}
+    if a==1415 {t="Send 22 silver and offer shelter"}
+    if a==1421 {t="Spend 26 silver on a landing"}
+    agenda(ctx,a|(3<<16),rect(789,y,483,39),t)
+}
+fn oldClaim(ctx) {
+    g=ctx[G] i=us(g) p=heirloom(g,i)
+    tone(ctx,rect(124,196,562,532),0xf1dfb5,0xddbf87)
+    for k in 0 .. 22 {slab(ctx,rect(137+25*k,197,1,529),0xe4cea0)}
+    edgeBox(ctx,rect(134,206,542,512),0xae8a53)
+    label(ctx,pen(169,244,0),join("HOUSE OF ",upper(title(g,i)),"     /     THE OLD CLAIM"),0x8f3026)
+    label(ctx,pen(168,284,3),annal(g,i,4),0x252929)
+    para(ctx,rect(169,342,470,2),annal(g,i,5),0x393222)
+    stampArt(ctx,at(601,656),34,0xf5e3b5)
+    label(ctx,pen(169,639,1),locale(g,p),0x922d26)
+    label(ctx,pen(169,668,0),join("IN THE HANDS OF ",upper(title(g,g[2][p]))),0x483f2d)
+}
+fn foundingPage(ctx) {
+    g=ctx[G] i=us(g) p=heirloom(g,i) r=g[1][i]
+    oldClaim(ctx)
+    label(ctx,pen(775,201,0),upper(annal(g,i,3)),WARM)
+    label(ctx,pen(774,237,4),annal(g,i,2),BONE)
+    para(ctx,rect(775,292,525,1),annal(g,i,6),BONE)
+    ribbonRule(ctx,locale(g,p),conditionalName(g,i),376)
+    ribbonRule(ctx,"Hereditary land",join(decimal(reclaimCount(g,i))," / ",decimal(1+3*(i>0))),409)
+    ribbonRule(ctx,"Recognition",join(decimal(regard(g,i,g[2][p]))," regard"),442)
+    rail(ctx,775,491,517)
+    s=g[20][70]
+    if not i {s=g[20][71]}
+    if formed(g,i) {
+        t=throne(g,i)
+        s=join("Founded in ",decimal(683+t[BIRTH]),". The name on the seal changed. The house still keeps its promises. ",benefit(charterBoon(i)),".")
+    }
+    para(ctx,rect(775,518,520,1),s,BONE)
+    label(ctx,pen(775,626,0),join("34 SILVER    /    15 FAME       +",upper(benefit(charterBoon(i)))),WARM)
+    writLink(ctx,1410,683,foundLaw(g,i))
+    button(ctx,rect(770,760,238,39),1406,"Go to the claim")
+    button(ctx,rect(1035,760,246,39),1407,"Approach its holder")
+}
+fn specialAim(g,i) {
+    return split(g[20][72],124)[i]
+}
+fn mandatePage(ctx) {
+    g=ctx[G] i=us(g) b=throne(g,i)
+    label(ctx,pen(139,195,3),"Open promises",WARM)
+    right(ctx,pen(1293,197,0),"ANY ORDER     /     EACH EARNS 17 LEGACY AND 7 FAME",HAZE)
+    for n in 0 .. 4 {
+        y=263+n*104 c=WARM t="Open"
+        if b[PROMISES]&(1<<n) {c=JADE t="Kept"}
+        a="A school of our own"
+        s=join("Master ",artName(craftPath(i)),", keep the founding seat and win 54 trust.")
+        if n==1 {a=houseAim(i) s=specialAim(g,i)}
+        if n==2 {a=annal(g,i,3) s=join("Found ",annal(g,i,2)," or win the imperial oath at Red Stair.")}
+        if n==3 {a="An answer to powder" s=g[20][73]}
+        gem(ctx,at(151,y+8),6,c) label(ctx,pen(174,y,2),a,c)
+        para(ctx,rect(513,y,635,1),s,BONE)
+        right(ctx,pen(1293,y+3,1),t,c)
+        hair(ctx,at(139,y+81),1154,EDGE)
+    }
+    s=g[20][74]
+    if i==6 {s=g[20][75]}
+    para(ctx,rect(139,690,1127,1),s,HAZE)
+    button(ctx,rect(1005,755,299,41),14,"Ideas and first promises")
+}
+fn rulingPage(ctx) {
+    g=ctx[G] i=us(g) p=ctx[PICK] j=crown(g)
+    label(ctx,pen(138,199,3),"Who keeps the register?",WARM)
+    label(ctx,pen(137,250,4),government(g,i),BONE)
+    para(ctx,rect(139,317,522,1),g[20][76],BONE)
+    mid(ctx,pen(399,413,1),writLaw(g,i,1),HAZE)
+    if not len(writLaw(g,i,1)) {agenda(ctx,1411,rect(162,395,480,42),"Convene the districts")}
+    rail(ctx,139,458,520)
+    para(ctx,rect(139,495,523,1),g[20][77],BONE)
+    mid(ctx,pen(399,628,1),writLaw(g,i,2),HAZE)
+    if not len(writLaw(g,i,2)) {agenda(ctx,1412,rect(162,610,480,42),"Appoint the magistrates")}
+    label(ctx,pen(138,688,0),"42 SILVER TO REFORM     /     18 YEARS BETWEEN CHANGES",WARM)
+    slab(ctx,rect(715,196,1,535),EDGE)
+    if not ashEmpire(g) {
+        label(ctx,pen(775,199,3),ashPhase(g),WARM)
+        ribbonRule(ctx,locale(g,ashSeat(g)),title(g,j),252)
+        ribbonRule(ctx,"Tributaries of Nacre",decimal(ashCount(g)),290)
+        para(ctx,rect(775,349,521,1),ashBrief(g),BONE)
+        rail(ctx,775,477,515)
+        label(ctx,pen(775,500,3),"Shelter a defeated house",WARM)
+        para(ctx,rect(775,551,522,1),g[20][82],BONE)
+        writLink(ctx,1415,649,asylumLaw(g,i,p))
+        label(ctx,pen(775,759,1),"Close and press X to visit the travelling court.",WARM)
+        return 0
+    }
+    label(ctx,pen(775,199,3),"The imperial seal",WARM)
+    ribbonRule(ctx,styleName(g,j),join(decimal(g[0][AUTH])," authority"),252)
+    ribbonRule(ctx,"Subject courts",decimal(investiture(g,j)),290)
+    if i==j {
+        para(ctx,rect(775,363,523,1),g[20][78],BONE)
+        writLink(ctx,1414,434,openDoorLaw(g,i))
+        rail(ctx,775,498,515)
+        s=g[20][79]
+        if not i and lostStair(g) {
+            s=join(decimal(sponsorsOfYun(g)),g[20][80])
+        }
+        para(ctx,rect(775,520,523,1),s,BONE)
+        writLink(ctx,1413,634,electionLaw(g,i))
+    } else {
+        para(ctx,rect(775,349,520,1),g[20][81],BONE)
+        rail(ctx,775,467,515)
+        label(ctx,pen(775,500,3),"Shelter a defeated house",WARM)
+        para(ctx,rect(775,551,522,1),g[20][82],BONE)
+        writLink(ctx,1415,649,asylumLaw(g,i,p))
+    }
+    button(ctx,rect(984,755,318,42),1440,"Rival claims and coalitions")
+}
+fn percentInk(n) {return join(decimal(n),"%")}
+fn schoolGauge(ctx,y,s,n) {
+    label(ctx,pen(154,y,1),s,HAZE)
+    right(ctx,pen(619,y,1),percentInk(n),BONE)
+    meter(ctx,rect(155,y+28,465,4),n,JADE)
+}
+fn studyAdvice(g,k) {
+    return split(g[20][83],124)[k]
+}
+fn statuteRow(ctx,k) {
+    g=ctx[G] i=us(g)
+    s=schoolLaw(g,i,k) y=204+134*k c=BONE
+    if examLaw(g,i)==k {c=JADE}
+    label(ctx,pen(714,y,2),courseName(k),c)
+    para(ctx,rect(714,y+36,582,1),studyAdvice(g,k),HAZE)
+    if len(s) {label(ctx,pen(714,y+91,0),s,WARM)}
+    else {agenda(ctx,1431+k,rect(710,y+80,384,36),join("Adopt     /     ",decimal(12+8*k)," silver"))}
+    if k<3 {hair(ctx,at(714,y+116),576,EDGE)}
+}
+fn schoolPage(ctx) {
+    g=ctx[G] i=us(g) b=throne(g,i)
+    label(ctx,pen(154,202,0),"WHO CAN READ A TAX NOTICE?",WARM)
+    label(ctx,pen(150,234,5),percentInk(literacy(g,i)),BONE)
+    label(ctx,pen(318,245,1),quantity(b[TUTORS],"school"),JADE)
+    label(ctx,pen(318,271,1),join(decimal(b[ACADEMIES])," with an exam hall"),HAZE)
+    schoolGauge(ctx,334,"Ordinary households",b[READERS])
+    schoolGauge(ctx,387,"Titled families",b[FAMILIES])
+    schoolGauge(ctx,440,"Integrity of appointments",b[HONEST])
+    schoolGauge(ctx,493,"Posts won by examination",b[SERVANTS])
+    x=g[20][84]
+    if b[SCHOOLROAD]!=NONE {x=join("Pupils return from ",title(g,b[SCHOOLROAD]),g[20][85])}
+    if collegeDecree(g,i) {x=join(decimal(b[VISITORS]),g[20][86])}
+    para(ctx,rect(154,573,478,1),x,BONE)
+    label(ctx,pen(154,681,0),join("SCHOLARSHIP    ",decimal(scholarship(g,i))," / 3     +",decimal(3*scholarship(g,i))," RECRUIT DRILL"),WARM)
+    label(ctx,pen(154,708,0),"Readers help copy books, surveys and household rolls.",HAZE)
+    slab(ctx,rect(669,200,1,525),EDGE)
+    for k in 0 .. 4 {statuteRow(ctx,k)}
+    label(ctx,pen(714,769,0),"REFORM EVERY 12 YEARS    /    FUNDING PAUSES BELOW 6 SILVER",WARM)
+}
+fn exilePage(ctx) {
+    g=ctx[G] i=us(g) b=throne(g,i) r=g[1][i]
+    h=exileHost(g,i) p=lostGround(g,i,ctx[PICK]) j=g[2][p]
+    label(ctx,pen(148,204,3),"A court on borrowed ground",WARM)
+    s="No protector" if h<15 {s=join("Guests of ",title(g,h))}
+    label(ctx,pen(147,256,4),s,BONE)
+    label(ctx,pen(148,314,1),join(decimal(r[VAULT])," silver       ",decimal(b[FRIENDS])," support       ",decimal(r[FAME])," fame"),JADE)
+    meter(ctx,rect(148,350,497,5),b[FRIENDS],JADE)
+    para(ctx,rect(148,385,495,1),g[20][87],BONE)
+    if b[FRIENDS]<100 and r[VAULT]>=6 {agenda(ctx,1420,rect(142,523,510,38),"Print the names of the missing    /    6 silver for 9 support")}
+    else if b[FRIENDS]==100 {label(ctx,pen(148,532,1),"All the households have signed.",JADE)}
+    if r[FAME]>=9 and r[VAULT]<230 {agenda(ctx,1423,rect(142,572,510,38),"Sell a plate    /    9 fame for 18 silver")}
+    candidate=g[2][ctx[PICK]]
+    if candidate==h or not safeHaven(g,i,candidate) {candidate=haven(g,i)}
+    if candidate!=h and candidate<15 {agenda(ctx,1422,rect(142,621,510,38),join("Seek the protection of ",title(g,candidate)))}
+    if h<15 {agenda(ctx,1424,rect(142,670,510,38),"Leave the host and stand alone    /    6 support")}
+    slab(ctx,rect(714,200,1,530),EDGE)
+    label(ctx,pen(775,204,3),"The return",WARM)
+    ribbonRule(ctx,locale(g,p),join("Held by ",title(g,j)),267)
+    s="Little hope"
+    if groundSupport(g,i,p)<=64 {s="No opening today"}
+    if groundSupport(g,i,p)>=82 {s="A contested landing"}
+    if groundSupport(g,i,p)>=107 {s="A good prospect"}
+    ribbonRule(ctx,"Letters from home",s,310)
+    report=g[20][88]
+    if runnersOffer(g,i)==p {
+        report=join("The eldest pupil rolls the map tight enough to hide in her sleeve. 'I can get you into ",locale(g,p),". Can you keep me there?' Council can trade the school for night ferries. The runners start from nothing.")
+    }
+    para(ctx,rect(775,370,520,1),report,BONE)
+    writLink(ctx,1421,521,asylumPrice(g,i,p))
+    button(ctx,rect(767,593,245,38),1408,"See ancestral seat")
+    t="Off" if flotilla(g,i)[4] {t="On"}
+    button(ctx,rect(771,645,519,37),1428,join("Print below 85 on spare seal    /    Keep 26 silver    /    ",t))
+    button(ctx,rect(1040,593,240,38),1409,"Find a foothold")
+    s=g[20][89]
+    if b[ORDERED] {s=join("The boats are bound for ",locale(g,b[ORDERED]-1),". Their captains await the winter tide.")}
+    para(ctx,rect(775,689,519,1),s,JADE)
+}
+fn exileRule(ctx) {
+    g=ctx[G] i=us(g) a=flotilla(g,i)
+    h=exileHost(g,i) p=lostGround(g,i,ctx[PICK])
+    label(ctx,pen(142,197,0),"THE GOVERNMENT IN EXILE",WARM)
+    label(ctx,pen(140,239,4),benchName(a[0]),BONE)
+    t="No protector"
+    if h<15 {t=join("Under the roof of ",title(g,h))}
+    label(ctx,pen(143,312,1),t,JADE)
+    text_=g[20][110]
+    if a[0]==1 {
+        text_=g[20][111]
+        if h==NONE {text_="The benches are empty. Seek shelter before the lessons can resume."}
+    }
+    if runnersOffer(g,i)==p {text_="She lays the school key beside the oar. 'You taught me the crossing. That part I can do in the dark.'"}
+    if a[0]==2 {text_=join("At ",locale(g,a[2]-1)," the women who wash the dead are counting helmets. Someone makes a notch in the handle of a punting pole.")}
+    para(ctx,rect(143,355,416,2),text_,BONE)
+    if a[0] {
+        caption="Pupils" if a[0]==2 {caption="Runners"}
+        label(ctx,pen(144,535,1),join(caption,"    ",decimal(a[3])," / 34"),JADE)
+        meter(ctx,rect(144,568,399,4),a[3]*100/34,JADE)
+    }
+    label(ctx,pen(144,622,0),"CHOSEN SHORE",WARM)
+    button(ctx,rect(130,650,410,40),1409,join(locale(g,p),"    /    Find a foothold"))
+    slab(ctx,rect(596,200,1,527),EDGE)
+    for k in 0 .. 3 {
+        y=197+181*k
+        c=BONE if a[0]==k {c=JADE}
+        label(ctx,pen(652,y,2),benchName(k),c)
+        t=g[20][112]
+        if k==1 {t=g[20][113]}
+        if k==2 {t=g[20][114]}
+        para(ctx,rect(652,y+40,617,1),t,HAZE)
+        s=benchLaw(g,i,k,p)
+        if len(s) {label(ctx,pen(652,y+119,0),s,WARM)}
+        else if not k {agenda(ctx,1425,rect(648,y+105,377,40),"Disband the retinue    /    One seal")}
+        else if k==2 and runnersOffer(g,i)==p {
+            t=join("Send her to ",locale(g,p),"    /    6 silver, lose the school")
+            agenda(ctx,1427,rect(648,y+105,522,40),t)
+        }
+        else {agenda(ctx,1425+k,rect(648,y+105,377,40),"Move the seal    /    6 silver")}
+        if k<2 {hair(ctx,at(650,y+159),633,EDGE)}
+    }
+    label(ctx,pen(652,765,0),"SEVEN WINTERS BEFORE A CHANGE    /    OLD NETWORKS DISBAND",WARM)
+}
+fn crownPage(ctx) {
+    g=ctx[G] i=us(g)
+    layer(ctx,rect(77,32,1286,834))
+    stampArt(ctx,at(152,96),31,BONE)
+    label(ctx,pen(212,68,4),styleName(g,i),BONE)
+    label(ctx,pen(214,108,0),join(yearText(g),"     /     ",upper(government(g,i))),WARM)
+    s="Birthright"
+    if not alive(g,i) {s="Exile"}
+    for n in 0 .. 5 {
+        k=number(wordAt("1400 1404 1405 1430 1440",n))
+        t=wordAt("Birthright Promises Rule Education Claimants",n)
+        if n==0 {t=s}
+        if n==2 and not alive(g,i) {t="Council"}
+        button(ctx,rect(510+141*n,76,135,41),k+65536*(n==ctx[PAGE]),t)
+    }
+    button(ctx,rect(1245,76,90,41),4,"Close")
+    rail(ctx,125,157,1190)
+    if not ctx[PAGE] {
+        if alive(g,i) {foundingPage(ctx)} else {exilePage(ctx)}
+    } else if ctx[PAGE]==1 {mandatePage(ctx)}
+    else if ctx[PAGE]==2 {if alive(g,i) {rulingPage(ctx)} else {exileRule(ctx)}}
+    else if ctx[PAGE]==3 {schoolPage(ctx)}
+    else {leaguePage(ctx)}
+    button(ctx,rect(120,755,284,42),1401,"A Guide to the Low Water")
+    s=join(quantity(g[0][SEALS],"seal")," left     /     One seal per order")
+    if season(g)==200 {s="The final account is closed"}
+    if len(ctx[TOAST]) {s=ctx[TOAST]}
+    mid(ctx,pen(720,819,1),s,JADE)
+}
+fn courtChoice(ctx,id) {
+    if id==1401 {popup(ctx,76) return 1}
+    if ctx[MODAL]==76 {
+        if id==1402 {ctx[PAGE]=hi(0,ctx[PAGE]-1)}
+        if id==1403 {ctx[PAGE]=lo(9,ctx[PAGE]+1)}
+        return 1
+    }
+    if not ctx[STAGE] {return 0}
+    g=ctx[G] i=us(g)
+    for n in 0 .. 5 {
+        if id==number(wordAt("1400 1404 1405 1430 1440",n)) {
+            popup(ctx,75) ctx[PAGE]=n ctx[TOAST]="" return 1
+        }
+    }
+    if ctx[MODAL]!=75 {return 0}
+    if id>=1406 and id<=1409 {
+        p=heirloom(g,i)
+        if id>=1408 {p=home(i)}
+        if id==1409 and foothold(g,i)!=NONE {p=foothold(g,i)}
+        popup(ctx,0) chooseLand(ctx,p) centerAt(ctx,p)
+        ctx[TAB]=1+(id==1407)
+        return 1
+    }
+    ctx[TOAST]="The order cannot be issued."
+    if not g[0][SEALS] {ctx[TOAST]="No seals remain this year."}
+    if crownOrder(g,i,id,ctx[PICK]) {
+        if id==1428 {ctx[TOAST]="Standing instruction changed. No seal spent." return 1}
+        ctx[TOAST]=join("The order is sealed.    ",quantity(g[0][SEALS],"seal")," left.")
+        return 1
+    }
+    return 0
+}
+fn claimantView(ctx,k) {
+    g=ctx[G] i=us(g) x=328+389*(k-1)
+    j=blocChief(g,k)
+    s="Office vacant"
+    if not blocAge(g) {
+        j=vec3(4,2,11)[k-1]
+        s=join("The ",title(g,j)," tradition")
+        if blocHouse(g,k)!=NONE {j=blocHouse(g,k) s=join(blocFounder(g,k)," of ",title(g,j))}
+    } else if j!=NONE {s=join(prince(g,j)," of ",title(g,j))}
+    if k>1 {slab(ctx,rect(x-195,273,1,398),EDGE)}
+    c=WARM
+    if blocAge(g) and k==blocSupport(g,i) or not blocAge(g) and k==blocPursuit(g,i) {c=JADE}
+    if j<15 {
+        circle(ctx,at(x,348),73,0x1c3937)
+        ring(ctx,at(x,348),74,0x947748)
+        impression(ctx,j+j*128+15*tradition(g,j),at(x+240,512),669)
+    }
+    mid(ctx,pen(x,448,4),blocTitle(k),BONE)
+    mid(ctx,pen(x,494,1),s,c)
+    if blocAge(g) {
+        meter(ctx,rect(x-133,542,234,4),blocScore(g,k),c)
+        right(ctx,pen(x+138,535,0),decimal(blocScore(g,k)),c)
+    }
+    para(ctx,rect(x-153,574,309,1),blocEffect(k),HAZE)
+    no=blocDriveLaw(g,i,k)
+    if len(no) {mid(ctx,pen(x,652,1),no,HAZE)}
+    else {agenda(ctx,1441+k,rect(x-167,640,334,41),blocPrice(g,i,k))}
+}
+fn leaguePage(ctx) {
+    g=ctx[G] i=us(g)
+    label(ctx,pen(138,192,3),"Three petitions for one seal",WARM)
+    s=g[20][90]
+    if blocAge(g) {s=join("Year ",decimal(blocAge(g))," of the contest    /    Our pledge     ",blocTitle(blocSupport(g,i)))}
+    right(ctx,pen(1290,196,1),s,BONE)
+    for k in 1 .. 4 {claimantView(ctx,k)}
+    rail(ctx,138,706,1150)
+    if blocAge(g) {
+        s="A rival pledge can break a pact. Leave first to keep the treaty."
+        if blocRole(g,i) {s="Lead by 12 at 80, or reach 100 to win."}
+        mid(ctx,pen(691,769,0),s,HAZE)
+        mid(ctx,pen(738,723,1),"Five quiet councils at 68 authority and 58 peace may end the contest.",WARM)
+        if not len(blocDriveLaw(g,i,0)) {agenda(ctx,1441,rect(970,755,338,41),blocPrice(g,i,0))}
+    } else if blocResult(g) {
+        h=blocMemory(g,0)
+        label(ctx,pen(468,726,1),join(decimal(h[0]),"    /    ",blocTitle(h[1]),"     ",blocSignatory(g,0)," of ",title(g,h[2])),JADE)
+        para(ctx,rect(468,757,825,1),blocTerm(g),HAZE)
+    } else {
+        right(ctx,pen(1284,766,1),"Offices follow power and allegiance. An old family may lose its place.",HAZE)
+    }
+}

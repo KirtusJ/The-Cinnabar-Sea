@@ -1,0 +1,157 @@
+use thrones,diaspora
+# A traveling court carries its names, ideas, old promises and debts.
+# Followers need a real political opening. Foreign money buys food and
+# printing. It cannot compel a host to give up territory.
+fn safeHaven(g,i,j) {
+    if j>=15 or i==j or not alive(g,j) or alive(g,i) {return 0}
+    if g[2][home(i)]==j or g[1][j][PEACE]<30 {return 0}
+    if i!=us(g) and j==us(g) and exileHost(g,i)!=j {return 0}
+    k=g[2][home(i)]
+    if accord(g,j,k) and regard(g,j,k)>=68 {return 0}
+    return regard(g,i,j)>=42 or atWar(g,j,k) or foe(g,j)==k or ashEmpire(g) and j==crown(g) and i>0
+}
+fn haven(g,i) {
+    best=NONE score=-100 j_=g[2][home(i)]
+    for j in 0 .. 15 {
+        if not safeHaven(g,i,j) {continue}
+        n=regard(g,i,j)+lo(25,g[1][j][VAULT]/5)+19*atWar(g,j,j_)+10*(j==foe(g,j_))
+        if n>score {score=n best=j}
+    }
+    return best
+}
+fn harborCourt(g,i,j) {
+    b=throne(g,i)
+    b[REFUGE]=j
+    if j==NONE {return 0}
+    warm(g,i,j,7)
+    if us(g)==i or us(g)==j {line(g,42,vec3(i,j,0))}
+    return 1
+}
+fn lostGround(g,i,p) {
+    if p<57 and house(p)==i {return p}
+    return home(i)
+}
+fn canRise(g,i,p) {
+    if alive(g,i) or p>=57 or house(p)!=i {return 0}
+    j=g[2][p]
+    if j==exileHost(g,i) or occupiedBy(g,p)!=NONE {return 0}
+    if truce(g,i,j) or throne(g,i)[RETURNING]>season(g) {return 0}
+    return 1
+}
+# The support score is local. A siege at the other end of the world
+# counts only through actual exhaustion or the absence of the guard.
+fn groundSupport(g,i,p) {
+    j=g[2][p] z=g[1][j] h=exileHost(g,i)
+    n=exileSupport(g,i)+blocGround(g,i)+warWear(g,j)/2+(65-z[PEACE])/2
+    if h!=NONE and alive(g,h) and h!=j {
+        n+=6+lo(10,regard(g,i,h)/9)+10*atWar(g,h,j)
+    }
+    if p==home(i) {n+=7}
+    if sacked(g,p) or g[8][p]>season(g) {n+=10}
+    if z[WARD] {n-=11}
+    if g[3][p]&TOWER {n-=8}
+    if z[CITY]==p {n-=14}
+    if p==ashSeat(g) {n-=g[0][AUTH]/5 if ashGod(g) {n-=ash(g)[6]}}
+    for k in 0 .. 3 {
+        u=army(g,j,k)
+        if u[TARGET]==NONE and staff(g,j,k)[CO_SEAT]==p {n-=lo(34,u[HOST]/3)}
+    }
+    return n-6*riteBonus(g,j,p)+returningParty(g,i,p)
+}
+fn foothold(g,i) {
+    best=NONE s=-400
+    for p in home(i) .. home(i)+1+3*(i>0) {
+        if not canRise(g,i,p) {continue}
+        n=groundSupport(g,i,p)
+        if n>s {s=n best=p}
+    }
+    return best
+}
+fn asylumPrice(g,i,p) {
+    b=throne(g,i)
+    if b[ORDERED] {return "An expedition has sailed"}
+    if b[RETURNING]>season(g) {return join("Regroup until ",decimal(684+b[RETURNING]))}
+    if p>=57 or house(p)!=i {return "Choose a landing on ancestral ground"}
+    j=g[2][p]
+    if j==exileHost(g,i) {return "Your host holds this shore"}
+    if occupiedBy(g,p)!=NONE {return "A garrison holds it until peace"}
+    if truce(g,i,j) {return join("Armistice until ",decimal(stamp(g)+truce(g,i,j)))}
+    if not canRise(g,i,p) {return "Choose a free landing on ancestral ground"}
+    if b[FRIENDS]<60 {return "Reach 60 support"}
+    if g[1][i][VAULT]<26 {return "Need 26 silver"}
+    return ""
+}
+fn sendHome(g,i,p) {
+    if len(asylumPrice(g,i,p)) {return 0}
+    b=throne(g,i) r=g[1][i]
+    r[VAULT]-=26 b[ORDERED]=p+1 b[TRUSTEE]=g[2][p]
+    return 1
+}
+fn investExile(g,i,p) {
+    b=throne(g,i) j=g[2][p] h=b[REFUGE] r=g[1][i]
+    # Record the previous holder before moving the key. Losing the
+    # imperial lock invokes the same investiture as an ordinary conquest.
+    r[CITY]=p r[DUTY]=4 r[LOYAL]=46
+    annex(g,i,p)
+    checkPatrons(g,i) warReturn(g,i)
+    r[HOST]=12+b[FRIENDS]/6 r[PEACE]=57 r[WARD]=2
+    r[RICE]=hi(30,r[RICE]) r[TARGET]=NONE
+    army_=staff(g,i,0) army_[CO_SEAT]=p army_[CO_TIRE]=22
+    army_[CO_ROLL]=r[HOST] army_[CO_RICE]=58
+    r[REQUEST]=0 r[REBUFF]=season(g)+2
+    if h!=NONE and alive(g,h) and h!=i {
+        if ashEmpire(g) and h==crown(g) {r[DUTY]=officeFor(i) r[LOYAL]=71}
+        else if allyCount(g,h)<3 and allyCount(g,i)<3 and not truce(g,i,h) {signPact(g,i,h)}
+    }
+    restoreBench(g,i,p)
+    b[REFUGE]=NONE b[FRIENDS]=0 b[HOMECOMING]=season(g)+1
+    moveBy(r,FAME,8)
+    warm(g,i,j,-29)
+    line(g,40,vec3(i,j,p))
+}
+fn landExile(g,i) {
+    b=throne(g,i)
+    if not b[ORDERED] {return 0}
+    p=b[ORDERED]-1 j=g[2][p] b[ORDERED]=0
+    if b[TRUSTEE]!=j or not canRise(g,i,p) {
+        moveBy(g[1][i],VAULT,22) b[RETURNING]=season(g)+1
+        if i==us(g) {line(g,8,vec3(i,j,p))}
+        return 0
+    }
+    if groundSupport(g,i,p)>64+roll(g,i,8121+p)%58 {
+        investExile(g,i,p)
+        return 1
+    }
+    petitioners(g,i,-23) b[RETURNING]=season(g)+4
+    warm(g,i,j,-8) line(g,43,vec3(i,j,p))
+    return 0
+}
+fn exileYear(g,i) {
+    b=throne(g,i) r=g[1][i] j=exileHost(g,i)
+    # Displacement follows the landed tally. Only count winters actually
+    # spent on the road here. The heir still inherits the wandering seal.
+    if b[EXPELLED]<=season(g) {r[REIGN]=lo(250,r[REIGN]+1)}
+    if j!=NONE and (not alive(g,j) or j==g[2][home(i)] or regard(g,i,j)<18) {
+        b[REFUGE]=NONE j=NONE
+    }
+    if landExile(g,i) {return 1}
+    if season(g)>=200 or b[EXPELLED]>season(g) {return 0}
+    if j==NONE and (us(g)!=i or not b[GATHER]) {harborCourt(g,i,haven(g,i))}
+    income=2+(exileHost(g,i)!=NONE)
+    if r[VAULT]<85 {moveBy(r,VAULT,income)}
+    if b[FRIENDS]<65 {petitioners(g,i,1+(exileHost(g,i)!=NONE))}
+    exilesAtWork(g,i)
+    if i==us(g) {return 0}
+    if b[FRIENDS]<89 and r[VAULT]>34 and roll(g,i,8110)%3==0 {
+        r[VAULT]-=6 petitioners(g,i,5)
+    }
+    if b[FRIENDS]<60 or r[VAULT]<26 {return 0}
+    p=foothold(g,i)
+    if p==NONE {return 0}
+    z=g[2][p]
+    # A quiet, well fed district is a poor prospect for a putsch.
+    if g[1][z][PEACE]>=54 and warWear(g,z)<24 and not sacked(g,p) and not warCount(g,z) and not blocGround(g,i) {return 0}
+    m=groundSupport(g,i,p)
+    if m<81 or roll(g,i,8113)%hi(2,8-3*(m>=98)-3*(blocGround(g,i)>0)-atWar(g,j,z)) {return 0}
+    return sendHome(g,i,p)
+}

@@ -1,0 +1,12 @@
+0|Gold paper scale|Hold it against the light and a line of dialogue shows through.
+1|Cabbage's nosebag|There is a lucky oat sewn into the hem.
+2|A clay dumpling|Even the little pleats bear the whorls of a paw.
+3|A horn button|A wet thread through the holes smells faintly of the sea.
+4|Orange peel ring|The inside of the band still has a little salt on it.
+5|A red cuff|The smallest of the patches was once the whole sleeve.
+6|A foot of matting|Six households have signed the underside in different stitches.
+7|A pair of sticks|Small grooves at the tips let a nervous guest hold on to supper.
+8|A tin lid|Warm it over steam and the first line of a letter comes back.
+9|A square of red silk|The dye has seeped into the white thread around a buttonhole.
+10|A kite reel|At the very end of the string there is a knot for home.
+11|A paper crumb|Pressed flat, the scrap unfolds into a boat's name.

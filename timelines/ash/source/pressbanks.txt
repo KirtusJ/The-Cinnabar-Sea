@@ -1,0 +1,121 @@
+# The Ninth Mouth / desktop text press
+# Bench and words modes are for older interpreter-only UI tools.
+# Supply the matching Ninth.words through --read, never to the desktop.
+# Input 1 is the unmodified output of weave.txt. Input 2 is either =source
+# (write the new Humboldt source) or a completed seven-part desktop archive
+# (append the same strings). The original simulator/test weave stays intact.
+# Banks hold sixteen strings each. host(6,13,index) copies a small bank only,
+# with no file access, mutable cache or changes to the runtime or save format.
+const PRESS_WIDTH=16
+# The guest has a 400-part system manifest. Group labels in larger
+# read-only files while sharing the desktop offset format.
+const BIRD_WIDTH=64
+const PRESS_CAP=3984
+fn pressData(s) {
+    n=len(s) first=n chunks=list(8) k=0 p=0
+    while p<n {
+        q=find(s,10,p)
+        if q-p>=14 and s[p:p+8]=="data TT_" {
+            if first==n {first=p}
+            if k>=8 or s[p+8]!=48+k or s[p+9:p+13]!=" = \"" or s[q-1]!=34 {stop("Malformed text bank")}
+            chunks[k]=s[p+13:q-1] k+=1
+        } else if k and q>p {stop("Unexpected text after bank declarations")}
+        p=q+1
+    }
+    if not k {stop("No woven text banks")}
+    b=list(5) b[0]=first b[1]=chunks b[2]=list(PRESS_CAP) b[3]=0
+    b[4]=bytes(8*65536)
+    return b
+}
+fn pressSpan(b,k,a,z) {
+    chunk=b[1][k]
+    if kind(chunk)!=2 or z<=a or z>len(chunk) {stop("Span outside text bank")}
+    p=(k*32768+a)*2 j=get2(b[4],p)
+    if j {
+        if b[2][j-1]!=chunk[a:z] {stop("Overlapping string starts")}
+        return j-1
+    }
+    id=b[3]
+    if id>=PRESS_CAP {stop("More than 249 archive banks")}
+    set2(b[4],p,id+1) b[2][id]=chunk[a:z] b[3]+=1
+    return id
+}
+fn pressBody(s,b,emit) {
+    i=0 prev=0 n=b[0]
+    while i<n {
+        if s[i]==35 {i=find(s,10,i)+1 continue}
+        if s[i]==34 {
+            i+=1
+            while i<n and s[i]!=34 {
+                if s[i]==92 {i+=1}
+                i+=1
+            }
+            i+=1 continue
+        }
+        if s[i]!=84 or i+8>=n or s[i:i+3]!="TT_" or s[i+4]!=91 {
+            i+=1 continue
+        }
+        x=find(s,58,i+5) y=find(s,93,x+1)
+        if y>=n or y-i>18 {stop("Malformed text lookup")}
+        k=s[i+3]-48
+        if k<0 or k>=8 {stop("Unknown text bank")}
+        id=pressSpan(b,k,number(s[i+5:x]),number(s[x+1:y]))
+        if emit {put(s[prev:i],"wmPress(",decimal(id),")")}
+        i=y+1 prev=i
+    }
+    if emit==2 {
+        put(s[prev:n],"\nfn wmPress(j) {\n")
+        put("    p=read(\x22Ninth.words\x22) i=4*j\n")
+        put("    if kind(p)!=2 {stop(\x22Supply the matching trial folder with --read\x22)}\n")
+        put("    return p[get4(p,i):get4(p,i+4)]\n}\n")
+    }
+    if emit==3 {
+        put(s[prev:n],"\nfn wmPress(j) {\n")
+        put("    p=host(5,12,join(\x22sea.\x22,decimal(j/",decimal(BIRD_WIDTH),")),0) i=2*(j%",decimal(BIRD_WIDTH),")\n")
+        put("    return p[get2(p,i):get2(p,i+2)]\n}\n")
+    }
+    if emit==1 {
+        put(s[prev:n],"\nfn wmPress(j) {\n")
+        put("    p=host(6,13,7+j/",decimal(PRESS_WIDTH),") i=2*(j%",decimal(PRESS_WIDTH),")\n")
+        put("    return p[get2(p,i):get2(p,i+2)]\n}\n")
+    }
+}
+fn pressPack(a,b) {
+    width=PRESS_WIDTH
+    if a=="birdwords" {width=BIRD_WIDTH}
+    total=b[3] banks=(total+width-1)/width
+    word=bytes(4)
+    if a=="birdwords" {set4(word,0,banks) put(word)}
+    else {
+        if len(a)<4 or get4(a,0)!=7 {stop("Expected a seven-part desktop archive")}
+        set4(word,0,7+banks) put(word,a[4:len(a)])
+    }
+    for n in 0 .. banks {
+        from=n*width count_=total-from
+        if count_>width {count_=width}
+        offsets=bytes(2*(count_+1)) p=len(offsets)
+        for k in 0 .. count_ {
+            set2(offsets,k*2,p)
+            p+=len(b[2][from+k])
+        }
+        if p>65535 {stop("Text bank too long")}
+        set2(offsets,2*count_,p) set4(word,0,p) put(word,offsets)
+        for k in 0 .. count_ {put(b[2][from+k])}
+    }
+}
+fn main(s,mode) {
+    b=pressData(s)
+    if mode=="bird" {pressBody(s,b,3) return 0}
+    if mode=="bench" {pressBody(s,b,2) return 0}
+    if mode=="words" {
+        pressBody(s,b,0)
+        ends=bytes(4*(1+b[3])) here=len(ends)
+        for j in 0 .. b[3] {set4(ends,4*j,here) here+=len(b[2][j])}
+        set4(ends,b[3]*4,here) put(ends)
+        for j in 0 .. b[3] {put(b[2][j])}
+        return 0
+    }
+    pressBody(s,b,mode=="source")
+    if mode!="source" {pressPack(mode,b)}
+    return 0
+}

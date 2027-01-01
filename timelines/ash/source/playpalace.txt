@@ -1,0 +1,90 @@
+use helms
+# A claimant who never declares a war. Try keeping the imperial household
+# alive through examinations, alliances and unions, as in the old Yun report.
+fn chooseRegent(g,strategy) {
+    q=NONE top=-2000
+    for j in 1 .. 15 {
+        if not alive(g,j) or atWar(g,0,j) {continue}
+        r=g[1][j]
+        w=regard(g,0,j)+r[LOYAL]+35*(j==house(heirloom(g,0)))+16*accord(g,0,j)
+        if bonds(g,j) {w+=57}
+        if warCount(g,j) {w-=20}
+        if r[SIZE]>6 or g[1][0][SIZE]>=12 {w-=55}
+        if w>top {top=w q=j}
+    }
+    return q
+}
+fn audience(g,strategy,y) {
+    r=g[1][0]
+    if r[RICE]<28 and order(g,0,BUY,0) {return 1}
+    if threats(g,0) and not r[WARD] and order(g,0,DEFEND,0) {return 1}
+    if r[PEACE]<53 and order(g,0,HOSPICE,0) {return 1}
+    if r[HOST]<69 and r[VAULT]>38 and r[RICE]>39 and order(g,0,MUSTER,0) {return 1}
+    if g[0][AUTH]<59 and crownOrder(g,0,1414,0) {return 1}
+    if r[VAULT]>=51 and r[RICE]>=28 and g[0][AUTH]<77 and order(g,0,SEAL,0) {return 1}
+    if r[VAULT]>=54 and crownOrder(g,0,1413,0) {return 1}
+    if strategy>=2 {
+        if r[VAULT]>=65 and (crownOrder(g,0,1434,0) or examLaw(g,0)<2 and crownOrder(g,0,1433,0)) {return 1}
+        if r[VAULT]>=52 and crownOrder(g,0,1410,0) {return 1}
+        if r[VAULT]>=76 and not throne(g,0)[WRIT] and crownOrder(g,0,1411,0) {return 1}
+        if blocAge(g) and blocSupport(g,0)!=2 and crownOrder(g,0,1443,0) {return 1}
+    }
+    if r[VAULT]>55 and r[RICE]>=42 and r[SIGHT]<chartReach(g,0) and order(g,0,CHART,0) {return 1}
+    if r[VAULT]>=103 and r[PEACE]>=66 {
+        for j in 1 .. 15 {if alive(g,j) and order(g,0,UNION,g[1][j][CITY]) {return 1}}
+    }
+    if r[VAULT]>53 and allyCount(g,0)<2 and bargain(g,0,850) {return 1}
+    if r[VAULT]>=50 {
+        j=chooseRegent(g,strategy)
+        if j<15 {
+            p=g[1][j][CITY]
+            if status(g,j)==4 and order(g,0,WOO,p) {return 1}
+            if regard(g,0,j)<85 or g[1][j][LOYAL]<81 {if order(g,0,GIFTS,p) {return 1}}
+        }
+    }
+    if r[VAULT]>=95 and r[RICE]>=65 and r[PEACE]<78 and order(g,0,FEED,0) {return 1}
+    if r[VAULT]>=96 {return courtship(g,0,5)}
+    return 0
+}
+fn reign(b,seed,m) {
+    g=court(b,0,seed) openingMail(g)
+    s=arr(256,0)
+    for y in 0 .. 200 {
+        h=g[0][HEAD] r=g[1][0]
+        if pending(g) {
+            s[232]+=1
+            opt=roll(g,0,7503)%2
+            if r[INBOX]==57 {opt=0}
+            answer(g,0,opt)
+        }
+        if m {
+            if not alive(g,0) {conduct(g,5,s)}
+            else {
+                watchBorders(g,0) envoysAtClose(g,0)
+                if r[RICE]<34 {setDeed(g,0,0)} else {setDeed(g,0,1)}
+                for k in 0 .. seals(g,0) {
+                    if not g[0][SEALS] or not audience(g,m,y) {break}
+                }
+            }
+        }
+        if marching(g,0) {stop("Unasked march")}
+        if not years(g) {stop("Year")}
+        for n in 0 .. (g[0][HEAD]+160-h)%160 {
+            e=entry(g,n)
+            if get2(e,2)==0 and e[1]==14 {s[234]+=1}
+        }
+        s[230]+=collegeDecree(g,0) s[231]+=warCount(g,0)>0 s[233]+=not alive(g,0)
+        if crown(g)!=0 {s[235]+=1}
+    }
+    if not intact(g) or not validHistory(g) {stop("Corrupt")}
+    put(decimal(seed)," ",decimal(m)," ",decimal(first(g)==0))
+    put(" ",decimal(crown(g)==0)," ",decimal(g[1][0][SIZE])," ",decimal(legacy(g,0))," ",decimal(s[234]))
+    put(" ",decimal(s[230])," ",decimal(s[233])," ",decimal(s[235]))
+    put(" ",decimal(s[231])," ",decimal(s[232])," ",decimal(restored(g,0))," ",decimal(first(g)),"\n")
+}
+fn main(buf,seed_,count_,mode_) {
+    b=books(buf)
+    put("seed policy win seated land legacy unions college exile displaced war mail oath first\n")
+    for seed in number(seed_) .. number(seed_)+number(count_) {reign(b,seed,number(mode_))}
+    return 0
+}

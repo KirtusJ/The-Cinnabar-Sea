@@ -1,0 +1,57 @@
+# Linux SDL2. One logical surface. Each byte buffer is checked by the gate.
+0 0 - SDL_Init 32
+1 8 window SDL_CreateWindow &title 0x2fff0000 0x2fff0000 +0 +4 0x24
+2 0 renderer SDL_CreateRenderer *window -1 1
+3 0 - SDL_RenderSetLogicalSize *renderer 1920 1080
+4 0 texture SDL_CreateTexture *renderer 0x16161804 1 1920 1080
+5 64 - SDL_PollEvent buf
+6 8294400 - SDL_UpdateTexture *texture 0 buf 7680
+7 0 - SDL_RenderClear *renderer
+8 0 - SDL_RenderCopy *renderer *texture 0 0
+9 0 - SDL_RenderPresent *renderer
+10 4 - SDL_Delay +0
+11 0 - SDL_DestroyTexture *texture
+12 0 - SDL_DestroyRenderer *renderer
+13 0 - SDL_DestroyWindow *window
+14 0 - SDL_Quit
+15 64 - SDL_PushEvent buf
+16 8294400 - SDL_RenderReadPixels *renderer 0 0x16161804 buf 7680
+17 0 window SDL_CreateWindow &title 0x2fff0000 0x2fff0000 1920 1080 8
+18 0 - SDL_GetPerformanceFrequency
+19 0 - SDL_GetPerformanceCounter
+20 16384 icon SDL_CreateRGBSurfaceWithFormatFrom buf 64 64 32 256 0x16362004
+21 0 - SDL_SetWindowIcon *window *icon
+22 0 - SDL_FreeSurface *icon
+23 16 - SDL_GetDisplayUsableBounds 0 buf
+24 0 - SDL_SetWindowFullscreen *window 0x1001
+25 0 - SDL_SetWindowFullscreen *window 0
+26 0 - SDL_GetWindowFlags *window
+27 0 - SDL_SetWindowMinimumSize *window 720 405
+28 0 - SDL_SetHint &acceleration &disabled
+30 24 ledger SDL_RWFromFile buf &input
+31 24 ledger SDL_RWFromFile buf &output
+32 32768 - SDL_RWread *ledger buf 32768 1
+33 32768 - SDL_RWwrite *ledger buf 32768 1
+34 0 - SDL_RWclose *ledger
+35 0 - SDL_RWsize *ledger
+36 0 - SDL_GetWindowDisplayIndex *window
+37 16 - SDL_GetDisplayBounds +0 buf
+38 8 - SDL_GetWindowPosition *window buf buf4
+39 8 - SDL_GetWindowSize *window buf buf4
+40 8 - SDL_SetWindowPosition *window +0 +4
+41 8 - SDL_SetWindowSize *window +0 +4
+42 0 - SDL_SetWindowBordered *window 0
+43 0 - SDL_SetWindowBordered *window 1
+44 40960 - SDL_RWread *ledger buf 40960 1
+45 57344 - SDL_RWwrite *ledger buf 57344 1
+46 57344 - SDL_RWread *ledger buf 57344 1
+47 0 screen SDL_GetWindowSurface *window
+48 8294400 image SDL_CreateRGBSurfaceWithFormatFrom buf 1920 1080 32 7680 0x16161804
+49 0 - SDL_UpperBlit *image 0 *screen 0
+50 16 - SDL_UpperBlitScaled *image 0 *screen buf
+51 0 - SDL_FreeSurface *image
+52 0 - SDL_UpdateWindowSurface *window
+53 0 - SDL_FillRect *screen 0 0
+54 16 - SDL_UpperBlit *image buf *screen buf
+55 16 - SDL_UpdateWindowSurfaceRects *window buf 1
+56 0 - SDL_UpperBlit *screen 0 *image 0

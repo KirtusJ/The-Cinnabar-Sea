@@ -1,0 +1,259 @@
+use land
+# Independent accounts. Index zero is the regular regiment in the court
+# ledger. Each other account reserves 32 bytes for the field orders and
+# 48 for a drill roll. No national total is ever copied into a formation.
+const CAPTAIN=6600
+const RECENT=6620
+const PATRON=27
+const COMMAND=118
+fn activeArmy(g,i) {return g[12][CAPTAIN+i]}
+fn selectArmy(g,i,k) {
+    h=activeArmy(g,i)
+    g[12][CAPTAIN+i]=k
+    return h
+}
+fn army(g,i,k) {
+    if k==0 {return g[1][i]}
+    if k==3 {return g[12][6500:6580]}
+    n=4096+(i*2+k-1)*80
+    return g[12][n:n+80]
+}
+fn fieldUnit(g,i) {return army(g,i,activeArmy(g,i))}
+fn staff(g,i,k) {
+    if k==0 {
+        n=1024+64*i
+        return g[12][n:n+64]
+    }
+    return army(g,i,k)[32:80]
+}
+fn totalHost(g,i) {
+    if not alive(g,i) {return 0}
+    return g[1][i][HOST]+army(g,i,1)[HOST]+army(g,i,2)[HOST]
+}
+# Charters and working towers shoulder half the cost of their own home
+# guard. Campaigning or losing the patron's trust removes that support.
+fn payStrength(g,i) {
+    n=totalHost(g,i)
+    if not n {return 0}
+    for k in 1 .. 3 {
+        u=army(g,i,k)
+        if u[TARGET]==NONE and (k==2 or agentTrust(g,i)>=35) {n-=u[HOST]/2}
+    }
+    return n
+}
+fn rationStrength(g,i) {return payStrength(g,i)}
+fn marching(g,i) {return g[1][i][TARGET]!=NONE or army(g,i,1)[TARGET]!=NONE or army(g,i,2)[TARGET]!=NONE}
+fn firstAway(g,i) {
+    for k in 0 .. 3 {if army(g,i,k)[TARGET]!=NONE {return k}}
+    return NONE
+}
+fn siegeBy(g,i,j) {
+    for k in 0 .. 3 {
+        u=army(g,i,k)
+        if u[TARGET]!=NONE and u[CLAIM]==j {return 1}
+    }
+    return 0
+}
+fn bannerName(g,i,k) {
+    if k==3 {return "District watch"}
+    if k==0 {return companyTitle(i)}
+    if k==1 {return g[13][i][1]}
+    p=army(g,i,k)[PATRON]
+    if p>=57 {return "Tower watch"}
+    return join(locale(g,p)," Watch")
+}
+fn unitName(g,i) {return bannerName(g,i,activeArmy(g,i))}
+fn commandName(g,i,k) {
+    if k==0 {return prince(g,i)}
+    if k==1 {return residentName(g,i)}
+    return wordAt("Suo Ren Tuli Poh Hanri Ni Anki Fen Ruru Jinbi Daru Ulan Hezi Xun Tien",i)
+}
+fn homeSeat(g,i,k) {
+    if not k {return g[1][i][CITY]}
+    return army(g,i,k)[PATRON]
+}
+fn sponsor(g,i,k) {
+    if not k {return alive(g,i)}
+    p=homeSeat(g,i,k)
+    if p>=57 or g[2][p]!=i {return 0}
+    return k==1 or (g[3][p]&TOWER)!=0
+}
+fn charterLimit(g,i) {
+    if activeArmy(g,i)==2 {return 45}
+    if activeArmy(g,i)==1 {return 32+agentTrust(g,i)/4}
+    return 155
+}
+fn charterReady(g,i) {
+    if activeArmy(g,i)!=1 {return 1}
+    rule=cargoGuild(g,i)
+    if rule==3 {return agentTrust(g,i)>=25}
+    if rule==0 or rule==1 {return agentTrust(g,i)>=45}
+    return agentTrust(g,i)>=35
+}
+fn outfit(g,i,k,p) {
+    a=army(g,i,k)
+    paste(a,0,bytes(80)) a[TARGET]=NONE a[PATRON]=p
+    b=staff(g,i,k)
+    b[CO_SEAT]=g[1][i][CITY]
+    if p<57 {b[CO_SEAT]=p}
+    guild=cargoGuild(g,i)
+    b[0]=5*number(wordAt("9 7 6 4 5 10",guild))
+    b[1]=5*number(wordAt("7 5 7 11 10 4",guild))
+    b[CO_POST]="022110"[guild]-48
+    if k==2 {b[0]=55 b[1]=15 b[CO_POST]=0}
+    b[2]=100-b[0]-b[1]
+    b[CO_DRILL]=36+12*(k==2)+roll(g,i,4931+k)%10
+    b[CO_RICE]=60+roll(g,i,4933+k)%22
+}
+fn setupRetinues(g) {
+    a_=army(g,0,3) a_[TARGET]=NONE
+    b_=staff(g,0,3) b_[0]=60 b_[1]=20 b_[2]=20
+    for i in 0 .. 15 {
+        selectArmy(g,i,0)
+        outfit(g,i,1,cargoOrigin(g,i))
+        outfit(g,i,2,NONE)
+        if sponsor(g,i,1) and alive(g,i) {
+            a=army(g,i,1)
+            a[HOST]=17+agentTrust(g,i)/8+4*(cargoGuild(g,i)==0)
+            b=staff(g,i,1) b[CO_ROLL]=a[HOST]
+        }
+        if alive(g,i) {renewFort(g,i)}
+    }
+}
+fn renewFort(g,i) {
+    if sponsor(g,i,2) {return 0}
+    for p in 0 .. 57 {
+        if g[2][p]==i and g[3][p]&TOWER and worksOpen(g,p) {
+            outfit(g,i,2,p)
+            return 1
+        }
+    }
+    return 0
+}
+# The patron controls the purse. Lose the seat and the men disband.
+# Reacquiring it permits a levy but does not recreate the garrison.
+fn dismiss(g,i,k) {
+    a=army(g,i,k)
+    a[HOST]=0 a[TARGET]=NONE
+    if k==2 {a[PATRON]=NONE}
+}
+fn checkPatrons(g,i) {
+    for k in 1 .. 3 {
+        if not sponsor(g,i,k) {dismiss(g,i,k)}
+    }
+    if not alive(g,i) {dismiss(g,i,0) return 0}
+    for k in 0 .. 3 {
+        b=staff(g,i,k) a=army(g,i,k)
+        if g[2][b[CO_SEAT]]!=i {
+            if sponsor(g,i,k) {b[CO_SEAT]=homeSeat(g,i,k)}
+            else {b[CO_SEAT]=g[1][i][CITY]}
+        }
+        if a[TARGET]!=NONE and (not a[HOST] or g[2][a[FROM]]!=i or g[2][a[TARGET]]!=a[CLAIM]) {
+            if i==us(g) {line(g,8,vec3(i,a[CLAIM],a[TARGET]))}
+            a[TARGET]=NONE
+        }
+    }
+}
+# A threat is an army ID, not a ruler. Prefer the earliest danger to
+# the capital and use headcount as the tie breaker.
+fn threatKey(g,i,place) {return nextThreat(g,i,place,0)}
+fn nextThreat(g,i,place,covered) {
+    best=-9999 key=NONE
+    for j in 0 .. 15 {
+        if i==j {continue}
+        for k in 0 .. 3 {
+            r=army(g,j,k) p=r[TARGET]
+            if p==NONE or g[2][p]!=i or place!=NONE and p!=place or concealed(g,j,k) {continue}
+            if kind(covered)==2 and covered[p] {continue}
+            count_=r[HOST]
+            if r[DUE]>season(g)+1 and intel(g,i,r[FROM])<2 {count_=(count_+9)/20*20}
+            value=600*(p==g[1][i][CITY])+count_-260*(r[DUE]-season(g))
+            if value>best {key=j+k*15 best=value}
+        }
+    }
+    return key
+}
+fn watchSender(g,i) {
+    z=threatKey(g,i,NONE)
+    if z==NONE {return NONE}
+    return z%15
+}
+fn watchValue(g,i,k) {
+    z=threatKey(g,i,NONE)
+    if z==NONE {return NONE}
+    return army(g,z%15,z/15)[k]
+}
+fn watchHost(g,i) {return watchValue(g,i,HOST)}
+fn watchTarget(g,i) {return watchValue(g,i,TARGET)}
+fn watchDue(g,i) {return watchValue(g,i,DUE)}
+# Only a free, connected force can answer a challenge. Fielding every
+# company abroad leaves the fortifications and the residents alone.
+fn guardFor(g,i,p) {return openGuard(g,i,p,0)}
+fn openGuard(g,i,p,used) {
+    best=3 high=-9999
+    for k in 0 .. 3 {
+        u=army(g,i,k)
+        if (used&(1<<k)) or not u[HOST] or u[TARGET]!=NONE or not sponsor(g,i,k) {continue}
+        b=staff(g,i,k) q=b[CO_SEAT]
+        if g[0][WINTER] and season(g) {
+            if not k and g[12][RECENT+i]==season(g) {continue}
+            if k and b[CO_BOOK]==season(g) {continue}
+        }
+        if q!=p and not hasRoad(g,i,q,p) {continue}
+        v=u[HOST]+44*(q==p)+9*(q!=p and bridge(g,q,p)==1)
+        v+=(b[CO_DRILL]+b[CO_RICE]-b[CO_TIRE])/9+8*(k==2 and q==p)
+        if v>high {high=v best=k}
+    }
+    return best
+}
+fn houseDrill(g,i,p,x) {
+    t=agentTrust(g,i) kind_=cargoGuild(g,i)
+    if t<25 {return -7}
+    v=1+(t>=55)*2
+    if kind_==0 {return v+4*(not x)}
+    if kind_==1 {return v+4*((g[3][p]&BAZAAR)!=0 and worksOpen(g,p) or p==cargoOrigin(g,i))}
+    if kind_==2 {return v+4*((g[3][p]&TOWER)!=0 and worksOpen(g,p))}
+    if kind_==3 {return v+4*(wharf(p) or biome(house(p))==3)}
+    if kind_==4 {return v+4*(not x and g[2][p]==i)}
+    return v+4*(p==cargoOrigin(g,i) or (g[3][p]&IRRIGATE)!=0 and worksOpen(g,p))
+}
+fn vassalHint(g,i) {
+    return split("Vassal levy. +4 on defense.|Town militia. +4 at markets or home.|Craft guild. +4 at a tower.|Night crews. +4 at ports or coasts.|Listeners. +4 defending our land.|Family guard. +4 at home or on paddies.",124)[cargoGuild(g,i)]
+}
+fn freeSupport(g,i) {
+    n=0
+    for k in 0 .. 3 {
+        a=army(g,i,k)
+        if a[TARGET]==NONE {n+=a[HOST]}
+    }
+    return n
+}
+fn marchError(g,i) {
+    if not charterReady(g,i) {return "The patron refuses. Restore trust on the trade road."}
+    if not sponsor(g,i,activeArmy(g,i)) {return "Recover the company's home first"}
+    if activeArmy(g,i)==2 and g[1][i][WARD] {return "The watch is bound to its post"}
+    return ""
+}
+fn forcePower(g,i) {
+    return fieldUnit(g,i)[HOST]*(56+lo(86,g[1][i][PEACE])/2)/100
+}
+fn recordReady(g,i,k) {
+    a=army(g,i,k) b=staff(g,i,k)
+    if a[TARGET]!=NONE {
+        if not a[HOST] or a[FROM]>56 or a[TARGET]>56 or a[CLAIM]>14 or a[CLAIM]==i {return 0}
+        if not bridge(g,a[FROM],a[TARGET]) {return 0}
+        for slot in 0 .. k {
+            other=army(g,i,slot)
+            if other[TARGET]==a[TARGET] {return 0}
+        }
+        if a[DUE]<=season(g) or a[DUE]>200 or g[2][a[FROM]]!=i or g[2][a[TARGET]]!=a[CLAIM] {return 0}
+    }
+    if k==0 {return 1}
+    if a[PATRON]!=NONE and a[PATRON]>56 or k==1 and a[PATRON]!=cargoOrigin(g,i) {return 0}
+    if a[HOST] and not sponsor(g,i,k) {return 0}
+    if b[0]+b[1]+b[2]!=100 or b[CO_POST]>2 or b[CO_SEAT]>=57 {return 0}
+    for n in 0 .. 3 {if b[n]<15 or b[n]>60 or b[n]%5 {return 0}}
+    if b[CO_DRILL]>100 or b[CO_RICE]>100 or b[CO_TIRE]>100 {return 0}
+    if b[CO_CAMP]>season(g)+1 or b[CO_SIGNAL]>season(g)+1 {return 0}
+    return 1
+}

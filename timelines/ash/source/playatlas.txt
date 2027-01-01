@@ -1,0 +1,49 @@
+use testdesk
+# A title is the legal winter owner. Keep tests independent of any one
+# balance study. Check both a changing border and an unchanged holding.
+fn trialAtlas(ctx) {
+    g=court(ctx[10],13,684) loaded(ctx,g) h=g[10] p=home(3)
+    for y in 1 .. 201 {
+        paste(h,y*120,h[0:120])
+        if y>=20 {h[120*y+p]=7}
+        if y>=110 {h[120*y+p]=13}
+        if y>=200 {h[120*y+p]=8}
+    }
+    for y in 0 .. 201 {
+        if lastChange(g,0,y)!=0 {stop("Unchanged seat")}
+        k=0 if y>=20 {k=20} if y>=110 {k=110} if y>=200 {k=200}
+        if lastChange(g,p,y)!=k {stop("Deed at ",decimal(y))}
+    }
+    g[0][YEAR]=200
+    prev=ctx[PICK] zoom=ctx[8][0] ctx[MODE]=3
+    before=bind(g)
+    if len(before)!=57344 {stop("Unexpected record length")}
+    repaint(ctx)
+    if hit(ctx,1390,1050)!=1161 {stop("Final seals still visible")}
+    trialPress(ctx,740)
+    if ctx[MODAL]!=ATLAS or ctx[CLOSED]!=200 {stop("Atlas did not open")}
+    selected=0
+    for k in 0 .. 57 {
+        a=projection(ctx,k)
+        if tap(ctx,xp(a),yp(a))==101+k and ctx[PICK]==k {selected+=1}
+    }
+    if selected!=57 {stop("Atlas center hits ",decimal(selected))}
+    a=projection(ctx,p) tap(ctx,xp(a),yp(a)) trialDraw(ctx)
+    if hit(ctx,1200,935)!=3200 {stop("Missing last deed")}
+    trialPress(ctx,3110)
+    if ctx[CLOSED]!=110 or ctx[PAST][2][p]!=13 or hit(ctx,1200,935)!=3110 {stop("Wrong district after a jump")}
+    trialPress(ctx,3020)
+    if ctx[CLOSED]!=20 or ctx[PAST][2][p]!=7 {stop("Older owner lost")}
+    trialPress(ctx,3000)
+    if ctx[CLOSED] or ctx[PAST][2][p]!=3 {stop("Opening")}
+    trialPress(ctx,4)
+    if ctx[PICK]!=prev or ctx[8][0]!=zoom or ctx[MODE]!=3 or bind(g)!=before {stop("History leaked into play")}
+    trialPress(ctx,1161)
+    if ctx[MODAL]!=61 {stop("Missing verdict")}
+    put("201 dates, unchanged title, last-winter transfer, 57 map taps, three deeds, live selection, 57344 bytes identical and return to the verdict passed.\n")
+}
+fn main(pack) {
+    ctx=initialize(pack)
+    trialAtlas(ctx)
+    return 0
+}

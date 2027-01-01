@@ -1,0 +1,299 @@
+use counsel,scrolls
+# Treaty of the two banks. Only the draft is on the desk. A click on
+# either the map or the list changes the same article, never the ledger.
+const ARTICLES=128
+const BOATHOUSE=129
+const BOATPRINT=130
+const PRESSWAR=131
+const TEA=0x322220
+const SEALINK=0x922c21
+const RIVER=0x17554e
+const SABLE=0x8a6745
+fn sendRaid(ctx) {
+    g=ctx[G] i=us(g) p=ctx[PICK] k=ctx[COMMAND]
+    old=selectArmy(g,i,k)
+    if order(g,i,INVASION,p) {
+        b=levyBook(g,i) b[9+k]=1
+        ctx[TOAST]=join(unitName(g,i)," will raid ",locale(g,p)," and withdraw.")
+        ctx[SPEED]=0
+    } else {ctx[TOAST]=permits(g,i,INVASION,p)}
+    selectArmy(g,i,old)
+    return 1
+}
+fn nextWar(g,i,j) {
+    for k in 1 .. 16 {
+        t=(j+k)%15
+        if atWar(g,i,t) {return t}
+    }
+    return NONE
+}
+fn envoyFront(g,i) {
+    for j in 0 .. 15 {
+        if not atWar(g,i,j) {continue}
+        w=warPair(g,i,j)
+        if w[10] and w[10]>=w[1] and not siegeBy(g,j,i) and not siegeBy(g,i,j) {return j}
+    }
+    return NONE
+}
+fn openTerms(ctx,j) {
+    g=ctx[G] i=us(g)
+    if not atWar(g,i,j) {j=envoyFront(g,i)}
+    if j==NONE {j=nextWar(g,i,i)}
+    if j==NONE {
+        ctx[TOAST]="No wars to settle. Select a foreign district to plan a campaign."
+        return 0
+    }
+    w=warPair(g,i,j)
+    if w[10] and w[10]>=w[1] and not siegeBy(g,j,i) and not siegeBy(g,i,j) {ctx[ARTICLES]=counterTerms(g,i,j)}
+    else {ctx[ARTICLES]=blankTerms(j)}
+    ctx[PRESSWAR]=0 popup(ctx,74)
+    return 1
+}
+fn truceChoice(ctx,id) {
+    g=ctx[G] i=us(g)
+    if not ctx[STAGE] or i>=15 or not alive(g,i) or pending(g) or season(g)>=200 {return 0}
+    if id==1319 and not ctx[MODAL] and envoyFront(g,i)!=NONE {return openTerms(ctx,envoyFront(g,i))}
+    if id==1300 and (not ctx[MODAL] or ctx[MODAL]==WAR) {
+        j=chosen(ctx)
+        if i==j {
+            j=occupiedBy(g,ctx[PICK])
+            if j==NONE {j=enemyAt(g,ctx[PICK])}
+        }
+        return openTerms(ctx,j)
+    }
+    if not ctx[MODAL] and ctx[TAB]==4 {
+        if id>=1316 and id<=1318 {return riderClick(ctx,id-1316)}
+        if id==1304 {return sendRaid(ctx)}
+        if id==1305 and not ctx[COMMAND] {
+            ctx[TOAST]=hireGate(g,i)
+            if hireBand(g,i) {ctx[TOAST]=passage(g,entry(g,0)) ctx[SPEED]=0}
+            return 1
+        }
+    }
+    if ctx[MODAL]!=74 or kind(ctx[ARTICLES])!=2 {return 0}
+    d=ctx[ARTICLES] j=d[59]
+    if not atWar(g,i,j) {popup(ctx,0) return 0}
+    if id==1301 {return openTerms(ctx,nextWar(g,i,j))}
+    if id==1311 and canRaiseWar(g,i,j) {
+        if not ctx[PRESSWAR] {ctx[PRESSWAR]=1 return 1}
+        raiseWar(g,i,j)
+        ctx[TOAST]=passage(g,entry(g,0))
+        popup(ctx,0) return 1
+    }
+    ctx[PRESSWAR]=0
+    if id==1306 or id==1307 {d[57]=lim(d[57]+2*(id==1306)-1,0,4)}
+    if id==1308 {d[58]=1-d[58]}
+    if id==1310 and signTerms(g,i,d) {
+        ctx[TOAST]=passage(g,entry(g,0))
+        popup(ctx,0) return 1
+    }
+    if id==1312 {ctx[PAGE]+=1}
+    if id==1314 {ctx[ARTICLES]=counterTerms(g,i,j)}
+    if id==1315 {ctx[ARTICLES]=blankTerms(j)}
+    if id>=1320 and id<=1376 and contested(g,i,j,id-1320) {changeTerms(g,id-1320,d)}
+    return 1
+}
+fn treatyStage(ctx,i,j) {
+    g=ctx[G] key=1+i+15*j+225*(tradition(g,i)+4*tradition(g,j))
+    if ctx[BOATHOUSE]!=key {
+        ctx[BOATHOUSE]=key
+        riverside(ctx,key)
+        c=ctx[3] f=ctx[0] view=join(c[0:44])
+        ctx[0]=bytes(1004*234*8)
+        set4(c,0,1004) set4(c,4,234) set4(c,8,2400)
+        for side in 0 .. 2 {
+            n=i if side {n=j}
+            scenic(ctx,60+n+n*128,rect(126+750*side,207,240,-266),357-714*side)
+            scenic(ctx,n+tradition(g,n)*15+128*n,rect(315+372*side,279,590,45),-920+1840*side)
+        }
+        actors=ctx[0][0:1004*234*4]
+        ctx[0]=f paste(c,0,view)
+        lensPart(ctx,actors,rect(218+ctx[72],15+ctx[73],0,0),vec3(1004,65536,rect(0,0,W,H)))
+        ctx[BOATPRINT]=bytes(1004*234*4)
+        for y in 0 .. 234 {
+            off=((15+ctx[73]+y)*W+218+ctx[72])*4
+            paste(ctx[BOATPRINT],4016*y,f[off:off+4016])
+        }
+    } else {
+        for y in 0 .. 234 {
+            off=((15+ctx[73]+y)*W+218+ctx[72])*4
+            paste(ctx[0],off,ctx[BOATPRINT][4016*y:4016*y+4016])
+        }
+    }
+    edgeBox(ctx,rect(218,15,1004,234),COPPER)
+    slab(ctx,rect(218,222,1004,27),INK)
+    mid(ctx,pen(536,226,1),join(title(g,i),"    /    ",prince(g,i)),LIGHT)
+    mid(ctx,pen(904,226,1),join(prince(g,j),"    /    ",title(g,j)),LIGHT)
+    gem(ctx,at(720,235),4,COPPER)
+}
+fn peaceLink(ctx,b,id,s) {
+    x=xp(b)+wide(b)/2 y=yp(b)+tall(b)/2
+    register(ctx,b,id)
+    ink=RIVER
+    if ctx[HOVER]==id or id==1311 {ink=SEALINK}
+    k=1 if extent(ctx,s,k)>wide(b)-8 {k=0}
+    mid(ctx,pen(x,y-7-2*k,k),s,ink)
+    w=extent(ctx,s,k)
+    if ctx[HOVER]==id {accentLine(ctx,at(x-w/2,y+13),w,ink)}
+    else {hair(ctx,at(x-w/2,y+13),w,SABLE)}
+}
+fn peaceQuote(i) {
+    return split("Let the barges through. The dead have paid their toll.|The ford is six poles wide. We have four poles left.|Take the bells off those harnesses. They belong to the shrine.|Our carts cross first. Seed rice cannot swim.|Give me the key. You may keep the chain.|Put the foals back with their mothers. Then read.|The men who cast your guns are waiting outside.|Leave a skiff. Our missing come in with the tide.|We drew the disputed line on a block of salt.|My son is in that orchard. Lend me a spade.|The soup is for both camps. Give that one his spoon.|Fell no tree with a child's name. Even now.|That bank has moved twice since you drew it.|Your clerk counts islands at low tide. I object.|The wine is free. The cloves are on the bill.",124)[i]
+}
+fn treatyPin(g,p) {
+    v=g[9][p]
+    return at(962+v[0]*15/100,484-v[1]*12/100)
+}
+fn treatyMap(ctx,i,j,d) {
+    g=ctx[G]
+    for p in 0 .. 57 {
+        a=treatyPin(g,p) roads_=g[5][p]
+        for k in 0 .. len(roads_) {
+            q=roads_[k]
+            if p<q {stroke(ctx,a,treatyPin(g,q),0xb69a68)}
+        }
+    }
+    k=0
+    for p in 0 .. 57 {
+        x=treatyPin(g,p) c=0xbda474
+        m=g[2][p]
+        if contested(g,i,j,p) {
+            if d[p] {k+=2*(m==j)-1}
+            m=restitution(g,p,d)
+            ring(ctx,x,10,SABLE)
+            register(ctx,rect(xp(x)-11,yp(x)-11,22,22),1320+p)
+        }
+        if m==i {c=RIVER}
+        if m==j {c=SEALINK}
+        r=3+3*(m==i or m==j)
+        if seatHeld(p) {gem(ctx,x,r+1,c)} else {circle(ctx,x,r,c)}
+        if ctx[HOVER]==1320+p {
+            ring(ctx,x,12,SEALINK)
+            mid(ctx,pen(962,376,0),locale(g,p),TEA)
+        }
+    }
+    for side in 0 .. 2 {
+        n=i c=RIVER count_=k
+        if side {n=j c=SEALINK count_=-k}
+        n_=g[1][n][SIZE]
+        s=join(title(g,n),"    ",decimal(n_)," districts")
+        if n_==1 {s=join(title(g,n),"    1 district")}
+        if count_ {s=join(title(g,n),"    ",decimal(n_),"   >   ",decimal(n_+count_))}
+        mid(ctx,pen(855+side*213,578,1),s,c)
+    }
+}
+fn treatyRow(ctx,p,d,y) {
+    g=ctx[G] m=g[2][p] n=restitution(g,p,d)
+    c=RIVER if n!=us(g) {c=SEALINK}
+    register(ctx,rect(260,y-7,458,35),1320+p)
+    if ctx[HOVER]==1320+p {slab(ctx,rect(260,y-7,458,35),0xfadea7)}
+    gem(ctx,at(273,y+11),5,c)
+    label(ctx,pen(288,y,1),locale(g,p),TEA)
+    s=join(title(g,m)," keeps")
+    if d[p] {s=join("Return to ",title(g,n))}
+    if d[p]==2 {s=join(s,", raze tower")}
+    right(ctx,pen(710,y,1),s,c)
+    hair(ctx,at(262,y+29),450,0xc8ac79)
+}
+fn treatyKeys(ctx,i,j,d) {
+    g=ctx[G] n=0
+    for p in 0 .. 57 {if contested(g,i,j,p) {n+=1}}
+    pages=hi(1,(n+4)/5)
+    ctx[PAGE]=ctx[PAGE]%pages
+    label(ctx,pen(262,378,0),"THE DISTRICTS",SEALINK)
+    if pages>1 {peaceLink(ctx,rect(571,362,139,34),1312,join("Next   ",decimal(ctx[PAGE]+1)," / ",decimal(pages)))}
+    if not n {
+        para(ctx,rect(265,421,410,2),"No district has changed hands.",TEA)
+        para(ctx,rect(265,467,410,1),g[20][132],RIVER)
+        return 0
+    }
+    count_=0
+    for p in 0 .. 57 {
+        if not contested(g,i,j,p) {continue}
+        if count_/5==ctx[PAGE] {treatyRow(ctx,p,d,405+36*(count_%5))}
+        count_+=1
+    }
+    label(ctx,pen(262,587,0),"Select to keep, return, or dismantle a tower on withdrawal.",SABLE)
+}
+fn treatyCash(ctx,d) {
+    n=treatySilver(d) s="No silver"
+    if n>0 {s=join("Take ",decimal(n)," silver")}
+    if n<0 {s=join("Pay ",decimal(-n)," silver")}
+    if n> -40 {peaceLink(ctx,rect(265,626,82,36),1307,"Offer")}
+    mid(ctx,pen(443,632,2),s,TEA)
+    if n<40 {peaceLink(ctx,rect(541,626,112,36),1306,"Demand")}
+    x=718 c=SABLE
+    register(ctx,rect(x,621,454,56),1308)
+    if d[58] or ctx[HOVER]==1308 {c=RIVER}
+    ring(ctx,at(x+16,639),9,c)
+    if d[58] {circle(ctx,at(x+16,639),5,c)}
+    label(ctx,pen(x+38,628,1),"Merchant passes",c)
+    label(ctx,pen(x+38,653,0),"Eight years instead of four. Both gain 1 silver a year.",TEA)
+}
+fn treatyAnswer(ctx,i,d) {
+    g=ctx[G] j=d[59]
+    answer_=treatyObstacle(g,i,d)
+    accepted=not len(answer_) and reception(g,i,d)>=0
+    if not len(answer_) {
+        if accepted {answer_=join(title(g,j)," agrees to ",decimal(ceaseYears(d))," years of peace. Both armies stand down.")}
+        else {answer_=join(title(g,j)," refuses. Offer silver, return a district or continue the campaign.")}
+    }
+    if ctx[HOVER]==1311 or ctx[PRESSWAR] {
+        answer_=g[20][133]
+    }
+    if ctx[HOVER]==1314 {answer_=g[20][134]}
+    if ctx[HOVER]==1308 {
+        p=cargoOrigin(g,i) answer_=g[20][135]
+        if restitution(g,p,d)==j {
+            answer_=join("Passes reopen your charter at ",locale(g,p)," under ",title(g,j),". Troops and bad roads can still stop a cargo.")
+        } else if tollKeeper(g,i)==j or tollKeeper(g,j)==i {
+            answer_="The two courts must lift their embargoes. The road is open to both merchants for eight winters."
+        }
+    }
+    c=SEALINK
+    if accepted {c=RIVER}
+    para(ctx,rect(262,699,890,2),answer_,c)
+    cost=occupationCount(g,i)
+    s=join("War wear   ",decimal(warWear(g,i))," / 100     ")
+    if cost {s=join(s,"All occupations cost ",decimal(cost)," silver and ",decimal(cost*2)," rice each winter.")}
+    else if warWear(g,i)>=40 {s=join(s,"Let a front go quiet. Ask for trade instead of land.")}
+    else {s=join(s,"Peace removes 9 wear. High wear slows recruitment and erodes order.")}
+    label(ctx,pen(262,753,0),s,TEA)
+    peaceLink(ctx,rect(250,785,149,40),1314,"Envoy's draft")
+    peaceLink(ctx,rect(405,785,137,40),1315,"Holdings now")
+    if canRaiseWar(g,i,j) {
+        s="Total war"
+        if ctx[PRESSWAR] {s="Confirm war"}
+        peaceLink(ctx,rect(550,785,147,40),1311,s)
+    }
+    peaceLink(ctx,rect(715,785,172,40),4,"Keep fighting")
+    if accepted {
+        button(ctx,rect(923,780,243,50),1310|(2<<16),"Sign the treaty")
+    } else {
+        mid(ctx,pen(1045,794,1),"No agreement",SABLE)
+    }
+}
+fn trucePage(ctx) {
+    g=ctx[G] i=us(g) d=ctx[ARTICLES]
+    if kind(d)!=2 or not atWar(g,i,d[59]) {popup(ctx,0) return 0}
+    j=d[59] w=warPair(g,i,j)
+    layer(ctx,rect(205,2,1030,892))
+    treatyStage(ctx,i,j) silkRoad(ctx)
+    n=w[4]+w[5] count_=" BATTLES" if n==1 {count_=" BATTLE"}
+    loss_=" LOST" if w[6]==250 or w[7]==250 {loss_="+ LOST"}
+    label(ctx,pen(262,270,0),join("AT WAR SINCE ",decimal(683+w[0]),"    /    ",decimal(n),count_,"    /    ",decimal(w[6]+w[7]),loss_),SEALINK)
+    s=join("Terms at ",locale(g,w[11]))
+    if w[2] {s=join("Total war at ",locale(g,w[11]))}
+    if not w[1] and w[3]!=i and not siegeBy(g,i,j) and enemyAt(g,w[11])!=j {s=join("War with ",title(g,j))}
+    label(ctx,pen(260,291,4),s,TEA)
+    if warCount(g,i)>1 {peaceLink(ctx,rect(914,264,170,34),1301,join("Next front   /   ",decimal(warCount(g,i))))}
+    stampArt(ctx,at(1137,303),29,LIGHT)
+    label(ctx,pen(262,331,1),join("\"",peaceQuote(j),"\""),RIVER)
+    hair(ctx,at(260,361),918,SABLE)
+    slab(ctx,rect(744,380,1,218),0xbb9b6a)
+    treatyKeys(ctx,i,j,d) treatyMap(ctx,i,j,d)
+    hair(ctx,at(260,616),918,SABLE)
+    treatyCash(ctx,d)
+    hair(ctx,at(260,681),918,SABLE)
+    treatyAnswer(ctx,i,d)
+}

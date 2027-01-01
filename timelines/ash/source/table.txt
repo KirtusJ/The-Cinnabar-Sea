@@ -1,0 +1,120 @@
+use veincourt
+# The Common Table. Open at the courier's actual stop. A second answer
+# can be sent from anywhere. No timer, modal request or forced close.
+const PNEAR=155
+fn pTerms(g,x) {
+    if x==12 and alive(g,us(g)) {return "+1 fame"}
+    return split("Pay 6 silver|+4 silver     +1 heat|Give 5 rice|-3 trade trust|Spend 1 stamp|+1 heat|+2 imperial authority|-2 imperial authority|+2 peace|+7 silver     +2 heat|-1 local dependence|+5 silver|+6 exile support|+3 trade trust|+4 trade trust|+2 local peace",124)[x]
+}
+fn pInvitation(ctx,z,k,n) {
+    g=ctx[G] y=528+(k-1)*107 q=rect(684,y,709,92)
+    id=2430+k c=EDGE why=pWhy(g,z,k)
+    if not len(why) {
+        register(ctx,q,id)
+        if ctx[HOVER]==id {c=LIGHT}
+    }
+    tone(ctx,q,0x1e4141,INK) edgeBox(ctx,q,c)
+    col=JADE if len(why) {col=HAZE}
+    mid(ctx,pen(727,y+31,3),decimal(k),col)
+    slab(ctx,rect(760,y+14,1,64),c)
+    label(ctx,pen(785,y+16,2),g[30][z][n+k],BONE)
+    label(ctx,pen(785,y+54,1),pTerms(g,pCode(g,z,k)),col)
+    if len(why) {right(ctx,pen(1371,y+52,1),why,WARM)}
+}
+fn pWhere(g,z) {
+    u=pHouse(g,z)
+    if u[4] {
+        return join(vPortName(u[4]-1),"   /   ",decimal(683+u[5]),"   /   ",split("None|Given in friendship|Shared in exile|Sold in the market",124)[u[7]])
+    }
+    if pState(g)[96]==z+1 {return "Packed in the courier's bag"}
+    return "A gift to send with your next parcel"
+}
+fn pTable(ctx) {
+    g=ctx[G] z=ctx[PNEAR] u=pHouse(g,z) a=pStage(g,z) s=g[30][z]
+    vImage(ctx,4+number(s[1]),rect(36,114,600,400))
+    label(ctx,pen(39,543,0),join("THE COMMON TABLE      /      ",decimal(z+1)," OF 12    /    ",upper(vPortName(z)),"    /    ",upper(title(g,vOwner(g,z)))),WARM)
+    label(ctx,pen(36,579,4),s[2],LIGHT)
+    label(ctx,pen(39,632,2),s[3],JADE)
+    button(ctx,rect(37,693,141,45),2434,"<    Previous")
+    mid(ctx,pen(334,704,2),vPortName(z),BONE)
+    button(ctx,rect(495,693,141,45),2435,"Next    >")
+    for j in 0 .. 12 {
+        x=65+j*49 c=EDGE st=pStage(g,j)
+        if st==4 {c=WARM}
+        if st==2 {c=JADE}
+        if j==z {c=LIGHT}
+        gem(ctx,at(x,768),5+4*(j==z),c)
+        register(ctx,rect(x-19,748,38,41),2440+j)
+    }
+    n=4
+    if a==2 or a==3 {n=4+3*u[0]}
+    pLower(ctx,z,a,n)
+}
+fn pLower(ctx,z,a,n) {
+    g=ctx[G] h=pState(g) u=pHouse(g,z) s=g[30][z]
+    if a==4 {n=10+2*u[0]+u[2]}
+    phase=split("At the door|Word sent|A reply|Word sent|Years later",124)[a]
+    tone(ctx,rect(681,114,718,377),0xffebc3,0xe8ca94)
+    edgeBox(ctx,rect(692,125,696,354),COPPER)
+    stampArt(ctx,at(1339,178),30,LIGHT)
+    label(ctx,pen(721,157,4),phase,RUST)
+    para(ctx,rect(723,232,628,2),s[n],VINK)
+    for j in 0 .. 2 {
+        if u[2*j] {
+            pos=4+3*j*u[0]+u[2*j]
+            label(ctx,pen(725,386+j*35,1),join(decimal(683+u[1+2*j]),"     /     ",s[pos]),RUST)
+        }
+    }
+    if a==4 {
+        label(ctx,pen(690,517,4),g[31][z][1],LIGHT)
+        para(ctx,rect(693,568,683,1),g[31][z][2],BONE)
+        label(ctx,pen(693,634,2),pWhere(g,z),JADE)
+        if not u[4] and season(g)<200 {
+            t="3     /     Pack keepsake"
+            if h[96]==z+1 {t="3     /     Unpack keepsake"}
+            if len(pWhy(g,z,3)) {t=pWhy(g,z,3)}
+            else {bannerLink(ctx,rect(683,692,700,49),2433,t) t=""}
+            if len(t) {label(ctx,pen(693,700,2),t,WARM)}
+            label(ctx,pen(693,766,1),"Legal gift    +4 local peace and support or fame.    Illicit sale    +6 silver and -3 heat.",WARM)
+        }
+    } else if season(g)==200 {
+        label(ctx,pen(689,555,3),"The winter books are closed",WARM)
+    } else if a==1 or a==3 {
+        w=685+u[1]
+        if a==3 {w=686+u[3]}
+        t=join("Word will reach you in ",decimal(w))
+        if w>883 {t="In the closing register" if a==1 {t="Beyond the last winter"}}
+        label(ctx,pen(689,547,4),t,LIGHT)
+        para(ctx,rect(692,613,651,2),"Your answer can travel without the courier. Leave whenever you like. No one here will hurry you.",PAPER)
+        button(ctx,rect(690,716,343,46),2436,"Find another table")
+    } else if not a and not pReach(g,z) {
+        label(ctx,pen(689,544,4),"A seat is waiting",LIGHT)
+        para(ctx,rect(691,609,659,2),"Come in person, open a street hall here or deliver a private letter. The rest of the story can follow you anywhere.",PAPER)
+        bannerLink(ctx,rect(683,714,709,50),2437,join("Plan a visit    /    ",vPortName(z)))
+    } else {
+        pInvitation(ctx,z,1,n) pInvitation(ctx,z,2,n)
+        label(ctx,pen(692,763,1),"One answer each winter. Leave either question open as long as you like.",WARM)
+    }
+}
+fn pFind(ctx) {
+    g=ctx[G] here=ctx[PNEAR]
+    for k in 1 .. 25 {
+        z=(here+k)%12 a=pStage(g,z)
+        if a==2 or k>12 and not a and pReach(g,z) {ctx[PNEAR]=z return 1}
+    }
+    ctx[VNOTE]="No one is waiting. Visit a new town or let another winter pass."
+}
+fn pControl(ctx,id) {
+    g=ctx[G] z=ctx[PNEAR] ctx[VNOTE]=""
+    if id>=2431 and id<=2433 {
+        if not pAnswer(g,z,id-2430) {ctx[VNOTE]=pWhy(g,z,id-2430)}
+    }
+    if id==2434 or id==2435 {ctx[PNEAR]=(z+11+2*(id==2435))%12}
+    if id>=2440 and id<=2451 {ctx[PNEAR]=id-2440}
+    if id==2436 {pFind(ctx)}
+    if id==2437 {
+        if vState(g)[3] {ctx[VNOTE]="Finish your parcel first."}
+        else {ctx[PAGE]=1 ctx[VTO]=z ctx[VJOB]=1 ctx[VEDGE]=vBusy(vState(g),z)}
+    }
+    return 1
+}

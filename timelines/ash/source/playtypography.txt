@@ -1,0 +1,496 @@
+use interface
+# Interface QA. Each comma-separated step is a visible button's id. Find the
+# button in the current frame, place the pointer over it and tap the center.
+# h123 hovers only. y23 advances to elapsed year 23 with choice 1 for any
+# dispatches encountered along the way. Use e.g. =1,600,403,305,31.
+fn qtFind(ctx,id) {
+    for k in 0 .. ctx[NHITS] {
+        a=ctx[HITS] p=k*12
+        if get4(a,p+8)==id {
+            r=get8(a,p)
+            return at(xp(r)+wide(r)/2,yp(r)+tall(r)/2)
+        }
+    }
+    stop("Missing ",decimal(id)," stage ",decimal(ctx[STAGE])," modal ",decimal(ctx[MODAL])," year ",decimal(season(ctx[G])))
+}
+fn qtClick(ctx,id,hover) {
+    q=qtFind(ctx,id) x=xp(q) y=yp(q)
+    if hit(ctx,x,y)!=id {stop("Shadowed control ",decimal(id))}
+    track(ctx,x,y)
+    if not hover {
+        if tap(ctx,x,y)!=id {stop("Missed ",decimal(id))}
+    }
+    repaint(ctx)
+}
+fn qtYears(ctx,n) {
+    while season(ctx[G])<n {
+        if ctx[MODAL]==60 {commandKey(ctx,'1')}
+        if stepYear(ctx)==0 {stop("Cannot advance")}
+    }
+    repaint(ctx)
+}
+fn qtStep(ctx,token) {
+    if token[0]=='h' {qtClick(ctx,number(token[1:len(token)]),1)}
+    else if token[0]=='y' {qtYears(ctx,number(token[1:len(token)]))}
+    else if token[0]=='k' {commandKey(ctx,number(token[1:len(token)])) repaint(ctx)}
+    else if token[0]=='p' {
+        p=split(token[1:len(token)],'/')
+        tap(ctx,number(p[0]),number(p[1])) repaint(ctx)
+    }
+    else {qtClick(ctx,number(token),0)}
+}
+
+# Geometry measurements use the shipped catalog and production compositor.
+fn qtMeasure(ctx,label_,t,p) {
+    w=extent(ctx,t,p>>16)
+    if w>(p&65535) {put(label_," ",decimal(w)," / ",decimal(p&65535)," ",t,"\n")}
+}
+fn qtDispatch(ctx,i,id) {
+    g=ctx[G]
+    qtMeasure(ctx,"Dispatch title",note(g,i,id,0),740|(4<<16))
+    qtMeasure(ctx,"Private title",note(g,i,id,0),546|(4<<16))
+    qtMeasure(ctx,"Private row",note(g,i,id,0),291)
+    if para(ctx,rect(614,345,600,2),note(g,i,id,1),BONE)>541 {
+        put("Private text too tall ",note(g,i,id,0),"\n")
+    }
+    if para(ctx,rect(269,406,898,2),note(g,i,id,1),BONE)>556 {
+        put("Dispatch too tall ",note(g,i,id,0),"\n")
+    }
+    for k in 0 .. 2 {
+        t=note(g,i,id,k+2)
+        qtMeasure(ctx,"Ruling",after(t,1),376|(2<<16))
+        qtMeasure(ctx,"Private ruling",after(t,1),594|(2<<16))
+        qtMeasure(ctx,"Log",join(note(g,i,id,0),"   /   ",after(t,1),"."),682|(1<<16))
+    }
+}
+fn qtPlayer(ctx) {
+    g=ctx[G] i=chosen(ctx) a=g[6][i]
+    qtMeasure(ctx,"House",upper(a[1]),344|(5<<16))
+    qtMeasure(ctx,"Byline",a[5],344|(1<<16))
+    qtMeasure(ctx,"Seat",join(upper(lawName(status(g,i))),"    ",upper(a[2]),"   /   ",two(i+1)," OF 15"),342)
+    if para(ctx,rect(1061,466,342,1),a[4],BONE)>562 {put("Story too tall ",a[1],"\n")}
+    if para(ctx,rect(1061,562,342,0),fact(g,i),BONE)>628 {put("Fact too tall ",a[1],"\n")}
+    qtMeasure(ctx,"First idea",after(a[6],1),327-extent(ctx,"FIRST IDEA",0)|(1<<16))
+    qtMeasure(ctx,"First promise",after(a[10],3),327-extent(ctx,"FIRST MISSION",0)|(1<<16))
+    qtMeasure(ctx,"Missions title",join(title(g,i),"   /   ",a[5]),719|(4<<16))
+    qtMeasure(ctx,"Badge",join("BADGE    /    ",upper(a[33])),796-extent(ctx,"Ideas of the four ages",3))
+    for j in 0 .. 4 {
+        qtMeasure(ctx,"Idea",after(a[j+6],1),293|(1<<16))
+        qtMeasure(ctx,"Benefit",benefit(a[j+6][0]),397)
+        qtDispatch(ctx,i,j+1)
+    }
+    qtMeasure(ctx,"Final title",join(title(g,i)," leads the histories"),798|(5<<16))
+    qtMeasure(ctx,"Court",join(prince(g,i),"   /   ",talent(g[1][i][TRAIT])),174|(1<<16))
+    qtMeasure(ctx,"Treaties",title(g,i),73|(1<<16))
+}
+fn qtLand(ctx) {
+    g=ctx[G] p=ctx[PICK]
+    qtMeasure(ctx,"District",upper(locale(g,p)),354|(4<<16))
+    qtMeasure(ctx,"March",locale(g,p),167|(1<<16))
+    if para(ctx,rect(1058,672,345,0),roadNames(g,p),BONE)>733 {
+        put("Roads too tall ",decimal(p+1)," ",locale(g,p)," / ",roadNames(g,p),"\n")
+    }
+}
+fn qtAudit(ctx) {
+    for i in 0 .. 15 {
+        if chosen(ctx)!=i {stop("Wrong court")}
+        qtPlayer(ctx)
+        qtClick(ctx,3,0)
+    }
+    qtClick(ctx,1,0)
+    qtClick(ctx,600,0)
+    qtClick(ctx,401,0)
+    for p in 0 .. 57 {
+        if ctx[PICK]!=p {stop("wrong district")}
+        qtLand(ctx)
+        qtClick(ctx,26,0)
+    }
+    for k in 5 .. 63 {qtDispatch(ctx,0,k)}
+    put("15 courts, 57 districts and IDs 5-62.\n")
+}
+fn qtHidden(ctx) {
+    for i in 0 .. ctx[NHITS] {
+        r=get8(ctx[HITS],12*i) id=get4(ctx[HITS],12*i+8)
+        if id<101 or id>215 {continue}
+        x=xp(r)+wide(r)/2
+        for y in yp(r) .. yp(r)+tall(r) {
+            if y<0 or y>=H or mapArea(x,y) {continue}
+            if hit(ctx,x,y)==id {
+                put("Hidden ",decimal(id)," at ",decimal(x)," / ",decimal(y),"\n")
+                break
+            }
+        }
+    }
+}
+fn qtZoom(ctx) {
+    for j in 0 .. 9 {
+        put("Zoom ",decimal(j),"\n")
+        qtHidden(ctx)
+        qtClick(ctx,9,0)
+    }
+}
+fn qtArea(b,c) {
+    dw=lo(xp(b)+wide(b),xp(c)+wide(c))-hi(xp(b),xp(c))
+    dh=lo(yp(b)+tall(b),yp(c)+tall(c))-hi(yp(b),yp(c))
+    return dw>9 and dh>7
+}
+fn qtOverlaps(ctx,id_,step) {
+    a=ctx[HITS]
+    for i in 0 .. ctx[NHITS] {
+        b=get8(a,i*12) id=get4(a,i*12+8)
+        if id<101 or id>215 or (tall(b)!=20 and tall(b)!=26) {continue}
+        for j in i+1 .. ctx[NHITS] {
+            c=get8(a,j*12) k=get4(a,j*12+8)
+            if k>215 or (k<101 and (k<9 or k>11)) {continue}
+            if k>=101 and tall(c)!=20 and tall(c)!=26 {continue}
+            if qtArea(b,c) {
+                put("step ",decimal(step)," key ",decimal(id_)," panel ",decimal(id)," under ",decimal(k),"\n")
+            }
+        }
+    }
+}
+fn qtRotate(ctx) {
+    for j in 0 .. 9 {
+        qtOverlaps(ctx,9,j)
+        qtClick(ctx,9,0)
+    }
+    qtClick(ctx,11,0)
+    for j in 0 .. 6 {
+        qtClick(ctx,10,0)
+        qtOverlaps(ctx,10,j+1)
+    }
+    for j in 0 .. 22 {
+        commandKey(ctx,1073741903)
+        repaint(ctx)
+        qtOverlaps(ctx,1073741903,j+1)
+    }
+    put("Map overlap test.\n")
+}
+fn qtHistory(ctx,b) {
+    g=ctx[G]
+    count_=g[0][ROWS]
+    for j in 0 .. count_ {
+        e=entry(g,j)
+        if e[0]!=season(g) {break}
+        t=passage(g,e)
+        w=extent(ctx,t,1)
+        b[0]+=1
+        if w>b[1] {b[1]=w b[2]=t}
+        if w>682 {put("Long chronicle row ",decimal(w)," ",t,"\n")}
+    }
+    if threats(g,us(g)) and b[3]==0 {
+        for i in 0 .. 15 {
+            r=g[1][i]
+            if r[TARGET]!=NONE and g[2][r[TARGET]]==us(g) and r[DUE]==season(g)+1 {
+                b[3]=season(g)
+                put("Alert ",decimal(season(g))," modal ",decimal(ctx[MODAL]),"\n")
+            }
+        }
+    }
+}
+fn qtTimeline(ctx) {
+    b=arr(4,0)
+    g=ctx[G]
+    while season(g)<200 {
+        if ctx[MODAL]==60 {
+            if deathNotice(g[1][us(g)][INBOX]) and us(g)==crown(g) {
+                put("Accession ",decimal(season(g))," before ",decimal(g[0][AUTH])," ")
+                commandKey(ctx,'1')
+                put("after ",decimal(g[0][AUTH]),"\n")
+            } else {commandKey(ctx,'1')}
+        }
+        qtHistory(ctx,b)
+        if stepYear(ctx)==0 {stop("Cannot advance")}
+    }
+    qtHistory(ctx,b)
+    r=g[1][us(g)]
+    put(title(g,us(g))," final counts ",decimal(r[QDONE])," promises, ",decimal(r[WON])," battles, ",decimal(r[SAIL])," voyages, ",decimal(r[SIZE])," districts.\n")
+    put(decimal(b[0])," log rows, longest ",decimal(b[1])," ",b[2],"\n")
+}
+# Compare the prediction with the player's actual before and after accounts.
+# The archive is independently checked again after the campaign's last year.
+fn qtBalances(g,j) {
+    r=g[1][us(g)]
+    a=list(9)
+    for n in 0 .. 5 {a[n]=r[n]}
+    a[5]=g[0][AUTH] a[6]=regard(g,us(g),j) a[7]=r[SAIL]
+    a[8]=r[SIGHT]
+    return a
+}
+fn qtNumeric(delta) {
+    s=""
+    for sign_ in 0 .. 2 {
+        for n in 0 .. 8 {
+            if n==5 or n==6 {continue}
+            value=delta[n]
+            if value!=0 and (value<0)==sign_ {
+                if len(s) {s=join(s,"   ")}
+            s=join(s,plus(value)," ",wordAt("silver rice regulars peace fame authority regard voyage",n))
+            }
+        }
+    }
+    if not len(s) {return "No change in stores or standing"}
+    return s
+}
+fn qtHas(text,part) {
+    if len(part)>len(text) {return 0}
+    for k in 0 .. len(text)-len(part)+1 {
+        if text[k:k+len(part)]==part {return 1}
+    }
+    return 0
+}
+fn qtVoyage(text,delta) {
+    for n in 0 .. 9 {
+        if n==5 or n==6 or not delta[n] {continue}
+        s=join(plus(delta[n])," ",wordAt("silver rice regulars peace fame authority regard voyage chart",n))
+        if not qtHas(text,s) {
+            if n==8 {return 0}
+            stop("Missing voyage adjustment ",s," in ",text)
+        }
+    }
+    return 1
+}
+fn qtVerifyTerms(g,b,expected,delta) {
+    id=b[0]
+    if id>=63 {
+        if not len(expected) {stop("Empty forecast")}
+        # The pilot and field forecasts quote full rates. The archive
+        # records the actual capped payment, checked in qtCheckReceipt.
+        if pilotLetter(id) or firingLetter(id) {
+            if qtHas(postscript(g,b),expected) {stop("Pilot double fee")}
+            return 1
+        }
+        if id>=75 and id<=80 {
+            if expected!=fieldTerms(id,b[1]) {stop("Wrong field rates")}
+            return 1
+        }
+        text=qtNumeric(delta)
+        if text!="No change in stores or standing" and not qtHas(expected,text) {stop("Missing account ",text," in ",expected," dispatch ",decimal(id))}
+        paid=g[12][2048+season(g)]
+        if paid and paid!=128 and not qtHas(expected,join(plus(paid-128)," trust")) {stop("Lost confidence change")}
+        if id<=74 and delta[6] and not qtHas(expected,join(plus(delta[6])," regard")) {stop("Lost buyer change")}
+        return 1
+    }
+    if id==57 or id==58 {
+        if b[1] {
+            if expected!=join("Regard falls by ",decimal(-delta[6])) {stop("Decline preview mismatch")}
+        } else if id==57 {
+            if accord(g,us(g),b[3])!=15 {stop("Pact duration")}
+            if expected!=join("15-year pact, ",plus(delta[4])," fame, ",plus(delta[6])," regard") {stop("Pact preview mismatch")}
+        } else {
+            if g[1][us(g)][LOYAL]!=74 {stop("Patent loyalty")}
+            put("Patent ",title(g,us(g))," ",decimal(season(g))," ",expected," actual ",changes(g,b),"\n")
+        }
+    } else if delta[7]>0 {
+        if not qtVoyage(expected,delta) {
+            stop("Chart omitted ",title(g,us(g))," ",decimal(stamp(g))," ",expected)
+        }
+        if not delta[8] and qtHas(expected,"+1 chart") {stop("Extra chart in forecast")}
+    } else if expected!=qtNumeric(delta) {
+        stop("Preview ",expected," actual ",qtNumeric(delta)," at ",decimal(season(g)))
+    }
+}
+fn qtCheckReceipt(g,b,old,expected) {
+    a=qtBalances(g,b[3])
+    for n in 0 .. len(a) {
+        a[n]-=old[n]
+        if n<8 and b[7+n]-128!=a[n] {stop("Wrong receipt")}
+    }
+    if g[11][3600+season(g)]!=a[8]*g[1][us(g)][SIGHT] {stop("Chart record")}
+    qtVerifyTerms(g,b,expected,a)
+}
+fn qtLetter(ctx,opt,store,tally_) {
+    g=ctx[G] i=us(g) r=g[1][i]
+    id=r[INBOX] j=r[FRIEND]
+    if id==57 or id==58 {j=r[SENDER]}
+    if firingLetter(id) {j=kilnRival(g,i)}
+    else if pilotLetter(id) {j=tidePartner(g,i)}
+    else if id>=81 {j=shrine(g,i)[7]}
+    else if id>=75 {j=billet(g,i,id)[3]}
+    else if id>=63 {j=bookman(g,i)}
+    old=qtBalances(g,j)
+    expected=terms(g,i,id,opt)
+    store[season(g)]=join(note(g,i,id,1))
+    for k in 0 .. 2 {
+        t=terms(g,i,id,k)
+        tally_[0]=hi(tally_[0],extent(ctx,t,1))
+        if extent(ctx,t,1)>399 {qtMeasure(ctx,"Preview",t,414)}
+    }
+    tally_[1+id]+=1
+    commandKey(ctx,'1'+opt)
+    p=season(g)*18
+    b=g[11][p:p+18]
+    if b[0]!=id or b[1]!=opt or b[3]!=j or r[INBOX] {stop("Answer not recorded")}
+    qtCheckReceipt(g,b,old,expected)
+}
+fn qtReopen(ctx,g,store,tally_) {
+    saved=unbind(ctx[10],bind(g))
+    if kind(saved)!=3 or saved[11]!=g[11] {stop("Archive failed round trip")}
+    a=letterIndex(saved)
+    last=200
+    for n in 1 .. a[0]+1 {
+        y=a[n]
+        if y>=last {stop("Out of order")}
+        last=y
+        b=saved[11][y*18:y*18+18]
+        if letterCopy(saved,y,1)!=store[y] {stop("Changed body ",decimal(y))}
+        if para(ctx,rect(614,345,600,2),letterCopy(saved,y,1),BONE)>541 {stop("Body too tall")}
+        if para(ctx,rect(614,610,598,1),changes(saved,b),BONE)>676 {stop("Receipt too tall")}
+        if para(ctx,rect(614,676,598,1),postscript(saved,b),BONE)>748 {stop("Postscript too tall")}
+        tally_[1]+=1
+    }
+}
+fn qtCampaign(ctx,opt,tally_) {
+    g=ctx[G] store=list(200)
+    for y in 0 .. lo(season(g)+1,200) {
+        p=y*18
+        if g[11][p] {store[y]=letterCopy(g,y,1)}
+    }
+    while season(g)<200 {
+        if ctx[MODAL]==60 {qtLetter(ctx,opt,store,tally_)}
+        if not stepYear(ctx) {stop("Could not advance account")}
+    }
+    qtReopen(ctx,g,store,tally_)
+}
+fn qtBooks(ctx,opt,n) {
+    t=arr(LASTLETTER+2,0)
+    for j in 0 .. n {
+        if j {qtClick(ctx,3,0)}
+        if not ctx[STAGE] {qtClick(ctx,1,0)}
+        qtCampaign(ctx,opt,t)
+        if j+1<n {
+            repaint(ctx)
+            qtClick(ctx,35,0) qtClick(ctx,40,0)
+        }
+    }
+    put("Choice ",decimal(opt+1)," for ",decimal(n)," runs. Verified ",decimal(t[1])," private records, widest forecast ",decimal(t[0])," px.\n")
+    for k in 53 .. LASTLETTER+1 {if t[1+k] {put(decimal(k),"=",decimal(t[1+k])," ")}}
+    put("\n")
+}
+fn qtSeekPatent(ctx) {
+    qtClick(ctx,1,0) qtClick(ctx,402,0) qtClick(ctx,501,0)
+    qtClick(ctx,313,0) qtClick(ctx,313,0)
+    g=ctx[G] r=g[1][us(g)]
+    while season(g)<40 {
+        if ctx[MODAL]==60 {
+            if r[INBOX]==58 {return 1}
+            commandKey(ctx,'1')
+        }
+        if not stepYear(ctx) {stop("Patent campaign stopped")}
+    }
+    repaint(ctx)
+    qtClick(ctx,7,0) qtClick(ctx,35,0) qtClick(ctx,40,0)
+    return 0
+}
+fn qtPatent(ctx) {
+    qtClick(ctx,2,0)
+    for n in 0 .. 12 {
+        qtClick(ctx,7,0) qtClick(ctx,36,0) qtClick(ctx,4,0)
+        if qtSeekPatent(ctx) {
+            g=ctx[G]
+            put("Ami seed step ",decimal(n+1)," seed ",decimal(ctx[PILL])," elapsed ",decimal(season(g)),"\n")
+            put(terms(g,us(g),58,0)," / ",rider(g,us(g),58),"\n")
+            repaint(ctx)
+            qtClick(ctx,600,0)
+            p=season(g)*18
+            put(changes(g,g[11][p:p+18]),"\n")
+            return 1
+        }
+    }
+    put("No patent in twelve more seeds.\n")
+    return 0
+}
+fn qtKey(ctx,k) {
+    commandKey(ctx,k)
+    repaint(ctx)
+}
+fn qtBrowse(ctx) {
+    qtClick(ctx,1,0)
+    qtYears(ctx,200)
+    qtClick(ctx,4,0)
+    g=ctx[G] a=letterIndex(g)
+    before=bind(g)
+    qtKey(ctx,'b')
+    if ctx[MODAL]!=CASES or ctx[PAGE]!=0 or a[0]<12 {stop("Archive not open")}
+    qtClick(ctx,761,0)
+    if ctx[PAGE]!=0 {stop("Newer boundary")}
+    for n in 1 .. a[0] {
+        qtClick(ctx,762,0)
+        if ctx[PAGE]!=n {stop("Skipped page ",decimal(n))}
+    }
+    qtClick(ctx,762,0)
+    if ctx[PAGE]!=a[0]-1 {stop("Older boundary")}
+    qtKey(ctx,1073741904)
+    if ctx[PAGE]!=a[0]-2 {stop("Left key")}
+    qtKey(ctx,1073741903)
+    if ctx[PAGE]!=a[0]-1 {stop("Right key")}
+    qtClick(ctx,770+a[0]-11,0)
+    if ctx[PAGE]!=a[0]-11 {stop("Row selection")}
+    qtClick(ctx,12,0)
+    if ctx[MODAL]!=12 {stop("Public book")}
+    qtClick(ctx,760,0)
+    if ctx[MODAL]!=CASES or ctx[PAGE]!=0 {stop("Private book")}
+    qtKey(ctx,27)
+    if ctx[MODAL] or before!=bind(g) {stop("Archive mutated game")}
+    put("Browsed ",decimal(a[0])," records, save intact.\n")
+}
+fn qtRegression(ctx) {
+    qtClick(ctx,1,0)
+    pending_=bind(ctx[G])
+    qtKey(ctx,'s') qtClick(ctx,4,0)
+    qtKey(ctx,27) qtClick(ctx,4,0)
+    if ctx[MODAL]!=60 or bind(ctx[G])!=pending_ {stop("Mail changed")}
+    qtClick(ctx,600,0)
+    qtClick(ctx,402,0) qtClick(ctx,502,0)
+    qtClick(ctx,317,1)
+    put("Grant hint ",ctx[HELP],"\n")
+    qtClick(ctx,317,0)
+    put("Grant receipt ",ctx[TOAST],"\n")
+    qtClick(ctx,324,1)
+    put("Tolls hint ",ctx[HELP],"\n")
+    qtClick(ctx,7,0) qtClick(ctx,35,0) qtClick(ctx,40,0)
+    qtClick(ctx,1,0) qtYears(ctx,29)
+    if ctx[MODAL]==60 {qtClick(ctx,601,0)}
+    # An evolving treasury need not hit its cap in a prescribed year.
+    # Set up the rejected order explicitly and route it through the UI.
+    r=ctx[G][1][us(ctx[G])] r[VAULT]=250 r[RICE]=52
+    repaint(ctx)
+    old=bind(ctx[G])
+    qtClick(ctx,304,0)
+    if old!=bind(ctx[G]) {stop("At-cap sale still charged")}
+    put("Sale ",ctx[TOAST]," unchanged.\n")
+    qtClick(ctx,7,0) qtClick(ctx,35,0) qtClick(ctx,40,0)
+    qtClick(ctx,3,0) qtClick(ctx,1,0) qtClick(ctx,12,0)
+    qtClick(ctx,760,0)
+    if letterIndex(ctx[G])[0]!=0 {stop("Archive not empty")}
+    qtClick(ctx,4,0)
+    qtYears(ctx,10)
+    if threats(ctx[G],us(ctx[G])) {put(alertText(ctx),"\n")}
+    qtYears(ctx,200)
+    g=ctx[G]
+    put("Tao final line ",quantity(g[1][us(g)][QDONE],"public promise"),"\n")
+}
+fn main(pack,mode) {
+    ctx=initialize(pack)
+    repaint(ctx)
+    if kind(mode)==2 {
+        if mode=="audit" {qtAudit(ctx) return 0}
+        if mode=="zoom" {qtZoom(ctx) return 0}
+        if mode=="rotate" {qtRotate(ctx) return 0}
+        if mode=="books1" {qtBooks(ctx,0,15) return 0}
+        if mode=="books2" {qtBooks(ctx,1,15) return 0}
+        if mode=="sample" {qtBooks(ctx,0,1) return 0}
+        if mode=="patent" {qtPatent(ctx) return 0}
+        if mode=="browse" {qtBrowse(ctx) return 0}
+        if mode=="regression" {qtRegression(ctx) return 0}
+        tokens=split(mode,',')
+        for i in 0 .. len(tokens) {
+            if tokens[i]=="timeline" {qtTimeline(ctx) return 0}
+            if tokens[i]=="verify1" {qtBooks(ctx,0,1) return 0}
+            if tokens[i]=="verify2" {qtBooks(ctx,1,1) return 0}
+            qtStep(ctx,tokens[i])
+        }
+    }
+    bitmap(ctx[0])
+    return 0
+}

@@ -1,0 +1,56 @@
+use testdesk
+# A march that is still concealed should produce neither a badge nor a
+# date. Known attackers converge on the earliest date. The historical
+# and trading maps cannot borrow these marks from the live campaign.
+fn assaultDates(ctx) {
+    g=court(ctx[10],7,100) ctx[G]=g i=8 j=7 p=home(j)
+    ctx[STAGE]=1 ctx[TAB]=4 ctx[PICK]=p ctx[MODE]=0
+    if not order(g,i,INVASION,p) {stop("Known launch failed")}
+    b=staff(g,i,0) b[0]=35 b[1]=40 b[2]=25 b[CO_POST]=1
+    mapReports(ctx)
+    if not concealed(g,i,0) or ctx[136][i] or arrivalDates(ctx)[p] {stop("Ambush leaked")}
+    m=throne(g,j) m[SPYCITY]=i m[SPYEND]=4
+    mapReports(ctx)
+    a=arrivalDates(ctx)
+    if not a[p] or a[p]!=army(g,i,0)[DUE] or a[p]<2 {stop("Reader missed a march")}
+    z=army(g,i,1) z[TARGET]=p z[DUE]=1 z[FROM]=home(i) z[CLAIM]=j z[HOST]=10
+    mapReports(ctx)
+    if arrivalDates(ctx)[p]!=1 {stop("First contact hidden")}
+    ctx[MODE]=4
+    if arrivalDates(ctx)[p] {stop("Trade map")}
+    ctx[MODE]=0 ctx[TAB]=1
+    if arrivalDates(ctx)[p] {stop("District page")}
+    ctx[TAB]=4 ctx[16]=64
+    if arrivalDates(ctx)[p] {stop("Historical atlas")}
+    ctx[16]=0 m[SPYEND]=0 z[TARGET]=NONE g[0][YEAR]=a[p]-1
+    mapReports(ctx)
+    if not arrivalDates(ctx)[p] or concealed(g,i,0) {stop("No warning")}
+    put("Ambush, reader, simultaneous destinations, trade, inspector, historical atlas and last signal passed.\n")
+}
+fn tagTrials(ctx) {
+    g=ctx[G] i=us(g) a=army(g,8,0) p=a[TARGET]
+    a[DUE]=season(g)+1
+    centerAt(ctx,p)
+    n=0
+    for k in 0 .. 12 {
+        ctx[8][0]=2250+400*k
+        repaint(ctx)
+        for j in 0 .. ctx[NHITS] {
+            m=12*j
+            if get4(ctx[HITS],m+8)!=101+p {continue}
+            c=get8(ctx[HITS],m)
+            if tall(c)!=20 or wide(c)!=extent(ctx,join("Winter ",decimal(a[DUE]+683)),0)+18 {continue}
+            if hit(ctx,xp(c)+wide(c)/2,yp(c)+9)!=101+p {stop("Date stolen")}
+            if xp(c)+wide(c)>1506 or yp(c)<126 or yp(c)+20>994 {stop("Stamp crossed the rail")}
+            n+=1
+        }
+    }
+    if n<9 {stop("Too few arrival labels ",decimal(n))}
+    put("Actionable and within map rails at ",decimal(n)," of 12 zoom settings.\n")
+}
+fn main(pack) {
+    ctx=initialize(pack)
+    assaultDates(ctx)
+    tagTrials(ctx)
+    return 0
+}

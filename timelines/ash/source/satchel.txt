@@ -1,0 +1,72 @@
+use hearth
+# One unlisted consignment per station, carried with a sealed Post.
+# 98 and 99 hold the source plus one and the chosen patron. At 100
+# each pair remembers the outcome and date of the station's last job.
+fn pTarget(g,z) {return number(g[33][z][1])}
+fn pJobBlock(g,z) {
+    b=vState(g)
+    if not b[0] or b[3] or z!=b[1] {return "Visit this market with an empty bag"}
+    if b[199]>season(g) {return "One bargain each winter"}
+    if pState(g)[100+2*z] {return "The job is closed"}
+    return vBlock(g,pTarget(g,z),1,1)
+}
+fn pJob(g,z,k) {
+    if z<0 or z>=12 or k<1 or k>2 or len(pJobBlock(g,z)) {return 0}
+    if not vSend(g,pTarget(g,z),1,1) {return 0}
+    b=vState(g) h=pState(g) h[98]=z+1 h[99]=k
+    b[199]=season(g)+1 b[200]=6
+    return 1
+}
+fn pDeliver(g,caught) {
+    h=pState(g)
+    if not h[98] {return 0}
+    z=h[98]-1 i=us(g) k=h[99] j=100+2*z
+    h[j]=k+2*(caught>0) h[j+1]=season(g) h[98]=0 h[99]=0
+    if caught {return 0}
+    if k==1 {
+        moveBy(g[1][i],VAULT,11) leanOn(g,i,-6)
+    } else {
+        dest=pTarget(g,z) b=vState(g)
+        calm(g[1][vOwner(g,dest)],4)
+        b[40+dest]=hi(0,b[40+dest]-2)
+        if alive(g,i) {moveBy(g[1][i],FAME,2)} else {petitioners(g,i,7)}
+    }
+    return 1
+}
+fn pReceipt(g,d) {
+    h=pState(g)
+    for z in 0 .. 12 {if h[101+2*z]==d {return z}}
+    return 12
+}
+fn pPaid(b,d) {
+    return b[199]>d or b[199]==d and b[200]==6
+}
+fn pCheckJob(g,z,k,when) {
+    b=vState(g)
+    if not b[199] or not b[33] or when<b[0] or when>season(g) or k>4 or pReceipt(g,when)!=z {return 0}
+    if b[33]==20 and vRecord(b,19)[0]>when {return 1}
+    for j in 0 .. b[33] {
+        r=vRecord(b,j)
+        if r[0]==when {return pPaid(b,when-r[8]+1) and r[1]==1 and r[2]==z and r[3]==pTarget(g,z) and (r[5]>0)==(k>2)}
+    }
+    return 0
+}
+fn pJobsValid(g) {
+    h=pState(g) b=vState(g)
+    if h[98] {
+        if not pPaid(b,season(g)+1-b[5]) or b[3]!=1 or h[98]!=1+b[12] or not h[99] or h[99]>2 {return 0}
+        if h[100+b[12]*2] or b[2]!=pTarget(g,b[12]) {return 0}
+    } else if h[99] {return 0}
+    got=0 lost=0 last=0
+    for z in 0 .. 12 {
+        k=h[100+2*z] d=h[101+2*z]
+        if k {
+            if not pCheckJob(g,z,k,d) {return 0}
+            last=hi(last,d)
+            got+=k<=2 lost+=k>2
+        } else if d {return 0}
+    }
+    if got>b[14] or lost>b[20] {return 0}
+    if b[200]==6 and not h[98] and last<b[199] {return 0}
+    return 1
+}

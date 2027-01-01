@@ -1,0 +1,139 @@
+use chronicle
+const STUDIO=63
+const CAST=59
+const TURN=60
+const PERIOD=61
+const STAND=62
+const SPIN=63
+const STANDIMG=64
+const TURNSIGN=65
+# Captions err on the side of detail at arm's length. Each term describes
+# something visible on the model, or explains who made or carried it.
+fn stockHomes() {
+    return join("Water has polished the bottom stair to a mirror. The little toll houses flanking the main hall are older than any reigning family.|The raft poles under the peach tree are tied twice. One knot belongs to the orchard, one to the ferryman.|The bell hangs outside the shrine. A pilgrim on the steps below can find the ridge even in a white fog.|",
+        "Count the bins on either side of the road marker. The grain inside would feed every stone setter to the end of the causeway.|A single timber gate hangs between two lodges. When the river is low a crew can walk under it without leaving their deck.|There is room for two riders under the arch. On market mornings one side is kept free for the watch.|",
+        "Inside the banded kiln two clay chimneys run red at the mouth. Above them the western cones cool under snow.|Follow the shell steps up from the tide. The copper cup holds the first good pearl a diver surrendered in tax.|The roof of the salt exchange rises to a single point. Buyers once mistook it for the peak of a white mountain.|",
+        "The sloping ladder leans against a fruiting tree. A barge waits below at the height of the rains.|A gong stands out on the ice between the teeth of the pass. A kitchen spoon rings it well enough in an emergency.|The weight on the short arm of the crane is a piece of the first quay. A single cub can swing an oar into place.|",
+        "Three widths of silk dry over the bank. Two are already promised to the judge who sets the rent.|Six posts hold the pilot lamp above the spray. The watch buys its oil by selling the empty jars.|Under the light of the cookshop the last pepper pots are waiting for a buyer. By morning the roots will be under water.")
+}
+fn stockBadges() {
+    return join("A square of vermilion fits between the hooks of the diadem. At inspection both palms must be clean of sealing paste.|The color of cut bamboo runs from the quilted shoulder to the greaves. Even the guard's weapons begin life in a grove.|Bells mark the climb to the ridge shrine. The colors of the bell house are russet and old brass.|",
+        "A white reed tip marks each guard on the flooded road. The cords come loose at one pull to haul a companion ashore.|Look for a yellow release cord. A barge guard must be able to shed a breastplate between the rail and the water.|On the pass, leather keeps the wind off the round ears. A short bow leaves room to turn in the saddle.|",
+        "Every furnace hand leaves a thumbprint in white clay before joining the guard. The old hide apron travels with them.|A diver wears a row of pearls across the brow. The reef blade is close enough to reach with either paw.|Deep veils keep the glare off the salt crews. At the end of the day the wearer brushes the crystals into a pot.|",
+        "A high ferry sash shows through the riverside leaves. An orchard hook turns inward to cut fruit free of the branch.|Felt closes under the chin on a toggle of antler. Keeping a glacier pass open takes more digging than fighting.|Short red ties hold back the sleeves at the wrist. There is no room for loose silk beside a turning capstan.|",
+        "Double hauling straps cross the quilting. The pale streamers began as scraps from the inspectors' looms.|An indigo sash marks a pilot in the spray. The household sign is a whale diving under a patch of white sailcloth.|A saffron collar smells faintly of cloves. Three dried buds go into each wrapping before the guard leaves home.")
+}
+fn stockEquip() {
+    return join("A knotted tally, a long weapon and an eight-ribbed wicker shield.|A low grip for the deck, a storm collar and a knife with a ring pommel.|A tall iron-rimmed shield, a plumed helm and overlapping hip plates.|",
+        "A nested brass glass, a roll of paper and a forked pennon for the survey line.")
+}
+fn selectSpecimen(ctx,i) {
+    popupGallery(ctx)
+    ctx[CAST]=i ctx[PERIOD]=age(ctx[G]) ctx[STAND]=0 ctx[TURN]=280 ctx[SPIN]=1
+}
+fn popupGallery(ctx) {
+    ctx[MODAL]=STUDIO ctx[READY]=1 ctx[HOVER]=0 ctx[HOTKEY]=0 ctx[SPEED]=0
+}
+fn dial(ctx,id) {
+    if ctx[STAND]==3 and (id==720 or id==721) {
+        ctx[DESK]=(ctx[DESK]+19+(id==721)*2)%20
+        ctx[CAST]=ctx[DESK]%15 ctx[READY]=1
+        return 0
+    }
+    if id==720 {ctx[CAST]=(ctx[CAST]+14)%15}
+    if id==721 {ctx[CAST]=(ctx[CAST]+1)%15}
+    if id>=722 and id<=725 {ctx[PERIOD]=id-722 ctx[STAND]=0}
+    if id==726 {ctx[STAND]=1}
+    if id==727 {ctx[STAND]=2}
+    if id==728 {ctx[TURN]-=512 ctx[SPIN]=0}
+    if id==729 {ctx[TURN]+=512 ctx[SPIN]=0}
+    if id==730 {ctx[SPIN]=1-ctx[SPIN]}
+    ctx[TURN]=ctx[TURN]&8191 ctx[READY]=1
+}
+fn specimen(ctx) {
+    t=ctx[2] i=ctx[CAST]
+    c=ctx[3] f=ctx[0]
+    # Independent orthocentric long-lens plate. The two-thirds view
+    # places the engine at the optical center for inspection.
+    stage=ctx[STANDIMG]
+    paste(stage,0,ctx[TURNSIGN])
+    ctx[0]=stage
+    set4(c,0,562) set4(c,4,557) set4(c,8,3500)
+    id=ctx[PERIOD]*15+i s=594 lift=702 pitch=75
+    if ctx[STAND]==1 {
+        id=60+i pitch=-460 lift=463 s=684
+        if i==0 {s=544 lift=478}
+    }
+    if ctx[STAND]==2 {id=75 pitch=-396 lift=504 s=650}
+    if ctx[STAND]==3 {id=86+ctx[DESK] pitch=0 lift=641 s=603}
+    position(c,vec3(0,-lift,10000),s)
+    turn(ctx,ctx[TURN],pitch) glaze(ctx,id,i)
+    ctx[0]=f set4(c,0,W) set4(c,4,H)
+    for y in 0 .. 557 {
+        dst=((y+156+ctx[73])*W+191+ctx[72])*4
+        paste(f,dst,stage[y*2248:y*2248+2248])
+    }
+}
+fn lacquer(ctx) {
+    b=bytes(562*557*8)
+    for y in 0 .. 557 {
+        for x in 0 .. 562 {
+            l=root(d2(x-281,y-278))
+            ink=tint(0x487671,0x10252b,lo(256,l*250/276))
+            if l>242 and l<277 and l%8==1 {ink=0x495044}
+            if l==241 or l==265 {ink=COPPER}
+            if d2(x-281,(y-500)*8)<25520 {ink=0x0f252b}
+            set4(b,(y*562+x)*4,ink)
+        }
+    }
+    ctx[TURNSIGN]=b ctx[STANDIMG]=bytes(len(b))
+}
+fn museum(ctx) {
+    i=ctx[CAST] a=ctx[PERIOD] k=ctx[STAND]
+    row=ctx[G][6][i]
+    layer(ctx,rect(153,48,1134,803))
+    stampArt(ctx,at(210,99),26,LIGHT)
+    label(ctx,pen(255,82,4),"The imperial collection",BONE)
+    label(ctx,pen(257,116,0),"WARDROBE, ARCHITECTURE AND PILOTAGE",WARM)
+    button(ctx,rect(1146,81,104,39),4,"Close")
+    if kind(ctx[STANDIMG])!=2 {lacquer(ctx)}
+    specimen(ctx)
+    edgeBox(ctx,rect(190,155,564,559),0x7f704a)
+    register(ctx,rect(191,156,562,557),730)
+    button(ctx,rect(799,159,55,41),720,"<")
+    button(ctx,rect(1193,159,55,41),721,">")
+    name=row[1] if k==3 {name=ctx[G][13][ctx[DESK]][2]}
+    mid(ctx,pen(1023,165,4),upper(name),LIGHT)
+    if k==3 {mid(ctx,pen(1023,213,1),ctx[G][13][ctx[DESK]][1],PAPER)}
+    else {mid(ctx,pen(1023,213,1),row[5],PAPER)}
+    rail(ctx,800,252,445)
+    s="A deep hull, three battened sails and a gilt eye at either bow. In fog the pilot counts the strokes of the leadsman. The drummer times them with a wooden spoon."
+    h="Expedition junk" d="THE BERTH AT HIGH TIDE"
+    if k==0 {h=join("Guard of ",row[1]) s=split(stockBadges(),124)[i] d=join(upper(epoch(a)),"    /    ",decimal(684+a*50)," - ",decimal(733+a*50))}
+    if k==1 {h=row[2] s=split(stockHomes(),124)[i] d="THE ORIGINAL SEAT"}
+    if k==3 {v=ctx[G][13][ctx[DESK]] h=v[3] d=upper(v[12]) s=v[10]}
+    label(ctx,pen(802,278,0),d,JADE)
+    label(ctx,pen(800,312,4),h,BONE)
+    para(ctx,rect(801,368,445,2),s,PAPER)
+    if k==0 {
+        label(ctx,pen(801,519,0),"FIELD EQUIPMENT",WARM)
+        para(ctx,rect(801,547,437,1),split(stockEquip(),124)[a],HAZE)
+    } else if k==3 {
+        label(ctx,pen(801,519,0),"IN THEIR OWN HAND",WARM)
+        para(ctx,rect(801,547,437,1),ctx[G][13][ctx[DESK]][11],HAZE)
+    } else {
+        label(ctx,pen(801,519,0),"HOUSE MARK",WARM)
+        label(ctx,pen(801,546,2),row[33],BONE)
+    }
+    rail(ctx,801,630,445)
+    button(ctx,rect(800,665,141,46),726|((k==1)<<16),"Home city")
+    button(ctx,rect(951,665,140,46),727|((k==2)<<16),"Ocean junk")
+    button(ctx,rect(1101,665,147,46),1080+i,"Residents")
+    button(ctx,rect(191,739,61,50),728,"<")
+    button(ctx,rect(260,739,135,50),730,wordAt("Rotate Stop",ctx[SPIN]))
+    button(ctx,rect(403,739,60,50),729,">")
+    for j in 0 .. 4 {
+        button(ctx,rect(492+191*j,739,182,50),(722+j)|((k==0 and a==j)<<16),epoch(j))
+    }
+    mid(ctx,pen(720,809,0),"ARROWS TURN THE MODEL    /    CHOOSE ANY AGE    /    ESC TO RETURN",HAZE)
+}

@@ -1,0 +1,157 @@
+use helms
+# Detached fixtures. Production orders and saves never see this board.
+fn maximumGrants(g,i,law) {
+    r=g[1][i] b=estate(g,i)
+    r[VAULT]=250 r[RICE]=250 r[FAME]=0
+    b[IX_MATCH]=law
+    p=IX_BANK+patron(g,i) trials=0
+    for k in 0 .. 251 {
+        b[p]=k
+        h=net(g,i) v=net(g,i)
+        if b[p]!=k or h[3]!=v[3] or h[4]!=v[4] {stop("Quote had effects")}
+        grant=5*law
+        ag=lo(grant,250-k) rc=lo(grant,250-k-ag)
+        if h[3]!=ag or h[4]!=rc {stop("Unexpected reservation",decimal(k))}
+        industryFees(g,i,h)
+        if b[p]!=k+ag+rc {stop("Grant vanished")}
+        trials+=1
+    }
+    return trials
+}
+fn checkSlip(g,i,service,gain) {
+    k=service[0] n=service[1]
+    if not n {
+        if gain[0] or gain[1] {stop("A refusal delivered benefits")}
+        return 0
+    }
+    a=estateSlip(estate(g,i),k)
+    if not gain[0] and not gain[1] {stop("A payment delivered nothing")}
+    if a[0]!=season(g)+1 or a[1]!=gain[0] or a[2]!=gain[1] or a[3]!=gain[2] {
+        stop("Wrong receipt for estate ",decimal(k))
+    }
+    return 1
+}
+fn copySlips(b) {
+    x=bytes(12) paste(x,0,b[IX_SLIP:IX_SLIP+12])
+    return x
+}
+fn testRelief(g,i,t) {
+    b=estate(g,i) r=g[1][i]
+    r[PEACE]=99+(t&1) r[RICE]=39+((t>>1)&1)
+    x=r[PEACE] y=r[RICE]
+    due=x<100 or y<40
+    n=endow(g,i,0)
+    if n!=due or b[IX_BANK]!=42*(not due) {stop("Relief spent for nothing")}
+    if r[PEACE]!=100 or r[RICE]!=y+9*(y<40) {stop("Relief delivery")}
+    checkSlip(g,i,vec3(0,n,0),vec3(r[PEACE]-x,r[RICE]-y,0))
+}
+fn testGifts(g,i,t) {
+    b=estate(g,i)
+    p=cargoPort(g,i) j=g[2][p]
+    if j==i {stop("Choose a foreign market")}
+    if t>=4 {g[2][p]=i}
+    leanOn(g,i,100) warm(g,i,j,100)
+    if not (t&1) {leanOn(g,i,-1)}
+    if not (t&2) {warm(g,i,j,-1)}
+    x=agentTrust(g,i) y=regard(g,i,j)
+    due=agentTrust(g,i)<100 or (t<4 and y<100)
+    n=endow(g,i,1)
+    if n!=due or b[IX_BANK+1]!=42*(not due) {stop("Gift spent for nothing")}
+    if agentTrust(g,i)!=100 or regard(g,i,j)!=y+(t<4 and y<100) {stop("Gift delivery")}
+    delta=regard(g,i,j)-y
+    checkSlip(g,i,vec3(1,n,0),vec3(agentTrust(g,i)-x,delta,(j+1)*(delta>0)))
+    g[2][p]=j
+}
+fn testVeterans(g,i,t) {
+    b=estate(g,i)
+    enlist(g,i,250)
+    if not (t&1) {enlist(g,i,-1)}
+    relieveWar(g,i,100)
+    if t&2 {relieveWar(g,i,-1)}
+    x=manpower(g,i) y=warWear(g,i)
+    due=x<250 or y>0
+    n=endow(g,i,2)
+    if n!=due or b[IX_BANK+2]!=42*(not due) {stop("Veteran spent for nothing")}
+    if manpower(g,i)!=250 or warWear(g,i) {stop("Veteran delivery")}
+    checkSlip(g,i,vec3(2,n,0),vec3(manpower(g,i)-x,y-warWear(g,i),0))
+}
+fn exerciseService(g,i,k) {
+    b=estate(g,i)
+    b[IX_LEVEL+k]=3
+    count_=4+4*(k==1)
+    for t in 0 .. count_ {
+        old=copySlips(b) b[IX_BANK+k]=42
+        if not k {testRelief(g,i,t)}
+        if k==1 {testGifts(g,i,t)}
+        if k==2 {testVeterans(g,i,t)}
+        for j in 0 .. 3 {
+            if j==k and not b[IX_BANK+k] {continue}
+            if old[4*j:4*j+4]!=estateSlip(b,j) {stop("Wrong receipt was overwritten")}
+        }
+    }
+    return count_
+}
+# Each bad receipt is rejected in isolation. Restore and check the original.
+fn invalidSlip(g,i,k,change) {
+    b=estate(g,i) slip=estateSlip(b,k)
+    previous=slip[change[0]]
+    slip[change[0]]=change[1]
+    if validIndustry(g,i) {stop("Invalid receipt passed validation")}
+    slip[change[0]]=previous
+    if not validIndustry(g,i) {stop("Valid receipt rejected")}
+}
+fn negativeSlips(g,i) {
+    invalidSlip(g,i,0,vec3(0,season(g)+2,0))
+    invalidSlip(g,i,0,vec3(1,5,0))
+    invalidSlip(g,i,0,vec3(2,8,0))
+    invalidSlip(g,i,0,vec3(3,i+1,0))
+    invalidSlip(g,i,1,vec3(2,0,0))
+    invalidSlip(g,i,1,vec3(3,0,0))
+    invalidSlip(g,i,1,vec3(3,i+1,0))
+    invalidSlip(g,i,2,vec3(0,0,0))
+    invalidSlip(g,i,2,vec3(1,7,0))
+    invalidSlip(g,i,2,vec3(2,3,0))
+}
+# Saturate a benefit after a partial payment, then refuse purchases. The
+# prior slip survives both an empty balance and an ineligible recipient.
+fn jointServices(g,i) {
+    b=estate(g,i) r=g[1][i] j=cargoBuyer(g,i)
+    r[PEACE]=98 r[RICE]=39
+    leanOn(g,i,100) leanOn(g,i,-1) warm(g,i,j,100) warm(g,i,j,-2)
+    enlist(g,i,250) enlist(g,i,-1) relieveWar(g,i,100) relieveWar(g,i,-1)
+    for k in 0 .. 3 {
+        b[IX_LEVEL+k]=3 b[IX_BANK+k]=41
+        if endow(g,i,k) or b[IX_BANK+k]!=41 {stop("Spent with 41")}
+        b[IX_BANK+k]=42
+        if not endow(g,i,k) or b[IX_BANK+k] {stop("Failed to honor a benefit")}
+    }
+    checkSlip(g,i,vec3(0,1,0),vec3(2,9,0))
+    checkSlip(g,i,vec3(1,1,0),vec3(1,2,j+1))
+    checkSlip(g,i,vec3(2,1,0),vec3(1,1,0))
+    negativeSlips(g,i)
+    old=copySlips(b)
+    for k in 0 .. 3 {
+        b[IX_BANK+k]=42
+        if endow(g,i,k) or b[IX_BANK+k]!=42 or copySlips(b)!=old {stop("Empty payment replaced a receipt")}
+    }
+    leanOn(g,i,-1)
+    if not endow(g,i,1) {stop("No gift after trust fell")}
+    checkSlip(g,i,vec3(1,1,0),vec3(1,0,0))
+    invalidSlip(g,i,1,vec3(1,0,0))
+    if not validIndustry(g,i) {stop("Fixture receipt failed save validation")}
+    return 1
+}
+fn main(buf) {
+    book=books(buf) grants=0 services=0
+    for i in 0 .. 15 {
+        g=court(book,15,7101+i)
+        for k in 0 .. 3 {grants+=maximumGrants(g,i,k)}
+        for k in 0 .. 3 {services+=exerciseService(g,i,k)}
+        jointServices(court(book,15,7301+i),i)
+    }
+    put("Checked ",decimal(grants)," grant quotes, caps, silver before rice and effective deposits.\n")
+    put("Checked ",decimal(services)," service outcomes at saturation, including home buyers.\n")
+    put("Rejected 165 invalid receipts and verified the originals after restoration.\n")
+    put("Checked 15 simultaneous triples, no-op history and cleared counterparties.\n")
+    return 0
+}

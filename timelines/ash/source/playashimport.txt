@@ -1,0 +1,56 @@
+use playdragonskit
+# A v1.4.0 sheet must survive opening, and a save between the first
+# action and the next winter must be readable without losing its effects.
+fn sameImport(b,g) {
+    raw=bind(g) copy=unbind(b,raw)
+    if kind(copy)!=3 or raw!=bind(copy) {stop("Import round trip failed for court ",decimal(us(g)))}
+    return copy
+}
+fn importLetters(b,i) {
+    g=court(b,i,1500+i) openingMail(g)
+    # At 684 these 15 fixtures match the previous edition byte for byte.
+    paste(ash(g),0,bytes(160))
+    k=rdHome(i)
+    for j in 0 .. 2 {
+        c=sameImport(b,g) ptMail(c)
+        raw=bind(c)
+        if rdAnswer(c,(k+1)%5,j) or rdUse(c,k) or bind(c)!=raw {stop("Blocked action changed old ledger")}
+        if not rdAnswer(c,k,j) {stop("First letter refused")}
+        c=sameImport(b,c)
+        n=20+10*((k==3 and not j) or (k==4 and j))
+        if ash(c)[32+i]!=n {stop("First reply lost resolve")}
+        if ash(c)[47+i]!=4*((k==3 and j) or (k==4 and not j)) {stop("First reply lost debt")}
+        if not rdUse(c,k) {stop("First tool refused")}
+        c=sameImport(b,c)
+        if ash(c)[32+i]!=n+6*(k==1) {stop("First tool lost resolve")}
+        if rdUse(c,k) {stop("Reopened tool appeared unused")}
+        if k==1 {
+            # An early preview could save a High March letter with the
+            # register still asleep. The tool can be its first writer.
+            c=unbind(b,raw) rdAnswer(c,k,j) paste(ash(c),0,bytes(160))
+            c=sameImport(b,c)
+            if not rdUse(c,k) {stop("First High March tool refused")}
+            c=sameImport(b,c)
+            if ash(c)[32+i]!=26 {stop("High March tool reset")}
+        }
+    }
+}
+fn main(book) {
+    b=books(book)
+    for i in 0 .. 15 {importLetters(b,i)}
+    # A treaty can transfer the seat before the winter closes. Exercise
+    # the same investment routine, then model a prior conqueror taking
+    # the regular oath with six settled districts on a separate import.
+    g=court(b,8,1508) paste(ash(g),0,bytes(160))
+    g=sameImport(b,g) annex(g,8,0)
+    g=sameImport(b,g)
+    if not ash(g)[11] or ash(g)[40]!=20 {stop("Lost audience")}
+    annex(g,8,2) g[0][AUTH]=70 g[1][8][PEACE]=72 g[1][8][VAULT]=70
+    paste(ash(g),0,bytes(160))
+    g=sameImport(b,g)
+    if not recrown(g,8) {stop("Oath refused")}
+    g=sameImport(b,g)
+    if ash(g)[2]!=9 or ash(g)[40]!=20 {stop("Lost dynasty")}
+    put("PASS 15 legacy starts, 30 immediate replies, 30 tool uses, 6 prior High March replies, seat transfer and oath\n")
+    return 0
+}

@@ -1,0 +1,163 @@
+# Make a woven program shorter without changing what it does.
+# HB03 holds 262144 bytes. Input 1 is the output of pressbanks.txt =source.
+# 1. A function that nothing calls is left out.
+# 2. HB03 names one of the first 256 functions in a three or four byte call
+#    and any later one in five. The calls that save most come first.
+# 3. pen, rect and at with plain numbers load them one by one. Packed into
+#    one or two numbers they are a third shorter. nearPen and nearRect, added
+#    here, return the same value. A number too large to pack stays as it was.
+# Every function keeps its meaning. Constants and remarks come first.
+const NEAR=256
+const MOST=4096
+const SLOTS=16384
+fn letter(c) {return c>=97 and c<=122 or c>=65 and c<=90 or c>=48 and c<=57 or c==95}
+# The place after a remark, a text or a character that begins at i.
+fn skip(s,i) {
+    if s[i]==35 {return find(s,10,i)}
+    q=s[i] i+=1
+    while i<len(s) and s[i]!=q {i+=1+(s[i]==92)}
+    return i+1
+}
+fn slot(names,table,w) {
+    h=0
+    for j in 0 .. len(w) {h=(h*31+w[j])&0xffffff}
+    h=h%SLOTS
+    loop {
+        k=get2(table,2*h)
+        if not k or names[k-1]==w {return h}
+        h=(h+1)%SLOTS
+    }
+}
+fn finish(s,i) {
+    deep=0
+    while i<len(s) {
+        c=s[i]
+        if c==34 or c==35 or c==39 {i=skip(s,i) continue}
+        if c==123 {deep+=1}
+        if c==125 {deep-=1 if not deep {return i+1}}
+        i+=1
+    }
+    stop("A function without an end")
+}
+fn digits(s,i) {
+    j=i
+    while j<len(s) and s[j]>=48 and s[j]<=57 {j+=1}
+    return j
+}
+# Up to four plain numbers from i to a bracket. Slot 4 is their count and
+# slot 5 the place after the bracket. Anything else gives a count of zero.
+fn plain(s,i) {
+    v=list(6) v[4]=0 n=0
+    loop {
+        j=digits(s,i)
+        if j==i or j-i>5 or n>3 or j>=len(s) {return v}
+        v[n]=number(s[i:j]) n+=1
+        if s[j]==41 {v[4]=n v[5]=j+1 return v}
+        if s[j]!=44 {return v}
+        i=j+1
+    }
+}
+fn packed(w,v) {
+    if v[4]<2 or v[0]>2047 or v[1]>2047 {return ""}
+    a=v[0]|(v[1]<<11)
+    if w=="at" and v[4]==2 and v[1]<32768 {return decimal(v[0]|(v[1]<<16))}
+    if w=="pen" and v[4]==3 and v[2]<8 {return join("nearPen(",decimal(a|(v[2]<<22)),")")}
+    if w=="rect" and v[4]==4 and v[2]<2048 and v[3]<2048 {
+        return join("nearRect(",decimal(a|((v[3]&255)<<22)),",",decimal(v[2]|((v[3]>>8)<<11)),")")
+    }
+    return ""
+}
+fn pressed(s) {
+    b=bytes(len(s)+65536) n=0 i=0 kept=0
+    while i<len(s) {
+        c=s[i]
+        if c==34 or c==35 or c==39 {i=skip(s,i) continue}
+        if not letter(c) {i+=1 continue}
+        a=i
+        while i<len(s) and letter(s[i]) {i+=1}
+        if i>=len(s) or s[i]!=40 {continue}
+        w=s[a:i]
+        if w!="pen" and w!="rect" and w!="at" {continue}
+        v=plain(s,i+1) t=packed(w,v)
+        if not len(t) {continue}
+        paste(b,n,s[kept:a]) n+=a-kept
+        paste(b,n,t) n+=len(t)
+        i=v[5] kept=i
+    }
+    paste(b,n,s[kept:len(s)]) n+=len(s)-kept
+    t="\nfn nearPen(n) {return pen(n&2047,(n>>11)&2047,n>>22)}\nfn nearRect(n,m) {return rect(n&2047,(n>>11)&2047,m&2047,(n>>22)|((m>>11)<<8))}\n"
+    paste(b,n,t)
+    return b[0:n+len(t)]
+}
+# What a call saves near the front: two bytes with one or two values,
+# otherwise one.
+fn gain(s,i) {
+    deep=0 commas=0
+    while i<len(s) {
+        c=s[i]
+        if c==34 or c==35 or c==39 {i=skip(s,i) continue}
+        if c==40 or c==91 {deep+=1}
+        if c==41 or c==93 {
+            deep-=1
+            if not deep {return 1+(commas<2)}
+        }
+        if c==44 and deep==1 {commas+=1}
+        i+=1
+    }
+    return 1
+}
+# Add the calls of one function. The functions it is first to call follow.
+fn tally(s,all) {
+    names=all[0] table=all[1] uses=all[2] live=all[3] queue=all[4]
+    i=0
+    while i<len(s) {
+        c=s[i]
+        if c==34 or c==35 or c==39 {i=skip(s,i) continue}
+        if not letter(c) {i+=1 continue}
+        a=i
+        while i<len(s) and letter(s[i]) {i+=1}
+        if i<len(s) and s[i]==40 and not (a>2 and s[a-3:a]=="fn ") {
+            k=get2(table,2*slot(names,table,s[a:i]))
+            if k {
+                k-=1 set4(uses,4*k,gain(s,i)+get4(uses,4*k))
+                if not live[k] {live[k]=1 set2(queue,2+2*get2(queue,0),k) set2(queue,0,1+get2(queue,0))}
+            }
+        }
+    }
+}
+fn main(source) {
+    s=pressed(source)
+    names=list(MOST) body=list(MOST) table=bytes(2*SLOTS) uses=bytes(4*MOST)
+    n=0 i=0 kept=0
+    while i<len(s) {
+        if i+3<len(s) and s[i:i+3]=="fn " {
+            if n>=MOST {stop("More than 4096 functions")}
+            put(s[kept:i])
+            names[n]=s[i+3:find(s,40,i)]
+            h=slot(names,table,names[n])
+            if get2(table,2*h) {stop("Two functions named ",names[n])}
+            z=finish(s,i) body[n]=s[i:z] n+=1 set2(table,2*h,n)
+            kept=z i=z
+        }
+        i=find(s,10,i)+1
+    }
+    if kept<len(s) {put(s[kept:len(s)])}
+    put("\n")
+    k=get2(table,2*slot(names,table,"main"))
+    if not k {stop("No main")}
+    live=bytes(MOST) queue=bytes(2*MOST+2) live[k-1]=1 set2(queue,0,1) set2(queue,2,k-1)
+    all=list(5) all[0]=names all[1]=table all[2]=uses all[3]=live all[4]=queue
+    j=0
+    while j<get2(queue,0) {tally(body[get2(queue,2+2*j)],all) j+=1}
+    done=bytes(MOST)
+    for round in 0 .. NEAR {
+        best=MOST most=0
+        for k in 0 .. n {
+            if live[k] and not done[k] and get4(uses,4*k)>most {best=k most=get4(uses,4*k)}
+        }
+        if best==MOST {break}
+        done[best]=1 put(body[best],"\n")
+    }
+    for k in 0 .. n {if live[k] and not done[k] {put(body[k],"\n")}}
+    return 0
+}

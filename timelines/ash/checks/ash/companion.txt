@@ -1,0 +1,3 @@
+PASS. Element nesting and links, accessible image captions, 48 unique IDs, 25 resolved targets, 2 embedded font files and 7 embedded PNGs [(690, 412), (1920, 1080), (1920, 1080), (1920, 1080), (1920, 1080), (1920, 1080), (1920, 1080)]
+SHA256 a3e8907e87b5eefdc40b4be596a2cee75f006a6ec898bd6a311cae8d1766bc34
+PASS. 15 houses, 75 itineraries, 5 image viewers, civic score and bounds, invalid values and 480 tide / road / cooldown cases checked against exhaustive search.

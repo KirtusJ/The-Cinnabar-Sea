@@ -1,0 +1,147 @@
+use surface,earlier
+# A read-only comparison of two historical imprints. Include ordinary
+# wars, wars of succession and the settlement. Never consult live owners.
+# Page 6 .. 35 selects wake and bell, zero shows the entire interval.
+fn nWindow(ctx) {
+    g=ctx[G] k=ctx[PAGE]-6 w=1+k/10 j=k%10
+    close=season(g) start_=nDawn(w)-684 t=nSeal(g,w)
+    if t[0] {close=t[1]}
+    if not t[0] and (w!=ninth(g)[0] or not nActive(g)) {return vec3(0,0,w)}
+    if j {
+        close=nReceipt(g,9*(w-1)+j-1)[0]
+        start_=hi(0,close-1)
+    }
+    return vec3(start_,close,w)
+}
+fn nBordersGo(ctx,id) {
+    g=ctx[G] a=nWindow(ctx)
+    if id>=2261 and id<=2263 {ctx[PAGE]=6+10*(id-2261) return 1}
+    if id>=2270 and id<=2279 {
+        j=id-2270 w=a[2]
+        if j and not nReceipt(g,9*(w-1)+j-1)[0] {return 0}
+        ctx[PAGE]=6+10*(w-1)+j return 1
+    }
+    if id>=2300 and id<2357 and a[1] {
+        archiveView(ctx)
+        ctx[CLOSED]=a[1] ctx[PICK]=id-2300
+        return 1
+    }
+    return 0
+}
+fn nCompare(ctx,a) {
+    g=ctx[G] w=a[2] h=g[10]
+    left=a[0]*120 last=a[1]*120
+    return vec3(h[left:left+120],h[last:last+120],w)
+}
+fn nOffice(r,i) {
+    if not count(r[0:57],i) {return "Exile"}
+    return lawName(r[72+i])
+}
+fn nRow(ctx,z,i) {
+    a=z[0] b=z[1] p=count(a[0:57],i) q=count(b[0:57],i)
+    y=207+i*39 c=BONE
+    if i%2==0 {slab(ctx,rect(35,y,638,38),LAC)}
+    if p!=q or nOffice(a,i)!=nOffice(b,i) {c=LIGHT}
+    if ctx[HOVER]==2400+i {slab(ctx,rect(35,y,638,38),0x285052)}
+    register(ctx,rect(35,y,638,38),2400+i)
+    gem(ctx,at(55,y+19),8,crownink(i))
+    label(ctx,pen(75,y+8,2),title(ctx[G],i),c)
+    label(ctx,pen(157,y+9,1),nOffice(a,i),HAZE)
+    right(ctx,pen(314,y+8,2),decimal(p),BONE)
+    label(ctx,pen(344,y+9,1),">",HAZE)
+    label(ctx,pen(387,y+9,1),nOffice(b,i),c)
+    right(ctx,pen(545,y+8,2),decimal(q),c)
+    if p!=q {right(ctx,pen(646,y+8,2),plus(q-p),nColor(q>p))}
+    else if nOffice(a,i)!=nOffice(b,i) {gem(ctx,at(634,y+19),5,WARM)}
+}
+fn nPort(g,p) {
+    r=g[9][p]
+    return at(1033+r[0]*263/1000,413-r[1]*258/1000)
+}
+fn nConnections(ctx,z) {
+    g=ctx[G]
+    tone(ctx,rect(713,212,691,404),0x102c34,0x081b24)
+    edgeBox(ctx,rect(713,212,691,404),0x3f5555)
+    for i in 0 .. 5 {ring(ctx,at(1033,410),36+36*i,0x1a3741)}
+    for i in 0 .. 4 {gem(ctx,at(713+690*(i%2),212+403*(i/2)),4,WARM)}
+    for p in 0 .. 57 {
+        x=nPort(g,p)
+        for j in 0 .. p {
+            if road(g[9][j],g[9][p]) {
+                c=0x335059
+                if z[1][p]==z[1][j] {c=tint(c,crownink(z[1][p]),129)}
+                stroke(ctx,x,nPort(g,j),c)
+            }
+        }
+    }
+    label(ctx,pen(731,227,0),"N",WARM)
+    stroke(ctx,at(737,251),at(737,283),WARM)
+    gem(ctx,at(737,252),4,WARM)
+}
+fn nSpot(ctx,z,p) {
+    a=z[0][p] b=z[1][p] v=nPort(ctx[G],p)
+    register(ctx,rect(xp(v)-12,yp(v)-12,25,25),2300+p)
+    if ctx[HOVER]==2300+p or ctx[HOVER]==2400+b {
+        ring(ctx,v,17,LIGHT) ring(ctx,v,16,LIGHT)
+    }
+    circle(ctx,v,11,BG)
+    if a!=b {
+        ring(ctx,v,13,LIGHT) circle(ctx,v,12,crownink(a))
+        circle(ctx,v,9,BG)
+    }
+    circle(ctx,v,8,crownink(b))
+    if not p {gem(ctx,v,6,BONE) gem(ctx,v,3,INK)}
+    else if seat(p) {gem(ctx,v,3,INK)}
+}
+fn nOverlay(ctx,a,z) {
+    g=ctx[G] from_=z[0] to_=z[1] w=a[2]
+    nConnections(ctx,z)
+    change=0
+    for p in 0 .. 57 {
+        nSpot(ctx,z,p)
+        if from_[p]!=to_[p] {change+=1}
+    }
+    p=ctx[HOVER]-2300
+    if p<0 or p>=57 {p=0}
+    label(ctx,pen(721,638,3),locale(g,p),LIGHT)
+    s=join(title(g,from_[p]),"    >    ",title(g,to_[p]))
+    right(ctx,pen(1392,638,2),s,BONE)
+    s=join("Different holders    ",decimal(change)," / 57")
+    label(ctx,pen(721,683,1),s,WARM)
+    right(ctx,pen(1392,683,1),join("Authority    ",decimal(from_[117]),"    >    ",decimal(to_[117])),BONE)
+    rail(ctx,715,727,688)
+    para(ctx,rect(721,744,678,1),"Gold rings mark a change of hands. Hover a court or district. Click a district to visit its closing atlas. The comparison includes ordinary wars and diplomacy.",HAZE)
+}
+fn nBorders(ctx) {
+    g=ctx[G] a=nWindow(ctx) w=a[2] j=(ctx[PAGE]-6)%10
+    for k in 1 .. 4 {
+        x=37+(k-1)*151
+        tabWash(ctx,rect(x,109,140,44),2260+k,k==w)
+        mid(ctx,pen(x+70,118,2),decimal(nDawn(k)),BONE)
+    }
+    tabWash(ctx,rect(513,109,160,44),2270,not j)
+    mid(ctx,pen(593,119,2),"Whole wake",LIGHT)
+    label(ctx,pen(723,121,1),"BELL",WARM)
+    for k in 1 .. 10 {
+        x=718+k*69 c=EDGE
+        if nReceipt(g,(w-1)*9+k-1)[0] {
+            tabWash(ctx,rect(x,109,59,44),2270+k,k==j)
+            c=LIGHT
+        }
+        mid(ctx,pen(x+29,118,2),decimal(k),c)
+    }
+    if not a[1] {
+        mid(ctx,pen(720,379,5),"An empty chart",LIGHT)
+        mid(ctx,pen(720,459,2),"The clerk will open this register when the whale arrives.",BONE)
+        return 0
+    }
+    z=nCompare(ctx,a)
+    label(ctx,pen(47,172,0),"COURT",WARM)
+    label(ctx,pen(157,172,0),join("WINTER   ",decimal(683+a[0])),WARM)
+    label(ctx,pen(387,172,0),join("WINTER   ",decimal(683+a[1])),WARM)
+    right(ctx,pen(647,172,0),"LAND",WARM)
+    for i in 0 .. 15 {nRow(ctx,z,i)}
+    label(ctx,pen(721,172,0),"DISTRICTS AT THE CLOSE",WARM)
+    right(ctx,pen(1395,171,1),join("Throne    ",title(g,z[0][0]),"    >    ",title(g,z[1][0])),LIGHT)
+    nOverlay(ctx,a,z)
+}

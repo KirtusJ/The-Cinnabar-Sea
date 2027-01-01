@@ -1,0 +1,32 @@
+use interface
+fn lensClock(t,s) {u=time() put(" ",s,decimal(u-t)) return u}
+fn probe(ctx) {
+    t=time()
+    resetFrame(ctx)
+    for p in 0 .. 57 {ctx[9][p]=districtInk(ctx,p)}
+    paste(ctx[0],0,ctx[PLATE])
+    t=lensClock(t,"prep")
+    earth(ctx)
+    t=lensClock(t,"lens")
+    landscape(ctx) sea(ctx) islands(ctx)
+    t=lensClock(t,"prop")
+    for i in 0 .. 15 {village(ctx,i)}
+    t=lensClock(t,"village")
+    for p in 0 .. 57 {localFlag(ctx,p)}
+    t=lensClock(t,"pips")
+    for i in 0 .. 15 {realmTag(ctx,i)}
+    t=lensClock(t,"banner")
+    stats(ctx) keyline(ctx) zoomPad(ctx)
+    t=lensClock(t,"top")
+    shift(ctx,0,180) lettersBar(ctx)
+    t=lensClock(t,"footer")
+    shift(ctx,480,0) inspector(ctx) shift(ctx,0,0)
+    t=lensClock(t,"panel")
+    put("\n")
+}
+fn main(pack) {
+    ctx=initialize(pack)
+    action(ctx,1) action(ctx,600)
+    for n in 0 .. 15 {probe(ctx) zoom(ctx,1,753,560)}
+    return 0
+}

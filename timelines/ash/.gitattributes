@@ -1,0 +1,17 @@
+* -text
+*.md text eol=lf
+*.txt text eol=lf
+*.canary binary
+*.ttf binary
+*.png binary
+*.pack binary
+*.bgra binary
+*.hg binary
+*.zip binary
+*.blend binary
+checks/ash/*.sh text eol=lf
+checks/ash/*.csv text eol=lf
+checks/ash/lattice/*.html linguist-generated
+docs/ash/*.html linguist-generated
+catalog/*.txt linguist-generated
+engine/* linguist-vendored

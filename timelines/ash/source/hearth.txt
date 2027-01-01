@@ -1,0 +1,121 @@
+use veinroads
+# The Common Table. The courier carries at most one household keepsake.
+# A household is two (answer, winter) pairs then place, date, cargo and
+# outcome of the gift. Actions are stamped from 1. Arrivals use closed years.
+fn pState(g) {return g[29]}
+fn pHouse(g,z) {return g[29][8*z:8*z+8]}
+fn pReach(g,z) {
+    b=vState(g)
+    return (not b[3] and b[1]==z) or b[52+z] or b[64+z]
+}
+fn pStage(g,z) {
+    u=pHouse(g,z)
+    if not u[0] {return 0}
+    if not u[2] {return 1+(season(g)>=u[1]+1)}
+    return 3+(season(g)>=u[3]+2 or season(g)==200)
+}
+fn pCode(g,z,k) {
+    return 2*number(g[30][z][17+pHouse(g,z)[0]])+k-1
+}
+fn pWhy(g,z,k) {
+    b=vState(g) h=pState(g)
+    if not b[0] or z<0 or z>=12 or k<1 or k>3 or pending(g) {return "No session"}
+    if season(g)>=200 {return "The last winter has closed"}
+    u=pHouse(g,z) a=pStage(g,z)
+    if k==3 {
+        if a!=4 or u[4] {return "No keepsake here"}
+        if b[3] {return "The bag is already sealed"}
+        if h[96] and h[96]!=z+1 {return "Unpack the other keepsake first"}
+        return ""
+    }
+    if a!=0 and a!=2 {return "No question today"}
+    if h[97]==season(g)+1 {return "One answer per winter"}
+    if not a and not pReach(g,z) {return "Visit this station first"}
+    x=pCode(g,z,k) r=g[1][us(g)]
+    if not x and r[VAULT]<6 {return "Short of silver"}
+    if x==2 and r[RICE]<5 {return "Short of rice"}
+    if x==4 and not b[10] {return "Short of stamps"}
+    if (x==1 or x==5 or x==9) and b[11]+1+(x==9)>=10 {return "Let the heat fall first"}
+    return ""
+}
+fn pAnswer(g,z,k) {
+    if len(pWhy(g,z,k)) {return 0}
+    b=vState(g) h=pState(g)
+    if k==3 {
+        if h[96] {h[96]=0} else {h[96]=z+1}
+        return 1
+    }
+    i=us(g) u=pHouse(g,z) r=g[1][i] x=pCode(g,z,k)
+    a=2*(u[0]>0) u[a]=k u[a+1]=season(g)+1 h[97]=u[a+1]
+    if not x {moveBy(r,VAULT,-6)}
+    if x==1 {moveBy(r,VAULT,4) b[11]+=1}
+    if x==2 {moveBy(r,RICE,-5)}
+    if x==3 {leanOn(g,i,-3)}
+    if x==4 {b[10]-=1}
+    if x==5 {b[11]+=1}
+    if x==6 {sway(g,2)}
+    if x==7 {sway(g,-2)}
+    if x==8 {calm(r,2)}
+    if x==9 {moveBy(r,VAULT,7) b[11]+=2}
+    if x==10 {b[40+z]=hi(0,b[40+z]-1)}
+    if x==11 {moveBy(r,VAULT,5)}
+    if x==12 {if alive(g,i) {moveBy(r,FAME,1)} else {petitioners(g,i,6)}}
+    if x==13 {leanOn(g,i,3)}
+    if x==14 {leanOn(g,i,4)}
+    if x==15 {calm(g[1][vOwner(g,z)],2)}
+    return 1
+}
+fn pPass(g,z,k) {
+    h=pState(g)
+    if not h[96] {return 0}
+    u=pHouse(g,h[96]-1) b=vState(g) i=us(g) r=g[1][i]
+    u[4]=1+z u[5]=season(g) u[6]=k h[96]=0
+    if k==2 or k==3 {
+        moveBy(r,VAULT,6) b[11]=hi(0,b[11]-3) u[7]=3
+    } else {
+        calm(g[1][vOwner(g,z)],4)
+        if alive(g,i) {moveBy(r,FAME,2) u[7]=1}
+        else {petitioners(g,i,8) u[7]=2}
+    }
+    return 1
+}
+fn pValid(g) {
+    h=pState(g) b=vState(g)
+    if not h[97] {return h[0:98]==bytes(98)}
+    if not b[0] or h[96]>12 {return 0}
+    recent=0 used=bytes(201) paid=bytes(201) deliveries=bytes(7)
+    for z in 0 .. 12 {
+        u=pHouse(g,z)
+        for n in 0 .. 2 {
+            k=n*2 d=u[k+1]
+            if u[k]>2 or (u[k]>0)!=(d>0) {return 0}
+            if d {
+                if d>200 or d<b[0] or d>season(g)+1 or used[d] {return 0}
+                if k and (not u[1] or d<u[1]+2) {return 0}
+                recent=hi(recent,d) used[d]=1
+            }
+        }
+        if h[96]==z+1 and (u[4] or not u[3] or season(g)-b[5]<u[3]+2) {return 0}
+        if not u[4] {
+            if u[5] or u[6] or u[7] {return 0}
+        } else {
+            if not u[3] or u[4]>12 or u[5]>season(g) or u[5]<u[3]+3 or paid[u[5]] {return 0}
+            k=u[6]
+            if not k or k>6 or not u[7] or u[7]>3 or (u[7]==3)!=(k==2 or k==3) {return 0}
+            if not pMatch(b,u,k) {return 0}
+            paid[u[5]]=1 deliveries[k]+=1
+            if deliveries[k]>b[13+k] {return 0}
+        }
+    }
+    return recent==h[97]
+}
+
+fn pMatch(b,u,k) {
+    if not b[33] {return 0}
+    if b[33]==20 and vRecord(b,19)[0]>u[5] {return 1}
+    for j in 0 .. b[33] {
+        rec=vRecord(b,j)
+        if rec[0]==u[5] and rec[1]==k and rec[3]+1==u[4] and not rec[5] and rec[0]-rec[8]>=u[3]+2 {return 1}
+    }
+    return 0
+}

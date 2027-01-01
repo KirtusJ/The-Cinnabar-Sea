@@ -1,0 +1,223 @@
+use folio
+# Synthetic courts isolate the branch gates. The cohort at the bottom
+# additionally takes ordinary orders and answers unstaged mail.
+fn objection(g,s) {
+    stop(s," at ",decimal(stamp(g))," for ",title(g,us(g))," seed ",decimal(get4(g[0],YSEED)))
+}
+fn witnessReply(g,id,opt,expected) {
+    i=us(g)
+    if id!=expected or not id {stop("Expected ",decimal(expected)," got ",decimal(id)," for ",title(g,i)," in ",decimal(stamp(g)))}
+    z=g[1][i] z[INBOX]=id
+    for k in 0 .. 4 {if not len(note(g,i,id,k)) {objection(g,"Empty hearing")}}
+    if note(g,i,id,2)==note(g,i,id,3) {objection(g,"False alternative")}
+    if not answer(g,i,opt) or pending(g) or answer(g,i,opt) {objection(g,"Reused judgment")}
+    if not validShrines(g) or g[11][18*season(g)]!=id {objection(g,"Missing witness")}
+}
+fn tryService(b,i,license,opt) {
+    g=court(b,i,933) a=shrine(g,i) r=g[1][i]
+    if callHouse(g,i) {objection(g,"Favor before a charter")}
+    f=family(g,i) f[1]=license f[2]=7 a[0]=43
+    g[0][YEAR]=43
+    # Wait, then request the favor. No natural urgency, no knowledge of
+    # print and no sacrifice of public trust until the holder says yes.
+    f[0]=54
+    if callHouse(g,i) {objection(g,"Favor without confidence")}
+    f[0]=67
+    if generations(g,i) {objection(g,"Uninvited early petition")}
+    k=cargoBuyer(g,i)
+    beginWar(g,i,g[1][k][CITY])
+    if callHouse(g,i) {objection(g,"War favor")}
+    paste(warPair(g,i,k),0,bytes(12))
+    before=bind(g) quoted=serviceGain(g,i,0)
+    if len(serviceRule(g,i)) or quoted<=0 or before!=bind(g) {objection(g,"Unsafe quote")}
+    if not callHouse(g,i) or callHouse(g,i) or f[0]!=49 or a[30]!=quoted {objection(g,"Favor cost")}
+    id=80+license
+    witnessReply(g,generations(g,i),opt,id)
+    if a[2]!=1+opt {objection(g,"Missing determination")}
+    g[0][YEAR]=a[3]-1
+    if generations(g,i) {objection(g,"Premature appeal")}
+    g[0][YEAR]=a[3]
+    witnessReply(g,generations(g,i),1-opt,83+opt)
+    if a[2]!=3 or cargoLaw(g,i)!=2-opt or generations(g,i) {objection(g,"Review lost")}
+    f[0]=80
+    if callHouse(g,i) {objection(g,"Old holder renewed favor")}
+    g[0][YEAR]=142
+    if not callHouse(g,i) or callHouse(g,i) {objection(g,"Successor favor unavailable")}
+    if generations(g,i) {objection(g,"Early state survey")}
+    teach(g,i,8,100)
+    signed=a[29] a[29]=0 a[30]=0
+    if generations(g,i) {objection(g,"Survey without cause")}
+    a[29]=signed a[30]=quoted
+    witnessReply(g,generations(g,i),license-1,171+2-opt)
+    if generations(g,i) or cargoLaw(g,i)!=license {objection(g,"Final charter lost")}
+    g[0][YEAR]=199 f[0]=95
+    if license==1 and callHouse(g,i) {objection(g,"Free bench compelled")}
+    if license==2 {
+        f[0]=39
+        if callHouse(g,i) {objection(g,"Compulsion without minimum confidence")}
+        f[0]=40
+        if not callHouse(g,i) or f[0]!=22 {objection(g,"Sworn service not binding")}
+    }
+}
+fn walkTime(g,n) {g[0][YEAR]+=n t=stools(g) if t[0] {t[0]+=n}}
+fn contender(b,k) {
+    g=court(b,0,625)
+    g[0][YEAR]=80
+    if not blocOpen(g) {objection(g,"Empty petition")}
+    if k {g[0][PERSON]=blocChief(g,k)}
+    return g
+}
+fn sealArc(b,k,opt,outcome) {
+    g=contender(b,k) i=us(g)
+    s=blocScore(g,k)
+    witnessReply(g,writCase(g,i),opt,130+k)
+    actor=officeYear(g,80)[6]
+    if blocScore(g,k)!=s+8-4*opt {objection(g,"Petition score")}
+    t=audienceBook(g,i)
+    walkTime(g,t[3]-season(g)-1)
+    if writCase(g,i) {objection(g,"Premature signature")}
+    walkTime(g,1)
+    s=blocScore(g,k)
+    witnessReply(g,writCase(g,i),1-opt,137+2*(k-1)+opt)
+    if blocScore(g,k)!=s-3+11*opt or writCase(g,i) {objection(g,"Return score")}
+    walkTime(g,36)
+    victory=k concession=0
+    if outcome {victory=1+k%3}
+    if outcome==1 {concession=k}
+    if not blocFinish(g,victory,concession) {objection(g,"No settlement")}
+    walkTime(g,4)
+    witnessReply(g,writCase(g,i),opt,145+k+3*outcome)
+    if officeYear(g,season(g))[6]!=actor+20 or writCase(g,i) {objection(g,"Old deposition read twice")}
+    if blocLastRole(g,i)!=k or blocConcession(g)!=concession or blocResult(g)!=victory {objection(g,"Prior office lost")}
+    if not validContenders(g) {objection(g,"Settlement register")}
+}
+fn silence(b,k,exile,ended) {
+    g=contender(b,k) i=us(g)
+    witnessReply(g,writCase(g,i),0,130+k)
+    walkTime(g,3)
+    n=nextChief(g,k,i)
+    if n==NONE or not blocSeat(g,k,n) {objection(g,"Absent replacement")}
+    if exile {for p in 0 .. 57 {if g[2][p]==i {annex(g,n,p)}}}
+    if ended {blocFinish(g,k,0)}
+    walkTime(g,6)
+    witnessReply(g,writCase(g,i),1,159-exile)
+    if writCase(g,i) {objection(g,"Vacated office replied twice")}
+}
+fn turncoat(b,opt) {
+    g=contender(b,0)
+    for n in 1 .. 15 {if not blocRole(g,n) {g[0][PERSON]=n break}}
+    i=us(g) q=writCase(g,i) t=audienceBook(g,i) old=t[7]
+    witnessReply(g,q,0,133+old)
+    j=blocChief(g,old)
+    signPact(g,i,j) warm(g,i,j,100)
+    r=g[1][i] r[FAME]=56
+    walkTime(g,9)
+    q=writCase(g,i) k=t[7]
+    if old==k or not canBlocBreak(g,i,k) {objection(g,"Missing temptation")}
+    s=blocScore(g,k) prior=blocScore(g,old)
+    witnessReply(g,q,opt,142+k)
+    if opt {
+        if accord(g,i,j) or not affront(g,j,i) or canBlocChoose(g,i,old) {objection(g,"Broken pledge reinstated")}
+        if blocSupport(g,i)!=k or blocScore(g,k)!=s+5 or blocScore(g,old)!=prior-5 {objection(g,"Break with no consequence")}
+        if r[FAME]!=47 or regard(g,i,j)!=70 {objection(g,"False price")}
+    } else if not accord(g,i,j) or blocSupport(g,i)!=old or affront(g,j,i) {objection(g,"Honorable pledge betrayed")}
+}
+fn palaceCase(b,opt) {
+    g=contender(b,0) j=1
+    for i in 1 .. 15 {if not blocRole(g,i) {j=i break}}
+    witnessReply(g,writCase(g,0),opt,155)
+    g=contender(b,0) annex(g,j,0) g[0][PERSON]=j
+    witnessReply(g,writCase(g,j),opt,156)
+    g=contender(b,0) annex(g,j,0)
+    if alive(g,0) {objection(g,"Living exile")}
+    v=exileSupport(g,0)
+    witnessReply(g,writCase(g,0),opt,157)
+    if not opt and (blocGround(g,0)!=7 or exileSupport(g,0)<=v) {objection(g,"Refuge denied")}
+    if opt and (blocSupport(g,0) or exileSupport(g,0)>v) {objection(g,"Involuntary allegiance")}
+}
+fn occupationArc(b,opt) {
+    i=8 j=9 g=court(b,i,17) g[0][YEAR]=164 p=home(j)+1
+    if publicGrief(g,i) {objection(g,"Invented occupation")}
+    releaseBond(g,i) releaseBond(g,j)
+    beginWar(g,i,p)
+    if publicGrief(g,i) or canRaiseWar(g,i,j) {objection(g,"False escalation")}
+    warLoss(g,i,p,1) occupy(g,i,p)
+    m=manpower(g,i) n=manpower(g,j) wear=warWear(g,i)
+    witnessReply(g,publicGrief(g,i),opt,91)
+    if totalWar(g,i,j)!=opt or manpower(g,i)!=m+18*opt or manpower(g,j)!=n+12*opt {objection(g,"Escalation failed")}
+    if opt and warWear(g,i)!=wear+5 {objection(g,"False wear")}
+    walkTime(g,3)
+    if generations(g,i) {objection(g,"Early witness")}
+    walkTime(g,1)
+    witnessReply(g,generations(g,i),1-opt,95+opt)
+}
+fn latePost(b,i,opt) {
+    g=court(b,i,98) r=g[1][14] p=home(7)
+    g[0][YEAR]=184 r[VAULT]=200 r[RICE]=200 r[HOST]=120 r[SIGHT]=2
+    g[1][7][WARD]=2
+    if not order(g,14,INVASION,p) {objection(g,"No crossing")}
+    walkTime(g,1)
+    id=75+3*(i==7)
+    witnessReply(g,callUp(g,i),opt,id)
+    if not order(g,14,RECALL,p) {objection(g,"Late recall")}
+    walkTime(g,3)
+    witnessReply(g,callUp(g,i),1-opt,id+1+opt)
+}
+fn latePrint(b,opt) {
+    g=court(b,8,958) g[0][YEAR]=178
+    for j in 0 .. 15 {if knows(g,j,1) {objection(g,"First-day print")}}
+    if fosterage(g,8) {objection(g,"Printer before print")}
+    teach(g,foe(g,8),1,100)
+    witnessReply(g,fosterage(g,8),opt,59)
+    walkTime(g,8)
+    witnessReply(g,fosterage(g,8),opt,60+opt)
+}
+fn sealLeak(b) {
+    g=court(b,0,684) g[0][AUTH]=5
+    before=g[0][HEAD]
+    outcomes(g,8,60,1)
+    if g[0][HEAD]!=before or g[0][AUTH]!=5 {objection(g,"Private plates treated as published")}
+    outcomes(g,8,60,0)
+    e=entry(g,0)
+    if g[0][AUTH] or e[1]!=77 or get2(e,2)!=0 or get2(e,4)!=8 or get2(e,6)!=5 {objection(g,"Unexplained loss of authority")}
+    g=court(b,1,684) before=g[0][HEAD]
+    outcomes(g,8,60,0)
+    if g[0][HEAD]!=before {objection(g,"Reported foreign plans to a bystander")}
+}
+fn exileRulers(b,opt) {
+    g=court(b,0,114) openingMail(g)
+    if not answer(g,0,1) {objection(g,"Palace dispute")}
+    annex(g,1,0)
+    r=g[1][0]
+    for n in 0 .. 3 {
+        old=r[NAME] r[HEALTH]=r[REIGN]+1
+        if not years(g) or alive(g,0) or not pending(g) {objection(g,"Timeless exile")}
+        hold=bind(g) g=unbind(b,hold)
+        if kind(g)!=3 or bind(g)!=hold {stop("Exiled letter lost in transit")}
+        r=g[1][0] silver=r[VAULT] support=exileSupport(g,0) peace=r[PEACE]
+        expected=redDocket(g,0,r[INBOX],opt)
+        witnessReply(g,r[INBOX],opt,174+n)
+        if r[NAME]==old or r[REIGN] or totalHost(g,0) or r[PEACE]!=peace {objection(g,"Succession created a ghost court")}
+        if exileSupport(g,0)!=support+expected[2] or r[VAULT]!=expected[0][VAULT] {objection(g,"Wrong exile inheritance")}
+        if not opt and r[VAULT]>silver or opt and r[VAULT]<silver {objection(g,"Reversed purse")}
+        if not intact(g) {objection(g,"Succession invalidated the record")}
+    }
+}
+fn caseBook(b) {
+    sealLeak(b)
+    for opt in 0 .. 2 {
+        for k in 1 .. 4 {
+            for result in 0 .. 3 {sealArc(b,k,opt,result)}
+            for ex in 0 .. 2 {silence(b,k,ex,opt)}
+        }
+        turncoat(b,opt) palaceCase(b,opt)
+        exileRulers(b,opt)
+        occupationArc(b,opt) latePrint(b,opt)
+        latePost(b,7,opt) latePost(b,14,opt)
+        for i in 0 .. 15 {for license in 1 .. 3 {tryService(b,i,license,opt)}}
+    }
+    put("18 signature and settlement paths, 12 displaced claims, both pact and palace choices, occupation, late print and recalled field post.\n")
+    put("60 charter paths with an idle control, war, limited trust, one favor per holder, state survey, free bench and sworn service.\n")
+    put("Both heirs in three exiled successions, reaching the next office through the actual annual account and a save reload.\n")
+}
+fn main(buf) {caseBook(books(buf))}

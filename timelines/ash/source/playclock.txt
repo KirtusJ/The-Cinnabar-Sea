@@ -1,0 +1,97 @@
+use desktop,passageclock
+# Exercise the real application timer. This separate test executable uses
+# the SDL dummy driver and an explicit pause budget for each class of task.
+fn screenTrial(ctx,d,n) {
+    g=ctx[G] i=us(g)
+    while pending(g) {action(ctx,600)}
+    if ctx[MODAL] {stop("Stuck decision")}
+    action(ctx,49+n) before=season(g)
+    t=counter() d[8]=t
+    while season(g)==before {
+        if not tick(ctx,d) {stop("Tick rejected")}
+    }
+    span=(counter()-t)*1000/d[9]
+    if span<1000*yearDelay(n) or season(g)!=before+1 {stop("False close")}
+    put("Rate ",decimal(n)," observed ",decimal(span)," ms, expected ",decimal(yearDelay(n)*1000),"\n")
+    if ctx[SPEED] {commandKey(ctx,32)}
+    if not ctx[MODAL] {
+        commandKey(ctx,32)
+        if ctx[SPEED]!=n {stop("Space lost tempo")}
+        commandKey(ctx,32)
+    }
+}
+fn testSpeed(y) {
+    if y%50 {return 4}
+    return 1+y/50
+}
+fn testTick(ctx,d,speed,y) {
+    g=ctx[G]
+    if ctx[SPEED]!=speed {action(ctx,49+speed)}
+    d[8]=counter()
+    start_=d[8]
+    if ctx[SPEED]!=speed {stop("Wrong speed")}
+    while season(g)==y {
+        # Modest frame budget so the host can run other QA concurrently.
+        if tick(ctx,d)!=1 {stop("Clock rejected")}
+        delay(16)
+    }
+    span=(counter()-start_)*1000/d[9]
+    if span<1000*yearDelay(speed) or season(g)!=y+1 {stop("Clock ran ahead")}
+    if speed!=4 or y%50==0 {put("Winter ",decimal(684+y)," at speed ",decimal(speed)," lasted ",decimal(span)," ms.\n")}
+}
+fn logClose(g,a,d,y) {
+    i=us(g) t=(counter()-a[7])*1000/d[9]
+    put("Winter ",decimal(684+y),"  elapsed ",decimal(t)," ms")
+    put("  decisions ",decimal(a[0]),"  engagements ",decimal(a[3]))
+    put("  pauses ",decimal(a[5]),"s  districts ",decimal(g[1][i][SIZE]),"\n")
+}
+fn busyCourt(ctx,d,rush_) {
+    g=ctx[G] i=us(g) s=arr(256,0) a=arr(10,0)
+    a[7]=counter() a[5]=0 a[6]=0
+    for y in season(g) .. 200 {
+        if season(g)!=y {stop("Skipped winter")}
+        budget=pauses(g,i,a,1)
+        speed=4
+        if not rush_ {budget=0 speed=testSpeed(y)}
+        if budget {
+            if ctx[SPEED] {commandKey(ctx,32)}
+            if ctx[READY] {repaint(ctx) if not flip(ctx) {stop("Hidden panel")}}
+            delay(1000*budget)
+            a[5]+=budget
+        }
+        if pending(g) {action(ctx,600+roll(g,i,7503)%2)}
+        if ctx[MODAL]==NDESK {action(ctx,4)}
+        conduct(g,6,s)
+        ctx[READY]=1
+        testTick(ctx,d,speed,y)
+        a[6]+=yearDelay(speed)
+        if y%10==9 {
+            logClose(g,a,d,y)
+        }
+    }
+    if season(g)!=200 or ctx[MODAL]!=61 or years(g) {stop("Unbound calendar")}
+    repaint(ctx)
+    if not checkScreen(ctx) {stop("Final readback failed")}
+    if not fileSave(g,9) {stop("Could not save")}
+    put("Complete ",title(g,i),"  elapsed ",decimal((counter()-a[7])*1000/d[9])," ms, including ",decimal(a[5])," seconds for reading and orders.\n")
+    put("Planned running time ",decimal(a[6])," seconds. Final legacy ",decimal(legacy(g,i)),".\n")
+}
+fn main() {
+    host(6,16,host(6,13,5))
+    ctx=initialize(host(6,13,4))
+    if not display(1) or not physical(ctx) {stop("No display")}
+    d=inputRecord()
+    i=5 seed=6
+    ctx[STAGE]=1 g=court(ctx[10],i,seed) openingMail(g) loaded(ctx,g) centerAt(ctx,home(i)) ctx[8][0]=2990
+    if flag("--rush") {busyCourt(ctx,d,1)}
+    else if flag("--continuous") {busyCourt(ctx,d,0)}
+    else if flag("--resume") {
+        g=fileRead(ctx[10],0)
+        if kind(g)!=3 or us(g)!=i {stop("Invalid autosave")}
+        loaded(ctx,g) centerAt(ctx,home(i)) ctx[8][0]=2990
+        busyCourt(ctx,d,1)
+    }
+    else {for j in 1 .. 5 {screenTrial(ctx,d,j)}}
+    gone()
+    return 0
+}

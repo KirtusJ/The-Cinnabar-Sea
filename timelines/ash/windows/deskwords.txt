@@ -1,0 +1,2 @@
+fn theatreCaption() {return "Toggle full screen    /    F11"}
+fn ledgerCaption() {return "Three ledgers are kept beside the Windows game. Choose a writable folder. The automatic ledger updates every ten winters."}

@@ -1,0 +1,402 @@
+use helms
+# Use a separate snapshot for old quote rules. The route, policy and annual
+# loop below mirror ferries, council. Check complete save parity every 50 years.
+# See checks/Markets.md before recapturing, including the column definitions.
+# A recorder for completed market accounts. One output row per court in
+# each fifty-winter interval. Exiles stay in the cohort with zero exposure.
+fn marketArm(k) {
+    return wordAt("observer match retain underwrite escort noClerk embargo unattended expedition retainField underwriteField",k)
+}
+fn marketAnswers(g,i) {
+    if pending(g) and not answer(g,i,roll(g,i,6454)%2) {stop("Unanswered letter")}
+}
+# An offensive branch keeps the same defensive desk. Give idle seals to
+# the marshal before the clerk. Target evaluation uses council.rivalBid.
+fn campaignDesk(g,i,a) {
+    r=g[1][i]
+    if not alive(g,i) or not g[0][SEALS] or threats(g,i) {return 0}
+    if r[VAULT]>=47 and r[RICE]>=44 {
+        if r[HOST]<66 and order(g,i,MUSTER,0) {a[135]+=1}
+        else if reserveLevy(g,i) {a[135]+=1}
+    }
+    if g[0][SEALS] and r[VAULT]>=56 and r[RICE]>=49 and r[HOST]>=40 and rivalBid(g,i) {a[134]+=1}
+    return 1
+}
+fn clerkOrders(g,i,m,a) {
+    if not alive(g,i) {
+        if not crownOrder(g,i,1421,home(i)) {crownOrder(g,i,1420,home(i))}
+        return 0
+    }
+    b=estate(g,i)
+    # 2103..05 contract options. 2106 toggles the shortage clerk.
+    b[IX_MATCH]=1
+    if m==2 or m==9 {b[IX_MATCH]=0}
+    if m==3 or m==10 {b[IX_MATCH]=2}
+    b[IX_WORK]=3-(m==5)
+    envoysAtClose(g,i)
+    if not alive(g,i) {return 0}
+    watchBorders(g,i)
+    r=g[1][i]
+    if m==4 and cargoState(g,i) and not len(escortRule(g,i)) {
+        a[55]+=escortCargo(g,i)
+    }
+    if m==6 and r[VAULT]>=55 and r[RICE]>=30 {
+        for q in 0 .. 15 {
+            j=(foe(g,i)+q)%15
+            if i==j or not alive(g,j) or affront(g,j,i) or cargoState(g,j) {continue}
+            path=freighter(g,j) stop_=0
+            for t in 0 .. len(path) {if g[2][path[t]]==i {stop_=1}}
+            if not stop_ {continue}
+            problem=cargoState(g,j) coin=g[1][j][VAULT]
+            if order(g,i,EMBARGO,g[1][j][CITY]) {
+                a[56]+=1 a[57]+=coin-g[1][j][VAULT]
+                a[58]+=not problem a[59]+=not problem and cargoState(g,j)>0
+                break
+            }
+        }
+    }
+    if r[PEACE]<57 {order(g,i,HOSPICE,0)}
+    if threats(g,i) and r[HOST]<70 {order(g,i,MUSTER,0)}
+    if r[RICE]>=65 and r[VAULT]>=54 and r[SIGHT]<chartReach(g,i) {order(g,i,CHART,0)}
+    if allyCount(g,i)<2 and r[VAULT]>=56 {bargain(g,i,451)}
+    if m>=8 {campaignDesk(g,i,a)}
+}
+# Report the quoted price for one rice lot, with no orders issued here.
+fn marketPrices(g,i,a) {
+    a[49]+=cashCost(g,i,BUY)
+    ask=grainAsk(g,i) bid=grainBid(g,i)
+    if ask<bid or grainAsk(g,i)!=cashCost(g,i,BUY) {stop("Quote mismatch")}
+    a[50]+=bid
+    w=wind(g,i)
+    a[73+2*w]+=1 a[74+2*w]+=ask
+    if g[1][i][RICE]<25 {a[81]+=1 a[82]+=ask}
+    if g[1][i][RICE]>=95 {a[83]+=1 a[84]+=ask}
+    a[51]+=1
+}
+fn sampleQuote(g,i,a) {
+    a[61]+=g[1][i][BUILT] a[62]+=estate(g,i)[IX_DEEDS]
+    if not alive(g,i) {return 0}
+    marketPrices(g,i,a)
+    a[52]+=not cargoState(g,i)
+    a[53]+=agentTrust(g,i)<25
+    a[54]+=g[1][i][RICE]<22
+    a[65]=net(g,i)[0] a[66]=net(g,i)[1]
+}
+fn sampleFreight(g,i,a) {
+    x=transit(g,i)
+    a[6]+=x[0] a[7]+=x[1] a[8]+=x[2]
+    a[5]+=not cargoState(g,i)
+    a[9]+=guardedCargo(g,i)
+    if cargoBuyer(g,i)==i {a[36]+=1}
+    if estate(g,i)[IX_STAMP]&1 {a[35]+=1}
+}
+fn sampleCharges(g,i,a) {
+    h=net(g,i) b=estate(g,i)
+    r=g[1][i]
+    for k in 0 .. 2 {
+        a[103+k]+=hi(0,r[k]+h[k]-250)
+        a[105+k]+=hi(0,-r[k]-h[k])
+        a[107+k]+=lim(r[k]+h[k],0,250)-r[k]
+    }
+    if warCount(g,i) {
+        a[123]+=payStrength(g,i)/24+garrisonCost(g,i)
+        a[124]+=rationStrength(g,i)/8+garrisonRice(g,i)
+    }
+    a[114]+=hi(0,(r[FAME]-122)/24)
+    a[0]+=1
+    a[1]+=h[0] a[2]+=h[1] a[3]+=h[3] a[4]+=h[4]
+    a[10]+=payStrength(g,i)/24 a[11]+=rationStrength(g,i)/8
+    a[12]+=garrisonCost(g,i) a[13]+=garrisonRice(g,i)
+    a[14]+=warCount(g,i)>0
+    a[15]+=occupationCount(g,i)
+    # Grant leakage counts the part of a subscription which cannot fit,
+    # before fame endorsements and independent investment deposits arrive.
+    a[63]+=hi(0,b[IX_BANK+patron(g,i)]+h[3]+h[4]-250)
+    a[67]+=h[0]!=a[65] or h[1]!=a[66]
+    a[68]+=mag(h[0]-a[65])+mag(h[1]-a[66])
+}
+fn sampleEntry(g,i,a) {
+    if not alive(g,i) {return 0}
+    sampleFreight(g,i,a)
+    sampleCharges(g,i,a)
+    a[33]+=integrated(g,i)
+    a[34]+=district(g,i,BAZAAR)
+    a[39]+=district(g,i,IRRIGATE)
+    a[40]+=district(g,i,TOWER)
+    a[41]+=totalHost(g,i)
+    a[60]+=hi(0,g[1][i][VAULT]-105)/23
+    a[64]+=hi(0,g[1][i][RICE]-80)/21
+}
+fn sampleArrival(g,i,a) {
+    # ferries.routeYear samples all routes before distributing cargo.
+    if not alive(g,i) {return 0}
+    k=0
+    if tollBy(g,i,season(g)-1)!=NONE {k=8}
+    else if not escortedLast(g,i) {k=cargoState(g,i)}
+    if tracked(g,i) {
+        for j in 0 .. 15 {
+            if alive(g,j) and tollBy(g,j,season(g)-1)==i {a[72]+=1}
+        }
+    }
+    if k>8 {stop("Unknown freight status")}
+    p=g[2][cargoOrigin(g,i)]
+    if p!=i {
+        a[128]+=1
+        if homeFreight(g,i) {
+            a[129]+=1 a[130]+=not k
+            a[132]+=safePassage(g,i,p) a[133]+=accord(g,i,p)>0
+        }
+    }
+    if k==2 {traceMiss(g,i,a)}
+    if season(g) and g[12][RT_LEN*i+RT_ESCORT]==season(g) {
+        a[125]+=k==0 a[126]+=1
+    }
+    a[16]+=1 a[17+k]+=1
+}
+fn sampleClose(g,i,a) {
+    r=g[1][i] b=estate(g,i)
+    # Count actual local works from the register, including work retained
+    # through war. Demolition is a separate change to the surviving stock.
+    a[37]+=r[BUILT]
+    a[38]+=b[IX_DEEDS]
+    if not alive(g,i) {return 0}
+    a[26]+=1
+    a[27]+=r[VAULT] a[28]+=r[RICE]
+    a[29]+=r[VAULT]==250 a[30]+=r[RICE]==250
+    a[31]+=r[VAULT]<10 a[32]+=r[RICE]<10
+    a[42]+=r[FAME]==250
+    a[43]+=b[IX_POWER] a[44]+=b[IX_POWER+1] a[45]+=b[IX_POWER+2]
+    a[46]+=projectRank(g,i,0) a[47]+=projectRank(g,i,1) a[48]+=projectRank(g,i,2)
+    a[69]+=agentTrust(g,i)
+    a[70]+=r[PEACE]
+    if b[IX_DUE]==season(g) {a[71]+=1}
+}
+# Count the local works made from a private account and the projects
+# committed from it. The public grant is an input into that account.
+fn recordInvestment(g,i,a) {
+    b=estate(g,i) v=arr(9,0)
+    for k in 0 .. 3 {
+        v[k]=district(g,i,estateFlag(k))
+        v[k+3]=b[IX_LEVEL+k] v[k+6]=b[IX_BANK+k]
+    }
+    industryTally(g,i)
+    for k in 0 .. 3 {
+        n=district(g,i,estateFlag(k))-v[k]
+        a[85+k]+=n
+        a[88]+=n*localPrice(k)
+        cost=n*localPrice(k)
+        if b[IX_LEVEL+k]>v[k+3] {
+            a[89]+=greatPrice(v[k+3]) cost+=greatPrice(v[k+3])
+        }
+        if v[k+3]==3 and b[IX_BANK+k]+cost<v[k+6] {
+            cost+=42 a[109]+=1 a[110+k]+=1
+        }
+        deposit=b[IX_BANK+k]+cost-v[k+6]
+        if deposit<0 or deposit>7 {stop("Investment mismatch")}
+        a[115]+=deposit
+    }
+}
+fn recordDelegation(g,i,a,n) {
+    r=g[1][i] b=estate(g,i) cash=r[VAULT] food=r[RICE]
+    ask=grainAsk(g,i) bid=grainBid(g,i) offers=food<22 and b[IX_WORK]&1
+    bank=b[IX_BANK+patron(g,i)]
+    industryDelegation(g,i,n)
+    a[113]+=b[IX_BANK+patron(g,i)]-bank
+    if offers {
+        a[117]+=1
+        if cash>=ask {
+            a[116]+=1
+            if not (b[IX_STAMP]&1) {a[118]+=1}
+        }
+    }
+    if b[IX_STAMP]&1 {
+        if food<22 {a[90]+=1 a[91]+=ask}
+        else {a[92]+=1 a[93]+=bid}
+    }
+}
+# Expose the point where the AI delegates and the actual work it ordered.
+fn recordGate(g,i,n,a) {
+    coin=bytes(15) can=bytes(15)
+    for j in 0 .. 15 {
+        if j!=i and alive(g,j) and atWar(g,i,j) and g[12][SHUT+2*j+1]<=season(g) {
+            coin[j]=g[1][j][VAULT] can[j]=1+(not cargoState(g,j))
+        }
+    }
+    used=deliberate(g,i,n)
+    for j in 0 .. 15 {
+        if can[j] and g[12][SHUT+2*j]==i+1 and g[12][SHUT+2*j+1]==season(g)+3 {
+            a[56]+=1 a[57]+=coin[j]-g[1][j][VAULT]
+            a[58]+=can[j]==2 a[59]+=can[j]==2 and cargoState(g,j)>0
+        }
+    }
+    return used
+}
+fn recordPolicy(g,i,a) {
+    limit=seals(g,i) used=0
+    for n in 0 .. limit {
+        if not alive(g,i) {return used}
+        if n and roll(g,i,200+n)%100>=48+26*(n==2)+18*(warCount(g,i)>0) {continue}
+        built=g[1][i][BUILT] works_=bytes(57)
+        paste(works_,0,g[3][0:57])
+        if recordGate(g,i,n,a) {used+=1}
+        if g[1][i][BUILT]>built {
+            for p in 0 .. 57 {
+                if works_[p]!=g[3][p] {
+                    for k in 0 .. 3 {
+                        if not (works_[p]&estateFlag(k)) and g[3][p]&estateFlag(k) {
+                            a[119]+=cashCost(g,i,PADDY-k) a[120+k]+=1
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if used<limit and alive(g,i) {recordDelegation(g,i,a,limit-used)}
+    return used
+}
+fn traceMiss(g,i,a) {
+    if not homeFreight(g,i) {a[94]+=1 return 1}
+    path=freighter(g,i)
+    if not len(path) {stop("Unreachable buyer")}
+    for k in 0 .. len(path) {
+        if g[8][path[k]]>season(g) {a[95]+=1 return 1}
+    }
+    a[96]+=1
+    return 1
+}
+fn receipt(g,i,a) {
+    j=cargoBuyer(g,i) r=g[1][j]
+    v=r[VAULT] n=r[RICE] p=r[PEACE] host=totalHost(g,j)
+    cargoDelivery(g,i)
+    silver=r[VAULT]-v food=r[RICE]-n peace=r[PEACE]-p men=totalHost(g,j)-host
+    a[97]+=silver+food+peace+men>0
+    a[98]+=silver a[99]+=food a[100]+=peace a[101]+=men
+    a[102]+=i==j
+    if i==j and silver+food+peace+men>0 {a[127]+=1}
+    if g[2][cargoOrigin(g,i)]!=i and silver+food+peace+men>0 {a[131]+=1}
+}
+fn recordUnload(g,rows) {
+    state=bytes(15)
+    for i in 0 .. 15 {
+        settlePath(g,i)
+        if tollBy(g,i,season(g)-1)!=NONE {state[i]=2}
+        else if not escortedLast(g,i) {state[i]=cargoState(g,i)}
+        if tracked(g,i) and alive(g,i) {sampleArrival(g,i,rows[i])}
+    }
+    for i in 0 .. 15 {
+        if not alive(g,i) {continue}
+        cargoMood(g,i,state[i])
+        if state[i]==0 {
+            if tracked(g,i) {receipt(g,i,rows[i])}
+            else {cargoDelivery(g,i)}
+        }
+    }
+    wayStops(g)
+}
+# Test-only copy of council.years with read-only probes at actual tally
+# and unloader positions. A sampled production close must be byte-identical.
+fn tracked(g,i) {return us(g)==15 or us(g)==i}
+fn marketClose(g,rows) {
+    if season(g)>=200 or pending(g) {return 0}
+    a=roll(g,0,166)%15
+    if us(g)<15 and not alive(g,us(g)) {circulate(g,us(g))}
+    industryYear(g)
+    if us(g)<15 and alive(g,us(g)) and g[0][SEALS] {recordDelegation(g,us(g),rows[us(g)],g[0][SEALS])}
+    for k in 0 .. 15 {
+        i=(k+a)%15
+        if not alive(g,i) or i==us(g) or committed(g,i) {continue}
+        if tracked(g,i) {recordPolicy(g,i,rows[i])}
+        else {policyYear(g,i)}
+    }
+    escortCouncil(g)
+    for i in 0 .. 15 {
+        if alive(g,i) {
+            if tracked(g,i) {sampleEntry(g,i,rows[i])}
+            tally(g,i)
+            if tracked(g,i) {recordInvestment(g,i,rows[i])}
+            else {industryTally(g,i)}
+            landfall(g,i) politics(g,i)
+        }
+    }
+    g[0][YEAR]+=1
+    g[0][WINTER]=1
+    for k in 0 .. 15 {
+        i=(k+a)%15
+        if alive(g,i) {
+            for m in 0 .. 3 {
+                if army(g,i,m)[TARGET]!=NONE {selectArmy(g,i,m) resolve(g,i)}
+            }
+            selectArmy(g,i,0)
+        }
+    }
+    g[0][WINTER]=0
+    recordUnload(g,rows) standingYear(g) warWinter(g)
+    for k in 0 .. 15 {i=(a+k)%15 if not alive(g,i) {exileYear(g,i)}}
+    imperialYear(g) contendersYear(g) tideYear(g) kilnYear(g)
+    for i in 0 .. 15 {if alive(g,i) {schoolYearly(g,i) schoolYear(g,i) checkMandates(g,i)}}
+    g[0][SEALS]=seals(g,us(g))
+    if season(g)==200 {
+        for i in 0 .. 15 {
+            if alive(g,i) {ambitions(g,i)}
+            for k in 0 .. 3 {u=army(g,i,k) u[TARGET]=NONE}
+        }
+        line(g,21,vec3(first(g),0,0)) imprint(g)
+        return 1
+    }
+    if season(g)%50==0 {line(g,22,vec3(age(g),0,0))}
+    for i in 0 .. 15 {if alive(g,i) {ambitions(g,i)}}
+    for i in 0 .. 15 {if i!=us(g) {mail(g,i)}}
+    mobilize(g)
+    if us(g)<15 {mail(g,us(g))}
+    imprint(g)
+    return 1
+}
+fn marketParity(g,book,rows) {
+    t=unbind(book,bind(g))
+    if kind(t)!=3 {stop("Could not clone sealed year")}
+    if not years(t) or not marketClose(g,rows) {stop("Dropped close")}
+    if bind(g)!=bind(t) {stop("Observation perturbed state ",decimal(season(g)))}
+}
+fn marketOutput(g,i,m,a) {
+    put(decimal(get4(g[0],YSEED))," ",marketArm(m)," ",title(g,i)," ",decimal(season(g)/50))
+    a[37]-=a[61] a[38]-=a[62]
+    if a[37]<a[38] or a[38]<0 or a[38]!=a[85]+a[86]+a[87] {stop("Deed mismatch")}
+    if a[130]>a[129] or a[129]>a[128] or a[131]>a[130] {stop("Lost origin accounts")}
+    if a[19]!=a[94]+a[95]+a[96] or a[17]<a[97] {stop("Unloader mismatch")}
+    if a[109]!=a[110]+a[111]+a[112] {stop("Mature funds")}
+    if a[37]!=a[38]+a[120]+a[121]+a[122] {stop("Missing commission ",title(g,i),decimal(season(g)))}
+    a[61]=alive(g,i) a[62]=legacy(g,i)
+    a[65]=g[1][i][SIZE] a[66]=powder(g,i)
+    for k in 0 .. len(a) {put(" ",decimal(a[k]))}
+    put("\n")
+}
+fn marketTrial(book,seed,i,m) {
+    if not m {i=15}
+    g=court(book,i,seed) openingMail(g)
+    rows=list(15)
+    for y in 0 .. 200 {
+        if y%50==0 {for t in 0 .. 15 {rows[t]=arr(136,0)}}
+        if i<15 {
+            marketAnswers(g,i)
+            if m!=7 {clerkOrders(g,i,m,rows[i])}
+        }
+        for t in 0 .. 15 {if tracked(g,t) {sampleQuote(g,t,rows[t])}}
+        if y%50==49 {marketParity(g,book,rows)}
+        else if not marketClose(g,rows) {stop("Clock")}
+        if season(g)!=y+1 {stop("Season")}
+        for t in 0 .. 15 {
+            if tracked(g,t) {
+                sampleClose(g,t,rows[t])
+                if y%50==49 {marketOutput(g,t,m,rows[t])}
+            }
+        }
+    }
+    if not intact(g) or years(g) {stop("Invalid close")}
+}
+fn main(buf,firstSeed,num,policy) {
+    book=books(buf) m=number(policy)
+    if m<0 or m>10 or number(num)<1 {stop("Use positive count and policy 0..10")}
+    put("seed arm realm age bills netAg netRc grantAg grantRc pass sellerAg sellerRc sellerHost escorted wages rations garrisonAg garrisonRc wars occ receive delivered flood disputed troops demand hunger toll strike blocked close vault rice capAg capRc broke short land markets clerk homebuyer works deeds dikes towers men capFame water quay banner granary hall arsenal ask bid opening openpass lowTrust lowFood sent bans seized wasOpen cut decayAg landed legacy spill decayRc size arms forecastDisagree forecastGap trust peace aid barredOther fairN fairSum rainN rainSum floodN floodSum sunN sunSum leanN leanSum richN richSum privateWater privateQuay privateBanner localCost projectCost buys buyQuote sells sellQuote lostOrigin unsettled middle benefit buyerAg buyerRc buyerPeace buyerHost selfDelivered overflowAg overflowRc unfundedAg unfundedRc earnedAg earnedRc aidCount aidWater aidQuay aidBanner clerkShares endorsements deposits canBuy needsBuy missedBuy directCost directWater directQuay directBanner warAg warRc guardedUnload guardedAlive selfBenefit foreignOrigin rights released usefulReleased safePass pact expeditions extraMusters\n")
+    for k in 0 .. number(num) {marketTrial(book,number(firstSeed)+k,k%15,m)}
+    return 0
+}

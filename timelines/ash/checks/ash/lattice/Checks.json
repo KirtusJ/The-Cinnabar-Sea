@@ -1,0 +1,47 @@
+{
+  "workspace": {
+    "format": "lattice/v1",
+    "generation": 6,
+    "locks": [
+      {
+        "created": "2027-01-01T18:47:10.676Z",
+        "name": "Opening design",
+        "records": 17
+      }
+    ],
+    "name": "The Ash Interregnum",
+    "ok": true,
+    "records": 17,
+    "revisions": 37,
+    "snapshot": "508dbf6ee76346baeb971430c980a4b0c42f72c6da94a090e3ac552984406e0f"
+  },
+  "packet": {
+    "bytes": 21271,
+    "checked": "source projection + internal consistency",
+    "generation": 6,
+    "id": "verdict",
+    "inputs": 16,
+    "links": 20,
+    "lock": null,
+    "maxDepth": 4,
+    "ok": true,
+    "protocols": 0,
+    "receiptMatched": false,
+    "sha256": "d52632bf0939185276ef8ce557c467b39e94003e8bcea692c50dbb8895b3b002",
+    "version": 6,
+    "warnings": 0,
+    "workspace": "The Ash Interregnum"
+  },
+  "diagnostics": {
+    "cycle": [],
+    "direct": [],
+    "indirect": [],
+    "orphan": [],
+    "unsettled": []
+  },
+  "reader": {
+    "sha256": "eadb5bcbc431739679977f898274e75cd427869e7ab6ec358c2e3c18be2cfb6a",
+    "stylesheet": "Lattice frontend/report.css",
+    "renderer": "Windows Lattice, bundled Humboldt report.hb"
+  }
+}

@@ -1,0 +1,107 @@
+use folio
+# Rebuild the Nine Bins condition, not the private playthrough. Hold the
+# three armies still and let politics count down both of Miro's treaties.
+fn treatyRead(g,i,p) {
+    signals=list(9)
+    for sig in 0 .. 9 {signals[sig]=beforeSignal(g,i,p,sig)}
+    v=vec3(breakwall(g,i,p),rawDefense(g,i,p),0)
+    return vec3(v,warTable(g,i,p),signals)
+}
+fn treatyCheck(g,prior,now,terms) {
+    for s in 0 .. 2 {
+        if now[0][s]-prior[0][s]!=terms[s] {
+            stop("Pact aid at ",decimal(stamp(g)),", side ",decimal(s),", expected ",decimal(terms[s]),", got ",decimal(now[0][s]-prior[0][s]))
+        }
+        if weight(now[1],2+s)-weight(prior[1],2+s)!=terms[s] {stop("War council rows")}
+        for sig in 0 .. 9 {
+            if now[2][sig][s]-prior[2][sig][s]!=terms[s] {stop("Signal preview ",decimal(sig))}
+        }
+    }
+}
+fn treatyPreview(g,i,p,terms) {
+    j=g[2][p] k=7
+    old=selectArmy(g,j,guardFor(g,j,p))
+    a=accord(g,i,k) b=accord(g,j,k)
+    doubleEntry(g,i,k,225<<8) doubleEntry(g,j,k,225<<8)
+    prior=treatyRead(g,i,p)
+    doubleEntry(g,i,k,(225<<8)+a) doubleEntry(g,j,k,(225<<8)+b)
+    now=treatyRead(g,i,p)
+    treatyCheck(g,prior,now,terms)
+    if a!=accord(g,i,k) or b!=accord(g,j,k) {stop("Preview spent a treaty")}
+    selectArmy(g,j,old)
+    return now[1]
+}
+fn nineBins(book) {
+    g=court(book,13,684) p=home(3)+1
+    annex(g,13,p)
+    g[0][YEAR]=127
+    if not order(g,3,INVASION,p) {stop("Sen could not march")}
+    g[0][YEAR]+=1
+    if not order(g,13,DEFEND,p) {stop("Cannot post the watch")}
+    g[1][7][HOST]=66
+    doubleEntry(g,7,13,(225<<8)+1)
+    treatyPreview(g,3,p,vec3(0,0,0))
+    doubleEntry(g,7,13,(225<<8)+2)
+    treatyPreview(g,3,p,vec3(0,11,0))
+    # An ally can still commit those men elsewhere. Expiry is known,
+    # but the forecast must use free troops rather than the entire host.
+    g[1][7][TARGET]=home(8)
+    treatyPreview(g,3,p,vec3(0,freeSupport(g,7)/6,0))
+}
+fn treatyTrial(book,i,a,b) {
+    j=13 k=7
+    g=court(book,j,684)
+    g[1][k][HOST]=66
+    p=home(j) distance=3
+    if i==3 {
+        p=home(i)+1 distance=2
+        annex(g,j,p)
+    } else {g[1][i][SIGHT]=2}
+    g[0][YEAR]=129-distance
+    if not order(g,j,DEFEND,p) {stop("Cannot post the watch")}
+    doubleEntry(g,i,k,(225<<8)+a) doubleEntry(g,j,k,(225<<8)+b)
+    terms=vec3(3*(a>distance and b<=distance),11*(b>distance and a<=distance),0)
+    q=treatyPreview(g,i,p,terms)
+    if not order(g,i,INVASION,p) or fieldUnit(g,i)[DUE]!=129 {stop("Launch ",warLaw(g,i,p))}
+    for t in 0 .. distance {
+        q=treatyPreview(g,i,p,terms)
+        for h in 0 .. 15 {politics(g,h)}
+        g[0][YEAR]+=1
+    }
+    g[0][WINTER]=1
+    if not resolve(g,i) {stop("No battle")}
+    r=fieldNotes(g,0)
+    if weight(q,2)!=weight(r,2) or weight(q,3)!=weight(r,3) {stop("Pact aid changed at contact")}
+    if accord(g,i,k)!=hi(0,a-distance) or accord(g,j,k)!=hi(0,b-distance) {stop("Countdown")}
+}
+# Treaty expiry can release volunteers blocked by an opposing pact.
+# A surviving treaty replaces a pledge rather than adding a second army.
+fn treatyVolunteers(book) {
+    g=court(book,7,684)
+    g[12][RIVALS]=1
+    a=throne(g,9) b=throne(g,7)
+    a[40]=1 b[40]=1 g[1][9][HOST]=66
+    p=home(7)
+    doubleEntry(g,8,9,(225<<8)+2)
+    v=weight(warTable(g,8,p),3)
+    doubleEntry(g,8,9,(225<<8)+3)
+    if v-weight(warTable(g,8,p),3)!=5 {stop("Enemy pact blocked volunteers after expiry")}
+    g=court(book,4,41)
+    g[0][YEAR]=1 g[0][AUTH]=49 g[1][4][DUTY]=4
+    z=stools(g) z[7]=1 z[8]=5 z[9]=1 z[29]=1
+    a=throne(g,8) a[44]=1 g[1][8][HOST]=66
+    doubleEntry(g,4,8,(225<<8)+2)
+    if swornAttack(g,4,0)!=5 {stop("Pact replaced a Red Stair contingent after expiry")}
+    doubleEntry(g,4,8,(225<<8)+3)
+    if swornAttack(g,4,0)!=3 {stop("Pledge doubled a surviving pact")}
+}
+fn main(buf) {
+    book=books(buf)
+    nineBins(book)
+    treatyVolunteers(book)
+    for a in 0 .. 5 {
+        for b in 0 .. 5 {treatyTrial(book,3,a,b) treatyTrial(book,4,a,b)}
+    }
+    put("PASS Nine Bins, 50 land/sea treaty pairs, nine signals, league volunteers, Red Stair and winter returns\n")
+    return 0
+}

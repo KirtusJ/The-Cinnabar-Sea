@@ -1,0 +1,60 @@
+use interface
+# Regenerate the court cards and public guide from the same catalog as the UI.
+fn lowerInitial(x) {b=bytes(1) b[0]=x return b}
+fn bookOfCourts(g) {
+    put("# A visitor's register of the fifteen courts\n\n")
+    put("The imperial register lists one seal, seven vassals, three marches, two tributaries and two neighbors who answer to themselves. ")
+    put("The quoted words belong to the opening court. The figures and ambitions below come from the campaign tables.\n\n")
+    for i in 0 .. 15 {
+        if i {put(" · ")}
+        name=title(g,i)
+        put("[",name,"](#",lowerInitial(name[0]+32),name[1:len(name)],")")
+    }
+    put("\n\n[How to play](../PLAY.md) · [Costume plates](Collection.md) · [Back to the game](../README.md)\n")
+    for i in 0 .. 15 {
+        r=g[6][i]
+        put("\n## ",title(g,i),"\n\n")
+        put("![",r[5],"](plates/",title(g,i),".png)\n\n")
+        put("**",r[5],"** · ",lawName(status(g,i))," · ",r[3]," at ",r[2]," · Rival ",title(g,foe(g,i)),"\n\n")
+        put("> ",r[4],"\n\n")
+        put("| Age | Idea | Effect |\n| --- | --- | --- |\n")
+        for j in 0 .. 4 {
+            a=r[6+j]
+            put("| ",epoch(j)," | ",after(a,1)," | ",benefit(a[0])," |\n")
+        }
+        put("\n| Promise | Target | Reward |\n| --- | --- | --- |\n")
+        for j in 0 .. 3 {
+            m=aims(g,i,j)
+            put("| ",after(m,3)," | ",goalKind(number(m))," ≥ ",wordAt(m,1)," | ",benefit(wordAt(m,2)[0])," |\n")
+        }
+        put("\n**From the first dispatch, *",r[13],"***\n\n",r[14],"\n")
+    }
+}
+fn portraits(ctx,i) {
+    for j in 0 .. 4 {
+        x=254+j*308
+        p=at(x,439)
+        ring(ctx,p,127,COPPER)
+        circle(ctx,p,123,tint(INK,crownink(i),89))
+        ring(ctx,p,117,EDGE)
+        shadow(ctx,at(x,541),59)
+        ctx[G][0][YEAR]=50*j
+        ctx[OFFSET]=j*178-160
+        portrait(ctx,i,p,330)
+        mid(ctx,pen(x,583,3),epoch(j),LIGHT)
+    }
+    b=bytes(54)
+    paste(b,0,"BM") set4(b,2,54+1296*368*4)
+    set4(b,10,54) set4(b,14,40)
+    set4(b,18,1296) set4(b,22,-368)
+    set2(b,26,1) set2(b,28,32)
+    set4(b,34,1296*368*4)
+    put(b)
+    for y in 258 .. 626 {p=(1440*y+72)*4 put(ctx[0][p:p+5184])}
+}
+fn main(pack,cardNumber) {
+    ctx=initialize(pack)
+    if kind(cardNumber)==2 {portraits(ctx,number(cardNumber))}
+    else {bookOfCourts(ctx[G])}
+    return 0
+}

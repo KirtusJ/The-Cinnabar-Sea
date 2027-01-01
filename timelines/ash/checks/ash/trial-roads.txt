@@ -1,0 +1,15 @@
+PASS 0 road 0 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 1 road 0 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 2 road 1 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 3 road 3 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 4 road 0 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 5 road 1 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 6 road 2 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 7 road 2 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 8 road 2 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 9 road 3 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 10 road 1 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 11 road 4 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 12 road 4 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 13 road 4 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.
+PASS 14 road 3 through 200 winters. 22 replies, 40 tools, 5 rare, 23 legacy.

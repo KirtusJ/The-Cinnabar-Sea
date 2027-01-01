@@ -1,0 +1,570 @@
+use dominions
+# The three petitions. All-zero is a valid pre-crisis save.
+# 0 age, 1..3 leaders+1, 4..6 claims, 7 settlement, 8 victor+1,
+# 9 winter, 10 count, 11 concession, 12 initial incumbent+1, 13 calm,
+# 14..28 five historical records. Court 40 side, 41 commission,
+# 42 until, 43 last campaign, 44 side at settlement, 45 last office,
+# 46 unity recess, 47 delegates due. Shared 29 incumbent+1 at close,
+# 30..35 opening dignitaries and signatures, 36..40 last signatures.
+const RIVALS=24522
+fn stools(g) {return g[12][RIVALS:RIVALS+54]}
+fn blocAge(g) {return g[12][RIVALS]}
+fn blocResult(g) {return g[12][RIVALS+7]}
+fn blocVictor(g) {v=g[12][RIVALS+8] if not v {return NONE} return v-1}
+fn blocYear(g) {return g[12][RIVALS+9]}
+fn blocCount(g) {return g[12][RIVALS+10]}
+fn blocConcession(g) {return g[12][RIVALS+11]}
+fn blocMemory(g,n) {
+    if n<0 or n>=lo(blocCount(g),5) {return vec3(0,0,NONE)}
+    q=stools(g) x=14+3*n
+    return vec3(683+q[x],q[x+1],q[x+2])
+}
+fn blocChief(g,k) {
+    if k<1 or k>3 {return NONE}
+    j=g[12][RIVALS+k]
+    if j==0 {return NONE}
+    return j-1
+}
+fn blocSupport(g,i) {if i>=15 {return 0} return g[12][HOUSEBOOK+i*48+40]}
+fn blocGround(g,i) {
+    if i or alive(g,i) {return 0}
+    if blocInForce(g,2) {return 12}
+    if blocAge(g) and blocSupport(g,i)==2 {return 7}
+    return 0
+}
+fn blocInForce(g,k) {
+    if not ashEmpire(g) {return 0}
+    if k<1 or k>3 or blocResult(g)!=k or blocYear(g)+18<=season(g) {return 0}
+    return alive(g,blocVictor(g)) and g[12][RIVALS+29]==crown(g)+1
+}
+fn blocTerm(g) {
+    k=blocResult(g)
+    if not k {return ""}
+    if k==4 {
+        if blocConcession(g) {return "The throne kept its seal by conceding one clause."}
+        return "A delegation lost its last eligible leader. The three chairs stand empty."
+    }
+    if not blocInForce(g,k) {return "That settlement has run its course."}
+    if season(g)==200 {return "The settlement still stood in the last winter."}
+    j=blocVictor(g)
+    t="Pledged ports keep their tribute."
+    if k==1 {
+        t="The Guard takes imperial silver below 80 authority."
+        if j==crown(g) {t="The Guard holds Red Stair."}
+    }
+    if k==2 {
+        t="The Oath backs a return to Red Stair."
+        if crown(g)==0 {t="The old house keeps its throne."}
+    }
+    if palaceThreat(g,j) {t="Pledged reserves can march on Red Stair. Treaties bind."}
+    if atWar(g,j,crown(g)) {t="Pledged reserves at war with the throne. P for terms."}
+    return join(blocTitle(k),"    /    through ",decimal(lo(883,701+blocYear(g))),"    /    ",t)
+}
+fn palaceThreat(g,i) {
+    k=blocResult(g) j=crown(g)
+    if i==j or i!=blocVictor(g) or not blocInForce(g,k) {return 0}
+    if k==2 {return j!=0}
+    return k==1 and (g[0][AUTH]<61 or atWar(g,i,j))
+}
+# Non-treaty contingents stay home if under attack, sworn to either
+# belligerent, or still bound by the crown's ban on internal war.
+fn palaceAid(g,i,p) {return palaceAidAt(g,i,p,0)}
+fn palaceAidAt(g,i,p,turns) {
+    if p!=ashSeat(g) or not palaceThreat(g,i) {return 0}
+    j=crown(g) n=0
+    for k in 0 .. 15 {
+        if k==i or k==j or not alive(g,k) or blocLast(g,k)!=blocResult(g) {continue}
+        if accord(g,i,k)>turns or accord(g,j,k)>turns or bonds(g,k) or atWar(g,k,i) or truce(g,k,j)>turns {continue}
+        if not threats(g,k) {n+=lo(5,freeSupport(g,k)/10)}
+    }
+    return lo(n,20)
+}
+fn blocFree(g,i) {return blocInForce(g,3) and status(g,i) and blocLast(g,i)==3 and holdsPort(g,i)}
+fn blocRent(g,i,m) {
+    if not blocInForce(g,1) {return 0}
+    j=blocVictor(g) h=crown(g)
+    if j==h or atWar(g,j,h) or g[0][AUTH]>=80 {return 0}
+    m[0]+=((i==j)-(i==h))*(1+lo(3,investiture(g,h)/3))
+    return 1
+}
+fn blocLastRole(g,i) {return throne(g,i)[45]}
+fn blocLast(g,i) {return throne(g,i)[44]}
+fn blocRole(g,i) {
+    k=blocSupport(g,i)
+    if k and blocChief(g,k)==i {return k}
+    return 0
+}
+fn blocPursuit(g,i) {b=throne(g,i) if b[42]>season(g) {return b[41]} return 0}
+fn blocScore(g,k) {
+    if k<1 or k>3 {return 0}
+    return g[12][RIVALS+3+k]
+}
+fn blocTitle(k) {return split("Neutral|Brush Guard|Hearth Oath|Pine Compact|Open council",124)[k]}
+fn blocEffect(k) {
+    return split("Stay outside the contest|Take 1 to 4 silver from a weak crown.|Defend Yun or fund its return from exile.|End the tribute on pledged ports.|Restore the public seal",124)[k]
+}
+fn blocWeight(g,k,d) {
+    if not blocAge(g) or blocChief(g,k)==NONE {return 0}
+    q=stools(g) q[3+k]=lim(q[3+k]+d,0,100)
+    return 1
+}
+fn canBlocChoose(g,i,k) {
+    if not blocAge(g) or i>=15 or k<0 or k>3 or season(g)>=200 {return 0}
+    if blocRole(g,i) or blocSupport(g,i)==k {return 0}
+    if not k {return 1}
+    j=blocChief(g,k)
+    if j==NONE or not alive(g,j) or atWar(g,i,j) {return 0}
+    if affront(g,j,i) and regard(g,i,j)<85 {return 0}
+    return alive(g,i) or k==2 and (not i or throne(g,i)[LOSTSEAT])
+}
+fn canBlocBreak(g,i,k) {
+    if not k or not canBlocChoose(g,i,k) {return 0}
+    j=blocChief(g,blocSupport(g,i))
+    return j!=NONE and accord(g,i,j)>0
+}
+fn blocChoice(g,i,k) {
+    if not canBlocChoose(g,i,k) {return 0}
+    b=throne(g,i) a=b[40]
+    if a {
+        j=blocChief(g,a)
+        if j!=NONE {warm(g,i,j,-9) blocWeight(g,a,-5)}
+    }
+    b[40]=k
+    j=blocChief(g,k)
+    if k {warm(g,i,j,8) blocWeight(g,k,5)}
+    if i==us(g) or j==us(g) or blocChief(g,a)==us(g) {line(g,53,vec3(i,j,k))}
+    return 1
+}
+fn blocBreak(g,i,k) {
+    if not canBlocBreak(g,i,k) {return 0}
+    j=blocChief(g,blocSupport(g,i))
+    doubleEntry(g,i,j,225<<8)
+    warm(g,i,j,-21) betray(g,i,j)
+    return blocChoice(g,i,k)
+}
+fn pledgeSupport(g,i,j,attacker) {return pledgeAt(g,i,j,attacker)}
+# Low four bits are the opposing court. High bits count winters to contact.
+fn pledgeAt(g,i,j,opposition) {
+    attacker=opposition&15 turns=opposition>>4
+    if not blocAge(g) {
+        if blocLast(g,i) and blocLast(g,i)==blocResult(g) and i!=crown(g) {
+            if j==crown(g) and palaceThreat(g,attacker) {return 0}
+            if attacker==crown(g) and palaceThreat(g,j) and accord(g,i,attacker)<=turns and not atWar(g,i,j) {return 2}
+        }
+        return 1
+    }
+    k=blocSupport(g,i)
+    if not k {return 1}
+    if blocSupport(g,attacker)==k and blocSupport(g,j)!=k {return 0}
+    if blocSupport(g,j)==k and blocSupport(g,attacker)!=k and not atWar(g,i,j) and accord(g,i,attacker)<=turns {return 2}
+    return 1
+}
+fn blocQualifies(g,i,k) {
+    if not alive(g,i) or i==crown(g) or g[1][i][SIZE]<2 {return 0}
+    if k==1 {return totalHost(g,i)>=34 and (customIndex(home(i))==0 or knows(g,i,3) or scholarship(g,i))}
+    if k==2 {return riteIndex(home(i))==1 or agentTrust(g,i)>=56 and g[1][i][PEACE]>=52 or exileHost(g,0)==i}
+    return k==3 and holdsPort(g,i)
+}
+# A solitary holder can hire clerks, but cannot buy the public standing
+# of a broad delegation. Count living courts, including the chair.
+fn blocLobby(g,k) {
+    n=0
+    for i in 0 .. 15 {if blocSupport(g,i)==k and alive(g,i) {n+=1}}
+    return 3+2*(n>=2)+2*(n>=4)
+}
+fn blocPrice(g,i,k) {
+    if not blocAge(g) {return "Stand   /   18 silver, 8 fame"}
+    if not k {
+        if blocRole(g,i) {return "Resign office"}
+        if not blocSupport(g,i) and i==crown(g) {return "Seek unity   /   24 silver, 14 rice"}
+        return "Leave   /   -9 regard"
+    }
+    if blocSupport(g,i)==k {return join("Back +",decimal(blocLobby(g,k)),"   /   16 silver, 8 rice")}
+    if canBlocBreak(g,i,k) {return "Break pact   /   -9 fame"}
+    if blocSupport(g,i) {return "Switch   /   -9 old regard"}
+    return "Pledge   /   +8 regard"
+}
+fn blocDriveLaw(g,i,k) {
+    if not ashEmpire(g) {return "The assembly was dissolved. Press X."}
+    if i>=15 or k<0 or k>3 or season(g)>=200 {return "Closed"}
+    b=throne(g,i) r=g[1][i]
+    if b[43]>season(g) {return "Already campaigned"}
+    if not blocAge(g) {
+        if not k {return "No dispute"}
+        if i==crown(g) {return "You hold the seal"}
+        if not blocQualifies(g,i,k) {
+            if r[SIZE]<2 {return "Need two districts"}
+            if k==1 {return "34 troops and clerks"}
+            if k==2 {return "Open Door or 56 trust, 52 peace"}
+            return "Need a port"
+        }
+        if blocPursuit(g,i)==k {return "Already standing"}
+        if r[VAULT]<18 or r[FAME]<8 {return "Need 18 silver, 8 fame"}
+        return ""
+    }
+    if k and k==blocSupport(g,i) {
+        if not alive(g,i) {return "Need a home district"}
+        if b[47]>season(g) {return "Delegates away"}
+        if r[VAULT]<16 or r[RICE]<8 {return "Need 16 silver, 8 rice"}
+        if blocScore(g,k)>=100 {return "Full support"}
+        return ""
+    }
+    if not k and blocRole(g,i) {
+        if nextChief(g,blocRole(g,i),i)==NONE {return "No successor"}
+        return ""
+    }
+    if not k and i==crown(g) and not blocSupport(g,i) {
+        if b[46]>season(g) {return "Assembly in recess"}
+        if r[VAULT]<24 or r[RICE]<14 {return "Need 24 silver, 14 rice"}
+        return ""
+    }
+    if blocRole(g,i) {return "Holding office"}
+    if not canBlocChoose(g,i,k) {return "Cannot pledge"}
+    return ""
+}
+fn blocDrive(g,i,k) {
+    if len(blocDriveLaw(g,i,k)) {return 0}
+    b=throne(g,i) r=g[1][i]
+    if not blocAge(g) {
+        r[VAULT]-=18 r[FAME]-=8 b[41]=k b[42]=season(g)+24
+    } else if k and k==blocSupport(g,i) {
+        r[VAULT]-=16 r[RICE]-=8
+        blocWeight(g,k,blocLobby(g,k)) b[47]=season(g)+3
+    } else if not k and blocRole(g,i) {blocSeat(g,b[40],nextChief(g,b[40],i))}
+    else if not k and not b[40] {
+        r[VAULT]-=24 r[RICE]-=14 b[46]=season(g)+7
+        sway(g,7) q=stools(g) q[13]=lo(4,q[13]+2)
+        line(g,58,vec3(i,i,0))
+    } else if canBlocBreak(g,i,k) {blocBreak(g,i,k)}
+    else {blocChoice(g,i,k)}
+    b[43]=season(g)+1
+    return 1
+}
+# Coalitions grow out of concrete political assets. Prestige by itself
+# cannot provide a port, move an army or keep a displaced household fed.
+fn blocFit(g,i,k) {
+    if not blocQualifies(g,i,k) {return -1000}
+    r=g[1][i]
+    x=roll(g,i,7160+k)%27+lo(r[SIZE],8)+r[PEACE]/10
+    if k==1 {
+        x+=13*knows(g,i,3)+lo(9,totalHost(g,i)/14)+28*(i==4)
+    } else if k==2 {
+        x+=11*(riteIndex(home(i))==1)+agentTrust(g,i)/9+25*(i==2)+21*(exileHost(g,0)==i)
+    } else {x+=lo(16,r[SAIL])+9*(patron(g,i)==1)+28*(i==11)}
+    if blocPursuit(g,i) {x+=120*(blocPursuit(g,i)==k)-60}
+    return x
+}
+fn nextChief(g,k,old) {
+    best=-500 n=NONE
+    for i in 0 .. 15 {
+        if i==old or blocRole(g,i) or blocSupport(g,i) and blocSupport(g,i)!=k {continue}
+        score=blocFit(g,i,k)+30*(blocSupport(g,i)==k)
+        if score>best {best=score n=i}
+    }
+    return n
+}
+fn blocOpen(g) {
+    q=stools(g)
+    for k in 1 .. 4 {
+        i=nextChief(g,k,NONE)
+        if i==NONE {
+            for j in 1 .. k {b=throne(g,q[j]-1) b[40]=0}
+            paste(q,0,bytes(7))
+            return 0
+        }
+        q[k]=i+1 q[3+k]=14+roll(g,i,7155)%11
+        b=throne(g,i) b[40]=k
+    }
+    q[0]=1 q[12]=crown(g)+1 q[13]=0
+    for k in 1 .. 4 {q[29+k]=q[k] q[32+k]=sealIndex(g,q[k]-1)}
+    for i in 0 .. 15 {
+        b=throne(g,i)
+        k=blocPursuit(g,i)
+        if k and k==b[40] {blocWeight(g,k,4)}
+        b[41]=0 b[42]=0
+    }
+    line(g,52,vec3(q[1]-1,q[2]-1,q[3]-1))
+    return 1
+}
+fn blocTension(g) {
+    j=crown(g) r=royal(g) v=0 open_=0 claims=0
+    for i in 0 .. 15 {
+        if i==j or not alive(g,i) {continue}
+        if status(g,i)==4 {open_+=1}
+        else if g[1][i][LOYAL]<50 {v+=1}
+        claims+=blocPursuit(g,i)>0
+    }
+    if open_+v<3 and not claims and g[0][AUTH]>44 and not warCount(g,j) {return 0}
+    q=stools(g)
+    stress=15*(r[PEACE]<49 or r[RICE]<18)+16*(warCount(g,j)>0)
+    loss=12*(j!=0)+lo(open_,6)*2+v*4
+    if q[9] and q[29]==j+1 {
+        # The same routine shortage cannot call the same council forever.
+        # A new war, a sponsor, a public collapse or a petition must arise.
+        if not stress and not claims and g[0][AUTH]>=40 and v<4 {return 0}
+        loss-=16+lo(q[10],3)*3+8*(throne(g,j)[WRIT]==2)
+    }
+    return hi(0,55-g[0][AUTH]+loss+lo(claims,3)*8+stress)
+}
+fn blocSeat(g,k,n) {
+    j=blocChief(g,k)
+    if j==n {return 0}
+    b=throne(g,j) b[40]=0
+    q=stools(g) q[k]=n+1
+    b=throne(g,n) b[40]=k
+    blocWeight(g,k,-13)
+    line(g,54,vec3(j,n,k))
+    return 1
+}
+fn blocBid(g,i,p) {
+    if not blocAge(g) {return 0}
+    k=blocSupport(g,i) j=g[2][p] a=blocSupport(g,j)
+    if not k {return 0}
+    if k==a {return -28}
+    n=12*(a>0)+10*(blocRole(g,j)>0)
+    if k==1 and p==ashSeat(g) and g[0][AUTH]<63 {n+=21}
+    if k==2 and p==ashSeat(g) and j!=0 {n+=22}
+    if k==3 and wharf(p) {n+=14}
+    return n
+}
+fn blocPreference(g,i) {
+    best=37 a=0
+    for k in 1 .. 4 {
+        j=blocChief(g,k)
+        if j==NONE or atWar(g,i,j) or affront(g,i,j) {continue}
+        n=regard(g,i,j)/2+24*(accord(g,i,j)>0)+roll(g,i,7321+k)%22
+        n+=16*(k==blocSupport(g,i))-20*(foe(g,i)==j)
+        if k==1 {n+=16*(patron(g,i)==2)+9*knows(g,i,3)-17*(i==0)}
+        if k==2 {n+=16*(bonds(g,i) and g[1][i][LOYAL]>60)+22*(i==0)}
+        if k==3 {n+=15*holdsPort(g,i)+10*(status(g,i)==4)-19*(i==crown(g))}
+        if n>best {best=n a=k}
+    }
+    return a
+}
+# The ward of the lock. A claimant can defect or march only through
+# ordinary orders, after keeping a home guard and paying the same bills.
+fn palaceOrder(g,i) {
+    if not ashEmpire(g) or not palaceThreat(g,i) or threats(g,i) {return 0}
+    j=crown(g) r=g[1][i]
+    if not bordering(g,i,ashSeat(g)) or truce(g,i,j) or r[PEACE]<43 or r[VAULT]<28 or r[RICE]<23 {return 0}
+    if bonds(g,i) {
+        if r[VAULT]<44+r[LOYAL]/3 {return 0}
+        return order(g,i,LEAVE,0)
+    }
+    if accord(g,i,j) {
+        if regard(g,i,j)>68 and g[0][AUTH]>=41 {return 0}
+        return order(g,i,REVOKE,ashSeat(g))
+    }
+    if len(warLaw(g,i,ashSeat(g))) or freeSupport(g,i)<=r[HOST] {return 0}
+    old=selectArmy(g,j,guardFor(g,j,ashSeat(g)))
+    edge=raceScore(g,i,ashSeat(g))
+    selectArmy(g,j,old)
+    if edge< -7 {return 0}
+    return order(g,i,INVASION,ashSeat(g))
+}
+fn blocOrder(g,i,k) {
+    if k or season(g)>=199 {return 0}
+    a=blocSupport(g,i) r=g[1][i] x=roll(g,i,7317)%100
+    if not blocAge(g) {
+        if x<62 and palaceOrder(g,i) {return 1}
+        if x>2 or blocPursuit(g,i) or r[VAULT]<65 or r[FAME]<28 or blocTension(g)<12 {return 0}
+        return blocDrive(g,i,1+roll(g,i,7335)%3)
+    }
+    if i==crown(g) and not a and r[VAULT]>45 and r[RICE]>26 and x<24 and blocDrive(g,i,0) {return 1}
+    if a and bonds(g,i) and a!=blocSupport(g,crown(g)) and (a!=2 or crown(g)!=0) and r[LOYAL]<64 and x<42 and order(g,i,LEAVE,0) {return 1}
+    if a and warCount(g,i)<2 and x<2+(r[VAULT]>140) and r[VAULT]>=48 and r[RICE]>=35 and blocDrive(g,i,a) {return 1}
+    if blocRole(g,i) or x>=22 {return 0}
+    b=blocPreference(g,i)
+    if b==a {return 0}
+    if canBlocBreak(g,i,b) and regard(g,i,blocChief(g,a))>66 {return 0}
+    return blocDrive(g,i,b)
+}
+# Keep each signature as it stood on the day of the meeting, even if
+# the old dynasty changes hands or the same office changes its leader.
+fn sealIndex(g,i) {
+    a=g[1][i][NAME]
+    if a==NONE {return 0}
+    return 1+a
+}
+fn inkName(g,i,n) {
+    if i>=15 {return ""}
+    if not n {return g[6][i][3]}
+    return wordAt(THRONES,n-1)
+}
+fn blocHouse(g,k) {
+    if k<1 or k>3 or not g[12][RIVALS+29+k] {return NONE}
+    return g[12][RIVALS+29+k]-1
+}
+fn blocFounder(g,k) {
+    if k<1 or k>3 {return ""}
+    return inkName(g,blocHouse(g,k),g[12][RIVALS+32+k])
+}
+fn blocSignatory(g,n) {
+    if n<0 or n>=lo(5,blocCount(g)) {return ""}
+    return inkName(g,blocMemory(g,n)[2],g[12][RIVALS+36+n])
+}
+fn blocFavor(g,i,k) {
+    r=g[1][i] b=throne(g,i)
+    if k==1 {examiner(g,i,8) b[PUPILS]=lo(100,b[PUPILS]+8)}
+    if k==2 {calm(r,8) if not alive(g,i) {petitioners(g,i,15)}}
+    if k==3 {
+        leanOn(g,i,10)
+        if holdsPort(g,i) and r[SIGHT]<chartReach(g,i) {r[SIGHT]+=1}
+    }
+}
+fn blocFinish(g,k,minor) {
+    q=stools(g) j=crown(g) winner=j
+    if k<=3 {winner=blocChief(g,k)}
+    # Freeze the signatories before any party can change sides.
+    for i in 0 .. 15 {
+        b=throne(g,i)
+        b[44]=b[40] b[45]=blocRole(g,i)
+        if b[44]==k {moveBy(g[1][i],FAME,8)}
+        if minor and b[44]==minor {blocFavor(g,i,minor)}
+        if b[45] and b[45]!=minor and b[45]!=k and i!=winner and alive(g,i) {
+            warm(g,i,winner,-17) insult(g,i,winner,12)
+        }
+    }
+    for i in 0 .. 15 {b=throne(g,i) b[40]=0}
+    if minor==1 or minor==2 {settle(g[1][j],VAULT,-9)}
+    if minor==2 {for i in 0 .. 15 {if not alive(g,i) {petitioners(g,i,8)}}}
+    if k==1 {
+        if winner==j {sway(g,9)} else {sway(g,-19)}
+        enlist(g,winner,14)
+    } else if k==2 {
+        if j==0 {sway(g,17) calm(g[1][j],6)}
+        else {
+            sway(g,-16)
+            if not alive(g,0) {petitioners(g,0,27) moveBy(g[1][0],VAULT,26)}
+        }
+    } else if k==3 {
+        sway(g,-13)
+        for i in 0 .. 15 {
+            if blocLast(g,i)==3 and alive(g,i) {leanOn(g,i,11) if bonds(g,i) {esteem(g[1][i],-18)}}
+        }
+    } else if minor {sway(g,8) calm(g[1][j],5)}
+    moveBy(g[1][winner],FAME,9)
+    for n in 0 .. 4 {
+        x=3*(3-n)+14 paste(q,x+3,q[x:x+3]) q[40-n]=q[39-n]
+    }
+    q[14]=season(g) q[15]=k q[16]=winner q[36]=sealIndex(g,winner)
+    q[7]=k q[8]=winner+1 q[9]=season(g) q[10]+=1 q[11]=minor q[29]=j+1
+    paste(q,0,bytes(7)) q[12]=0 q[13]=0
+    line(g,55,vec3(winner,j,k))
+    e=entry(g,0) e[0]=hi(0,season(g)-1) e[8]=q[36] e[9]=minor
+    return 1
+}
+fn blocContest(g,k,n) {
+    j=blocChief(g,k)
+    r=g[1][j] v=20+5*lo(n,4)+12*(j==crown(g))-warWear(g,j)/2
+    if k==1 {v+=9*scholarship(g,j)+lo(19,totalHost(g,j)/9)+12*knows(g,j,3)}
+    if k==2 {v+=agentTrust(g,j)/5+9*(j==exileHost(g,0))}
+    if k==3 {v+=lo(12,r[SAIL])+12*(not cargoState(g,j))}
+    if not r[VAULT] or not r[RICE] or r[PEACE]<38 {v-=29}
+    t=roll(g,j,7140+k)%100
+    blocWeight(g,k,(t<v)+(t<v/4)-(t>87))
+}
+fn blocEndorse(g) {
+    q=stools(g) j=crown(g) n=bytes(4) disputes=0
+    for i in 0 .. 15 {
+        b=throne(g,i) k=b[40]
+        if not k {continue}
+        t=blocChief(g,k)
+        if t!=i and (atWar(g,i,t) or not alive(g,i) and (k!=2 or i and not b[LOSTSEAT])) {
+            b[40]=0 blocWeight(g,k,-5)
+            if i==us(g) or t==us(g) {line(g,56,vec3(i,t,k))}
+            continue
+        }
+        n[k]+=1
+        if i==j or not alive(g,i) {continue}
+        if atWar(g,i,j) {disputes+=1}
+        if k!=blocSupport(g,j) and (k!=2 or j!=0) and bonds(g,i) {
+            esteem(g[1][i],-1-(t==i)-(k==3))
+        }
+    }
+    best=0 lead=-1 second=0 low=-1
+    for k in 1 .. 4 {
+        blocContest(g,k,n[k])
+        for j_ in 1 .. k {if atWar(g,blocChief(g,k),blocChief(g,j_)) {disputes+=1}}
+        s=blocScore(g,k)
+        if s>lead {second=best low=lead lead=s best=k}
+        else if s>low {second=k low=s}
+    }
+    if not disputes and not warCount(g,j) and g[0][AUTH]>=68 and royal(g)[PEACE]>=58 and (investiture(g,j)>=4 or g[0][AUTH]>=80) {
+        q[13]+=1
+        if q[13]>=5 {return blocFinish(g,4,best)}
+    } else if q[13] and (disputes or g[0][AUTH]<57 or royal(g)[PEACE]<46) {q[13]-=1}
+    if n[1]>n[2] and g[0][AUTH]>0 or disputes {sway(g,-1)}
+    if lead==100 and low==100 {
+        for k in 1 .. 4 {blocWeight(g,k,-12)}
+    } else if lead==100 or lead>=80 and lead>=low+12 {
+        if low<48 or atWar(g,blocChief(g,best),blocChief(g,second)) {second=0}
+        return blocFinish(g,best,second)
+    }
+    return 1
+}
+fn contendersYear(g) {
+    q=stools(g)
+    if not q[0] {
+        if season(g)==200 {return 0}
+        if q[9] and season(g)-q[9]<35 and (q[29]==crown(g)+1 or g[0][AUTH]>=38) {return 0}
+        t=blocTension(g)
+        if t<9 or roll(g,crown(g),7101)%100>=t {return 0}
+        return blocOpen(g)
+    }
+    q[0]+=1
+    for k in 1 .. 4 {
+        i=blocChief(g,k)
+        if alive(g,i) {continue}
+        a=nextChief(g,k,i)
+        if a==NONE {return blocFinish(g,4,0)}
+        blocSeat(g,k,a)
+    }
+    return blocEndorse(g)
+}
+fn contenderLine(g,e) {
+    i=get2(e,2) j=get2(e,4) k=get2(e,6)
+    a=title(g,i) c=e[1]
+    if c==52 {return join(a,", ",title(g,j)," and ",title(g,k)," send rival warrants to the stair.")}
+    if c==53 {
+        if not k {return join(a," took back its pledge.")}
+        return join(a," backed the ",blocTitle(k)," under ",title(g,j),".")
+    }
+    if c==54 {return join(title(g,j)," took the ",blocTitle(k)," from ",a,".")}
+    if c==55 {
+        if k==4 and not e[9] {return "An empty chair. The three petitions have fallen through."}
+        return join(inkName(g,i,e[8])," of ",a," sealed the settlement.   /   ",blocTitle(k))
+    }
+    if c==56 {return join("The ",blocTitle(k)," struck ",a," from its lists.")}
+    return join(a," paid to open the chamber. All three delegations may speak.")
+}
+fn validContenders(g) {
+    q=stools(g)
+    if q[0]>season(g) or q[7]>4 or q[8]>15 or q[9]>season(g) or q[10]>season(g) or q[11]>3 or q[12]>15 or q[13]>5 or q[29]>15 {return 0}
+    if q[10] {
+        if not q[7] or not q[8] or not q[29] or q[7]==q[11] {return 0}
+        if q[9]!=q[14] or q[7]!=q[15] or q[8]!=q[16]+1 {return 0}
+    } else if q[7] or q[8] or q[9] or q[11] or q[29] {return 0}
+    prev=201
+    for t in 0 .. lo(5,q[10]) {
+        x=14+t*3
+        if not q[x] or q[x]>=prev or not q[x+1] or q[x+1]>4 or q[x+2]>=15 or q[36+t]>37 {return 0}
+        prev=q[x]
+    }
+    for k in 1 .. 4 {
+        if q[k]>15 or q[3+k]>100 or q[29+k]>15 or q[32+k]>37 {return 0}
+        if q[0] or q[10] {
+            if not q[29+k] {return 0}
+            for a in 1 .. k {if q[29+a]==q[29+k] {return 0}}
+        }
+        if q[0] {
+            if not q[12] or not q[k] or not q[29+k] or blocSupport(g,q[k]-1)!=k {return 0}
+        } else if q[k] or q[3+k] or q[12] or q[13] {return 0}
+    }
+    for i in 0 .. 15 {
+        b=throne(g,i)
+        if b[42]>season(g)+24 or b[43]>season(g)+1 or b[46]>season(g)+7 or b[47]>season(g)+3 {return 0}
+        if b[40]>3 or b[41]>3 or b[44]>3 or b[45]>3 or b[45] and b[45]!=b[44] or not q[0] and b[40] {return 0}
+    }
+    return 1
+}

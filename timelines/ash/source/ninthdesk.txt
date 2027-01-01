@@ -1,0 +1,411 @@
+use surface,ninthroads,ninthborders,ninthmedals
+# The Ninth Mouth. Coordinates in the existing 1440 x 900 popup frame.
+const NDESK=77
+fn nInk(k) {
+    if k==1 {return 0xff9471}
+    if k==2 {return 0x71dfc3}
+    if k==3 {return 0xffcb69}
+    if k==4 {return 0xee7766}
+    return HAZE
+}
+fn nWName(w) {
+    if w==1 {return "The drowned court"}
+    if w==2 {return "The price of a roof"}
+    return "The last invitation"
+}
+fn nColor(ok) {if ok {return JADE} return HOT}
+fn nFit(ctx,q,s,c) {
+    k=tall(q)
+    while k>0 and extent(ctx,s,k)>wide(q) {k-=1}
+    label(ctx,pen(xp(q),yp(q),k),s,c)
+}
+fn nTab(ctx,k,s,on) {
+    x=490+155*k b=rect(x,26,147,45)
+    id=2210+k if k==3 {id=2217} if k==4 {id=2213}
+    tabWash(ctx,b,id,on)
+    ink=HAZE if on or ctx[HOVER]==id {ink=LIGHT}
+    mid(ctx,pen(x+73,39,2),s,ink)
+}
+fn nFrame(ctx) {
+    layer(ctx,rect(0,0,1440,900))
+    label(ctx,pen(35,24,5),"The Ninth Mouth",LIGHT)
+    p=ctx[PAGE]
+    nTab(ctx,0,"The hunt",p==0) nTab(ctx,1,"The fleet",p==1)
+    nTab(ctx,2,"Wake log",p>=2 and p<=4) nTab(ctx,3,"Borders   B",p>=6 and p<36) nTab(ctx,4,"How to play",p==5)
+    button(ctx,rect(1276,27,132,42),4,"Close   Esc")
+    rail(ctx,34,88,1372)
+}
+fn nPrint(ctx) {
+    img=ctx[G][22+hi(1,ninth(ctx[G])[0])] x=34+ctx[72] y=111+ctx[73]
+    for j in 0 .. 412 {
+        paste(ctx[0],4*((y+j)*1920+x),img[j*2760:(j+1)*2760])
+    }
+    edgeBox(ctx,rect(33,110,692,414),WARM)
+    for j in 0 .. 4 {gem(ctx,at(33+j%2*691,110+j/2*413),5,LIGHT)}
+}
+fn nFate(g,k) {
+    if not ashEmpire(g) {
+        if k==1 and ashGod(g) {return "The fleet earns fame. Flooding the divine seat can break 21 power or dislodge a weakened god."}
+        if k==1 {return "The fleet earns fame. No emperor remains to replace."}
+        if k==2 {return "A displaced court can still return to its old seat."}
+        if k==3 {return "The salt crews stand together. No imperial office remains to receive tribute."}
+        return "Every landed court loses 12 rice and 8 peace. No imperial succession follows."
+    }
+    if k==1 {return join("The fleet leader takes ",locale(g,ashSeat(g)),". A new emperor releases every old dependency.")}
+    if k==2 {return "The vassals go free. One displaced court can return to its old seat."}
+    if k==3 {return "Peaceful contributors pay tribute to the sitting emperor. Authority rises to 85."}
+    return "The crown changes hands if a rival survives. Every landed court loses 12 rice and 8 peace."
+}
+fn nLast(g) {
+    b=ninth(g)
+    if not b[0] or b[2]==0 and not b[1] {return "Each bell gives you two winters. Commit one crew or let the other courts face it."}
+    q=nReceipt(g,nScene(g)-(b[1]==0))
+    if not q[10] {return join("Winter ",decimal(683+q[0]),"   /   ",locale(g,q[1])," held. The fleet dealt ",decimal(q[4])," damage.")}
+    if q[11]==q[2] {return join(locale(g,q[1])," flooded, but no rival could claim it.")}
+    return join("Winter ",decimal(683+q[0]),"   /   ",locale(g,q[1])," flooded. ",title(g,q[11])," took custody from ",title(g,q[2]),".")
+}
+fn nStory(ctx) {
+    g=ctx[G] b=ninth(g)
+    n=31+us(g)
+    if nActive(g) {n=nScene(g)}
+    else if b[1] {n=26+b[1]}
+    a=g[22][n]
+    tone(ctx,rect(34,541,690,165),0xffedc4,0xeace96)
+    edgeBox(ctx,rect(39,546,680,155),0xc09250)
+    label(ctx,pen(59,562,4),a[1],0x6b2d20)
+    para(ctx,rect(59,608,634,2),a[2],0x2b2821)
+    label(ctx,pen(35,730,0),"FROM THE SIGNAL TOWER",WARM)
+    para(ctx,rect(35,756,682,2),nLast(g),BONE)
+}
+fn nBar(ctx,q,a,ink) {
+    x=xp(q) y=yp(q) w=wide(q) h=tall(q)
+    pane(ctx,q,BG,EDGE)
+    v=lim((w-6)*a[0]/hi(a[1],1),0,w-6)
+    if v {slab(ctx,rect(x+3,y+3,v,h-6),ink)}
+}
+fn nPowerRow(ctx,k) {
+    g=ctx[G] b=ninth(g) i=us(g) y=424+117*(k-1)
+    price=nPrice(g,k) power=nPower(g,k) can=nCan(g,k)
+    actual=b[6]==k
+    if actual {power=b[7]}
+    ok=b[10]+power+nGuard(k)>=b[9] or b[10]+power>=b[3]
+    r=rect(752,y,654,105) ink=nInk(k)
+    bg=0x122f35 border=0x385156
+    if not can and not actual {bg=0x102327 ink=HAZE}
+    if actual {bg=0x113f3b border=JADE}
+    if can and ctx[HOVER]==2200+k {bg=0x275152 border=LIGHT}
+    if can {register(ctx,r,2200+k)}
+    tone(ctx,r,bg,tint(bg,INK,75)) edgeBox(ctx,r,border)
+    slab(ctx,rect(752,y,4,105),ink)
+    circle(ctx,at(785,y+28),15,ink)
+    mid(ctx,pen(785,y+17,2),decimal(k),INK)
+    label(ctx,pen(813,y+14,4),nOrder(k),ink)
+    cost=join(decimal(price[0])," silver")
+    if k==2 {cost=join(decimal(price[1])," rice")}
+    if k==3 {cost="7 silver  /  5 rice"}
+    if actual {cost="Sent to sea"}
+    if b[6] and not actual {cost="Crew away"}
+    if not b[6] and not can {cost=join("Need ",cost)}
+    right(ctx,pen(1384,y+19,1),cost,BONE)
+    s="Iron   /   Strike with your army"
+    if k==2 {s="Lanterns   /   Add 6 defense to this district"}
+    if k==3 {s="Salt   /   Gain 2 extra standing"}
+    label(ctx,pen(777,y+53,1),s,BONE)
+    hint=" "
+    if b[8]==k {hint="Counter  +4"}
+    if b[11] and 1+b[11]%3==k {
+        if b[8]==k {hint="Counter +4    Relay +2"} else {hint="Relay  +2"}
+    }
+    label(ctx,pen(777,y+78,0),hint,ink)
+    if not b[6] or actual {
+        result="Floods" if ok {result="Holds"}
+        if b[10]+power>=b[3] {result=nName(nCastVote(g,k))}
+        else if b[2]==8 {result="Broken" ok=0}
+        right(ctx,pen(1384,y+60,2),join(plus(power)," damage    /    ",result),nColor(ok))
+    }
+}
+fn nAttackPage(ctx) {
+    g=ctx[G] b=ninth(g) i=us(g) p=b[4] owner=g[2][p] r=g[1][i]
+    label(ctx,pen(752,111,1),join("WAKE ",decimal(b[0]),"    /    ",upper(nWName(b[0]))),WARM)
+    right(ctx,pen(1406,108,2),join(decimal(b[3])," / ",decimal(nLife(b[0]))," life"),BONE)
+    nBar(ctx,rect(752,144,654,22),vec3(b[3],nLife(b[0]),0),0xe86247)
+    for j in 0 .. 9 {
+        col=EDGE
+        if j<=b[2] {col=COPPER}
+        if j==b[2] {col=LIGHT}
+        slab(ctx,rect(753+j*52,184,46,4),col)
+        if j%3==2 {gem(ctx,at(776+j*52,186),5,col)}
+    }
+    right(ctx,pen(1406,178,0),join("BELL   ",decimal(1+b[2]),"   OF   9"),HAZE)
+    nFit(ctx,rect(752,210,652,4),join(nTell(b[8])," at ",locale(g,p)),LIGHT)
+    when_=join("Winter ",decimal(b[5]+683))
+    if b[5]==season(g)+1 {when_="This winter"}
+    label(ctx,pen(753,254,2),join(when_,"    /    Held by ",title(g,owner)),BONE)
+    right(ctx,pen(1404,255,2),join("Counter    ",nOrder(b[8])),nInk(b[8]))
+    total=b[7]+b[10] defense=total+nGuard(b[6])
+    s=join("Fleet damage   ",decimal(total),"       Defense   ",decimal(defense)," / ",decimal(b[9]))
+    label(ctx,pen(753,296,2),s,BONE)
+    verdict="Flood warning" c=HOT
+    if defense>=b[9] or total>=b[3] {verdict="District safe" c=JADE}
+    right(ctx,pen(1404,296,2),verdict,c)
+    next_=nLord(g,owner)
+    what="A flood costs the holder 10 rice and 6 peace."
+    if next_!=NONE {what=join("If flooded, ",title(g,next_)," is first in line to take ",locale(g,p),".")}
+    if defense>=b[9] {what="The fleet meets the flood. Every point of damage still counts."}
+    if b[2]==8 and total<b[3] {what="Final bell. Unless life reaches zero, the throne falls to a rival."}
+    if total>=b[3] {what=join("Winning fleet vote   /   ",nName(nCastVote(g,b[6])),". See The fleet for terms.")}
+    nFit(ctx,rect(753,332,649,1),what,HAZE)
+    rail(ctx,752,371,654)
+    s=join("ONE CREW    /    FLAG OF ",upper(title(g,nFlag(g))))
+    if b[6] {s=join("CREW SENT    /    FLAG OF ",upper(title(g,nFlag(g))))}
+    if not b[6] {register(ctx,rect(752,379,304,39),2211)}
+    label(ctx,pen(753,390,0),s,WARM)
+    right(ctx,pen(1405,387,1),join(title(g,i),"    /    ",decimal(r[VAULT])," silver    ",decimal(r[RICE])," rice"),BONE)
+    for k in 1 .. 4 {nPowerRow(ctx,k)}
+    if b[6] {label(ctx,pen(753,784,1),"Return to the map. End the year to advance the tide.",JADE)}
+    else {label(ctx,pen(753,784,1),"Choose 1, 2 or 3. Change flags in The fleet before you commit.",HAZE)}
+}
+fn nQuietPage(ctx) {
+    g=ctx[G] b=ninth(g) w=b[0]
+    label(ctx,pen(753,116,1),join("THE SWEETWATER BASIN    /    ",yearText(g)),WARM)
+    if w {
+        t=nSeal(g,w) k=t[0]
+        label(ctx,pen(752,158,5),join(nName(k),"   /   ",decimal(683+t[1])),nInk(k))
+        para(ctx,rect(753,229,638,2),nFate(g,k),BONE)
+        rail(ctx,753,304,650)
+        label(ctx,pen(753,329,1),"CROWN AT THE OPENING",HAZE)
+        right(ctx,pen(1403,325,2),title(g,t[3]),LIGHT)
+        label(ctx,pen(753,371,1),"CROWN AT THE CLOSE",HAZE)
+        right(ctx,pen(1403,367,2),title(g,t[4]),LIGHT)
+        label(ctx,pen(753,413,1),"LEADER OF THE FLEET",HAZE)
+        right(ctx,pen(1403,409,2),title(g,t[5]),LIGHT)
+        label(ctx,pen(753,455,1),"BELLS    /    FLOODS",HAZE)
+        right(ctx,pen(1403,451,2),join(decimal(t[2]),"    /    ",decimal(t[6])),BONE)
+        label(ctx,pen(753,497,1),"YOUR STANDING",HAZE)
+        right(ctx,pen(1403,493,2),decimal(t[13+us(g)]),BONE)
+        if t[8] {label(ctx,pen(753,547,2),join(title(g,t[8]-1)," returned from exile.     Bonds freed    ",decimal(t[7])),JADE)}
+        else if k==2 or k==3 {label(ctx,pen(753,547,2),join("Charters rewritten    /    ",decimal(t[7])),JADE)}
+        else if k==4 {label(ctx,pen(753,547,2),join("Life remaining    /    ",decimal(t[9])),HOT)}
+        else {label(ctx,pen(753,547,2),"The contributors share the salvage.",JADE)}
+    } else {
+        label(ctx,pen(752,157,5),"A city at sea",LIGHT)
+        para(ctx,rect(753,233,645,2),"Fifteen courts hold the basin. A sixteenth is knocking from underneath. Follow the whale from a trading port to the steps of the imperial lock.",BONE)
+        rail(ctx,753,352,650)
+        for k in 1 .. 4 {
+            y=321+k*78
+            label(ctx,pen(753,y,3),join("Wake ",decimal(k)),HAZE)
+            label(ctx,pen(890,y,3),nWName(k),BONE)
+            right(ctx,pen(1401,y,2),decimal(nDawn(k)),WARM)
+        }
+    }
+    rail(ctx,753,616,650)
+    if nJust(ctx) {nHonors(ctx) return 0}
+    s="The last crossing is over."
+    if nNext(g) {s=join("Next landfall    /    ",decimal(nNext(g)))}
+    label(ctx,pen(753,654,4),s,LIGHT)
+    text="Open the wake log to follow the seals across the basin."
+    if nNext(g) {text="The watch will pause the game at each bell. Press N on the map to return to this table."}
+    para(ctx,rect(753,713,641,2),text,HAZE)
+}
+fn nFleetPage(ctx) {
+    g=ctx[G] b=ninth(g) i=us(g)
+    label(ctx,pen(37,120,4),"Fifteen flags",LIGHT)
+    swap=nActive(g) and not b[6]
+    if swap {label(ctx,pen(37,169,1),"Choose a flag below. Your standing goes to that court. You keep the vote and spoils.",LIGHT)}
+    else if nActive(g) {label(ctx,pen(37,169,1),"Crew dispatched. You can change your flag at the next bell.",HAZE)}
+    else {label(ctx,pen(37,169,1),"The roll at the last bell",HAZE)}
+    for k in 0 .. 15 {
+        y=210+39*k ink=BONE
+        if k%2==0 {slab(ctx,rect(36,y,725,38),LAC)}
+        if swap and (k==i or alive(g,k)) {
+            register(ctx,rect(36,y,725,38),2240+k)
+            if ctx[HOVER]==2240+k {slab(ctx,rect(36,y,725,38),0x26504c)}
+        }
+        if k==nFlag(g) {
+            ink=LIGHT slab(ctx,rect(36,y,725,38),0x54352b)
+            mid(ctx,pen(586,y+12,0),"FLAG",LIGHT)
+        }
+        gem(ctx,at(58,y+19),6,nInk(b[31+k]))
+        label(ctx,pen(79,y+8,2),title(g,k),ink)
+        tag=ashRank(g,k)
+        if not alive(g,k) {tag="Exiled"}
+        if k==i {tag=join(tag,"   /   You")}
+        nFit(ctx,rect(159,y+10,138,1),tag,HAZE)
+        label(ctx,pen(305,y+10,1),nOrder(b[31+k]),nInk(b[31+k]))
+        right(ctx,pen(534,y+10,1),join(decimal(b[46+k])," force"),ink)
+        q=b[16+k] if nActive(g) {q+=nCredit(g,k)}
+        right(ctx,pen(740,y+10,1),join(decimal(q)," standing"),ink)
+    }
+    label(ctx,pen(803,120,4),"A vote at the waterline",LIGHT)
+    s="Your crew has five votes, each other crew one. The leading cause decides a victory."
+    if b[0]>=2 {s=join(s," The Last Fleet adds ",decimal(nFleet(b[0]))," damage per bell.")}
+    para(ctx,rect(804,170,580,1),s,BONE)
+    for k in 1 .. 4 {
+        y=134+k*138 score=nBallot(g,k,b[6])
+        label(ctx,pen(805,y,3),nName(k),nInk(k))
+        right(ctx,pen(1394,y,2),decimal(score),BONE)
+        nBar(ctx,rect(804,y+31,590,14),vec3(score,hi(55,score),0),nInk(k))
+        para(ctx,rect(805,y+55,584,1),nFate(g,k),HAZE)
+    }
+    rail(ctx,804,681,590)
+    a=g[22][31+nFlag(g)]
+    label(ctx,pen(805,705,3),join("Your flag    /    ",a[1]),LIGHT)
+    if swap {button(ctx,rect(1237,694,153,40),2210,"Back to hunt")}
+    para(ctx,rect(805,747,588,1),a[2],BONE)
+}
+fn nLogPage(ctx) {
+    g=ctx[G] w=ctx[PAGE]-1 b=ninth(g) t=nSeal(g,w)
+    for k in 1 .. 4 {
+        x=36+(k-1)*460 r=rect(x,116,450,52)
+        tabWash(ctx,r,2213+k,k==w)
+        s=join(decimal(nDawn(k)),"    /    ",nWName(k))
+        mid(ctx,pen(x+225,131,3),s,LIGHT)
+    }
+    label(ctx,pen(53,202,0),"WINTER",WARM)
+    label(ctx,pen(169,202,0),"DISTRICT",WARM)
+    label(ctx,pen(408,202,0),"YOUR CREW",WARM)
+    label(ctx,pen(577,202,0),"DAMAGE",WARM)
+    label(ctx,pen(714,202,0),"LIFE LEFT",WARM)
+    label(ctx,pen(866,202,0),"VERDICT",WARM)
+    label(ctx,pen(1015,202,0),"CUSTODY",WARM)
+    label(ctx,pen(1265,202,0),"CROWN",WARM)
+    for k in 0 .. 9 {
+        y=235+51*k a=nReceipt(g,(w-1)*9+k)
+        if k%2==0 {slab(ctx,rect(36,y,1367,48),LAC)}
+        label(ctx,pen(53,y+13,2),decimal(nDawn(w)+k*2+1),HAZE)
+        if not a[0] {
+            s=" "
+            if nActive(g) and b[0]==w and k==b[2] {s=join("At sea     /     ",locale(g,b[4]))}
+            else if k==0 and not t[0] {s="No bell recorded"}
+            else if t[0] and k==t[2] {s="The whale was stopped before this bell."}
+            label(ctx,pen(169,y+13,2),s,WARM)
+            continue
+        }
+        label(ctx,pen(169,y+13,2),locale(g,a[1]),BONE)
+        tag=nOrder(a[3])
+        if a[15] {tag=join(tag," / ",title(g,a[15]-1))}
+        nFit(ctx,rect(408,y+13,159,2),tag,nInk(a[3]))
+        label(ctx,pen(577,y+13,2),decimal(a[4]),BONE)
+        label(ctx,pen(714,y+13,2),decimal(a[12]),BONE)
+        tag="Held" owner=title(g,a[2])
+        if a[10] {tag="Flooded" if a[2]!=a[11] {owner=join(owner,"  >  ",title(g,a[11]))}}
+        label(ctx,pen(866,y+13,2),tag,nColor(not a[10]))
+        label(ctx,pen(1015,y+13,2),owner,BONE)
+        label(ctx,pen(1265,y+13,2),title(g,a[14]),LIGHT)
+    }
+    rail(ctx,36,710,1367)
+    if t[0] {
+        label(ctx,pen(42,742,4),g[22][26+t[0]][1],nInk(t[0]))
+        right(ctx,pen(1390,747,2),join("Red Stair   /   ",title(g,t[3]),"   >   ",title(g,t[4]),"      /      Floods   ",decimal(t[6])),LIGHT)
+        para(ctx,rect(43,789,1350,1),g[22][26+t[0]][2],HAZE)
+    } else {
+        label(ctx,pen(42,747,2),"Each row records the fleet at impact. Custody is measured before any final settlement.",HAZE)
+    }
+}
+fn nPara(ctx,q,s) {
+    label(ctx,pen(xp(q),yp(q),3),s[0],LIGHT)
+    para(ctx,rect(xp(q),yp(q)+39,wide(q),2),s[1],BONE)
+}
+fn nHow(ctx) {
+    label(ctx,pen(37,119,4),"The rules of the rescue fleet",LIGHT)
+    nPara(ctx,rect(39,194,645,0),vec3("01    /    Stop the whale","Each wake lasts up to nine bells. Each bell lasts two winters. Send one crew at any point before the displayed winter ends. It costs supplies and no seal. Skip a bell by letting it pass.",0))
+    nPara(ctx,rect(39,377,645,0),vec3("02    /    Break the attack","All damage counts against life. Meet the defense target or finish the whale to save the district. Match its signal for +4 damage. Follow Harpoon with Evacuate, Evacuate with Ransom or Ransom with Harpoon for +2 more.",0))
+    nPara(ctx,rect(39,595,645,0),vec3("03    /    Choose your crew","Harpoons draw strength from troops, evacuation from peace and ransom from pacts. The extra 6 defense from Lanterns deals no damage. In exile you may send an empty ferry for free.",0))
+    nPara(ctx,rect(755,194,630,0),vec3("04    /    A throne can drown","A flood costs 10 rice and 6 peace. The leading rival in standing takes the district. Red Stair is struck every third bell. Whoever takes the lock takes the throne and releases its dependencies.",0))
+    nPara(ctx,rect(755,394,630,0),vec3("05    /    Win the vote","Click a flag in The fleet to give that court your standing until you change flags or the wake ends. Keep your five votes. Others get one. Ties favor your last crew, then Iron, Lanterns and Salt.",0))
+    nPara(ctx,rect(755,612,630,0),vec3("06    /    Survive the ninth bell","A living whale at the close breaks the realm. The crown passes to a surviving rival if it can. Every landed court loses 8 peace and 12 rice. Your campaign continues through winter 883.",0))
+}
+fn nDesk(ctx) {
+    g=ctx[G] b=ninth(g) p=ctx[PAGE]
+    nFrame(ctx)
+    if not p {
+        nPrint(ctx) nStory(ctx)
+        if nActive(g) {nAttackPage(ctx)} else {nQuietPage(ctx)}
+    } else if p==1 {nFleetPage(ctx)}
+    else if p==5 {nHow(ctx)}
+    else if p==36 {nAgainPage(ctx)}
+    else if p>=6 {nBorders(ctx)}
+    else {nLogPage(ctx)}
+    rail(ctx,34,828,1372)
+    label(ctx,pen(37,851,1),join(upper(title(g,us(g))),"    /    ",yearText(g),"      N    /    REOPEN FROM THE MAP"),HAZE)
+    if not nActive(g) and b[0] and p<6 {button(ctx,rect(801,842,260,40),2217,"Compare borders   B")}
+    if nActive(g) {
+        button(ctx,rect(801,842,260,40),2204,join("Find ",locale(g,b[4]),"    F"))
+    }
+    bannerLink(ctx,rect(1095,838,310,46),4,"Return to the map    Esc")
+}
+
+fn nArrive(ctx) {
+    g=ctx[G] b=ninth(g)
+    if not pending(g) and b[0] and b[5]==season(g)+2*nActive(g) {
+        popup(ctx,NDESK)
+    }
+}
+fn nJoin(ctx) {
+    # Let the clerk handle six years on the selected map. No skipped ticks
+    # or modified resources and no writes to disk. New mail still has priority.
+    begin(ctx) g=ctx[G] i=us(g)
+    for y in 0 .. 6 {
+        if pending(g) {answer(g,i,0)}
+        if not years(g) {stop("Short crossing")}
+    }
+    loaded(ctx,g) nArrive(ctx)
+}
+fn nControl(ctx,id) {
+    g=ctx[G]
+    if id==4 {popup(ctx,0) return 1}
+    if id==2221 and nJust(ctx) {ctx[PAGE]=36 return 1}
+    if id==2222 {ctx[PAGE]=0 return 1}
+    if id==2223 and ctx[PAGE]==36 and nJust(ctx) {nEmbark(ctx,ctx[NCHAPTER]) return 1}
+    if id==2217 {
+        w=hi(1,ninth(g)[0]) if ctx[PAGE]>=2 and ctx[PAGE]<=4 {w=ctx[PAGE]-1}
+        ctx[PAGE]=6+(w-1)*10 return 1
+    }
+    if ctx[PAGE]>=6 and id>=2260 {return nBordersGo(ctx,id)}
+    if id>=2240 and id<2255 and ctx[PAGE]==1 {return nChoose(g,id-2240)}
+    if id>=2210 and id<=2213 {
+        p=id-2210
+        if p==2 {p=hi(2,ninth(g)[0]+1)}
+        if id==2213 {p=5}
+        ctx[PAGE]=p return 1
+    }
+    if id>=2214 and id<=2216 {ctx[PAGE]=id-2212 return 1}
+    if id>=2201 and id<=2203 and not ctx[PAGE] {return nSend(g,id-2200)}
+    if id==2204 and nActive(g) {
+        p=ninth(g)[4] popup(ctx,0) chooseLand(ctx,p) centerAt(ctx,p)
+        return 1
+    }
+    return 0
+}
+fn nKey(ctx,k) {
+    if ctx[PAGE]==36 {
+        if k=='y' {action(ctx,2223)}
+        if k==27 or k=='n' or k==13 {action(ctx,2222)}
+        return 0
+    }
+    if k=='r' {action(ctx,2221) return 0}
+    if k=='b' {action(ctx,2217) return 0}
+    if ctx[PAGE]>=6 {
+        if k>=48 and k<=57 {action(ctx,2270+k-48) return 0}
+        if k==1073741906 or k==1073741905 {
+            w=(ctx[PAGE]-6)/10
+            action(ctx,2261+(w+1+(k==1073741906))%3) return 0
+        }
+    }
+    if k>=49 and k<=51 {action(ctx,2201+k-49)}
+    if k==27 or k=='n' or k==13 {action(ctx,4)}
+    if k=='f' {action(ctx,2204)}
+    if ctx[PAGE]==1 and (k==1073741906 or k==1073741905) {
+        for j in 1 .. 16 {
+            sign_=1 if k==1073741906 {sign_=-1}
+            if nChoose(ctx[G],(nFlag(ctx[G])+15+j*sign_)%15) {ctx[READY]=1 break}
+        }
+    }
+    if k==9 or k==1073741903 or k==1073741904 {
+        p=ctx[PAGE]
+        if p>=2 and p<=4 {p=2}
+        if p==5 {p=4} else if p>=6 {p=3}
+        k2=(p+1+3*(k==1073741904))%5
+        action(ctx,number(wordAt("2210 2211 2212 2217 2213",k2)))
+    }
+}

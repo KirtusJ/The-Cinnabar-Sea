@@ -1,0 +1,69 @@
+use table
+# A consignment is offered at the courier's stop. VTO stays untouched
+# until the player deliberately takes the job. Use the arrows to browse.
+fn pShopRisk(g,z) {
+    n=vState(g)[11] path=vPath(g,pTarget(g,z),1)
+    for j in 0 .. len(path) {n+=1+vEdgeHeat(g,path[j])}
+    return join(quantity(len(path),"leg"),"    /    heat ",decimal(n)," of 10")
+}
+fn pShop(ctx) {
+    g=ctx[G] h=pState(g) b=vState(g) z=ctx[PNEAR] a=g[33][z] k=h[100+2*z]
+    vImage(ctx,4+number(a[2]),rect(36,114,600,400))
+    label(ctx,pen(38,546,0),"CARRIED UNDER SEAL     /     ONE JOB EACH TOWN",VLILAC)
+    label(ctx,pen(37,585,4),a[3],LIGHT)
+    label(ctx,pen(39,638,2),join(vPortName(z),"    -    ",vPortName(pTarget(g,z))),JADE)
+    button(ctx,rect(36,725,147,42),2434,"<    Previous")
+    button(ctx,rect(193,725,284,42),2324,"Back to market")
+    button(ctx,rect(487,725,147,42),2435,"Next    >")
+    label(ctx,pen(695,124,4),"The back room",LIGHT)
+    right(ctx,pen(1396,139,1),join("Courier    /    ",vPortName(b[1])),JADE)
+    rail(ctx,687,185,707)
+    para(ctx,rect(701,220,676,2),a[4],BONE)
+    if k {
+        label(ctx,pen(701,413,3),join(decimal(683+h[101+2*z]),"    /    ",split("Open|The broker|The neighbors|Lost in transit|Lost in transit",124)[k]),VLILAC)
+        para(ctx,rect(701,487,667,2),a[4+lo(3,k)],PAPER)
+        return 0
+    }
+    if h[98]==1+z {
+        label(ctx,pen(701,439,3),"The side pocket is sealed",VLILAC)
+        bannerLink(ctx,rect(690,546,698,55),2321,"Follow the courier")
+        return 0
+    }
+    para(ctx,rect(701,371,666,1),"Hide this under a letter. The post pays its usual fee. Each leg adds one heat plus patrols. At ten, both are lost. Even failure closes the job.",VLILAC)
+    t=pJobBlock(g,z)
+    if len(t) {
+        label(ctx,pen(702,553,2),t,WARM)
+        if z!=b[1] and not b[3] and season(g)<200 {bannerLink(ctx,rect(689,654,707,55),2437,join("Plan a visit    /    ",vPortName(z)))}
+        return 0
+    }
+    label(ctx,pen(700,477,2),join("Low profile     /     ",pShopRisk(g,z)),WARM)
+    bannerLink(ctx,rect(691,546,703,53),2461,"1     /     Send to the broker")
+    label(ctx,pen(704,611,1),"Extra 11 silver. Lose 6 trade trust.",BONE)
+    bannerLink(ctx,rect(691,665,703,53),2462,"2     /     Send to the neighbors")
+    label(ctx,pen(704,736,1),"+4 local peace, -2 dependence. Gain 7 support in exile or 2 fame.",BONE)
+}
+fn pShopControl(ctx,id) {
+    g=ctx[G] h=pState(g) z=ctx[PNEAR]
+    if id==2460 or id==2463 {
+        if id==2463 and pReceipt(g,vRecord(vState(g),ctx[VROW])[0])>=12 {return 0}
+        ctx[PAGE]=11 ctx[VNOTE]="" ctx[PNEAR]=vState(g)[1]
+        if h[98] {ctx[PNEAR]=h[98]-1}
+        if id==2463 {ctx[PNEAR]=pReceipt(g,vRecord(vState(g),ctx[VROW])[0])}
+        return 1
+    }
+    if pJob(g,z,id-2460) {
+        ctx[VJOB]=1 ctx[VWAY]=1 ctx[VTO]=pTarget(g,z) ctx[PAGE]=1
+        ctx[VNOTE]="Extra cargo under seal. Close the winter from court. B opens the back room."
+    }
+    return 1
+}
+fn pTrail(ctx,g,d) {
+    t=pReceipt(g,d)
+    if season(g)==198 and pLast(g) {button(ctx,rect(38,748,277,44),2464,"4     /     Twin Rafts")}
+    else if t<12 {button(ctx,rect(38,748,277,44),2463,"Read the side note")}
+    for j in 0 .. 12 {
+        if pHouse(g,j)[5]==d {
+            right(ctx,pen(629,761,1),join(g[31][j][1],"     /     Passed on"),JADE)
+        }
+    }
+}

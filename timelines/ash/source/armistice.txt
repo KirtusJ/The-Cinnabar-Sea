@@ -1,0 +1,364 @@
+use companies,articles
+# War ledgers live in g[12] 8192..12287. Each unordered pair holds
+# start + 1, last clash + 1, extent, declarant, two wins, two loss
+# totals, raids, trade expiry, last dispatch + 1 and first objective.
+const WARBASE=8192
+const CLAIMANT=10892
+const SACKED=10952
+const DRAFTBOOK=11012
+fn warPair(g,i,j) {
+    k=WARBASE+12*(lo(i,j)*15+hi(i,j))
+    return g[12][k:k+12]
+}
+fn levyBook(g,i) {
+    k=DRAFTBOOK+16*i
+    return g[12][k:k+16]
+}
+fn atWar(g,i,j) {return i!=j and i<15 and j<15 and warPair(g,i,j)[0]!=0}
+fn totalWar(g,i,j) {return atWar(g,i,j) and warPair(g,i,j)[2]}
+fn occupiedBy(g,p) {
+    if not g[12][CLAIMANT+p] {return NONE}
+    return g[12][CLAIMANT+p]-1
+}
+fn sacked(g,p) {return g[12][SACKED+p]>season(g)}
+# Battles belong to the closing winter. No workshop may reopen for
+# that one iteration before the occupation ledger catches up.
+fn worksOpen(g,p) {
+    return not g[12][CLAIMANT+p] and g[8][p]<=season(g)-g[0][WINTER]
+}
+fn warWear(g,i) {return levyBook(g,i)[1]}
+fn manpower(g,i) {return levyBook(g,i)[0]}
+fn contractMen(g,i) {return lo(levyBook(g,i)[2],g[1][i][HOST])}
+fn committed(g,i) {return levyBook(g,i)[5]==season(g)+1}
+fn relieveWar(g,i,d) {b=levyBook(g,i) b[1]=lim(b[1]-d,0,100)}
+fn enlist(g,i,d) {b=levyBook(g,i) b[0]=lim(b[0]+d,0,250)}
+fn warCount(g,i) {
+    n=0
+    for j in 0 .. 15 {if atWar(g,i,j) {n+=1}}
+    return n
+}
+fn warReturn(g,i) {
+    paste(levyBook(g,i),0,bytes(16))
+    enlist(g,i,20+5*g[1][i][SIZE])
+}
+fn setupWars(g) {
+    paste(g[12],WARBASE,bytes(4096))
+    for i in 0 .. 15 {if alive(g,i) {warReturn(g,i)}}
+}
+fn beginWar(g,i,p) {
+    j=g[2][p] w=warPair(g,i,j)
+    if not w[0] {
+        paste(w,0,bytes(12))
+        w[0]=season(g)+1 w[3]=i w[11]=p
+    }
+}
+fn legacyWars(g) {
+    setupWars(g)
+    for i in 0 .. 15 {
+        for k in 0 .. 3 {
+            p=army(g,i,k)[TARGET]
+            if p<57 and g[2][p]<15 and g[2][p]!=i {beginWar(g,i,p)}
+        }
+    }
+}
+fn canRaiseWar(g,i,j) {
+    return atWar(g,i,j) and warPair(g,i,j)[1] and alive(g,i) and alive(g,j) and not totalWar(g,i,j) and not truce(g,i,j) and not accord(g,i,j) and not bound(g,i,j)
+}
+fn raiseWar(g,i,j) {
+    if not canRaiseWar(g,i,j) {return 0}
+    w=warPair(g,i,j) w[2]=1
+    enlist(g,i,18) enlist(g,j,12)
+    calm(g[1][i],-6) calm(g[1][j],-2)
+    relieveWar(g,i,-5)
+    line(g,34,vec3(i,j,w[11]))
+    return 1
+}
+fn occupationCount(g,i) {
+    n=0
+    for p in 0 .. 57 {if g[2][p]==i and g[12][CLAIMANT+p] {n+=1}}
+    return n
+}
+fn safePassage(g,i,j) {return warPair(g,i,j)[9]>season(g)}
+fn garrisonCost(g,i) {
+    n=occupationCount(g,i)+3*(contractMen(g,i)>0)
+    for j in 0 .. 15 {
+        if totalWar(g,i,j) {n+=1}
+        if safePassage(g,i,j) {n-=1}
+    }
+    return n
+}
+fn garrisonRice(g,i) {return 2*occupationCount(g,i)}
+fn musterGain(g,i) {
+    n=charterLimit(g,i)-fieldUnit(g,i)[HOST]
+    return lim(n,0,lo(manpower(g,i),14+4*skill(g[1][i],'S')+craft(g,i,'m')))
+}
+fn musterGate(g,i) {
+    a=fieldUnit(g,i)
+    if a[TARGET]!=NONE {
+        if not hasRoad(g,i,g[1][i][CITY],a[FROM]) {return "March cut off. Recall to muster in camp"}
+        if fed(g,i)<25 {return "March needs 25 supply. Recall for camp muster"}
+    }
+    if not manpower(g,i) {return "No reserves. Let the rolls refill."}
+    if levyBook(g,i)[6+activeArmy(g,i)]==season(g)+1 {return "Already mustered here this year"}
+    return ""
+}
+fn chooseRaid(g,i,p) {
+    b=levyBook(g,i) k=activeArmy(g,i)
+    b[9+k]=0 b[12+k]=0 b[15]&=7-(1<<k)
+    j=g[2][p] r=g[1][i]
+    if i==us(g) or totalWar(g,i,j) or occupiedBy(g,p)==i or house(p)==i or not p {return 0}
+    rich=(g[3][p]&BAZAAR)!=0 or wharf(p)
+    if not sacked(g,p) and (rich or r[VAULT]<50) and roll(g,i,6145+p)%7<1+rich+(i==7 or i==14) {
+        b[9+k]=1
+    }
+}
+# A march order draws on the same team as a camp order. The captain
+# may still receive a signal. A grain convoy can only come through
+# once on this road and its wagons can be seen from the other bank.
+fn marchRule(g,i,n) {
+    a=fieldUnit(g,i) p=a[TARGET] k=activeArmy(g,i)
+    if p>=57 or k>=3 or n<0 or n>2 or not alive(g,i) or not a[HOST] or season(g)>=200 {return "No column on the road."}
+    r=g[1][i] b=levyBook(g,i)
+    if r[INBOX] {return "Read the dispatch first."}
+    if company(g,i)[CO_CAMP]==season(g)+1 {return "The runners have gone out this year."}
+    if n==1 {
+        if intel(g,i,p)==2 {return "The garrison is already in sight."}
+        if tired(g,i)>72 {return "Too tired to send scouts."}
+    }
+    if n==2 {
+        if b[15]&(1<<k) {return "One convoy per march."}
+        if fed(g,i)>=60 and tired(g,i)<30 {return "The column is well provisioned."}
+        if r[RICE]<12 {return "Need 12 rice."}
+        if not hasRoad(g,i,r[CITY],a[FROM]) {return "The grain road is cut."}
+    }
+    return ""
+}
+fn marchOrder(g,i,n) {
+    if len(marchRule(g,i,n)) {return 0}
+    a=fieldUnit(g,i) k=activeArmy(g,i) b=levyBook(g,i)
+    c=company(g,i) r=g[1][i]
+    c[CO_CAMP]=season(g)+1
+    if not n {b[9+k]=1-b[9+k]}
+    else if n==1 {b[12+k]=a[TARGET]+1 fileChange(c,CO_TIRE,8)}
+    else {
+        settleRoll(g,i)
+        r[RICE]-=12 b[15]|=1<<k
+        fileChange(c,CO_RICE,22) fileChange(c,CO_TIRE,-8)
+    }
+    return 1
+}
+fn marchCouncil(g,i,p) {
+    r=g[1][i] k=activeArmy(g,i) b=levyBook(g,i)
+    if i==us(g) {return 0}
+    if r[RICE]>35 and (fed(g,i)<48 or tired(g,i)>45) and marchOrder(g,i,2) {return 1}
+    if b[9+k] and (totalWar(g,i,g[2][p]) or sacked(g,p)) {return marchOrder(g,i,0)}
+    if not b[9+k] and r[VAULT]<22 and not sacked(g,p) and house(p)!=i and not totalWar(g,i,g[2][p]) {return marchOrder(g,i,0)}
+    if tired(g,i)<34 and companyShare(g,i,1)>=35 and roll(g,i,6074+p)%2 {return marchOrder(g,i,1)}
+    return 0
+}
+fn warBid(g,i,p) {
+    j=g[2][p]
+    return 12*atWar(g,i,j)+12*totalWar(g,i,j)+21*(occupiedBy(g,p)==i)-warWear(g,i)/3
+}
+fn concealed(g,i,k) {
+    u=army(g,i,k) p=u[TARGET]
+    if p>=57 or u[DUE]<=season(g)+1 or g[1][g[2][p]][WARD] {return 0}
+    b=staff(g,i,k)
+    return b[CO_POST]==1 and b[1]>=35 and biome(house(p))!=0 and not (levyBook(g,i)[15]&(1<<k)) and intel(g,g[2][p],u[FROM])<2
+}
+fn commandIntel(g,i,k) {
+    h=us(g)
+    if h==i or h>=15 or season(g)==200 {return 2}
+    a=army(g,i,k)
+    if a[TARGET]==NONE {return intel(g,h,staff(g,i,k)[CO_SEAT])}
+    n=intel(g,h,a[FROM])
+    if concealed(g,i,k) and n<2 {return 0}
+    if a[CLAIM]==h {return hi(n,1+(a[DUE]<=season(g)+1))}
+    if n==2 {return 2}
+    return lo(n,intel(g,h,a[TARGET]))
+}
+fn closingSiege(g,p) {
+    key=threatKey(g,g[2][p],p)
+    return key!=NONE and army(g,key%15,key/15)[DUE]<=season(g)+1
+}
+fn validWars(g) {
+    for p in 0 .. 57 {
+        j=occupiedBy(g,p)
+        if j!=NONE and (j>=15 or not atWar(g,j,g[2][p]) or not alive(g,j)) {return 0}
+        if g[12][SACKED+p]>season(g)+5 {return 0}
+    }
+    for i in 0 .. 15 {
+        b=levyBook(g,i)
+        if b[0]>250 or b[1]>100 or b[2]>20 or b[3]>season(g)+5 or b[4]>season(g)+9 or b[5]>season(g)+1 {return 0}
+        for k in 0 .. 3 {
+            if b[6+k]>season(g)+1 or b[9+k]>1 or b[12+k]>57 or b[15]>7 {return 0}
+        }
+        for j in 0 .. i {
+            w=warPair(g,i,j)
+            if w[9]>season(g)+8 {return 0}
+            if not w[0] {continue}
+            if w[0]>season(g)+1 or w[1]>season(g)+1 or w[2]>1 or w[11]>=57 {return 0}
+            if not alive(g,i) or not alive(g,j) or w[3]!=i and w[3]!=j {return 0}
+        }
+    }
+    return 1
+}
+fn mobilize(g) {
+    h=us(g)
+    if season(g)>=200 or h>=15 or not alive(g,h) {return 0}
+    for i in 0 .. 15 {
+        if i==h or not alive(g,i) or not atWar(g,h,i) or committed(g,i) {continue}
+        for k in 0 .. 3 {
+            a=army(g,h,k) b=army(g,i,k)
+            if a[TARGET]!=NONE and a[CLAIM]==i and a[DUE]==season(g)+1 or b[TARGET]!=NONE and b[CLAIM]==h and b[DUE]==season(g)+1 {
+                policyYear(g,i)
+                v=levyBook(g,i) v[5]=season(g)+1
+                break
+            }
+        }
+    }
+}
+# Only paid companies enter the regular roll. Hired ranks are counted
+# among its casualties and go home after five winters. The signing
+# delay continues even if the army is wiped out on the road.
+fn contractLoss(g,i,lost) {
+    b=levyBook(g,i)
+    if not b[2] {return 0}
+    n=hi(1,g[1][i][HOST])
+    b[2]=hi(0,contractMen(g,i)-(contractMen(g,i)*lost+n-1)/n)
+}
+fn hireGate(g,i) {
+    r=g[1][i] b=levyBook(g,i)
+    if season(g)>=200 or not alive(g,i) or r[INBOX] {return "No audience"}
+    if i==us(g) and not g[0][SEALS] {return "No seals left"}
+    if b[2] {return join(decimal(contractMen(g,i))," hired until ",decimal(684+b[3]))}
+    if b[4]>season(g) {return join("Next contract in ",decimal(684+b[4]))}
+    if r[TARGET]!=NONE {return "The regulars must be in camp"}
+    if r[HOST]>135 {return "Need room for 20 regulars"}
+    if r[VAULT]<36 {return "Need 36 silver"}
+    return ""
+}
+fn hireBand(g,i) {
+    if len(hireGate(g,i)) {return 0}
+    b=levyBook(g,i) r=g[1][i]
+    if i==us(g) {g[0][SEALS]-=1}
+    b[2]=20 b[3]=season(g)+5 b[4]=season(g)+9
+    r[VAULT]-=36
+    old=selectArmy(g,i,0)
+    settleRoll(g,i)
+    r[HOST]+=20 settleRoll(g,i)
+    selectArmy(g,i,old)
+    line(g,35,vec3(i,i,0))
+    return 1
+}
+fn seekHire(g,i) {
+    r=g[1][i]
+    if i==us(g) or r[HOST]>=60 or r[VAULT]<52 or r[RICE]<=27 {return 0}
+    if manpower(g,i)>=18 and r[VAULT]<88 and threats(g,i)<2 {return 0}
+    if not warCount(g,i) {return 0}
+    return hireBand(g,i)
+}
+fn payBand(g,i) {
+    b=levyBook(g,i) r=g[1][i]
+    b[2]=contractMen(g,i)
+    if not b[2] {return 0}
+    mutiny=r[VAULT]==0 or r[RICE]==0 or warWear(g,i)>60 and roll(g,i,7123)%8==0
+    if not mutiny and season(g)<b[3] {return 0}
+    if mutiny {
+        moveBy(r,RICE,-14) calm(r,-7)
+        line(g,36,vec3(i,i,b[2]))
+    }
+    r[HOST]-=b[2] b[2]=0
+    if not r[HOST] {r[TARGET]=NONE}
+}
+fn withdrawWars(g,i) {
+    for j in 0 .. 15 {paste(warPair(g,i,j),0,bytes(12))}
+    for p in 0 .. 57 {
+        if occupiedBy(g,p)==i or g[2][p]==i {g[12][CLAIMANT+p]=0}
+    }
+    paste(levyBook(g,i),0,bytes(16))
+}
+fn warLoss(g,i,p,win) {
+    j=g[2][p] w=warPair(g,i,j) n=staff(g,i,0)
+    w[1]=season(g)+1
+    moveBy(w,4+((i>j)==win),1)
+    moveBy(w,6+(i>j),n[CO_BOOK+4])
+    moveBy(w,6+(j>i),n[CO_BOOK+5])
+    relieveWar(g,i,-1-n[CO_BOOK+4]/5)
+    relieveWar(g,j,-1-n[CO_BOOK+5]/5)
+}
+fn occupy(g,i,p) {
+    j=g[2][p] old=occupiedBy(g,p) capital=g[1][j][CITY]==p
+    annex(g,i,p)
+    if old==i {g[8][p]=season(g)+1 return 0}
+    if not alive(g,j) {return 0}
+    # The field commander may parley with the court he drove out.
+    # An older claim cannot grant a third party a free treaty.
+    g[12][CLAIMANT+p]=1+j
+    w=warPair(g,i,j)
+    if capital {raiseWar(g,i,j)}
+    else if w[4]+w[5]>=3 {
+        # A raid on a frontier can stay a local affair. A commander
+        # against a traditional enemy or a cornered court may call out
+        # the households, provided the court still has the peace for it.
+        if j!=us(g) and g[1][j][PEACE]>31 and (g[1][j][SIZE]<=2 or foe(g,j)==i) {raiseWar(g,j,i)}
+        else if i!=us(g) and g[1][i][PEACE]>40 and (foe(g,i)==j or g[1][i][INTENT]==1) {raiseWar(g,i,j)}
+    }
+}
+fn pillage(g,i,p) {
+    j=g[2][p] r=g[1][i] z=g[1][j] w=warPair(g,i,j)
+    rich=wharf(p) or (g[3][p]&BAZAAR)!=0
+    cash=lo(250-r[VAULT],lo(z[VAULT],32+12*rich))
+    grain=lo(250-r[RICE],lo(z[RICE],23+8*((g[3][p]&IRRIGATE)!=0)))
+    if sacked(g,p) {cash/=4 grain/=4}
+    z[VAULT]-=cash r[VAULT]+=cash z[RICE]-=grain r[RICE]+=grain
+    g[12][SACKED+p]=season(g)+5
+    g[8][p]=hi(g[8][p],season(g)+3)
+    calm(z,-4) moveBy(r,FAME,-6) moveBy(w,8,1)
+    line(g,31,vec3(i,j,p))
+    e=entry(g,0) e[8]=cash e[9]=grain
+    if w[8]>=2 {raiseWar(g,j,i)}
+}
+fn warWinter(g) {
+    for i in 0 .. 15 {
+        for j in 0 .. i {if atWar(g,i,j) {parley(g,i,j)}}
+    }
+    for i in 0 .. 15 {
+        if not alive(g,i) {continue}
+        payBand(g,i)
+        r=g[1][i] b=levyBook(g,i)
+        if r[WARD] {r[WARD]-=1}
+        n=warCount(g,i)
+        if n {
+            relieveWar(g,i,-lo(4,n))
+            if warWear(g,i)>=40 {calm(r,-1-warWear(g,i)/35)}
+        } else {relieveWar(g,i,5)}
+        size_=integrated(g,i)
+        gain=2+lo(6,size_)+worksTrain(g,i)+(patron(g,i)==2)
+        if warWear(g,i)>40 or not r[RICE] or r[PEACE]<35 {gain=hi(1,gain/3)}
+        else if n {gain=hi(2,gain/2)}
+        limit_=22+lo(150,size_*7)+8*worksTrain(g,i)
+        if b[0]<limit_ {enlist(g,i,lo(limit_-b[0],gain))}
+    }
+    for p in 0 .. 57 {
+        if g[12][CLAIMANT+p] {g[8][p]=hi(g[8][p],season(g)+1)}
+    }
+}
+fn warLine(g,e) {
+    i=get2(e,2) j=get2(e,4) p=get2(e,6)
+    c=e[1] a=title(g,i) b=title(g,j)
+    if c==31 {return join(a," looted ",locale(g,p),". The carts carried off ",decimal(e[8])," silver and ",decimal(e[9])," rice.")}
+    if c==32 {return join(a," yielded ",locale(g,p)," to ",b," by treaty.")}
+    if c==33 {
+        s=join(a," and ",b," signed a four-year truce.")
+        if e[9] {s=join(a," and ",b," opened trade under an eight-year truce.")}
+        if e[8]>2 {return join(s," ",b," paid ",decimal((e[8]-2)*20)," silver.")}
+        if e[8]<2 {return join(s," ",a," paid ",decimal((2-e[8])*20)," silver.")}
+        return s
+    }
+    if c==34 {return join(a," called the households against ",b,". Both courts wage total war.")}
+    if c==35 {return join(a," hired the Copper Nails for five winters.")}
+    if c==36 {return join("At ",a," the Copper Nails cut the locks on the granary and fled.")}
+    if c==37 {return join(a," asks ",b," for terms. Press P to read the offer.")}
+    return join(a," has raised a white flag at ",locale(g,p),".")
+}

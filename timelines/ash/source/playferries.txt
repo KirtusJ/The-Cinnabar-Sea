@@ -1,0 +1,199 @@
+use council,ferries,folio
+# Verification operates on the live catalog and annual driver.
+# With one input, the driver visits every playable nation for 200 years.
+fn ferrySteps(g,p) {
+    # Independent distance labels, relaxed to a fixed point.
+    b=bytes(57)
+    for i in 0 .. 57 {b[i]=NONE}
+    b[p]=0
+    for pass in 0 .. 57 {
+        changed=0
+        for k in 0 .. 57 {
+            if b[k]==NONE {continue}
+            adj=g[5][k]
+            for j in 0 .. len(adj) {
+                q=adj[j]
+                if b[k]+1<b[q] {b[q]=b[k]+1 changed=1}
+            }
+        }
+        if not changed {break}
+    }
+    return b
+}
+fn ferryEdges(g,b) {
+    for k in 1 .. len(b) {if bridge(g,b[k-1],b[k])!=1 {stop("Broken road")}}
+}
+fn ferryPaths(book) {
+    g=court(book,15,684)
+    if not validRoutes(g) {stop("Opening invalid")}
+    z=join(g[12]) setupRoutes(g)
+    if g[12]!=z {stop("setup not idempotent")}
+    longest=0
+    for i in 0 .. 15 {
+        a=cargoOrigin(g,i) j=number(g[13][i][8])
+        if house(a)!=i or j==i or len(cargoEffect(i))>64 {stop("Bad seat ",decimal(i))}
+        c=g[1][j][CITY] d=ferrySteps(g,a)
+        for p in 0 .. 57 {
+            g[1][j][CITY]=p
+            b=freighter(g,i)
+            if d[p]==NONE or len(b)!=d[p]+1 or b[0]!=a or b[len(b)-1]!=p {stop("Not a shortest path ",decimal(i),"/",decimal(p))}
+            ferryEdges(g,b)
+            settlePath(g,i)
+            if freighter(g,i)!=b {stop("Cache lost the path")}
+            longest=hi(longest,len(b))
+        }
+        g[1][j][CITY]=c settlePath(g,i)
+    }
+    if g[12]!=z {
+        # Unused bytes after a shorter path can retain the old tail.
+        if not validRoutes(g) {stop("Restored routes invalid")}
+    }
+    g[1][4][SIZE]=0 g[2][home(4)]=13
+    if cargoBuyer(g,0)!=13 or cargoPort(g,0)!=home(4) {stop("The buyer's successor vanished")}
+    g[12][RT_LIST]=25
+    if validRoutes(g) {stop("Gallery accepted an oversized path")}
+    put("Paths 15 x 57, longest ",decimal(longest)," districts. Successor and validation passed.\n")
+}
+fn ferryStrike(book) {
+    g=court(book,15,684)
+    for i in 0 .. 15 {
+        a=cargoOrigin(g,i)
+        leanOn(g,i,-999)
+        if agentTrust(g,i) or cargoState(g,i)!=7 or charterMight(g,i,a)>=0 {stop("No strike")}
+        leanOn(g,i,22)
+        r=g[1][i] silver=r[VAULT] rice=r[RICE]
+        if not escortCargo(g,i) or escortCargo(g,i) {stop("Escort limit")}
+        if agentTrust(g,i)!=27 or cargoState(g,i) or silver-r[VAULT]!=6 or rice-r[RICE]!=4 {stop("Strike pay")}
+        if charterMight(g,i,a)>0 or transit(g,i)[2] {stop("Levy refused")}
+        leanOn(g,i,999)
+        if agentTrust(g,i)!=100 or charterMight(g,i,a)<=0 {stop("No charter defense")}
+        if cargoGuild(g,i)==0 and transit(g,i)[2]!=1 {stop("Missed levy")}
+        g[12][RT_LEN*i+1]=1
+        v=transit(g,i)
+        g[12][RT_LEN*i+1]=2
+        w=transit(g,i)
+        if w[0]<=v[0] or v[1]<=w[1] {stop("Rulings do not differ")}
+    }
+    h=unbind(book,bind(g))
+    if kind(h)!=3 or bind(h)!=bind(g) {stop("In-year save")}
+    if not years(g) or not years(h) or bind(g)!=bind(h) {stop("Replay differed")}
+    if not escortedLast(g,0) or guardedCargo(g,0) {stop("Wrong year of delivery")}
+    p=cargoOrigin(g,0) g[2][p]=1
+    if escortedLast(g,0) or cargoState(g,0)!=2 or not len(escortRule(g,0)) {stop("Unpaid occupier")}
+    put("All 15 wage, trust, ruling, defense and replay trials passed.\n")
+}
+fn ferryFront(book) {
+    g=court(book,15,684)
+    r=g[1][1]
+    baseline=rationFlow(g,1)
+    if cargoState(g,1) {stop("Baseline changed")}
+    r[TARGET]=home(6) r[FROM]=cargoOrigin(g,1)
+    if cargoState(g,1)!=3 {stop("War not seen")}
+    loss=rationFlow(g,1)
+    if not escortCargo(g,1) or cargoState(g,1) or rationFlow(g,1)<=loss {stop("No supply on campaign")}
+    if baseline<=rationFlow(g,1) {stop("Campaign consumed no rations")}
+    g[8][freighter(g,1)[1]]=3
+    if cargoState(g,1)!=2 {stop("Mid-road blockade ignored")}
+    r[TARGET]=NONE
+    g[8][freighter(g,1)[1]]=0
+    g[1][3][RICE]=0
+    if cargoState(g,3)!=5 {stop("Scarcity ignored")}
+    put("Route blocked by battle, restored by escort, then blocked by occupation. Scarcity passed.\n")
+}
+fn ferryDelivery(book,i) {
+    g=court(book,15,684) j=cargoBuyer(g,i) b=g[1][j]
+    g[3][b[CITY]]=BAZAAR
+    b[PEACE]=42 b[RICE]=42 b[HOST]=42 b[VAULT]=42
+    b[WARD]=1 b[VOYAGE]=2 b[TARGET]=home(i)
+    for y in 0 .. 200 {
+        g[0][YEAR]=y
+        if wind(g,j)!=0 and wind(g,j)!=3 and y%2==0 {break}
+    }
+    b[WARLAST]=season(g)+1
+    cargoDelivery(g,i)
+    field="102121001320011"[i]-48
+    change="321211111111212"[i]-48
+    for k in 0 .. 4 {
+        if b[k]!=42+change*(k==field) {stop("Wrong cargo effect for ",title(g,i))}
+    }
+}
+fn ferryCouncil(book) {
+    g=court(book,0,684)
+    for i in 0 .. 15 {
+        ferryDelivery(book,i)
+        g[12][RT_LEN*i]=22 g[1][i][WARD]=1
+    }
+    g[1][1][VAULT]=17
+    escortCouncil(g)
+    for i in 0 .. 15 {
+        if guardedCargo(g,i)!=(i>=2) {stop("AI spent another court's wages or missed strike")}
+    }
+    put("All 15 destination effects, AI emergency reserve and human autonomy passed.\n")
+}
+fn ferryGuests(book) {
+    for seed in 1 .. 17 {
+        g=court(book,15,seed) visits=bytes(75)
+        for y in 0 .. 50 {
+            if y {g[0][YEAR]=y routeYear(g)}
+            tab=bytes(15)
+            for k in 0 .. 5 {
+                i=wayfarer(g,k)
+                if tab[i] {stop("Two visitors in a busy world")}
+                tab[i]=1 visits[15*k+i]+=1
+            }
+        }
+        if count(visits,0) {stop("Missing traveler in an intact first age")}
+    }
+    put("Five visitors reached all fifteen intact courts within one age across 16 seeds.\n")
+}
+fn ferryWindow(g) {
+    z=join(g[12])
+    for i in 0 .. 15 {
+        p=freighter(g,i)
+        if len(p)==0 or cargoPort(g,i)!=p[len(p)-1] {stop("No buyer")}
+        v=transit(g,i)
+        if v[0]<0 or v[0]>3 or v[1]<-1 or v[1]>2 or v[2]<0 or v[2]>1 {stop("Transit budget exceeded")}
+        if len(wayProblem(cargoState(g,i)))>15 {stop("Explanation too long")}
+    }
+    if z!=g[12] {stop("Forecast mutated state")}
+    if not intact(g) {stop("Integrity at ",decimal(season(g)))}
+}
+fn ferrySeason(g,t,i) {
+    if pending(g) {answer(g,i,roll(g,i,1753)%2)}
+    if alive(g,i) and cargoState(g,i) and len(escortRule(g,i))==0 {escortCargo(g,i)}
+    for j in 0 .. 15 {
+        if not alive(g,j) {continue}
+        k=cargoState(g,j)
+        t[k]+=1 t[8]+=1
+        if season(g)<50 {
+            if g[12][RT_LEN*j+2]==7 {t[9]+=1}
+            if k==0 {t[10]+=1}
+        }
+        if g[1][j][TARGET]!=NONE {t[11]+=1}
+    }
+    if not years(g) {stop("Year would not advance")}
+    for q in 0 .. 15 {if q!=i and escortedLast(g,q) {t[12]+=1}}
+    if season(g)%10==0 {ferryWindow(g)}
+}
+fn ferryRun(book,i,t) {
+    g=court(book,i,684+i*37) openingMail(g)
+    for y in 0 .. 200 {ferrySeason(g,t,i)}
+    if years(g) {stop("Extended calendar")}
+    b=bind(g) h=unbind(book,b)
+    if kind(h)!=3 or bind(h)!=b {stop("Final round trip")}
+}
+fn main(src) {
+    book=books(src)
+    ferryPaths(book)
+    ferryStrike(book)
+    ferryFront(book)
+    ferryCouncil(book)
+    ferryGuests(book)
+    t=arr(13,0)
+    for i in 0 .. 15 {ferryRun(book,i,t)}
+    put("15 completed 200-year campaigns, ",decimal(t[8])," living court-years, ",decimal(t[11])," march-years.\n")
+    for k in 0 .. 8 {put(wayProblem(k)," ",decimal(t[k]),"\n")}
+    put("Successful AI escorts ",decimal(t[12]),".\n")
+    put("First-age passing ",decimal(t[10])," court-years. Completed local cases represented ",decimal(t[9])," court-years.\n")
+    return 0
+}

@@ -1,0 +1,10 @@
+use playdragonskit
+# A real campaign up to the spring of a year, written as an ordinary
+# ledger. Inputs: book, policy, seed, court, year. Use --output.
+fn main(book,policy,seed,rest) {
+    a=split(rest,44) b=books(book)
+    g=court(b,number(a[0]),number(seed)) openingMail(g)
+    for y in 684 .. number(a[1]) {ptYear(b,g,number(policy))}
+    put(bind(g))
+    return 0
+}

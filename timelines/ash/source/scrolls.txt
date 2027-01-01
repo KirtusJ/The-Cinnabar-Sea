@@ -1,0 +1,237 @@
+use chronicle
+# Vertical strips of pale cane. The seams are deliberately faint behind text.
+fn silkRoad(ctx) {
+    pane(ctx,rect(218,249,1004,633),0xf3e4bf,0xbf8b4c)
+    for j in 0 .. 50 {
+        x=220+j*20
+        base=tint(0xf4e6c6,0xe1c791,noise(j,18,4)%58)
+        slab(ctx,rect(x,250,20,631),base)
+        slab(ctx,rect(x+1,250,1,631),tint(base,0xa8723a,23))
+        slab(ctx,rect(x+2,250,2,631),tint(base,0xfff6cc,88))
+        for t in 0 .. 6 {
+            a=noise(j,t,17)
+            slab(ctx,rect(x+4+a%14,253+a%518,1,10+a%86),tint(base,0xcba86b,20))
+        }
+    }
+    edgeBox(ctx,rect(224,258,992,618),0xb08a4d)
+    for j in 0 .. 2 {
+        x=237+961*j
+        slab(ctx,rect(x,261,3,610),0xb7965c)
+        for k in 0 .. 9 {
+            y=280+k*70
+            slab(ctx,rect(x-4,y,11,2),0xb58c55)
+            slab(ctx,rect(x-3,y+4,9,1),0x936938)
+        }
+    }
+}
+fn reedLeaf(ctx,a,b,t) {
+    x=xp(a) y=yp(a) u=xp(b)-x v=yp(b)-y
+    for j in 0 .. 30 {
+        h=1+root(j*(30-j))/5
+        slab(ctx,rect(x+j*u/30,y+j*v/30-h,2,2*h+1),t)
+    }
+}
+fn reed(ctx,a,d,ink) {
+    x=xp(a) y=yp(a)
+    for j in 0 .. 4 {
+        q=at(x+j*d,y+j*52)
+        for k in 0 .. 6 {stroke(ctx,q+k,at(x+(j+1)*d+k,y+(j+1)*52-2),ink)}
+        slab(ctx,rect(x+j*d-1,y+j*52,8,2),0x755837)
+        dx=1 if d>0 {dx=-1}
+        if j==1 or j==2 {
+            p=at(xp(q)+36*dx,yp(q)-20)
+            stroke(ctx,q,p,ink) stroke(ctx,p,at(xp(p)+29*dx,yp(p)+2),ink)
+            for k in 0 .. 5 {
+                w=at(xp(p)+dx*(k-1)*7,yp(p))
+                reedLeaf(ctx,w,at(xp(w)+dx*(21+k*6),yp(w)+k*15-29),ink)
+            }
+        }
+    }
+}
+fn hazeHill(ctx,key,level,shade) {
+    t=ctx[2]
+    for i in 0 .. 1004 {
+        a=i*2+key*65+level*112
+        v=sinQ(t,a/2)/460+sinQ(t,a+66)/1024+sinQ(t,a*3)/2300+sinQ(t,a*9)/6400
+        y=112+v*(4-level)/4+level*29
+        slab(ctx,rect(218+i,y,1,219-y),shade)
+        if i%2==0 {slab(ctx,rect(218+i,y+1,1,4+noise(i,key,level)%15),tint(shade,PAPER,17))}
+    }
+}
+fn riverside(ctx,key) {
+    dusk=key%4
+    sky=0x51949a water=0x537d75 far=0x71928a sun=0xd9693b
+    if dusk==1 {sky=0xbb6850 water=0x6a756b far=0xa88065 sun=0xffe8a2}
+    if dusk==2 {sky=0x42667a water=0x35616d far=0x637e88 sun=0xffe7bb}
+    if dusk==3 {sky=0x98afa1 water=0x497061 far=0x92a080 sun=0xcb5136}
+    tone(ctx,rect(218,15,1004,168),sky,0xfde9b4)
+    x=580+key%112
+    circle(ctx,at(x,87),48,sun)
+    for j in 0 .. 27 {
+        a=noise(key,j,4)
+        slab(ctx,rect(222+a%824,48+a%92,34+a%132,1+a%2),0xf5dfa7)
+    }
+    hazeHill(ctx,key,0,far) hazeHill(ctx,key+4,1,tint(far,0x173c40,116))
+    hazeHill(ctx,key+8,2,tint(far,0x163539,208))
+    tone(ctx,rect(218,190,1004,59),0xcfc59c,water)
+    for j in 0 .. 164 {
+        a=noise(j,key,91)
+        slab(ctx,rect(221+a%954,192+a%54,4+a%39,1),tint(water,0xfbe4a5,a%190))
+    }
+    for j in 0 .. 5 {
+        a=at(x+79+j*29,45+noise(j,key,9)%30)
+        stroke(ctx,a,at(xp(a)+9,yp(a)-4),0x273c37)
+        stroke(ctx,a,at(xp(a)-7,yp(a)-5),0x273c37)
+    }
+    reed(ctx,at(269,20),-9,0x1d3c35)
+    reed(ctx,at(1171,20),8,0x243f32)
+}
+fn scenic(ctx,prop,site_,turn_) {
+    # Configure a stage object in screen-space scales and neutral mesh units.
+    c=ctx[3]
+    position(c,vec3((xp(site_)-502)*5,(117-yp(site_))*5,12000),wide(site_))
+    turn(ctx,turn_,signed(tall(site_),16))
+    glaze(ctx,prop%128,prop/128)
+}
+fn castId(g,i,id) {
+    if firingLetter(id) {return kilnRival(g,i)}
+    if pilotLetter(id) {return tidePartner(g,i)}
+    if id>=81 {return shrine(g,i)[7]}
+    if id>=75 {return billet(g,i,id)[3]}
+    if id>=70 {return id-55}
+    if id>=63 {return i}
+    if id==57 or id==58 {return g[1][i][SENDER]}
+    if id>=59 and id<=62 {return g[1][i][FRIEND]}
+    return i
+}
+fn windowScene(ctx,i,id) {
+    g=ctx[G] k=castId(g,i,id)
+    migrant=id>=113 and id<=115 or id==157 or id==158 or id>=174 and id<=176
+    sea=pilotLetter(id) or id==133 or id==141 or id==142 or id==148 or id==151
+    key=1+i+16*(id+(LASTLETTER+1)*(season(g)+201*(k+21*(tradition(g,i)+4*tradition(g,k%15)))))
+    if ctx[92]!=key {
+        sky=key+id+season(g)
+        if sea {sky=sky-sky%4+2}
+        if migrant or firingLetter(id) {sky=sky-sky%4+1}
+        riverside(ctx,sky)
+        ctx[92]=key
+        c=ctx[3] f=ctx[0] view=join(c[0:44])
+        ctx[0]=bytes(1004*234*8)
+        set4(c,0,1004) set4(c,4,234) set4(c,8,2400)
+        if sea {
+            scenic(ctx,75+128*i,rect(134,211,236,-91),-484)
+            scenic(ctx,75+128*k,rect(506,204,125,-91),504)
+            scenic(ctx,75+128*k,rect(417,233,342,-121),636)
+        } else if migrant {
+            scenic(ctx,60+i+i*128,rect(509,194,137,-218),-490)
+            scenic(ctx,75+128*i,rect(182,225,330,-110),604)
+        } else if id>=191 {
+            scenic(ctx,60+i+i*128,rect(150,208,275,-243),-450)
+        } else {
+            scenic(ctx,60+i+i*128,rect(150,211,305,-292),-490)
+            if firingLetter(id) and i!=6 {scenic(ctx,66+128*6,rect(455,213,292,-258),-477)}
+            else if blocLetter(id) and i!=0 {scenic(ctx,60,rect(455,201,238,-195),-350)}
+            else {scenic(ctx,75+128*i,rect(429,216,185,-110),604)}
+        }
+        actor=i+tradition(g,i)*15+i*128
+        if id>=63 and id<75 or id>=81 and id<91 {actor=86+k+k%15*128}
+        if id>=57 and id<=62 {actor=k+tradition(g,k)*15+k*128}
+        if migrant {
+            actor=86+i+i*128
+            scenic(ctx,103+128*2,rect(359,271,404,-25),582)
+        } else if pilotLetter(id) {
+            scenic(ctx,k+tradition(g,k)*15+k*128,rect(244,258,500,-22),565)
+        } else if id>=191 {
+            scenic(ctx,86+128*i,rect(314,262,491,-43),476)
+            if id==192 {actor=105+128*i}
+            scenic(ctx,91+12*(id==193)+128*i,rect(468,241,360,-47),-384)
+        } else if id>=75 and id<=80 or id>=91 and id<=97 or id==119 {
+            scenic(ctx,k+tradition(g,k)*15+k*128,rect(357,242,470,-49),565)
+            scenic(ctx,k+tradition(g,k)*15+k*128,rect(248,220,323,-55),514)
+        } else if id<63 {scenic(ctx,60+foe(g,i)+foe(g,i)*128,rect(921,209,195,-252),270)}
+        else if id>=91 {scenic(ctx,86+k+k%15*128,rect(294,251,425,-42),448)}
+        else {scenic(ctx,i+tradition(g,i)*15+i*128,rect(267,231,335,-60),448)}
+        if id>=191 {scenic(ctx,actor,rect(728,268,562,22),-348)}
+        else {scenic(ctx,actor,rect(738,296,685,38),-348)}
+        ctx[93]=ctx[0][0:1004*234*4]
+        ctx[0]=f paste(c,0,view)
+        lensPart(ctx,ctx[93],rect(218+ctx[72],15+ctx[73],0,0),vec3(1004,65536,rect(0,0,W,H)))
+        ctx[93]=bytes(1004*234*4)
+        for y in 0 .. 234 {
+            off=((15+ctx[73]+y)*W+218+ctx[72])*4
+            paste(ctx[93],4016*y,f[off:off+4016])
+        }
+    } else {
+        for y in 0 .. 234 {
+            off=((15+ctx[73]+y)*W+218+ctx[72])*4
+            paste(ctx[0],off,ctx[93][4016*y:4016*y+4016])
+        }
+    }
+    edgeBox(ctx,rect(218,15,1004,234),COPPER)
+}
+fn councilSummary(g,i,id) {
+    if id>=191 {return join("THE SCHOOL AT ",upper(locale(g,shrine(g,i)[6])))}
+    if firingLetter(id) {return join("THE GREAT FIRING    /    STAGE ",decimal(kilnStageOf(id))," OF 6")}
+    if exileDeath(id) {return "THE COURT IN EXILE    /    THE SUCCESSION"}
+    if deathNotice(id) {return "THE SUCCESSION"}
+    if pilotLetter(id) {return join("THE LEAD AND THE TIDE    /    STAGE ",decimal(tideStageOf(id))," OF 5")}
+    if benchLetter(id) {return join("THE STATE SURVEY    /    ",upper(g[13][i][1]))}
+    if id>=81 {
+        if id<=84 {return join("THE NEW HOLDERS    /    ",upper(g[13][i][1]))}
+        if id<=90 {return join("PUBLIC RITES    /    ",upper(faith(home(i))))}
+        if id>=113 and id<=115 {return "THE COURT IN EXILE"}
+        if id==116 {return "THE RETURN"}
+        if id>=131 {
+            if id==155 or id==156 {return "THE IMPERIAL PETITIONS"}
+            if id>=146 and id<=154 {return join("AFTER THE SETTLEMENT    /    ",upper(blocTitle(audienceBook(g,i)[7])))}
+            return join("THREE PETITIONS    /    ",upper(blocTitle(audienceBook(g,i)[7])))
+        }
+        if id>=127 {return "SCHOOLS AND APPOINTMENTS"}
+        return join("WITNESSES    /    ",upper(locale(g,shrine(g,i)[6])))
+    }
+    if id>=75 {return join("FIELD LETTERS    /    ",upper(companyTitle(i)))}
+    if id>=70 {return join("ON THE ROAD    /    ",upper(g[13][id-55][1]))}
+    if id>=63 {
+        n=1+(id>63)+(id>65)
+        return join(upper(g[13][i][1]),"    /    PETITION ",decimal(n)," OF 3")
+    }
+    if id>=57 {return "PRIVATE CORRESPONDENCE"}
+    return "RED BOWL DISPATCH"
+}
+fn termsLocal(g,i,id,k) {
+    r=g[1][i] a=family(g,i)
+    z=join(r) change=ledgerChoice(z,localCard(g,i,id,k+2)[0])
+    s=accountChange(r,z)
+    v=lim(change[0],-a[0],100-a[0])
+    s=join(s,"   ",plus(v)," trust")
+    j=bookman(g,i) q=regard(g,i,j)
+    if change[1] and j!=i {s=join(s,"   ",plus(lim(change[1],-q,100-q))," regard")}
+    return s
+}
+fn localRider(g,i,id) {
+    if bookman(g,i)==i and (id<66 or id>=70) {return "Both ends of this road now lie in our hands. A domestic settlement changes trust but earns no foreign regard."}
+    if id>=70 {return join("Your hosts in ",g[13][i][1]," will carry news of this ruling. Regard concerns ",title(g,bookman(g,i)),".")}
+    if id>=66 {return "First ruling grants a local trading license. Second puts the trade under a crown monopoly. This settlement will outlive the petitioners."}
+    a=family(g,i)
+    return join(localSigner(g,i,id)," of ",locale(g,seatLand(g,i))," will remember. Trust is ",decimal(a[0])," in 100. Your customer is ",title(g,bookman(g,i)),".")
+}
+fn letterOption(ctx,id,k) {
+    g=ctx[G] i=us(g) x=266+465*k
+    a=note(g,i,id,k+2)
+    on=ctx[HOVER]==600+k
+    register(ctx,rect(x,603,446,109),600+k)
+    if k {slab(ctx,rect(x-11,611,1,90),0xb18b55)}
+    ink=0x743022
+    if on {
+        tone(ctx,rect(x+1,604,443,106),0xffeac3,0xf1d099)
+        ink=0x942515
+    }
+    circle(ctx,at(x+32,639),16,ink)
+    mid(ctx,pen(x+32,631,1),decimal(k+1),BONE)
+    label(ctx,pen(x+60,626,2),after(a,1),ink)
+    s=terms(g,i,id,k)
+    size=1 if extent(ctx,s,1)>399 {size=0}
+    label(ctx,pen(x+18,670,size),s,0x204741)
+    if on {accentLine(ctx,at(x+14,709),417,ink)}
+    else {hair(ctx,at(x+17,708),67,0x924129)}
+}

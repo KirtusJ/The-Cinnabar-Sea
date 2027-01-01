@@ -1,0 +1,229 @@
+use tides
+# Neon's Great Firing. Old F registers persist. The grant pays the stokers.
+const KL_BASE=7800
+const KL_STRIDE=16
+const KL_BASIN=8040
+const KL_STAGE=0
+const KL_SCHOOL=1
+const KL_DUE=2
+const KL_HEAT=3
+const KL_CAST=4
+const KL_ASSAY=5
+const KL_RIVAL=6
+const KL_ACT=7
+const KL_ASSAY_AT=8
+const KL_NEXTID=9
+const KL_DONE=10
+const KL_OPENED=0
+const KL_CLOSED=1
+const KL_WINNER=2
+const KL_WINSCORE=3
+const KL_WINCAST=4
+
+fn kilnRoll(g,i) {
+    n=KL_BASE+i*KL_STRIDE
+    return g[12][n:n+KL_STRIDE]
+}
+fn kilnBasin(g) {return g[12][KL_BASIN:KL_BASIN+20]}
+fn kilnHeat(g,i) {return kilnRoll(g,i)[KL_HEAT]}
+fn kilnCastings(g,i) {return kilnRoll(g,i)[KL_CAST]}
+fn kilnAssay(g,i) {return kilnRoll(g,i)[KL_ASSAY]}
+fn kilnSchool(g,i) {return kilnRoll(g,i)[KL_SCHOOL]}
+fn kilnScore(g,i) {return kilnCastings(g,i)*3+kilnAssay(g,i)*2}
+
+
+fn kilnHeatBand(h) {return split("Banked|Temper|White",124)[(h>=45)+(h>=75)]}
+fn kilnSchoolName(k) {return split("Double draft|Standards|War Iron|Crown Glass",124)[k]}
+fn kilnRival(g,i) {return kilnRoll(g,i)[KL_RIVAL]}
+fn kilnStageOf(id) {
+    if id==177 {return 1}
+    if id<180 {return 2}
+    if id>=189 {return 6}
+    return 3+(id-180)/3
+}
+
+fn validKilns(g) {
+    kb=kilnBasin(g)
+    if kb[KL_OPENED]>1 or kb[KL_CLOSED]>1 or kb[KL_WINNER]>=15 or kb[KL_WINCAST]>6 {return 0}
+    for i in 0 .. 15 {
+        b=kilnRoll(g,i)
+        if b[KL_STAGE]>6 or b[KL_SCHOOL]>3 or b[KL_HEAT]>100 or b[KL_CAST]>6 {return 0}
+        if b[KL_RIVAL]>=15 or b[KL_DONE]>2 {return 0}
+        if b[KL_NEXTID] and (b[KL_NEXTID]<177 or b[KL_NEXTID]>190 or kilnStageOf(b[KL_NEXTID])!=1+b[KL_STAGE]) {return 0}
+        id=g[1][i][INBOX]
+        if id>=177 and id<=190 and (id!=b[KL_NEXTID] or b[KL_RIVAL]==i) {return 0}
+    }
+    return 1
+}
+
+
+fn oldKilns(g) {
+    if not kilnBasin(g)[KL_OPENED] {return 0}
+    for i in 0 .. 15 {
+        b=kilnRoll(g,i) r=g[1][i]
+        if b[KL_NEXTID]>=93 and b[KL_NEXTID]<=106 {b[KL_NEXTID]+=84}
+        if r[INBOX]>=93 and r[INBOX]<=106 {r[INBOX]+=84}
+    }
+    for y in 0 .. 200 {
+        x=y*18
+        if g[11][x]>=93 and g[11][x]<=106 {g[11][x]+=84}
+    }
+    for n in 0 .. g[0][ROWS] {
+        e=entry(g,n)
+        if e[1]==4 and get2(e,4)>=93 and get2(e,4)<=106 {e[4]+=84}
+        if e[1]>=34 and e[1]<=37 {e[1]+=34}
+    }
+    return 1
+}
+
+fn kilnForge(g,i) {
+    return alive(g,i) and knows(g,i,2) and (powder(g,i) or artSkill(g,i,5)>=85 and projectRank(g,i,2)) and worksOpen(g,g[1][i][CITY])
+}
+fn kilnTower(g,i,p) {
+    if not (g[3][p]&TOWER) or not worksOpen(g,p) {return 0}
+    n=kilnCastings(g,i)
+    if g[2][p]==i {return lo(2,n/2)}
+    return lo(4,n)*(kilnSchool(g,i)==2 and powder(g,i)>0)
+}
+fn kilnHearing(g,i) {
+    b=kilnRoll(g,i)
+    if b[KL_STAGE]>=6 or season(g)<b[KL_DUE] or not kilnForge(g,i) {return 0}
+    j=b[KL_RIVAL]
+    if not b[KL_STAGE] or j==i or not alive(g,j) or not knows(g,j,2) or (b[KL_NEXTID]==184 and atWar(g,i,j)) {
+        j=NONE score=-1000
+        for k in 0 .. 15 {
+            if k==i or not alive(g,k) or not knows(g,k,2) or b[KL_NEXTID]==184 and atWar(g,i,k) {continue}
+            x=roll(g,i,8450+k)%40+artSkill(g,k,5)-regard(g,i,k)/2
+            if x>score {score=x j=k}
+        }
+        if j==NONE {return 0}
+        b[KL_RIVAL]=j
+    }
+    if not b[KL_STAGE] {b[KL_NEXTID]=177}
+    if b[KL_STAGE]==5 {b[KL_NEXTID]=189+(b[KL_HEAT]>=75)}
+    return b[KL_NEXTID]
+}
+fn kilnLetterFor(g,id,k,rival) {return subPartner(g[21][id-177][1+k],title(g,rival))}
+fn kilnLetter(g,i,id,k) {return kilnLetterFor(g,id,k,kilnRival(g,i))}
+fn kilnTerms(g,i,id,k) {return g[21][id-177][5+k]}
+fn kilnRider(g,i,id) {
+    if id==178 {return "A gauge founds the Standards. Rough coats put War Iron in the siege train."}
+    if id==179 {return "Shelter founds Crown Glass. A royalty founds the Standards."}
+    return join(kilnSchoolName(kilnSchool(g,i)),"   /   ",decimal(kilnHeat(g,i))," heat. Banners push for a white pour at 75. Water cools, Quay steadies.")
+}
+fn kilnYear(g) {
+    h=kilnBasin(g) best=0 lord=NONE
+    for i in 0 .. 15 {
+        b=kilnRoll(g,i)
+        if not b[KL_STAGE] or not kilnForge(g,i) {continue}
+        if b[KL_DONE] {
+            v=kilnScore(g,i)
+            if v>best {lord=i best=v}
+            continue
+        }
+        t=patron(g,i)
+        addHeat(b,lim(35+t*25+10*(t==2)-b[KL_HEAT],-5,5))
+        if b[KL_HEAT]>90 and roll(g,i,8430)%3==0 {
+            calm(g[1][i],-4) addHeat(b,-25)
+            if i==us(g) {line(g,69,vec3(i,0,0))}
+        }
+        if b[KL_HEAT]>=45 {
+            b[KL_ACT]+=1
+            if b[KL_ACT]>=8 {
+                b[KL_ACT]=0 addCast(b,1)
+                j=b[KL_RIVAL]
+                if b[KL_SCHOOL]==1 and alive(g,j) and accord(g,i,j) {teach(g,j,7,4) warm(g,i,j,3)}
+                teach(g,i,7,3)
+            }
+        }
+    }
+    if lord<15 and best>h[KL_WINSCORE] {
+        h[KL_WINNER]=lord h[KL_WINSCORE]=best h[KL_WINCAST]=kilnCastings(g,lord)
+        moveBy(g[1][lord],FAME,10)
+        line(g,71,vec3(lord,best,h[KL_WINCAST]))
+    }
+}
+fn addCast(b,n) {b[KL_CAST]=lim(b[KL_CAST]+n,0,6)}
+fn addHeat(b,d) {b[KL_HEAT]=lim(b[KL_HEAT]+d,0,100)}
+fn addAssay(b,n) {b[KL_ASSAY]=lim(b[KL_ASSAY]+n,0,200)}
+
+
+# The terms on the paper are the very instructions the assayer executes.
+fn kilnAnswer(g,i,id,opt) {
+    r=g[1][i] b=kilnRoll(g,i) a=split(kilnTerms(g,i,id,opt),32)
+    h=kilnBasin(g) h[KL_OPENED]=1
+    for q in 0 .. len(a) {
+        s=a[q]
+        if len(s)<2 or (s[0]!=43 and s[0]!=45) {continue}
+        d=number(s[1:len(s)])*(1-2*(s[0]==45)) key=a[q+1]
+        if key=="silver" {settle(r,VAULT,d)}
+        else if key=="rice" {settle(r,RICE,d)}
+        else if key=="heat" {addHeat(b,d)}
+        else if key=="casting" {addCast(b,d)}
+        else if key=="drill" {boostDrill(g,i,d)}
+        else if key=="supply" {fileChange(staff(g,i,0),CO_RICE,d)}
+        else if key=="peace" {calm(r,d)}
+        else if key=="fame" {moveBy(r,FAME,d)}
+        else if key=="regard" {warm(g,i,b[KL_RIVAL],d)}
+        else if key=="assay" {addAssay(b,d)}
+        else if key=="yr" {r[WARD]=hi(d,r[WARD])}
+        else {stop("unknown foundry term")}
+    }
+    kilnAdvance(g,i,id,opt)
+    r[INBOX]=0
+    if i==us(g) {line(g,4,vec3(i,id,opt))}
+    return 1
+}
+
+fn kilnAdvance(g,i,id,opt) {
+    b=kilnRoll(g,i) y=season(g)
+    if id==177 {
+        b[KL_STAGE]=1 b[KL_NEXTID]=178+opt
+        b[KL_DUE]=y+5+roll(g,i,8461)%3
+    } else if id==178 {
+        b[KL_STAGE]=2 b[KL_SCHOOL]=1+opt b[KL_NEXTID]=180+opt
+        b[KL_DUE]=y+6+roll(g,i,8462)%3
+    } else if id==179 {
+        b[KL_STAGE]=2 b[KL_SCHOOL]=3-2*opt b[KL_NEXTID]=182-2*opt
+        b[KL_DUE]=y+6+roll(g,i,8463)%3
+    } else if id<=182 {
+        b[KL_STAGE]=3 b[KL_NEXTID]=id+3
+        b[KL_DUE]=y+7+roll(g,i,8464)%3
+    } else if id<=185 {
+        b[KL_STAGE]=4 b[KL_NEXTID]=id+3
+        b[KL_DUE]=y+7+roll(g,i,8465)%3
+    } else if id<=188 {
+        b[KL_STAGE]=5 b[KL_NEXTID]=189
+        b[KL_DUE]=y+6+roll(g,i,8466)%3
+    } else {
+        b[KL_STAGE]=6 b[KL_NEXTID]=0 b[KL_DONE]=1+(id==190)
+        if i==us(g) {line(g,70,vec3(i,b[KL_SCHOOL],b[KL_DONE]))}
+    }
+}
+
+fn kilnAI(g,i,id) {
+    r=g[1][i] w=roll(g,i,8480+id)%100
+    if id==177 {return w>=62-15*(r[INTENT]%2)-9*(patron(g,i)==1)+10*(patron(g,i)==2)}
+    if id==178 {return r[HOST]<55 and w>=40 or w>=58}
+    if id==179 {return r[VAULT]>=45 and w>=52}
+    if id==180 {return r[VAULT]<26 or w>=58}
+    if id==181 {return r[RICE]<24 or r[PEACE]>72 and w>=55}
+    if id==182 {return r[VAULT]>=40 and w>=54}
+    if id==183 {return r[VAULT]<26 or w>=58}
+    if id==184 {return r[VAULT]>=40 and r[HOST]<70 and w>=48}
+    if id==185 {return r[VAULT]>=35 and w>=52}
+    if id==186 {return r[VAULT]<32 or r[RICE]<24 or w>=54}
+    if id==187 {return r[VAULT]<32 or r[HOST]>95 and w>=45}
+    if id==188 {return r[VAULT]<28 or w>=58}
+    if id==189 {return r[PEACE]>82 and w>=48}
+    return r[PEACE]<55 or w>=55
+}
+
+fn kilnChronicle(g,e) {
+    c=e[1] i=get2(e,2) j=get2(e,4) p=get2(e,6)
+    if c==68 {return "Brick chimneys rise above the river towns. The Great Firing begins across the basin."}
+    if c==69 {return join(title(g,i),"'s great kiln cracked a flue under white heat.")}
+    if c==70 {return join(title(g,i)," drew its masterwork from the Great Kiln under ",kilnSchoolName(j),".")}
+    if c==71 {return join(title(g,i)," is named Master Founder (",decimal(j)," points, ",decimal(p)," castings).")}
+    return ""
+}

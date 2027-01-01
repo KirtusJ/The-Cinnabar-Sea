@@ -1,0 +1,344 @@
+use returning
+# A school is a generation of local practice. An almanac date never
+# changes a weapon, unlocks a chart, or strikes a promise off the roll.
+fn schoolYear(g,i) {
+    r=g[1][i] b=throne(g,i) n=0
+    for j in 0 .. 9 {n+=knows(g,i,j)}
+    k=b[SCHOOL]+1
+    if k>3 {return 0}
+    if k==1 and n<2 and not (n and r[SAIL]>=3) {return 0}
+    if k==2 and (n<4 or not (powder(g,i) or knows(g,i,2) and projectRank(g,i,2))) {return 0}
+    if k==3 and (n<6 or not (knows(g,i,8) or powder(g,i)>=2 and knows(g,i,1))) {return 0}
+    b[SCHOOL]=k grant(r,g[6][i][6+k][0])
+    if i==us(g) {line(g,47,vec3(i,i,k))}
+    return 1
+}
+fn investiture(g,i) {
+    n=0
+    for j in 0 .. 15 {if j!=i and alive(g,j) and status(g,j)>0 and status(g,j)<4 {n+=1}}
+    return n
+}
+fn holdsBirthplace(g,i) {
+    p=home(i)
+    return g[2][p]==i and occupiedBy(g,p)==NONE
+}
+fn reclaimCount(g,i) {
+    n=0
+    for p in home(i) .. home(i)+1+3*(i>0) {if g[2][p]==i and occupiedBy(g,p)==NONE {n+=1}}
+    return n
+}
+fn standingClaim(g,i) {
+    p=heirloom(g,i) j=g[2][p]
+    if occupiedBy(g,p)!=NONE or atWar(g,i,j) {return 0}
+    if j==i {return 1}
+    if accord(g,i,j) and regard(g,i,j)>=72 {return 2}
+    if crown(g)==i and bonds(g,j) and g[1][j][LOYAL]>=75 {return 3}
+    return 0
+}
+fn charterBoon(i) {return "RFDCTSWNTFDTCRN"[i]}
+fn conditionalName(g,i) {
+    k=standingClaim(g,i)
+    if k==1 {return "Held outright"}
+    if k==2 {return "Recognized by treaty"}
+    if k==3 {return "The holder pays homage"}
+    return "Unrecognized"
+}
+fn foundLaw(g,i) {
+    r=g[1][i]
+    if formed(g,i) {return "Already constituted"}
+    if not holdsBirthplace(g,i) {return join("Recover ",locale(g,home(i)))}
+    if i and reclaimCount(g,i)<3 {return "Hold three home districts"}
+    if not standingClaim(g,i) {return join("Settle the claim to ",locale(g,heirloom(g,i)))}
+    if tradition(g,i)<1 {return "Master two arts or one and sail three times"}
+    if r[PEACE]<48 {return "Need 48 peace"}
+    if r[FAME]<55 {return "Need 55 fame"}
+    if r[VAULT]<34 {return "Need 34 silver"}
+    return ""
+}
+fn reunite(g,i) {
+    if len(foundLaw(g,i)) {return 0}
+    b=throne(g,i) r=g[1][i]
+    b[BIRTH]=season(g)+1 b[FRONTIER]=standingClaim(g,i)
+    b[MEMORY]=g[2][heirloom(g,i)]
+    r[VAULT]-=34 moveBy(r,FAME,-15) grant(r,charterBoon(i))
+    if b[FRONTIER]>1 {warm(g,i,b[MEMORY],12) leanOn(g,i,8)}
+    else {calm(r,5)}
+    line(g,41,vec3(i,b[MEMORY],heirloom(g,i)))
+    return 1
+}
+# The two sponsors may be independent. A victory by the Hearth Oath
+# survives a change of throne for its signatories, not for tax collection.
+fn sponsorsOfYun(g) {
+    if not lostStair(g) or crown(g) {return 0}
+    n=0
+    for j in 1 .. 15 {
+        if not alive(g,j) or atWar(g,0,j) {continue}
+        if status(g,j)<4 or accord(g,0,j) and regard(g,0,j)>=54 {n+=1 continue}
+        if blocResult(g)==2 and blocLast(g,j)==2 and blocYear(g)+18>season(g) and regard(g,0,j)>=34 {n+=1}
+    }
+    return n
+}
+fn electionLaw(g,i) {
+    if not ashEmpire(g) {return "The throne is vacant. Press X."}
+    if i!=crown(g) {return "Must hold the imperial seat"}
+    if occupiedBy(g,ashSeat(g))!=NONE {return "Secure the capital in a treaty"}
+    b=throne(g,i) r=g[1][i]
+    if restored(g,i) {return "The court has taken its oath"}
+    if not i and not b[LOSTSEAT] {return "The old seal is unbroken"}
+    if g[0][AUTH]<62 {return "Raise authority to 62"}
+    if not i and lostStair(g) and sponsorsOfYun(g)<2 and integrated(g,i)<6 {return "Need two sponsors or six settled lands"}
+    if not (investiture(g,i)>=2 or integrated(g,i)>=6 or not i and sponsorsOfYun(g)>=2) {return "Need two subjects or six settled lands"}
+    if r[PEACE]<52 {return "Need 52 peace"}
+    if r[VAULT]<39 {return "Need 39 silver"}
+    return ""
+}
+fn recrown(g,i) {
+    if len(electionLaw(g,i)) {return 0}
+    b=throne(g,i) r=g[1][i]
+    b[CROWNED]=season(g)+1
+    if i {ashAnnounce(g,i)}
+    r[VAULT]-=39 sway(g,14) moveBy(r,FAME,18)
+    for j in 0 .. 15 {if bonds(g,j) {esteem(g[1][j],14)}}
+    line(g,45,vec3(i,i,lostStair(g)))
+    return 1
+}
+fn government(g,i) {
+    if not alive(g,i) {return benchName(flotilla(g,i)[0])}
+    return split("Inherited rights|District compact|High decree",124)[throne(g,i)[WRIT]]
+}
+fn writLaw(g,i,k) {
+    r=g[1][i] b=throne(g,i)
+    if k==b[WRIT] {return "This law stands"}
+    if b[VAULTED]>season(g) {return join("Review in ",decimal(684+b[VAULTED]))}
+    if not knows(g,i,3) {return "Learn the civil register"}
+    if k==2 and not knows(g,i,8) {return "Complete a state survey"}
+    if k==1 and not knows(g,i,1) {return "Learn printing"}
+    if r[VAULT]<42 {return "Need 42 silver"}
+    if r[PEACE]<48 {return "Need 48 peace"}
+    return ""
+}
+fn newWrit(g,i,k) {
+    if k<1 or k>2 or len(writLaw(g,i,k)) {return 0}
+    b=throne(g,i) r=g[1][i]
+    r[VAULT]-=42 b[WRIT]=k b[VAULTED]=season(g)+18
+    if k==1 {leanOn(g,i,14) calm(r,7)}
+    else {leanOn(g,i,-12) calm(r,-9)}
+    line(g,48,vec3(i,i,k))
+    return 1
+}
+fn rulingYield(g,i,m) {
+    k=throne(g,i)[WRIT]
+    m[0]-=termCost(g,i)
+    blocRent(g,i,m)
+    if k==2 {m[0]-=4}
+    if k==1 {m[0]+=1+allyCount(g,i)}
+    if ironSchool(g,i) and powder(g,i) {m[0]-=ironSchool(g,i)}
+}
+# Four open tasks. The ruler may accomplish any of them before the
+# opening wish list is exhausted. None expires, even in exile.
+fn craftPath(i) {return "302040245024141"[i]-48}
+fn earnedTask(g,i,k) {
+    r=g[1][i] b=throne(g,i)
+    if not k {return knows(g,i,craftPath(i)) and agentTrust(g,i)>=54 and holdsBirthplace(g,i)}
+    if k==1 {
+        if i==0 {return crown(g)==0 and g[0][AUTH]>=75 and (investiture(g,i)>=4 or integrated(g,i)>=5) and r[QDONE]>=2}
+        if i==1 {return district(g,i,BAZAAR)>=3 and allyCount(g,i)>=2}
+        if i==2 {return r[WON]>=4 and holdsBirthplace(g,i) and quality(g,i)>=55}
+        if i==3 {return district(g,i,IRRIGATE)>=3 and r[RICE]>=125}
+        if i==4 {return holdsBirthplace(g,i) and holdsPort(g,i) and r[SIGHT]>=5}
+        if i==5 {return totalHost(g,i)>=96 and r[WON]>=5}
+        if i==6 {return powder(g,i)>=2 and quality(g,i)>=60 and r[WON]>=4}
+        if i==7 {return r[SAIL]>=8 and allyCount(g,i)>=2}
+        if i==8 {return district(g,i,BAZAAR)>=3 and holdsPort(g,i)}
+        if i==9 {return r[RICE]>=96 and reclaimCount(g,i)==4 and cargoState(g,i)==0 and r[SAIL]>=3}
+        if i==10 {return district(g,i,TOWER)>=3 and r[PEACE]>=70 and r[HOST]>=58}
+        if i==11 {return r[SAIL]>=9 and knows(g,i,2)}
+        if i==12 {return district(g,i,IRRIGATE)>=3 and knows(g,i,3)}
+        if i==13 {return r[SIGHT]>=7 and agentTrust(g,i)>=65}
+        return r[SAIL]>=6 and cargoState(g,i)==0 and status(g,i)==4 and r[VAULT]>=100
+    }
+    if k==2 {return formed(g,i) or restored(g,i)}
+    if not b[WRIT] or not powder(g,i) or not holdsBirthplace(g,i) {return 0}
+    if b[WRIT]==1 {return allyCount(g,i)>=2 and r[PEACE]>=68 and projectRank(g,i,1)>=2}
+    return totalHost(g,i)>=91 and r[PEACE]>=54 and projectRank(g,i,2)>=2
+}
+fn houseAim(i) {
+    return split("The full audience|Orchard partners|The last picket|Every bin filled|Passage for the fleet|Two hundred hooves|The iron syllabus|No widow dives alone|A sea for salt|The unbroken ferry|Three snows held|Pines to the sea|A deed for every bank|The seventh sounding|The factors bow to no one",124)[i]
+}
+fn checkMandates(g,i) {
+    b=throne(g,i)
+    for k in 0 .. 4 {
+        if b[PROMISES]&(1<<k) or not earnedTask(g,i,k) {continue}
+        b[PROMISES]|=1<<k b[PETITIONS]+=1
+        moveBy(g[1][i],FAME,7)
+        if i==us(g) {line(g,46,vec3(i,k,home(i)))}
+    }
+}
+
+# Reopening the rolls is cheaper than issuing imperial decrees, but it
+# spends public credit, shocks the court and sends copyists out for years.
+fn openDoorLaw(g,i) {
+    b=throne(g,i) r=g[1][i]
+    if not ashEmpire(g) or i!=crown(g) {return "Only a reigning court"}
+    if g[0][AUTH]>=62 {return "The imperial seal is recognized"}
+    if b[TRIBUNE]>season(g) {return join("Next inspection ",decimal(b[TRIBUNE]+684))}
+    if r[FAME]<14 {return "Need 14 fame"}
+    return ""
+}
+fn openDoors(g,i) {
+    if len(openDoorLaw(g,i)) {return 0}
+    b=throne(g,i) r=g[1][i]
+    b[TRIBUNE]=season(g)+6
+    moveBy(r,FAME,-14) calm(r,-4) sway(g,13)
+    for j in 0 .. 15 {
+        if j!=i and alive(g,j) and not atWar(g,i,j) and status(g,j)==4 {warm(g,i,j,5)}
+    }
+    return 1
+}
+fn asylumLaw(g,i,p) {
+    if not alive(g,i) or alive(g,house(p)) {return "Choose an exiled house's old lands"}
+    if i==g[2][p] or g[2][home(house(p))]==i {return "You hold their ancestral ground"}
+    if g[1][i][VAULT]<22 {return "Need 22 silver"}
+    if accord(g,i,g[2][p]) {return "Your pact forbids this"}
+    if throne(g,house(p))[ACCLAIM]>season(g) {return "Their chest is still full"}
+    return ""
+}
+fn backExile(g,i,p) {
+    if len(asylumLaw(g,i,p)) {return 0}
+    j=house(p) r=g[1][i] b=throne(g,j)
+    r[VAULT]-=22 moveBy(g[1][j],VAULT,22)
+    warm(g,i,g[2][p],-15) warm(g,i,j,16)
+    petitioners(g,j,18) harborCourt(g,j,i)
+    b[ACCLAIM]=season(g)+8
+    return 1
+}
+fn exiledOrder(g,i,a,p) {
+    b=throne(g,i) r=g[1][i]
+    if a>=1425 and a<=1427 {return appointBench(g,i,a-1425,lostGround(g,i,p))}
+    if a==1420 and r[VAULT]>=6 and b[FRIENDS]<100 {
+        r[VAULT]-=6 petitioners(g,i,9)
+        return 1
+    }
+    if a==1421 {return sendHome(g,i,lostGround(g,i,p))}
+    if a==1422 {
+        j=g[2][p]
+        if j==b[REFUGE] or not safeHaven(g,i,j) {j=haven(g,i)}
+        if j==NONE or j==b[REFUGE] {return 0}
+        b[GATHER]=0 return harborCourt(g,i,j)
+    }
+    if a==1423 and r[FAME]>=9 and r[VAULT]<230 {
+        moveBy(r,FAME,-9) moveBy(r,VAULT,18)
+        return 1
+    }
+    if a==1424 and b[REFUGE]!=NONE {
+        b[REFUGE]=NONE b[GATHER]=1 petitioners(g,i,-6)
+        return 1
+    }
+    return 0
+}
+fn issueCrown(g,i,a,p) {
+    if a>=1441 and a<=1444 {return blocDrive(g,i,a-1441)}
+    if not alive(g,i) {return exiledOrder(g,i,a,p)}
+    if a>=1431 and a<=1434 {return setCourse(g,i,a-1431)}
+    if a==1410 {return reunite(g,i)}
+    if a==1411 or a==1412 {return newWrit(g,i,a-1410)}
+    if a==1413 {return recrown(g,i)}
+    if a==1414 {return openDoors(g,i)}
+    if a==1415 {return backExile(g,i,p)}
+    return 0
+}
+fn crownOrder(g,i,a,p) {
+    if season(g)>=200 or p<0 or p>=57 or i>=15 or g[1][i][INBOX] {return 0}
+    if a==1428 and not alive(g,i) {
+        t=flotilla(g,i) t[4]=1-t[4]
+        return 1
+    }
+    if i==us(g) and not g[0][SEALS] {return 0}
+    if not issueCrown(g,i,a,p) {return 0}
+    if i==us(g) {g[0][SEALS]-=1}
+    if alive(g,i) {checkMandates(g,i)}
+    return 1
+}
+# Pressure follows the people of a disputed district. A claimant is
+# indifferent to the rank of a power on another coast.
+fn affront(g,i,j) {return g[12][BREACHES+i*15+j]>season(g)}
+fn insult(g,i,j,n) {g[12][BREACHES+i*15+j]=season(g)+n}
+fn lostRights(g,i,j) {
+    if g[2][home(i)]==j {return home(i)}
+    if g[2][heirloom(g,i)]==j {return heirloom(g,i)}
+    for p in home(i) .. home(i)+1+3*(i>0) {if g[2][p]==j {return p}}
+    if cargoBuyer(g,i)==j and agentTrust(g,i)<36 {return cargoPort(g,i)}
+    return NONE
+}
+fn compactStrain(g,i,j) {
+    if i==j or not alive(g,i) or not alive(g,j) {return 0}
+    p=lostRights(g,i,j)
+    if p==NONE {return 0}
+    v=hi(0,g[1][j][SIZE]-g[1][i][SIZE])
+    n=6+3*lo(9,v)+22*affront(g,i,j)+11*(j==foe(g,i))
+    if house(p)==i {n+=29+20*(p==home(i))}
+    if formed(g,i) and throne(g,i)[MEMORY]==j {n-=20}
+    if throne(g,j)[WRIT]==2 {n+=9}
+    return lim(n+(60-regard(g,i,j))/3,0,92)
+}
+fn splinter(g,i,k) {
+    if k or allyCount(g,i)==0 {return 0}
+    for j in 0 .. 15 {
+        if not accord(g,i,j) or bound(g,i,j) {continue}
+        s=compactStrain(g,i,j)
+        if s<27 or roll(g,i,4500+j)%1000>=s*2 {continue}
+        p=lostRights(g,i,j)
+        if order(g,i,REVOKE,p) {return 1}
+    }
+    return 0
+}
+fn betray(g,i,j) {
+    p=lostRights(g,i,j)
+    if p==NONE {p=g[1][j][CITY]}
+    insult(g,j,i,12) moveBy(g[1][i],FAME,-9)
+    for k in 0 .. 15 {if accord(g,k,i) {warm(g,i,k,-6)}}
+    line(g,44,vec3(i,j,p))
+}
+# Substantive court aims. A different holder inherits the opportunity,
+# never another house's vote or its title.
+fn ambitionYear(g,i,w,k) {
+    b=throne(g,i) r=g[1][i]
+    if ashEmpire(g) and i==crown(g) and r[PEACE]>=45 {
+        if (g[0][AUTH]<49 or not restored(g,i) and b[LOSTSEAT]) and w<66 and crownOrder(g,i,1414,0) {return 1}
+        if r[VAULT]>=39 and crownOrder(g,i,1413,0) {return 1}
+        if not i and lostStair(g) and not restored(g,i) and w<51 {
+            if r[PEACE]<55 and order(g,i,HOSPICE,0) {return 1}
+            if sponsorsOfYun(g)<2 and bargain(g,i,w) {return 1}
+            if g[0][AUTH]<62 and r[VAULT]>=48 and order(g,i,SEAL,0) {return 1}
+        }
+    }
+    if not formed(g,i) and r[VAULT]>=51 and w<64 and crownOrder(g,i,1410,0) {return 1}
+    if not b[WRIT] and r[VAULT]>64 and w<39 {
+        aim=1411+(patron(g,i)==2 or i==0 or i==6 or i==5 or r[SIZE]>=8)
+        if crownOrder(g,i,aim,0) {return 1}
+    }
+    if i==crown(g) and not investiture(g,i) and g[0][AUTH]>=50 and w%3==0 {return courtship(g,i,w)}
+    if k or w>=16 or formed(g,i) {return 0}
+    p=heirloom(g,i) j=g[2][p]
+    if j==i or atWar(g,i,j) or affront(g,i,j) or truce(g,i,j) {return 0}
+    if j==foe(g,i) and not accord(g,i,j) and patron(g,i)==2 {return 0}
+    if regard(g,i,j)<74 {return order(g,i,GIFTS,p)}
+    return order(g,i,PACT,p)
+}
+fn imperialYear(g) {
+    i=crown(g) b=throne(g,i) r=g[1][i]
+    if g[0][AUTH]<=31 and not b[LOSTSEAT] {b[LOSTSEAT]=season(g)+1}
+    if g[0][AUTH]<45 and r[PEACE]>=55 and r[RICE]>=12 and r[VAULT]>=12 {sway(g,1+(investiture(g,i)>0))}
+    if season(g)>=200 {return 0}
+    for j in 0 .. 15 {
+        if not alive(g,j) {continue}
+        r=g[1][j] b=throne(g,j)
+        if b[WRIT]==2 {
+            if season(g)%3==0 {calm(r,-1)}
+            enlist(g,j,1)
+        }
+        if b[WRIT]==1 and season(g)%3==0 {leanOn(g,j,1)}
+        if j==i or status(g,j)==4 {continue}
+        if g[0][AUTH]<=28 and r[LOYAL]<=32 {esteem(r,-2)}
+    }
+}

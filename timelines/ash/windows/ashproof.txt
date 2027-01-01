@@ -1,0 +1,215 @@
+use ashraid
+# Native desk exercise for -Suite ash. All entry points dispatch real window
+# events. The proof never writes a ledger or opens a previously saved court.
+fn vPreviewMode() {return 0}
+fn vProof(ctx,d,m) {return 0}
+fn nPreviewMode() {
+    names=split("test menu vacancy seat witness reply roll timeline guide robes map teeth last seals custom street court chronicler unlit vault tides roads prize echo hour abiding banquet afterwake",32)
+    for k in 0 .. len(names) {if winArg(join("--ash-",names[k])) {return k+1}}
+    return 0
+}
+fn azRequire(ctx,t) {
+    if ctx[MODAL]!=ASHDESK or ctx[AZ_TAB]!=t {stop("Ash navigation ",decimal(t))}
+}
+fn azCheckLedger(ctx) {
+    g=ctx[G]
+    if not intact(g) {stop("Ash court changed its office")}
+    clone_=unbind(ctx[10],bind(g))
+    if kind(clone_)!=3 or bind(g)!=bind(clone_) {stop("Ash save did not round-trip")}
+}
+fn azMenuProof(ctx,d) {
+    winProof(ctx) events(ctx,d)
+    testKey(ctx,d,88)
+    azRequire(ctx,0)
+    testClick(ctx,d,669,829)
+    if ctx[AZ_HOUSE]!=8 {stop("House click")}
+    testKey(ctx,d,37)
+    if ctx[AZ_HOUSE]!=7 {stop("Previous house")}
+    testKey(ctx,d,39)
+    if ctx[AZ_HOUSE]!=8 {stop("Next house")}
+}
+fn azOrdersProof(ctx,d) {
+    saved_=bind(ctx[G]) good=0
+    for k in 0 .. 6 {
+        z=unbind(ctx[10],saved_) loaded(ctx,z)
+        testKey(ctx,d,88) azRequire(ctx,0)
+        b=unbind(ctx[10],saved_)
+        ok=ashAct(b,k,ctx[PICK])
+        testKey(ctx,d,49+k)
+        if bind(z)!=bind(b) or ok!=(saved_!=bind(z)) {stop("Order dispatch ",decimal(k))}
+        good+=ok
+        azCheckLedger(ctx)
+    }
+    if not good {stop("No order available")}
+    loaded(ctx,unbind(ctx[10],saved_)) testKey(ctx,d,88)
+    put("PASS 1 through 6 matched legal rules, ",decimal(good)," orders available and byte-identical reloads.\n")
+}
+fn azRepliesProof(ctx,d,m) {
+    g=ctx[G]
+    testKey(ctx,d,87) azRequire(ctx,1)
+    n=ashCase(g)
+    if n>=30 {stop("No witness")}
+    if m==5 {return previewWin(ctx)}
+    testClick(ctx,d,1189,392)
+    a=ash(g)
+    if a[19]!=n+1 or a[20]!=1 or ashLife(g)[n]!=1 {stop("No reply")}
+    winProof(ctx)
+    saved_=bind(g)
+    testKey(ctx,d,66)
+    if ctx[AZ_RECEIPT]!=n+1 {stop("Book of replies")}
+    if m==6 {return previewWin(ctx)}
+    testKey(ctx,d,50) testKey(ctx,d,38) testKey(ctx,d,40)
+    testKey(ctx,d,87)
+    if ctx[AZ_RECEIPT] or saved_!=bind(g) {stop("Re-reading changed an answer")}
+    azCheckLedger(ctx)
+    put("PASS witness mouse answer, dated book, immutable reply and reload.\n")
+}
+fn azLeavesProof(ctx,d) {
+    saved_=bind(ctx[G])
+    testKey(ctx,d,82) azRequire(ctx,2) winProof(ctx)
+    testKey(ctx,d,9) azRequire(ctx,3) winProof(ctx)
+    testKey(ctx,d,219)
+    if ctx[AZ_RECEIPT]!=0 {stop("Previous year")}
+    testClick(ctx,d,304,351)
+    if ctx[AZ_RECEIPT]!=1 {stop("Inspect year")}
+    testKey(ctx,d,219) testKey(ctx,d,221)
+    if ctx[AZ_RECEIPT]!=1 {stop("Next year")}
+    testKey(ctx,d,70) azRequire(ctx,4) winProof(ctx)
+    testKey(ctx,d,83) azRequire(ctx,0)
+    testKey(ctx,d,27)
+    if ctx[MODAL] or saved_!=bind(ctx[G]) {stop("History changed the court")}
+    put("PASS roll, clickable historical strip, step keys, guide, return to the court.\n")
+}
+# Advance without choosing an Ash order. Ordinary wars, letters and the
+# mountain and whale calendars continue to run on their actual schedules.
+fn azAdvance(ctx,n) {
+    for k in season(ctx[G]) .. n {
+        if pending(ctx[G]) {action(ctx,600+k%2)}
+        if ctx[MODAL]==NDESK or ctx[MODAL]==DDESK {action(ctx,4)}
+        if not stepYear(ctx) {stop("Ash calendar stopped ",decimal(k))}
+        ctx[QUICK]=0
+    }
+    if pending(ctx[G]) {action(ctx,600)}
+    if ctx[MODAL]==NDESK or ctx[MODAL]==DDESK {action(ctx,4)}
+    azCheckLedger(ctx)
+}
+# Stand by the collector through three chains. Take real orders, resolve
+# ordinary petitions and step the same winter clock that the map does.
+fn azStreetsProof(ctx,d,m) {
+    g=ctx[G]
+    letters=ashLife(g)
+    if m==19 {testKey(ctx,d,76) return previewWin(ctx)}
+    testKey(ctx,d,27)
+    for k in season(g) .. 25 {
+        if pending(g) {action(ctx,600+k%2)}
+        if ctx[MODAL]==NDESK or ctx[MODAL]==DDESK {action(ctx,4)}
+        if ashCase(g)<30 {
+            if not ashAnswer(g,k%3==2) {ashAnswer(g,k%3!=2)}
+        }
+        ashAct(g,0,g[1][us(g)][CITY])
+        if not stepYear(ctx) {stop("Street calendar stopped ",decimal(k))}
+        ctx[QUICK]=0
+        if m==12 and k==12 {break}
+    }
+    if pending(g) {action(ctx,600)}
+    if ctx[MODAL]==NDESK or ctx[MODAL]==DDESK {action(ctx,4)}
+    testKey(ctx,d,88) azRequire(ctx,0)
+    if not ashGod(g) or ashStage(g)!=3 {stop("The city has not grown teeth")}
+    if m==12 or m==17 {return previewWin(ctx)}
+    if m==16 {testKey(ctx,d,70) return previewWin(ctx)}
+    if m==18 {testKey(ctx,d,72) return previewWin(ctx)}
+    azCheckLedger(ctx)
+    if ashSealNow(g)!=0 or not letters[23] {stop("Missing twelfth petition")}
+    testKey(ctx,d,76) azRequire(ctx,1) winProof(ctx)
+    if ctx[AZ_RECEIPT]!=31 {stop("Missing customs")}
+    if m==14 {return previewWin(ctx)}
+    testClick(ctx,d,1490,670)
+    if ctx[AZ_RECEIPT]!=20 {stop("Origin of a custom")}
+    testKey(ctx,d,38)
+    if ctx[AZ_RECEIPT]!=19 {stop("Earlier reply")}
+    testKey(ctx,d,40)
+    if ctx[AZ_RECEIPT]!=20 {stop("Later reply")}
+    testKey(ctx,d,76) testKey(ctx,d,51)
+    if ashSealNow(g)!=2 {stop("Custom did not change")}
+    if m==15 {return previewWin(ctx)}
+    before=bind(g)
+    testKey(ctx,d,50) testKey(ctx,d,49)
+    if bind(g)!=before {stop("Changed customs too soon")}
+    azCheckLedger(ctx)
+    testKey(ctx,d,87)
+    if ctx[AZ_RECEIPT] {stop("Restore witness stand")}
+    testKey(ctx,d,27)
+    put("PASS 12 replies, three customs, dated origin, earlier/later, change and cooldown.\n")
+}
+fn avShowcase(ctx,d,m) {
+    g=arTry(ctx[10],1502,0,63)
+    if m==24 {g=arTry(ctx[10],1502,0,38)}
+    if m==26 {g=arTry(ctx[10],1502,1,200)}
+    if m==27 {g=arTry(ctx[10],1508,1,46)}
+    if ashLife(g)[69] and ashSpent(g) {years(g) ptMail(g)}
+    loaded(ctx,g) azCheckLedger(ctx)
+    if m==26 {if not ashCivic(g) or not ashGod(g) {stop("Civic ending missing")} popup(ctx,61) return previewWin(ctx)}
+    testKey(ctx,d,73)
+    if ctx[MODAL]!=ASHVAULT {stop("No cabinet")}
+    if m==27 {testKey(ctx,d,74) action(ctx,3005) return previewWin(ctx)}
+    if m==28 {testKey(ctx,d,84) return previewWin(ctx)}
+    if m==24 {
+        if ashChimes(g)!=2 {stop("Chime missing")}
+        return previewWin(ctx)
+    }
+    if ashSpent(g) {stop("Wait for the next winter")}
+    if not ashLife(g)[69] {stop("The Hour never came")}
+    if m==23 {return previewWin(ctx)}
+    saved_=bind(g)
+    testKey(ctx,d,51)
+    if bind(g)!=saved_ {stop("No confirmation")}
+    testKey(ctx,d,51) azCheckLedger(ctx)
+    if not ashLife(g)[72] or not ashLife(g)[73] or not ashLife(g)[74] {stop("No homecoming")}
+    if m==25 {return previewWin(ctx)}
+    testKey(ctx,d,74)
+    if ctx[MODAL]!=ROADDESK {stop("No roads")}
+    testKey(ctx,d,84)
+    if ctx[MODAL]!=ASHSKY {stop("No forecast")}
+    testKey(ctx,d,27)
+    if ctx[MODAL] {stop("No map")}
+    put("PASS a long siege, three chimes, the First Hour, confirmation, real land returned and wars ended.\n")
+}
+fn nProof(ctx,d,m) {
+    if m>=23 {winProof(ctx) events(ctx,d) return avShowcase(ctx,d,m)}
+    azMenuProof(ctx,d)
+    if m==2 {return previewWin(ctx)}
+    start=2 if m==3 {start=1} if m==10 {start=3}
+    if m==1 {testClick(ctx,d,1190,557)} else {testKey(ctx,d,48+start)}
+    azRequire(ctx,0)
+    g=ctx[G] a=ash(g)
+    if us(g)!=8 or a[27]!=start {stop("Start mismatch")}
+    azCheckLedger(ctx)
+    if start!=2 or m==4 {return previewWin(ctx)}
+    if not ashGod(g) or not a[70] {stop("Missing tribute")}
+    if m==5 or m==6 {return azRepliesProof(ctx,d,m)}
+    if m==7 {testKey(ctx,d,82) return previewWin(ctx)}
+    if m==8 {testKey(ctx,d,72) return previewWin(ctx)}
+    if m==9 {testKey(ctx,d,70) return previewWin(ctx)}
+    if m>=20 {testKey(ctx,d,73) if m==21 {testKey(ctx,d,84)} if m==22 {testKey(ctx,d,74)} return previewWin(ctx)}
+    if m==12 or m>=14 {return azStreetsProof(ctx,d,m)}
+    if m>=11 {
+        testKey(ctx,d,27)
+        if m==11 {return previewWin(ctx)}
+        azAdvance(ctx,200) testKey(ctx,d,88) testKey(ctx,d,72)
+        return previewWin(ctx)
+    }
+    put("PASS X, house click, arrow keys, Dais at the start of tribute.\n")
+    azOrdersProof(ctx,d)
+    azRepliesProof(ctx,d,m)
+    azLeavesProof(ctx,d)
+    testKey(ctx,d,88) azStreetsProof(ctx,d,m)
+    azAdvance(ctx,200)
+    testKey(ctx,d,88) azRequire(ctx,0)
+    testKey(ctx,d,72) azRequire(ctx,3) winProof(ctx)
+    before=bind(ctx[G]) testKey(ctx,d,27)
+    if ctx[MODAL]!=61 or bind(ctx[G])!=before {stop("Verdict not restored")}
+    put("PASS winter 883, final register on the verdict and return.\n")
+    avShowcase(ctx,d,1)
+    return 0
+}
+

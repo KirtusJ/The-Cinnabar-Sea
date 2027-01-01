@@ -1,0 +1,53 @@
+use ashraid
+fn checked_g(b,g) {
+    s=bind(g)
+    z=unbind(b,s)
+    if kind(z)!=3 or not intact(z) or bind(z)!=s {stop("Failed round trip ",decimal(season(g)))}
+    return z
+}
+fn count_wars(g) {
+    n=0
+    for i in 0 .. 15 {for j in 0 .. i {n+=atWar(g,i,j)}}
+    return n
+}
+fn main(raw,slot1,slot2,slot3) {
+    b=books(raw) g=unbind(b,slot1)
+    if us(g)!=8 or ashCivic(g) or season(g)!=46 or ashLife(g)[62]!=8 or rdSteps(g,5)!=2 or ash(g)[25]!=12 or ash(g)[145]!=45 {stop("Bad slot 1")}
+    put("Slot 1. Dais 730. 45 paid, 8 observances, both accords and 12 petitions. ")
+    while season(g)<200 {
+        prev_=ashCivic(g)
+        ptMail(g)
+        if not years(g) {stop("Unable to advance")}
+        g=checked_g(b,g)
+        if not prev_ and ashCivic(g) {put("First civic win at ",decimal(684+season(g)),". ")}
+        if prev_ and not ashCivic(g) {stop("Lost the seal")}
+    }
+    if not ashCivic(g) {stop("No civic victory")}
+    put("Held to 883 with letters only.\n")
+    g=unbind(b,slot2)
+    if us(g)!=2 or season(g)!=30 or len(ashPrice(g,3)) {stop("Bad slot 2")}
+    put("Slot 2. Lin 714 ready to ring. ")
+    while ashGod(g) and season(g)<46 {
+        arPolicy(g,0)
+        g=checked_g(b,g)
+        if ashGod(g) and not years(g) {stop("Calendar blocked")}
+    }
+    if not ashLife(g)[69] {stop("No Hour")}
+    put("Hour won at ",decimal(684+season(g)),". ")
+    if ashSpent(g) {years(g) ptMail(g)}
+    if bind(g)!=slot3 {stop("Different from slot 3")}
+    put("Same bytes as slot 3.\n")
+    g=unbind(b,slot3)
+    n=count_wars(g)
+    if us(g)!=2 or season(g)!=43 or n!=4 or not ashInvoke(g,2) or count_wars(g) or ashLife(g)[73]!=1 {stop("Bad slot 3")}
+    g=checked_g(b,g)
+    for i in 0 .. 15 {for j in 0 .. i {if truce(g,i,j)<10 {stop("Short truce")}}}
+    if ashInvoke(g,2) {stop("Double activation")}
+    put("Slot 3. Lin 727. 4 wars ended, 1 house restored, 105 pairs checked. ")
+    for q in 0 .. 15 {
+        years(g) ptMail(g)
+        g=checked_g(b,g)
+        if ashInvoke(g,2) {stop("Hour recharged")}
+    }
+    put("Hour remains spent after 15 winters.\n")
+}

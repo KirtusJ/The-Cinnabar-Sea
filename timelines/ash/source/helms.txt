@@ -1,0 +1,96 @@
+use folio
+fn watchBorders(g,i) {
+    r=g[1][i]
+    for k in 0 .. 3 {
+        u=army(g,i,k)
+        if not u[HOST] {continue}
+        selectArmy(g,i,k)
+        p=u[TARGET]
+        if p!=NONE {
+            if fed(g,i)<47 or tired(g,i)>=44 {marchOrder(g,i,2)}
+            else if intel(g,i,p)<2 {marchOrder(g,i,1)}
+            if intel(g,i,p)==2 {
+                j=g[2][p]
+                if j!=i {
+                    z=selectArmy(g,j,guardFor(g,j,p))
+                    fieldOrder(g,i,p,(posture(g,j)+2)%3)
+                    selectArmy(g,j,z)
+                }
+            }
+        } else if threats(g,i) {
+            key=threatKey(g,i,NONE)
+            if key<45 {
+                p=army(g,key%15,key/15)[TARGET]
+                if r[RICE]>=24 and (k or r[HOST]>=50) {fieldOrder(g,i,p,6)}
+                if commandIntel(g,key%15,key/15)==2 {fieldOrder(g,i,p,(staff(g,key%15,key/15)[CO_POST]+2)%3)}
+            }
+        } else if r[RICE]>42 and r[VAULT]>38 {
+            if fed(g,i)<50 or tired(g,i)>30 {fieldOrder(g,i,r[CITY],8)}
+            else if quality(g,i)<84 {fieldOrder(g,i,r[CITY],7)}
+        }
+    }
+    selectArmy(g,i,0)
+}
+fn envoysAtClose(g,i) {
+    for j in 0 .. 15 {
+        if not atWar(g,i,j) or siegeBy(g,i,j) or siegeBy(g,j,i) {continue}
+        d=counterTerms(g,i,j)
+        if treatySilver(d)<0 and warWear(g,i)<30 and g[1][i][SIZE]>2 and g[1][i][VAULT]<95 {continue}
+        signTerms(g,i,d)
+    }
+}
+fn mixedClerk(g,i,m) {
+    r=g[1][i]
+    envoysAtClose(g,i) watchBorders(g,i)
+    if not alive(g,i) {return 0}
+    if r[RICE]<42 {setDeed(g,i,0)}
+    else if r[VAULT]<50 {setDeed(g,i,1)}
+    else {setDeed(g,i,2)}
+    for k in 0 .. seals(g,i) {
+        if not g[0][SEALS] {break}
+        if r[RICE]<29 and order(g,i,BUY,0) {continue}
+        if not r[WARD] and threats(g,i) and order(g,i,DEFEND,0) {continue}
+        if r[PEACE]<58 and order(g,i,HOSPICE,0) {continue}
+        if r[HOST]<68+15*(r[SIZE]>=7) and order(g,i,MUSTER,0) {continue}
+        if r[SIGHT]<chartReach(g,i) and r[VAULT]>43 and order(g,i,CHART,0) {continue}
+        if m==6 and r[VAULT]>53 and r[RICE]>44 and allyCount(g,i)<2 and bargain(g,i,451) {continue}
+        if m==6 and r[VAULT]>62 and r[RICE]>=58 and r[HOST]>=61 and rivalBid(g,i) {continue}
+        if r[VAULT]>42 and r[RICE]>35 {deliberate(g,i,k)}
+    }
+}
+fn conduct(g,m,s) {
+    i=us(g) r=g[1][i]
+    if pending(g) {
+        id=r[INBOX]
+        k=season(g)/50
+        s[200+k]+=1
+        if id>=75 and id<=80 {s[204+k]+=1}
+        if id>=81 {s[208+k]+=1}
+        if not answer(g,i,roll(g,i,7503)%2) or pending(g) {stop("No answer ",decimal(id))}
+    }
+    if not alive(g,i) {
+        s[222]+=1
+        if m>1 {
+            b=foothold(g,i)
+            if b!=NONE and exileSupport(g,i)>=84 and crownOrder(g,i,1421,b) {return 0}
+            if r[VAULT]>=34 and exileSupport(g,i)<85 {crownOrder(g,i,1420,home(i))}
+        }
+        return 0
+    }
+    if m==1 {return 0}
+    if m>=5 {return mixedClerk(g,i,m)}
+    if m==2 {
+        if r[PEACE]<56 {order(g,i,HOSPICE,0)}
+        if r[RICE]<44 {order(g,i,BUY,0)}
+        if threats(g,i) {order(g,i,DEFEND,0)}
+        if r[HOST]<62 {order(g,i,MUSTER,0)}
+        if r[SIGHT]<chartReach(g,i) {order(g,i,CHART,0)}
+        return 0
+    }
+    # An aggressive policy and a mixed policy share the same order gates.
+    for k in 0 .. seals(g,i) {
+        if not g[0][SEALS] {break}
+        if m==4 and not threats(g,i) and rivalBid(g,i) {continue}
+        deliberate(g,i,k)
+    }
+}

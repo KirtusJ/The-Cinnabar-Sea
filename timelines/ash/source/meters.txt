@@ -1,0 +1,23 @@
+use interface
+fn mark(t,s) {u=time() put(" ",s,decimal(u-t)) return u}
+fn sample(ctx,f) {
+    t=time() g=ctx[G]
+    resetFrame(ctx)
+    v=ctx[8]
+    set4(ctx[3],8,f)
+    position(ctx[3],vec3(-206*24700/f,0,36700),1024)
+    turn(ctx,v[1],v[2])
+    init=t
+    for i in 83 .. 86 {glaze(ctx,i,0) t=mark(t,decimal(i)) put("ms ")}
+    for a in 0 .. 15 {plant(ctx,ctx[6][home(a)],a+100*a,450)}
+    t=mark(t,"pandas")
+    for b in 0 .. 15 {plant(ctx,ctx[6][home(b)],60+b+100*b,450)}
+    t=mark(t,"cities")
+    for k in 0 .. 9 {put(" ",decimal(get4(ctx[3],64+k*4))) set4(ctx[3],64+k*4,0)}
+    put("\n")
+}
+fn main(pack) {
+    ctx=initialize(pack)
+    sample(ctx,1327) sample(ctx,1327) sample(ctx,830) sample(ctx,2800) sample(ctx,1500)
+    return 0
+}

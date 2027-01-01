@@ -1,0 +1,154 @@
+use chronicle
+# The twenty desks of the supply register. Travellers have a host court
+# for the present spring but hold no district or permanent place at court.
+const ROADS=68
+const DESK=94
+const VISIBLE_ROUTE=95
+fn groupHost(g,k) {
+    if k<15 {return k}
+    return wayfarer(g,k-15)
+}
+fn localHouse(ctx) {
+    g=ctx[G]
+    if ctx[STAGE] and (ctx[TAB]==0 or ctx[TAB]==3) {return us(g)}
+    return house(ctx[PICK])
+}
+fn residentPanel(ctx) {
+    g=ctx[G] i=localHouse(ctx) a=g[13][i]
+    bg=0x153031
+    if ctx[HOVER]==1080+i {bg=0x25504a}
+    rail(ctx,1058,882,350)
+    circle(ctx,at(1107,971),48,bg)
+    ring(ctx,at(1107,971),48,0x796846)
+    register(ctx,rect(1053,897,361,151),1080+i)
+    impression(ctx,86+i+128*i,at(1587,1030),540)
+    label(ctx,pen(1160,916,0),upper(allegianceName(cargoGuild(g,i))),WARM)
+    label(ctx,pen(1159,941,1),a[1],BONE)
+    label(ctx,pen(1160,968,0),join(residentName(g,i),"    /    ",a[7]),HAZE)
+    ink=JADE if cargoState(g,i) {ink=HOT}
+    label(ctx,pen(1160,1005,0),join(decimal(agentTrust(g,i))," TRUST   /   ",upper(routeStatus(g,i))),ink)
+}
+fn deskDuty(g,k) {
+    if k<15 {return join(allegianceName(cargoGuild(g,k)),"  /  ",locale(g,cargoOrigin(g,k)))}
+    return join("Unlanded  /  Visiting ",title(g,groupHost(g,k)))
+}
+fn guildRule(k) {
+    if k==0 {return "A trusted vassal supplies a company every second year."}
+    if k==1 {return "With 55 trust, a market adds one silver to a delivery."}
+    if k==2 {return "At 65 trust, a guild reinforces a marching army."}
+    if k==3 {return "At 40 trust the runners bring rice, outside a monopoly."}
+    if k==4 {return "Underground agents can aid defense beyond the seat."}
+    return "An angry household can withhold rice when wagons stop."
+}
+fn cargoRouteText(g,i) {
+    line_=freighter(g,i) text=""
+    for j in 0 .. len(line_) {
+        if j {text=join(text,"   >   ")}
+        text=join(text,locale(g,line_[j]))
+    }
+    if not len(text) {text="No open crossing"}
+    return text
+}
+fn deskRoute(ctx,k) {
+    g=ctx[G] x=613
+    a=g[13][k] i=groupHost(g,k)
+    rail(ctx,x,475,676)
+    s=join(a[7],"   /   ",title(g,cargoBuyer(g,i)))
+    if k>=15 {s=join(a[7],"   /   ",title(g,i))}
+    label(ctx,pen(x,497,3),s,WARM)
+    if k>=15 {
+        para(ctx,rect(x,543,654,1),a[9],BONE)
+        para(ctx,rect(x,620,661,1),split(g[20][141],124)[k-15],HAZE)
+        if officeGeneration(g,k) {label(ctx,pen(x,712,1),join("Founder    /    ",a[2],"         Current holder    /    ",residentName(g,k)),WARM)}
+        return 0
+    }
+    col=JADE if cargoState(g,k) {col=HOT}
+    right(ctx,pen(1289,498,1),join(decimal(agentTrust(g,k))," trust    /    ",routeStatus(g,k)),col)
+    purpose=a[9]
+    if cargoBuyer(g,k)!=number(a[8]) {purpose=join("Original charter    /    ",purpose)}
+    para(ctx,rect(x,536,674,1),purpose,BONE)
+    para(ctx,rect(x,588,677,0),cargoRouteText(g,i),WARM)
+    n=transit(g,k)
+    own=g[2][cargoOrigin(g,k)] transit_=contractName(cargoLaw(g,k))
+    if own!=k and homeFreight(g,k) {transit_=join(transit_," via ",title(g,own))}
+    label(ctx,pen(x,637,1),join(transit_,"     /     ",plus(n[0])," silver     ",plus(n[1])," rice     ",plus(n[2])," regulars"),JADE)
+    para(ctx,rect(x,675,676,0),join(guildRule(cargoGuild(g,k)),"   ",cargoEffect(k)),HAZE)
+    if ctx[STAGE] and us(g)==k {
+        reason=escortRule(g,k)
+        s="6 silver, 4 rice. +5 trust, +6 army supply on delivery."
+        if len(reason) {s=reason}
+        label(ctx,pen(x,718,0),s,WARM)
+        button(ctx,rect(1111,705,176,36),1063|((2+2*(len(reason)>0))<<16),"Escort this year")
+        f=serviceText(g,k) s=serviceRule(g,k) col=HAZE
+        if not len(s) {
+            s=join("+",decimal(serviceGain(g,k,0))," ",f[1],"    /    -18 trust    /    Once per holder")
+            if not shrine(g,k)[2] {s=join(s,". Reopens charter.")}
+            col=JADE hot(ctx,rect(1091,746,196,36),1067,0)
+        }
+        label(ctx,pen(x,755,0),s,col)
+        right(ctx,pen(1279,755,1),f[0],col)
+    }
+    return 0
+}
+fn roadPage(ctx) {
+    g=ctx[G] k=ctx[DESK] a=g[13][k] j=groupHost(g,k)
+    modalWindow(ctx,rect(96,20,1248,854),"The road register")
+    button(ctx,rect(731,40,200,37),1065,"Our supply line")
+    button(ctx,rect(943,40,210,37),1066,"Travelling companies")
+    for i in 0 .. 20 {
+        y=111+i*35 if i>=15 {y+=31}
+        if i==15 {label(ctx,pen(142,y-24,0),"WITHOUT LAND    /    PRESENT HOST",WARM)}
+        hot(ctx,rect(130,y,408,32),1080+i,3*(i==k))
+        gem(ctx,at(146,y+16),5,crownink(groupHost(g,i)))
+        label(ctx,pen(162,y+8,1),g[13][i][1],BONE)
+        name=title(g,groupHost(g,i)) ink=HAZE
+        if i<15 {
+            name=join(name,"    ",decimal(agentTrust(g,i)))
+            if cargoState(g,i) {ink=HOT}
+        }
+        right(ctx,pen(524,y+9,0),name,ink)
+    }
+    label(ctx,pen(612,117,4),a[1],LIGHT)
+    label(ctx,pen(614,162,1),deskDuty(g,k),JADE)
+    circle(ctx,at(737,335),119,0x194044)
+    ring(ctx,at(737,335),119,COPPER)
+    impression(ctx,86+k+(k%15)*128,at(737+ctx[72],434+ctx[73]),1080)
+    register(ctx,rect(616,214,243,242),1062)
+    role=upper(a[3]) sketch=a[10] words=a[11]
+    if officeGeneration(g,k) {
+        role=join(role,"    /    FOUNDER ",upper(a[2]))
+        b=split(g[16][142+k],124) sketch=b[1] words=b[2]
+    }
+    label(ctx,pen(887,207,2),residentName(g,k),BONE)
+    label(ctx,pen(887,242,0),role,WARM)
+    para(ctx,rect(887,274,404,1),sketch,BONE)
+    para(ctx,rect(887,380,404,1),join("\x22",words,"\x22"),WARM)
+    deskRoute(ctx,k)
+    button(ctx,rect(613,789,207,45),1062,"Inspect figure")
+    button(ctx,rect(831,789,216,45),1061,"Locate on map")
+    button(ctx,rect(1058,789,229,45),1064,"Show supply road")
+}
+fn openRoad(ctx,k) {
+    ctx[DESK]=k popup(ctx,ROADS)
+}
+fn homeOrPlayer(ctx) {if ctx[STAGE] {return us(ctx[G])} return chosen(ctx)}
+fn roadChoice(ctx,id) {
+    g=ctx[G] k=ctx[DESK]
+    if id==1060 {openRoad(ctx,homeOrPlayer(ctx))}
+    if id>=1080 and id<=1099 {openRoad(ctx,id-1080)}
+    if id==1065 {openRoad(ctx,homeOrPlayer(ctx))}
+    if id==1066 {openRoad(ctx,15)}
+    if id==1062 {selectSpecimen(ctx,k%15) ctx[STAND]=3 ctx[DESK]=k}
+    if id==1061 or id==1064 {
+        j=groupHost(g,k) p=cargoOrigin(g,j)
+        if k>=15 {p=g[1][j][CITY]}
+        popup(ctx,0) chooseLand(ctx,p) centerAt(ctx,p)
+        ctx[VISIBLE_ROUTE]=0 ctx[96]=k+1
+        if id==1064 {
+            if ctx[STAGE] {ctx[MODE]=4} else {ctx[MODE]=1}
+            ctx[VISIBLE_ROUTE]=j+1 ctx[8][0]=2380
+        }
+    }
+    if id==1063 and k==us(g) and ctx[STAGE] {escortCargo(g,k)}
+    if id==1067 and k==us(g) and k<15 and ctx[STAGE] {callHouse(g,k)}
+}

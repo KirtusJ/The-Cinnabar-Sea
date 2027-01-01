@@ -1,0 +1,76 @@
+use companies
+# A standing company keeps two bundles of field letters. Both the place and
+# opposing command are fixed at first contact. A recall can save lives but
+# does not undo a loan or the obligation to take a frightened family home.
+fn stockFieldTerms() {
+    return join("-9 silver   +15 supply   -8 fatigue|+7 drill   -6 peace|-10 silver   +12 drill|+7 fame   -5 fatigue|+10 peace   -5 host|+9 host   -7 silver|-9 silver   +3 years watch|-16 rice   +9 peace   +9 supply|-7 silver   +8 drill   +6 fame|+19 rice   -5 peace|-12 silver   +11 fame|+20 rice   -3 peace")
+}
+fn fieldLetter(g,i,id,k) {return split(g[16][id-75],124)[k]}
+fn postBag(g,i,q) {n=2304+i*16+q*8 return g[12][n:n+8]}
+fn billet(g,i,id) {return postBag(g,i,id>=78)}
+fn callUp(g,i) {
+    r=g[1][i] y=season(g)
+    if y<2 {return 0}
+    for q in 0 .. 2 {
+        b=postBag(g,i,q)
+        if b[0] and b[0]<=2 and y>=b[1] {return 75+3*q+b[0]}
+    }
+    if r[WITNESS]+1>=y {return 0}
+    b=postBag(g,i,1)
+    if not b[0] {
+        key=threatKey(g,i,NONE)
+        if key!=NONE {
+            z=army(g,key%15,key/15)
+            b[2]=z[TARGET] b[3]=key%15 b[4]=guardFor(g,i,b[2])
+            if b[4]==3 {b[4]=0}
+            return 78
+        }
+    }
+    b=postBag(g,i,0)
+    if not b[0] and marching(g,i) {
+        b[4]=firstAway(g,i)
+        z=army(g,i,b[4]) b[2]=z[TARGET] b[3]=z[CLAIM] return 75
+    }
+    return 0
+}
+fn postArmy(g,i,id) {
+    k=billet(g,i,id)[4]
+    if sponsor(g,i,k) and army(g,i,k)[HOST] {return k}
+    return 0
+}
+fn fieldAnswer(g,i,id,opt) {
+    b=billet(g,i,id) r=g[1][i]
+    prev=selectArmy(g,i,postArmy(g,i,id))
+    a=company(g,i) settleRoll(g,i)
+    k=(id-75)*2+opt
+    if id==75 or id==78 {b[0]=1+opt b[1]=season(g)+3}
+    else {b[0]=3}
+    if k==0 {settle(r,VAULT,-9) fileChange(a,CO_RICE,15) fileChange(a,CO_TIRE,-8)}
+    if k==1 {fileChange(a,CO_DRILL,7) calm(r,-6)}
+    if k==2 {settle(r,VAULT,-10) fileChange(a,CO_DRILL,12)}
+    if k==3 {moveBy(r,FAME,7) fileChange(a,CO_TIRE,-5)}
+    if k==4 {calm(r,10) settle(fieldUnit(g,i),HOST,-5)}
+    if k==5 {moveBy(fieldUnit(g,i),HOST,9) settle(r,VAULT,-7)}
+    if k==6 {settle(r,VAULT,-9) r[WARD]=hi(3,r[WARD])}
+    if k==7 {settle(r,RICE,-16) calm(r,9) fileChange(a,CO_RICE,9)}
+    if k==8 {settle(r,VAULT,-7) fileChange(a,CO_DRILL,8) moveBy(r,FAME,6)}
+    if k==9 {moveBy(r,RICE,19) calm(r,-5)}
+    if k==10 {settle(r,VAULT,-12) moveBy(r,FAME,11)}
+    if k==11 {moveBy(r,RICE,20) calm(r,-3)}
+    selectArmy(g,i,prev) checkPatrons(g,i)
+    r[INBOX]=0
+    if i==us(g) {line(g,4,vec3(i,id,opt))}
+    return 1
+}
+fn fieldAI(g,i,id) {
+    r=g[1][i]
+    if id==75 {return r[VAULT]<17 or fed(g,i)>90 and quality(g,i)<58}
+    if id==78 {return r[WARD] or r[VAULT]<9 and r[RICE]>=16}
+    if id==77 {return army(g,i,postArmy(g,i,id))[HOST]<40 and r[VAULT]>=7}
+    return r[RICE]<45 or r[VAULT]<16 or quality(g,i)>80
+}
+fn fieldTerms(id,k) {return split(stockFieldTerms(),124)[2*(id-75)+k]}
+fn combatLine(g,i,id) {
+    b=billet(g,i,id)
+    return join(bannerName(g,i,postArmy(g,i,id)),"    /    ",locale(g,b[2]),"    /    ",title(g,b[3]))
+}

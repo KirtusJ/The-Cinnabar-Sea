@@ -1,0 +1,1311 @@
+# Heliograph / Canary x86-64
+# Mesh header: three LE u32 words (vertices, triangles, bounding radius),
+# then the original packed i16 XYZ, i8 NXYZ and u16 triangle indices.
+# The header is byte-addressed. A vertex is exactly 9 bytes.
+
+fn hg_shape(m: read u8[len], len) -> u64
+    if len < 12 -> bad
+    head: u32[] = m + 0
+    v = head[0]
+    if v < 1 -> bad
+    if v > 65536 -> bad
+    radius = head[2]
+    if radius < 1 -> bad
+    if radius > 32767 -> bad
+    triangles = head[1]
+    bytes = v * 9
+    bytes += 12
+    triangles *= 6
+    bytes += triangles
+    if len != bytes -> bad
+    return 1
+  link bad
+    return 0
+
+# Validate every component before accepting an asset. The sum of three
+# squared signed 16-bit coordinates fits in an unsigned 32-bit word.
+fn helio_validate(m: read u8[len], len) -> u64
+    ok = hg_shape(m, len)
+    if ok == 0 -> bad
+    if len < 12 -> bad
+    head: u32[] = m + 0
+    vertices = head[0]
+    end = vertices * 9
+    end += 12
+    bound: u32 = head[2]
+    bound *= bound
+    i = 12
+  link vertex
+    if i >= end -> index
+    if i >= len -> bad
+    left = len - i
+    if left < 9 -> bad
+    p: i16[] = m + i
+    x: i32 = p[0]
+    y: i32 = p[1]
+    z: i32 = p[2]
+    x *= x
+    y *= y
+    z *= z
+    d: u32 = x
+    d += y
+    d += z
+    if d > bound -> bad
+    i += 9
+    -> vertex
+  link index
+    if i >= len -> good
+    remain = len - i
+    if remain < 2 -> bad
+    ix: u16[] = m + i
+    id = ix[0]
+    if id >= vertices -> bad
+    i += 2
+    -> index
+  link good
+    return 1
+  link bad
+    return 0
+
+# Camera coordinates [0..4] hold XYZ and Q8 material capture UV.
+# Screen coordinates [5..7] hold 1/16-pixel XY and reciprocal depth.
+# The final two words are reserved. A point outside the near plane
+# keeps its camera position until clipping builds its replacement.
+const HG_NEAR = 192
+const HG_HEAD = 16416
+
+fn hg_project(c: read i32[3], p: write i32[10])
+    z: u32 = p[2]
+    if z < HG_NEAR -> done
+    # ceil(2^64 / z), shared by X, Y and depth. For any projected
+    # numerator N, abs(N)*z < 2^53 under the input limits, so the
+    # upward error is smaller than 1/z and the floor is exact.
+    inv = 18446744073709551615 / z
+    inv += 1
+    f: i64 = c[2]
+    f <<= 4
+    x: i64 = p[0]
+    x *= f
+    sx: i64 = x >> 63
+    x ^= sx
+    x -= sx
+    ax: u64 = x
+    ax = top ax * inv
+    ax ^= sx
+    ax -= sx
+    cx: i64 = c[0]
+    cx <<= 3
+    cx += ax
+    p[5] = cx
+    y: i64 = p[1]
+    y *= f
+    sy: i64 = y >> 63
+    y ^= sy
+    y -= sy
+    ay: u64 = y
+    ay = top ay * inv
+    ay ^= sy
+    ay -= sy
+    cy: i64 = c[1]
+    cy <<= 3
+    cy -= ay
+    p[6] = cy
+    depth = inv >> 38
+    p[7] = depth
+  link done
+    return
+
+# Rotate in Q14, scale in Q10 and translate. Positions and normals
+# use the same two rotations, including both arithmetic shifts.
+fn hg_vertex(c: read i32[11], v: read u8[9], p: write i32[10])
+    xyz: i16[] = v + 0
+    x: i32 = xyz[0]
+    y: i32 = xyz[1]
+    z: i32 = xyz[2]
+    sy: i32 = c[7]
+    cy: i32 = c[8]
+    rx: i32 = cy * x
+    tmp: i32 = sy * z
+    rx += tmp
+    rx >>= 14
+    rz: i32 = cy * z
+    tmp = sy * x
+    rz -= tmp
+    rz >>= 14
+    scale: i32 = c[6]
+    rx *= scale
+    rx >>= 10
+    tmp = c[3]
+    rx += tmp
+    p[0] = rx
+    sp: i32 = c[9]
+    cp: i32 = c[10]
+    ry: i32 = cp * y
+    tmp = sp * rz
+    ry -= tmp
+    ry >>= 14
+    ry *= scale
+    ry >>= 10
+    tmp = c[4]
+    ry += tmp
+    p[1] = ry
+    rz *= cp
+    tmp = sp * y
+    rz += tmp
+    rz >>= 14
+    rz *= scale
+    rz >>= 10
+    tmp = c[5]
+    rz += tmp
+    p[2] = rz
+    drop xyz, x, y, z, rx, ry, rz, tmp, scale
+    normals: i8[] = v + 6
+    x: i32 = normals[0]
+    y: i32 = normals[1]
+    z: i32 = normals[2]
+    rx: i32 = cy * x
+    tmp: i32 = sy * z
+    rx += tmp
+    rx >>= 14
+    rx += 127
+    rx <<= 7
+    p[3] = rx
+    rz: i32 = cy * z
+    tmp = sy * x
+    rz -= tmp
+    rz >>= 14
+    ry: i32 = cp * y
+    tmp = sp * rz
+    ry -= tmp
+    ry >>= 14
+    ry += 127
+    ry <<= 7
+    p[4] = ry
+    depth: i32 = p[2]
+    if depth < HG_NEAR -> behind
+    hg_project(c, p)
+  link behind
+    return
+
+fn hg_transform(c: write i32[k], k, m: read u8[len], len) -> u64
+    if k < HG_HEAD -> bad
+    if len < 12 -> bad
+    head: u32[] = m + 0
+    total = head[0]
+    if total > 65536 -> bad
+    i = 0
+  link more
+    if i >= total -> good
+    a = i * 9
+    a += 12
+    if a >= len -> bad
+    left = len - a
+    if left < 9 -> bad
+    b = i * 10
+    b += HG_HEAD
+    if b < HG_HEAD -> bad
+    if b >= k -> bad
+    left = k - b
+    if left < 10 -> bad
+    b <<= 2
+    out: i32[] = c + b
+    src: u8[] = m + a
+    hg_vertex(c, src, out)
+    i += 1
+    -> more
+  link good
+    return 1
+  link bad
+    return 0
+
+# Bounds used by the reference renderer, extended to focal lengths up
+# to 4096 for high-resolution captures. All distances are in mesh units.
+fn hg_target(c: read i32[11], n) -> u64
+    w: i64 = c[0]
+    if w < 1 -> bad
+    if w > 4096 -> bad
+    h: i64 = c[1]
+    if h < 1 -> bad
+    if h > 4096 -> bad
+    pixels: u64 = w
+    pixels *= h
+    pixels *= 2
+    if n != pixels -> bad
+    f: i32 = c[2]
+    if f < 1 -> bad
+    if f > 4096 -> bad
+    i = 3
+  link position
+    x: i32 = c[i]
+    if x < -65535 -> bad
+    if x > 65535 -> bad
+    i += 1
+    if i < 6 -> position
+    scale: i32 = c[6]
+    if scale < 1 -> bad
+    if scale > 2048 -> bad
+    i = 7
+  link rotation
+    x = c[i]
+    if x < -16384 -> bad
+    if x > 16384 -> bad
+    i += 1
+    if i < 11 -> rotation
+    return 1
+  link bad
+    return 0
+
+# Whole-instance frustum cull. Test the furthest depth of a conservative
+# sphere against each side. The extra four units cover transform rounding.
+fn hg_outside(c: read i32[7], radius: u32) -> u64
+    r: i64 = c[6]
+    r *= radius
+    r += 1023
+    r >>= 10
+    r += 4
+    far: i64 = c[5]
+    far += r
+    if far < HG_NEAR -> out
+    f: i64 = c[2]
+    x: i64 = c[3]
+    neg: i64 = 0 - x
+    x = neg if x < 0 else x
+    x -= r
+    x *= f
+    lim: i64 = c[0]
+    lim += 1
+    lim *= far
+    lim >>= 1
+    if x > lim -> out
+    y: i64 = c[4]
+    neg = 0 - y
+    y = neg if y < 0 else y
+    y -= r
+    y *= f
+    lim = c[1]
+    lim += 1
+    lim *= far
+    lim >>= 1
+    if y > lim -> out
+    return 0
+  link out
+    return 1
+
+# Exact slow path for giant clipped triangles. The signed weighted sum
+# may no longer fit in 64 bits. Form it in two words, take the absolute
+# value and recover the quotient one bit at a time. Inside a triangle
+# the change of any attribute is < 2^20 (even depth is at most 349525).
+fn hg_wide(a, b, db: i64, d, dd: i64) -> i64
+    ub: u64 = db
+    ud: u64 = dd
+    lo hi = b * ub
+    if db >= 0 -> first
+    hi -= b
+  link first
+    x y = d * ud
+    if dd >= 0 -> second
+    y -= d
+  link second
+    lo hi += x y
+    sign = hi >> 63
+    if sign == 0 -> positive
+    x = 0
+    y = 0
+    x y -= lo hi
+    lo = x
+    hi = y
+  link positive
+    q = 0
+    i = 0
+  link digit
+    bit = 524288 >> i
+    trial = q | bit
+    x y = trial * a
+    if y > hi -> reject
+    if y < hi -> take
+    if x > lo -> reject
+  link take
+    q = trial
+  link reject
+    i += 1
+    if i < 20 -> digit
+    if sign == 0 -> done
+    q = 0 - q
+  link done
+    return q
+
+# For areas at least 2^20, use exact division truncated toward zero.
+# Each projected corner holds X, Y, reciprocal depth, U and V.
+# t[34..35] are the weights of corners B,C for the current sample.
+fn hg_interp(t: read i64[40], channel) -> i64
+    if channel > 4 -> invalid
+    v: i64 = t[channel]
+    db: i64 = t[channel + 5]
+    dc: i64 = t[channel + 10]
+    db -= v
+    dc -= v
+    b: u64 = t[34]
+    d: u64 = t[35]
+    a: u64 = t[15]
+    if a > 8796093022208 -> wide
+    db *= b
+    dc *= d
+    db += dc
+    if a == 0 -> invalid
+    sign: i64 = db >> 63
+    db ^= sign
+    db -= sign
+    q: u64 = db
+    q /= a
+    q ^= sign
+    q -= sign
+    v += q
+    return v
+  link wide
+    delta: i64 = hg_wide(a, b, db, d, dc)
+    v += delta
+    return v
+  link invalid
+    return 0
+
+# A strict greater-than test preserves the first writer for equal
+# depths. Material lookup clamps both axes before indexing the capture.
+fn hg_large(f: write u32[n], n, c: write i32[HG_HEAD], t: read i64[40], p)
+    if p >= n -> done
+    covered: i32 = c[23]
+    covered += 1
+    c[23] = covered
+    depth: i64 = hg_interp(t, 2)
+    at = n >> 1
+    at += p
+    if at >= n -> done
+    old: i64 = f[at]
+    old <<= 32
+    old >>= 32
+    if depth <= old -> done
+    f[at] = depth
+    u: i64 = hg_interp(t, 3)
+    u >>= 8
+    u = 0 if u < 0 else u
+    u = 127 if u > 127 else u
+    v: i64 = hg_interp(t, 4)
+    v >>= 8
+    v = 0 if v < 0 else v
+    v = 127 if v > 127 else v
+    v <<= 7
+    v += u
+    index: u64 = v
+    index &= 16383
+    color: i32 = c[index + 32]
+    f[p] = color
+    writes: i32 = c[24]
+    writes += 1
+    c[24] = writes
+  link done
+    return
+
+# For ordinary triangles the fixed-point products distribute exactly.
+# Combine each edge weight with the reciprocal once, share it across all
+# three attributes, and skip material work if the depth test fails.
+fn hg_shade(f: write u32[n], n, c: write i32[HG_HEAD], t: read i64[40], p)
+    area: u64 = t[15]
+    if area >= 1048576 -> large
+    if p >= n -> done
+    at = n >> 1
+    at += p
+    if at >= n -> done
+    tally: i32 = c[23]
+    tally += 1
+    c[23] = tally
+    inv: i64 = t[16]
+    b: i64 = t[34]
+    b *= inv
+    d: i64 = t[35]
+    d *= inv
+    base: i64 = t[2]
+    x: i64 = t[7]
+    y: i64 = t[12]
+    x -= base
+    y -= base
+    x *= b
+    y *= d
+    x += y
+    x >>= 32
+    base += x
+    old: i64 = f[at]
+    old <<= 32
+    old >>= 32
+    if base <= old -> done
+    f[at] = base
+    base = t[3]
+    x = t[8]
+    y = t[13]
+    x -= base
+    y -= base
+    x *= b
+    y *= d
+    x += y
+    x >>= 32
+    base += x
+    base >>= 8
+    u: i64 = 0 if base < 0 else base
+    u = 127 if u > 127 else u
+    base = t[4]
+    x = t[9]
+    y = t[14]
+    x -= base
+    y -= base
+    x *= b
+    y *= d
+    x += y
+    x >>= 32
+    base += x
+    base >>= 8
+    base = 0 if base < 0 else base
+    base = 127 if base > 127 else base
+    base <<= 7
+    base += u
+    index: u64 = base
+    index &= 16383
+    rgb: i32 = c[index + 32]
+    f[p] = rgb
+    tally = c[24]
+    tally += 1
+    c[24] = tally
+    return
+  link large
+    hg_large(f, n, c, t, p)
+  link done
+    return
+
+# Scratch t[0..14] stores three 5-word screen vertices. Positive
+# area faces the camera. Reject empty center-sample bounds up front.
+fn hg_extent(t: write i64[40], c: read i32[2]) -> u64
+    ax: i64 = t[0]
+    ay: i64 = t[1]
+    bx: i64 = t[5]
+    by: i64 = t[6]
+    cx: i64 = t[10]
+    cy: i64 = t[11]
+    area: i64 = t[15]
+    low: i64 = ax if ax < bx else bx
+    low = low if low < cx else cx
+    low += 7
+    low >>= 4
+    low = 0 if low < 0 else low
+    high: i64 = ax if ax > bx else bx
+    high = high if high > cx else cx
+    high -= 8
+    high >>= 4
+    cap: i64 = c[0]
+    cap -= 1
+    high = cap if high > cap else high
+    if high < low -> skip
+    t[17] = low
+    high -= low
+    high += 1
+    t[36] = high
+    low = ay if ay < by else by
+    low = low if low < cy else cy
+    low += 7
+    low >>= 4
+    low = 0 if low < 0 else low
+    high = ay if ay > by else by
+    high = high if high > cy else cy
+    high -= 8
+    high >>= 4
+    cap = c[1]
+    cap -= 1
+    high = cap if high > cap else high
+    if high < low -> skip
+    t[18] = low
+    t[20] = high
+    divisor: u64 = area
+    if divisor == 0 -> skip
+    inv = 4294967296 / divisor
+    t[16] = inv
+    return 1
+  link skip
+    return 0
+
+# t[21..23] = three weights at the row's first sample, t[24..26]
+# and t[27..29] = per-pixel and per-row increments. A zero weight
+# lies inside only on a top or left edge.
+fn hg_edges(t: write i64[40])
+    # First sample is the center of the first candidate pixel.
+    x: i64 = t[17]
+    x <<= 4
+    x += 8
+    y: i64 = t[18]
+    y <<= 4
+    y += 8
+    bx: i64 = t[5]
+    by: i64 = t[6]
+    cx: i64 = t[10]
+    cy: i64 = t[11]
+    # B -> C. Remove the edge bias from the starting weight so that
+    # a single sign test works for every sample, including boundaries.
+    dx: i64 = by - cy
+    dy: i64 = cx - bx
+    bias: i64 = 1 if dy <= 0 else 0
+    bias = 1 if dx < 0 else bias
+    bias = 0 if dx > 0 else bias
+    w: i64 = x - bx
+    w *= dx
+    h: i64 = y - by
+    h *= dy
+    w += h
+    w -= bias
+    t[21] = w
+    dx <<= 4
+    dy <<= 4
+    t[24] = dx
+    t[27] = dy
+    drop bx, by
+    # C -> A. Keep its bias to reconstruct the unshifted weight
+    # for interpolation, as with the final edge.
+    ax: i64 = t[0]
+    ay: i64 = t[1]
+    dx = cy - ay
+    dy = ax - cx
+    bias = 1 if dy <= 0 else 0
+    bias = 1 if dx < 0 else bias
+    bias = 0 if dx > 0 else bias
+    w = x - cx
+    w *= dx
+    h = y - cy
+    h *= dy
+    w += h
+    w -= bias
+    t[22] = w
+    dx <<= 4
+    dy <<= 4
+    t[25] = dx
+    t[28] = dy
+    t[31] = bias
+    # A -> B.
+    bx: i64 = t[5]
+    by: i64 = t[6]
+    dx = ay - by
+    dy = bx - ax
+    bias = 1 if dy <= 0 else 0
+    bias = 1 if dx < 0 else bias
+    bias = 0 if dx > 0 else bias
+    w = x - ax
+    w *= dx
+    h = y - ay
+    h *= dy
+    w += h
+    w -= bias
+    t[23] = w
+    dx <<= 4
+    dy <<= 4
+    t[26] = dx
+    t[29] = dy
+    t[32] = bias
+    return
+
+# The sample and write counters count pixels. Their two triangle-level
+# counterparts only change once per primitive, including clipped pieces.
+# Intersect a half-open column interval with an edge's biased half-space.
+# Each row is a single contiguous span, including very thin triangles.
+fn hg_trim(range, weight: i64, step: i64) -> u64
+    if step == 0 -> level
+    left = range & 65535
+    right = range >> 16
+    if step < 0 -> exit_edge
+    if weight >= 0 -> unchanged
+    a = 0 - weight
+    inc: u64 = step
+    a -= 1
+    if inc == 0 -> empty
+    a /= inc
+    a += 1
+    if a >= right -> empty
+    if a > left -> new_left
+    return range
+  link new_left
+    right <<= 16
+    right += a
+    return right
+  link exit_edge
+    if weight < 0 -> empty
+    dec = 0 - step
+    b: u64 = weight
+    if dec == 0 -> empty
+    b /= dec
+    b += 1
+    if b <= left -> empty
+    if b >= right -> unchanged
+    b <<= 16
+    b += left
+    return b
+  link level
+    if weight < 0 -> empty
+  link unchanged
+    return range
+  link empty
+    return 0
+
+fn hg_interval(t: read i64[40]) -> u64
+    span: u64 = t[36]
+    span <<= 16
+    w: i64 = t[21]
+    step: i64 = t[24]
+    span = hg_trim(span,w,step)
+    if span == 0 -> empty
+    w = t[22]
+    step = t[25]
+    span = hg_trim(span,w,step)
+    if span == 0 -> empty
+    w = t[23]
+    step = t[26]
+    result = hg_trim(span,w,step)
+    return result
+  link empty
+    return 0
+
+# Interpolate once per row. At pixel i the unnormalised depth offset
+# is b(i)*(z1-z0)+d(i)*(z2-z0). Both weights are affine in i.
+fn hg_seed(t: read i64[40], i, advance) -> i64
+    z: i64 = t[2]
+    b: i64 = t[7]
+    d: i64 = t[12]
+    b -= z
+    d -= z
+    x: i64 = t[25]
+    y: i64 = t[26]
+    if advance != 0 -> combine
+    x *= i
+    y *= i
+    v: i64 = t[22]
+    x += v
+    v = t[31]
+    x += v
+    v = t[23]
+    y += v
+    v = t[32]
+    y += v
+  link combine
+    b *= x
+    d *= y
+    b += d
+    return b
+
+
+fn hg_run(f: write u32[n], n, t: read i64[40], p, num, value: i64) -> u64
+    if p >= n -> bad
+    if num > 4096 -> bad
+    if n > 33554432 -> bad
+    i = 0
+    count = 0
+    color: u32 = t[33]
+    diff: i64 = t[30]
+    inv: i64 = t[16]
+    diff *= inv
+    drop t
+  link next
+    if i >= 4096 -> done
+    if i >= num -> done
+    k = p + i
+    if k >= n -> done
+    j = n >> 1
+    j += k
+    if j >= n -> done
+    old: i64 = f[j]
+    old <<= 32
+    old >>= 32
+    z: i64 = value >> 32
+    if z <= old -> skip
+    f[j] = z
+    f[k] = color
+    count += 1
+  link skip
+    value += diff
+    i += 1
+    -> next
+  link done
+    return count
+  link bad
+    return 0
+
+fn hg_run_exact(f: write u32[n], n, t: read i64[40], p, num, value: i64) -> u64
+    if p >= n -> bad
+    if num > 4096 -> bad
+    if n > 33554432 -> bad
+    i = 0
+    count = 0
+    diff: i64 = t[30]
+  link next
+    if i >= 4096 -> done
+    if i >= num -> done
+    sign: i64 = value >> 63
+    mag: u64 = value
+    mag ^= sign
+    mag -= sign
+    area: u64 = t[15]
+    if area == 0 -> bad
+    mag /= area
+    drop area
+    mag ^= sign
+    mag -= sign
+    drop sign
+    z: i64 = t[2]
+    z += mag
+    drop mag
+    k = p + i
+    if k >= n -> done
+    j = n >> 1
+    j += k
+    if j >= n -> done
+    old: i64 = f[j]
+    old <<= 32
+    old >>= 32
+    if z <= old -> skip
+    f[j] = z
+    color: u32 = t[33]
+    f[k] = color
+    count += 1
+  link skip
+    value += diff
+    i += 1
+    -> next
+  link done
+    return count
+  link bad
+    return 0
+
+fn hg_span(f: write u32[n], n, t: read i64[40], span, start, color: u32) -> u64
+    drop color
+    i = span & 65535
+    count = span >> 16
+    count -= i
+    start += i
+    val: i64 = hg_seed(t,i,0)
+    area: u64 = t[15]
+    if area >= 1048576 -> exact
+    z: i64 = t[2]
+    inv: i64 = t[16]
+    val *= inv
+    z <<= 32
+    val += z
+    wrote = hg_run(f,n,t,start,count,val)
+    return wrote
+  link exact
+    result = hg_run_exact(f,n,t,start,count,val)
+    return result
+
+fn hg_raster(f: write u32[n], n, c: write i32[HG_HEAD], t: write i64[40])
+    hg_edges(t)
+    tally: i32 = c[20]
+    tally += 1
+    c[20] = tally
+    before: i64 = c[23]
+    t[37] = before
+    before = c[24]
+    t[38] = before
+    # A flat capture coordinate is invariant under both interpolation
+    # rules, even when the depths differ. Use the reference path for the
+    # rare very wide products and for continuously shaded geometry.
+    area: u64 = t[15]
+    if area > 8796093022208 -> slow
+    u: i64 = t[3]
+    v: i64 = t[4]
+    m: i64 = t[8]
+    if u != m -> slow
+    m = t[13]
+    if u != m -> slow
+    m = t[9]
+    if v != m -> slow
+    m = t[14]
+    if v != m -> slow
+    u >>= 8
+    v >>= 8
+    u = 0 if u < 0 else u
+    v = 0 if v < 0 else v
+    u = 127 if u > 127 else u
+    v = 127 if v > 127 else v
+    v <<= 7
+    v += u
+    index: u64 = v
+    index &= 16383
+    color: u32 = c[index + 32]
+    t[33] = color
+    delta: i64 = hg_seed(t,0,1)
+    t[30] = delta
+    -> run
+  link slow
+    t[33] = -1
+  link run
+    row: u64 = t[18]
+  link line
+    if row >= 4096 -> end
+    last: u64 = t[20]
+    if row > last -> end
+    which: i64 = t[33]
+    if which < 0 -> reference
+    range = hg_interval(t)
+    if range == 0 -> next
+    left: u64 = t[17]
+    width: u64 = c[0]
+    start = row * width
+    start += left
+    color2: u32 = t[33]
+    drop left, width, last
+    wrote = hg_span(f,n,t,range,start,color2)
+    tally = c[24]
+    wrote32: i32 = wrote
+    tally += wrote32
+    c[24] = tally
+    first = range & 65535
+    range >>= 16
+    range -= first
+    tally = c[23]
+    count32: i32 = range
+    tally += count32
+    c[23] = tally
+    -> next
+  link reference
+    width: u64 = c[0]
+    start = row * width
+    left: u64 = t[17]
+    start += left
+    t[39] = start
+    i = 0
+  link sample
+    w: i64 = t[24]
+    w *= i
+    base: i64 = t[21]
+    w += base
+    w1: i64 = t[25]
+    w1 *= i
+    base = t[22]
+    w1 += base
+    w |= w1
+    w2: i64 = t[26]
+    w2 *= i
+    base = t[23]
+    w2 += base
+    w |= w2
+    if w < 0 -> step
+    bias: i64 = t[31]
+    w1 += bias
+    bias = t[32]
+    w2 += bias
+    t[34] = w1
+    t[35] = w2
+    p: u64 = t[39]
+    p += i
+    hg_shade(f, n, c, t, p)
+  link step
+    i += 1
+    widthx: u64 = t[36]
+    if i >= 4096 -> next
+    if i < widthx -> sample
+  link next
+    x: i64 = t[21]
+    y: i64 = t[27]
+    x += y
+    t[21] = x
+    x = t[22]
+    y = t[28]
+    x += y
+    t[22] = x
+    x = t[23]
+    y = t[29]
+    x += y
+    t[23] = x
+    row += 1
+    -> line
+  link end
+    count: i64 = c[23]
+    before = t[37]
+    if count == before -> done
+    tally = c[21]
+    tally += 1
+    c[21] = tally
+    count = c[24]
+    before = t[38]
+    if count == before -> done
+    tally = c[22]
+    tally += 1
+    c[22] = tally
+  link done
+    return
+
+fn hg_triangle(f: write u32[n], n, c: write i32[HG_HEAD], t: write i64[40])
+    ax: i64 = t[0]
+    ay: i64 = t[1]
+    bx: i64 = t[5]
+    by: i64 = t[6]
+    cx: i64 = t[10]
+    cy: i64 = t[11]
+    area: i64 = bx - ax
+    tmp: i64 = cy - ay
+    area *= tmp
+    tmp = by - ay
+    dx: i64 = cx - ax
+    tmp *= dx
+    area -= tmp
+    if area <= 0 -> skip
+    t[15] = area
+    visible = hg_extent(t, c)
+    if visible == 0 -> skip
+    hg_raster(f, n, c, t)
+  link skip
+    return
+
+# Canonical near-plane intersection. Interpolate from the endpoint with
+# the lower depth in both traversal directions. This keeps adjacent
+# triangles' shared clipped edges identical after integer rounding.
+fn hg_intersect(t: read i64[15], p: write i32[10], i, j)
+    if i > 10 -> done
+    if j > 10 -> done
+    z1: i64 = t[i + 2]
+    z2: i64 = t[j + 2]
+    if z1 >= HG_NEAR -> done
+    if z2 <= HG_NEAR -> done
+    denominator: u64 = z2 - z1
+    if denominator == 0 -> done
+    numerator: i64 = HG_NEAR - z1
+    lane = 0
+  link component
+    a = i + lane
+    if a >= 15 -> done
+    b = j + lane
+    if b >= 15 -> done
+    x: i64 = t[a]
+    d: i64 = t[b]
+    d -= x
+    d *= numerator
+    sign: i64 = d >> 63
+    d ^= sign
+    d -= sign
+    q: u64 = d
+    if denominator == 0 -> done
+    q /= denominator
+    q ^= sign
+    q -= sign
+    x += q
+    p[lane] = x
+    lane += 1
+    if lane < 5 -> component
+  link done
+    return
+
+# A vertex exactly on the plane is emitted once. An edge strictly
+# crossing the plane contributes an additional vertex before its end.
+fn hg_clip_edge(t: read i64[15], p: write i32[40], used, a, b) -> u64
+    if used > 30 -> done
+    if a > 10 -> done
+    if b > 10 -> done
+    za: i64 = t[a + 2]
+    zb: i64 = t[b + 2]
+    at = used * 4
+    dst: i32[] = p + at
+    if za >= HG_NEAR -> notlower
+    if zb < HG_NEAR -> done
+    if zb == HG_NEAR -> emit
+    hg_intersect(t, dst, a, b)
+    used += 10
+    -> emit
+  link notlower
+    if zb >= HG_NEAR -> emit
+    if za == HG_NEAR -> done
+    hg_intersect(t, dst, b, a)
+    used += 10
+    -> done
+  link emit
+    if used > 30 -> done
+    value: i64 = t[b]
+    p[used] = value
+    value = t[b + 1]
+    p[used + 1] = value
+    value = t[b + 2]
+    p[used + 2] = value
+    value = t[b + 3]
+    p[used + 3] = value
+    value = t[b + 4]
+    p[used + 4] = value
+    used += 10
+  link done
+    return used
+
+# Replace one corner of the triangle with a projected clipped vertex.
+fn hg_corner(t: write i64[15], j, p: read i32[10])
+    if j > 10 -> done
+    x: i64 = p[5]
+    t[j] = x
+    x = p[6]
+    t[j + 1] = x
+    x = p[7]
+    t[j + 2] = x
+    x = p[3]
+    t[j + 3] = x
+    x = p[4]
+    t[j + 4] = x
+  link done
+    return
+
+# A triangle cut by a single half-space produces at most a quad.
+# Use the same fan ordering and top-left rule as unclipped faces.
+fn hg_clipped(f: write u32[n], n, c: write i32[HG_HEAD], t: write i64[40])
+    storage: local i32[40]
+    keep poly = storage
+    used = hg_clip_edge(t, poly, 0, 10, 0)
+    used = hg_clip_edge(t, poly, used, 0, 5)
+    used = hg_clip_edge(t, poly, used, 5, 10)
+    if used < 30 -> done
+    hg_project(c, poly)
+    second: i32[] = poly + 40
+    hg_project(c, second)
+    third: i32[] = poly + 80
+    hg_project(c, third)
+    hg_corner(t, 0, poly)
+    v1: i32[] = poly + 40
+    hg_corner(t, 5, v1)
+    v2: i32[] = poly + 80
+    hg_corner(t, 10, v2)
+    hg_triangle(f, n, c, t)
+    if used != 40 -> done
+    fourth: i32[] = poly + 120
+    hg_project(c, fourth)
+    v3: i32[] = poly + 80
+    hg_corner(t, 5, v3)
+    v4: i32[] = poly + 120
+    hg_corner(t, 10, v4)
+    hg_triangle(f, n, c, t)
+  link done
+    return
+
+# Each six-byte face indexes three records. Reject back faces before
+# gathering depth and material attributes. Faces at the near plane
+# need their camera-space positions in the triangle scratch.
+fn hg_face(f: write u32[n], n, c: write i32[k], k, ids) -> u64
+    if k < HG_HEAD -> bad
+    scratch: local i64[40]
+    keep t = scratch
+    count: u32 = c[11]
+    a = ids & 65535
+    b = ids >> 16
+    b &= 65535
+    d = ids >> 32
+    d &= 65535
+    if a >= count -> bad
+    if b >= count -> bad
+    if d >= count -> bad
+    a *= 10
+    a += HG_HEAD
+    b *= 10
+    b += HG_HEAD
+    d *= 10
+    d += HG_HEAD
+    last = k - 10
+    if a > last -> bad
+    if b > last -> bad
+    if d > last -> bad
+    z: i32 = c[a + 2]
+    if z < HG_NEAR -> camera
+    z = c[b + 2]
+    if z < HG_NEAR -> camera
+    z = c[d + 2]
+    if z < HG_NEAR -> camera
+    ax: i64 = c[a + 5]
+    ay: i64 = c[a + 6]
+    bx: i64 = c[b + 5]
+    by: i64 = c[b + 6]
+    dx: i64 = c[d + 5]
+    dy: i64 = c[d + 6]
+    t[0] = ax
+    t[1] = ay
+    t[5] = bx
+    t[6] = by
+    t[10] = dx
+    t[11] = dy
+    bx -= ax
+    by -= ay
+    dx -= ax
+    dy -= ay
+    bx *= dy
+    by *= dx
+    bx -= by
+    if bx <= 0 -> good
+    t[15] = bx
+    value: i64 = c[a + 7]
+    t[2] = value
+    value = c[b + 7]
+    t[7] = value
+    value = c[d + 7]
+    t[12] = value
+    mode = 2
+    -> normals
+  link camera
+    value = c[a]
+    t[0] = value
+    value = c[a + 1]
+    t[1] = value
+    value = c[a + 2]
+    t[2] = value
+    value = c[b]
+    t[5] = value
+    value = c[b + 1]
+    t[6] = value
+    value = c[b + 2]
+    t[7] = value
+    value = c[d]
+    t[10] = value
+    value = c[d + 1]
+    t[11] = value
+    value = c[d + 2]
+    t[12] = value
+    mode = 3
+  link normals
+    value = c[a + 3]
+    t[3] = value
+    value = c[a + 4]
+    t[4] = value
+    value = c[b + 3]
+    t[8] = value
+    value = c[b + 4]
+    t[9] = value
+    value = c[d + 3]
+    t[13] = value
+    value = c[d + 4]
+    t[14] = value
+    if mode == 3 -> clipped
+    visible = hg_extent(t, c)
+    if visible == 0 -> good
+    hg_raster(f, n, c, t)
+    -> good
+  link clipped
+    hg_clipped(f, n, c, t)
+  link good
+    return 1
+  link bad
+    return 0
+
+# Walk packed 16-bit indices in submitted order. The index buffer need
+# not be aligned. This call receives only the six bytes for each face.
+fn hg_faces(f: write u32[n], n, c: write i32[k], k, m: read u8[len], len) -> u64
+  link more
+    if len == 0 -> good
+    if len < 6 -> bad
+    ix: u16[] = m + 0
+    ids = ix[2]
+    ids <<= 32
+    pair: u32[] = m + 0
+    v = pair[0]
+    ids |= v
+    ok = hg_face(f, n, c, k, ids)
+    if ok == 0 -> bad
+    m: u8[] = m + 6
+    len -= 6
+    -> more
+  link good
+    return 1
+  link bad
+    return 0
+
+# Validate a mesh once on admission with helio_validate. The draw path
+# still checks packed lengths and each index that it uses.
+fn helio_draw(f: write u32[n], n, c: write i32[k], k, m: read u8[len], len) -> u64
+    if k < HG_HEAD -> bad
+    if len < 12 -> bad
+    ok = hg_target(c, n)
+    if ok == 0 -> bad
+    ok = hg_shape(m, len)
+    if ok == 0 -> bad
+    h: u32[] = m + 0
+    vertices = h[0]
+    room = vertices * 10
+    room += HG_HEAD
+    if k < room -> bad
+    c[11] = vertices
+    triangles: i32 = h[1]
+    tally: i32 = c[16]
+    tally += triangles
+    c[16] = tally
+    tally = c[17]
+    tally += triangles
+    c[17] = tally
+    r: u32 = h[2]
+    outside = hg_outside(c, r)
+    if outside != 0 -> culled
+    ok = hg_transform(c, k, m, len)
+    if ok == 0 -> bad
+    count: u32 = c[11]
+    tally = c[19]
+    tally += count
+    c[19] = tally
+    offset = count * 9
+    offset += 12
+    if offset > len -> bad
+    src: u8[] = m + offset
+    bytes = len - offset
+    result = hg_faces(f, n, c, k, src, bytes)
+    return result
+  link culled
+    head: u32[] = m + 0
+    submitted: i32 = head[1]
+    total: i32 = c[18]
+    total += submitted
+    c[18] = total
+    return 1
+  link bad
+    return 0
+
+# Double an XRGB image into a caller-owned target. The pitch and
+# width are in pixels. The last row needs no trailing padding.
+fn helio_twice(dst: write u32[n], n, src: read u32[m], m, config) -> u64
+    pitch = config & 65535
+    w = config >> 16
+    w &= 65535
+    h = config >> 32
+    if h > 4096 -> bad
+    if h == 0 -> bad
+    if w == 0 -> bad
+    if w > 4096 -> bad
+    span = w + w
+    if span > pitch -> bad
+    drop span
+    need = w * h
+    if need > m -> bad
+    row = 0
+    a = 0
+    b = 0
+  link rows
+    if row >= h -> good
+    if row >= 4096 -> bad
+    d = b + pitch
+    i = 0
+  link more
+    if i >= w -> next
+    if i >= 4096 -> bad
+    if a >= m -> bad
+    value: u32 = src[a]
+    if b >= n -> bad
+    dst[b] = value
+    if d >= n -> bad
+    dst[d] = value
+    b += 1
+    d += 1
+    if b >= n -> bad
+    if d >= n -> bad
+    dst[b] = value
+    dst[d] = value
+    b += 1
+    d += 1
+    a += 1
+    i += 1
+    -> more
+  link next
+    b = d + pitch
+    b -= w
+    b -= w
+    row += 1
+    -> rows
+  link good
+    return 1
+  link bad
+    return 0
+

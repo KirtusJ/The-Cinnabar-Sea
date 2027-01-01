@@ -1,0 +1,382 @@
+use petitions,workshops,hourglass,houseways
+fn yearText(g) {return decimal(lo(stamp(g),883))}
+fn describe(g,i,id) {return note(g,i,id,0)}
+fn passage(g,e) {
+    c=e[1] i=get2(e,2) j=get2(e,4) p=get2(e,6)
+    a=title(g,i)
+    if c>=130 and c<=160 {return ashNews(g,c-130,i,p)}
+    if c==104 {return join("The night census chose the ",vParty(j),". The warrants were recounted.")}
+    if c==101 {return join("The night post delivered ",vCargo(j)," to ",locale(g,p),".    U    /    Read the receipt")}
+    if c==102 {return join("A parcel for ",locale(g,p)," was lost.    U    /    Night post")}
+    if c==103 {return join("The street assembly voted for ",a,".    U    /    The Empire Below")}
+    if c==100 {return join(a," took custody of ",locale(g,p)," from ",title(g,j),".")}
+    if c>=96 and c<=99 {return nNews(g,e)}
+    if c>=111 and c<=116 {return dNews(g,e)}
+    if c>=31 and c<=38 {return warLine(g,e)}
+    if c>=52 and c<=59 {return contenderLine(g,e)}
+    if c>=60 and c<=64 {return tideChronicle(g,e)}
+    if c==65 {return join("Night ferries from ",a," are landing at ",locale(g,p),". A watch can break the route.")}
+    if c==66 {return join("They found the oars above the water mark. ",a," lost six supporters at ",locale(g,p),".")}
+    if c>=68 and c<=71 {return kilnChronicle(g,e)}
+    if c==77 {return join(title(g,j)," published the lock plans. ",a," lost ",decimal(p)," authority.")}
+    if c>=40 and c<=51 {return crownLine(g,e)}
+    if c>=90 and c<=95 {return industryLine(g,c,j,p)}
+    if c==1 {return "Two warrants claim a single harvest. The race for Red Stair begins."}
+    if c==2 {return join(a," kept its promise. ",after(aims(g,i,j),3),"  /  +8 fame.")}
+    if c==3 {return join(a," seated ",wordAt(THRONES,j)," the ",talent(p),".")}
+    if c==4 {
+        if i==us(g) and e[0]<200 and g[11][18*e[0]]==j {return join(letterCopy(g,e[0],0),"   /   ",after(letterCopy(g,e[0],p+2),1),".")}
+        return join(describe(g,i,j),"   /   ",after(note(g,i,j,p+2),1),".")
+    }
+    if c==5 {return join(a," broke its charter with ",title(g,j),".")}
+    if c==6 {return join(title(g,j)," took the imperial seat from ",a,". Old charters lapsed.")}
+    if c==7 {return join(a," has lost its last stronghold. The court went into exile.")}
+    if c==8 {return join(a," stood down on the way to ",locale(g,p),".")}
+    if (c==9 or c==10) and i!=us(g) and j!=us(g) and season(g)<200 {
+        if c==9 {return join(a," took ",locale(g,p)," from ",title(g,j),".")}
+        return join(title(g,j)," turned back ",a," at ",locale(g,p),".")
+    }
+    if c==9 {return join(a," took ",locale(g,p)," from ",title(g,j),".    ",decimal(get2(e,8)-256)," to ",decimal(get2(e,10)-256))}
+    if c==10 {return join(title(g,j)," turned back ",a," at ",locale(g,p),".    ",decimal(get2(e,10)-256)," to ",decimal(get2(e,8)-256))}
+    if c==11 {return join(locale(g,p)," expelled the collectors of ",a," and returned to ",title(g,j),".")}
+    if c==12 {return join("The pact between ",a," and ",title(g,j)," expired.")}
+    if c==13 {return join(a," and ",title(g,j)," signed a fifteen-year pact.")}
+    if c==14 {
+        s=join(a," united with ",title(g,j)," for ",quantity(p,"district"),".")
+        if e[8]>0 and e[8]<=15 {s=join(s," ",title(g,e[8]-1)," protests. Regard fell by ",decimal(e[9]),".")}
+        return s
+    }
+    if c==15 {
+        if e[9] and i!=us(g) and season(g)<200 {return "A courier came upriver with his packet slit open."}
+        name="an army"
+        if e[8]==1 {name=companyTitle(i)}
+        if e[8]==2 {name=g[13][i][1]}
+        if e[8]==3 {name="the tower watch"}
+        return join(a," sent ",name," against ",title(g,j)," at ",locale(g,p),".")
+    }
+    if c==16 {return join(title(g,j)," took a new charter under ",a,"  /  ",lawName(p),".")}
+    if c==17 {return join("Letters from ",a," are circulating among the oath keepers of ",title(g,j),".")}
+    if c==18 {return join(a," shut the gates to ",title(g,j),". ",decimal(p)," silver seized.")}
+    if c==19 {return join("Our helmsman was lost off ",shore(j),". Four regulars lost. Peace fell by four.")}
+    if c==20 {return join("The junk returned from ",shore(j)," with ",decimal(p)," silver.")}
+    if c==21 {return join("The last account is closed. ",a," leads the chronicles.")}
+    if c==22 {return join("The age of ",epoch(i)," begins. Open the accounts to see what your workshops know.")}
+    if c==23 {return join("Flood water reached ",locale(g,j),". The markets shut early.")}
+    if c==24 {return join(title(g,j)," declined the embassy from ",a,".")}
+    if c==30 {return supperLine(g,i,j,p)}
+    if c>=117 and c<=121 {return houseNews(g,i,vec3(c,j,p))}
+    return "The river runs."
+}
+fn houseNews(g,i,z) {
+    c=z[0] j=z[1] w=g[45][i] a=title(g,i)
+    if c<119 {
+        b=deedAt(g,i,j/3,j%3)
+        if c==118 {return join(a," has walked its road to the end: ",b[2],".")}
+        return join(b[3],".  ",b[7])
+    }
+    if c==119 {return join(w[6+6*j+3*z[2]],".  ",w[8+6*j+3*z[2]])}
+    if c==121 {return join(a,": ",w[33],".  ",w[34])}
+    if z[2] {return join("Our ",w[4]," now number ",decimal(j),". The house is the stronger for it.")}
+    return join("Our ",w[4]," are down to ",decimal(j),". The house feels the loss.")
+}
+fn significant(g,e) {
+    i=us(g) c=e[1]
+    if c>=130 and c<=160 {return 1}
+    if c>=96 and c<=99 or c>=111 and c<=116 or c==118 or c==121 {return 1}
+    if c==15 and get2(e,2)!=i and e[9] {return 0}
+    if c>=52 and c<=59 {return c==52 or c==54 or c==55 or get2(e,2)==i or get2(e,4)==i}
+    if c>=31 and c<=49 {return i==get2(e,2) or i==get2(e,4) or c==40 or c==41 or c==45}
+    return c==6 or c==14 or c==21 or c==22 or get2(e,2)==i or get2(e,4)==i and (c==9 or c==10 or c==13 or c==15 or c==16 or c==17 or c==18 or c==24 or c==12)
+}
+fn news(g) {
+    for k in 0 .. lo(12,g[0][ROWS]) {
+        e=entry(g,k)
+        if significant(g,e) and e[0]+2>=season(g) {return passage(g,e)}
+    }
+    return passage(g,entry(g,0))
+}
+fn quantity(n,s) {
+    if n==1 {return join("1 ",s)}
+    return join(decimal(n)," ",s,"s")
+}
+fn nextAlert(ctx) {
+    g=ctx[G] i=us(g)
+    if ctx[MARK] and ctx[TAB]==4 and ctx[MARK]-1==ctx[PICK] {
+        skip=bytes(57)
+        for t in 0 .. 15 {
+            z=nextThreat(g,i,NONE,skip)
+            if z==NONE {break}
+            p=army(g,z%15,z/15)[TARGET]
+            if skip[ctx[PICK]] {return z}
+            skip[p]=1
+        }
+    }
+    return threatKey(g,i,NONE)
+}
+fn alertText(ctx) {
+    g=ctx[G] i=us(g) z=nextAlert(ctx)
+    u=army(g,z%15,z/15) n=u[DUE]-season(g)
+    when_="this winter"
+    if n>1 {when_=join("in winter ",decimal(683+u[DUE]))}
+    more="Lead defense"
+    if threats(g,i)>1 {more=join(decimal(threats(g,i))," incoming")}
+    return join(title(g,z%15)," brings ",viewStrength(u[HOST],commandIntel(g,z%15,z/15))," to ",locale(g,u[TARGET])," ",when_,".     ",more,"   >")
+}
+fn victoryNote(g,i) {
+    b=staff(g,i,0) k=0
+    for n in 0 .. b[CO_TALLY] {if b[CO_BOOK+8*n]==season(g) {k+=1}}
+    if k>1 {return join(decimal(k)," battles    /    Returns")}
+    n=b[CO_BOOK+3]
+    return join(split("Stopped at|Took|Lost|Held",124)[n]," ",locale(g,b[CO_BOOK+2]),"    /    Replay")
+}
+fn promiseStrip(ctx) {
+    g=ctx[G] i=us(g) j=g[1][i][QDONE]
+    name="Mandates" s=join(decimal(mandate(g,i))," / 4")
+    if j<3 {
+        a=aims(g,i,j) k=number(a)
+        name=after(a,3)
+        s=join(decimal(progress(g,i,k))," / ",wordAt(a,1),"  ",goalKind(k))
+    }
+    key=14 shortcut="M"
+    if j>=3 {key=1404 shortcut="C"}
+    if blocAge(g) {key=1440 shortcut="C" name="Three petitions" s=blocTitle(blocSupport(g,i))}
+    if not alive(g,i) {key=1400 shortcut="C" name="A court in exile" s=join(decimal(exileSupport(g,i))," support")}
+    k=firstDeed(g,i) w=firstChoice(g,i)
+    if k!=NONE {
+        key=14 shortcut="M"
+        name=deedAt(g,i,k,walked(g[1][i],k))[3] s="Ready to claim"
+    } else if w!=NONE {
+        key=14 shortcut="M"
+        name=after(g[6][i][6+w],1) s="Choose how"
+    }
+    register(ctx,rect(354,850,462,43),key)
+    c=WARM if ctx[HOVER]==key {c=LIGHT}
+    ring(ctx,at(369,871),12,COPPER)
+    mid(ctx,pen(369,863,0),shortcut,c)
+    label(ctx,pen(388,862,1),name,c)
+    right(ctx,pen(801,863,0),s,BONE)
+}
+fn yearStation(ctx) {
+    g=ctx[G] i=us(g) n=g[0][SEALS]
+    slab(ctx,rect(823,853,1,35),EDGE)
+    if season(g)==200 {
+        label(ctx,pen(846,861,1),"Winter 883    /    The accounts are closed",WARM)
+        button(ctx,rect(1190,852,132,38),740,"View atlas")
+        button(ctx,rect(1334,852,147,38),1161,"The verdict")
+        return 0
+    }
+    label(ctx,pen(842,858,3),yearText(g),BONE)
+    hint="PAUSED"
+    if ctx[SPEED] {hint=join(decimal(ctx[LEFT])," sec")}
+    if ctx[HOVER]>=50 and ctx[HOVER]<=53 {hint=join(decimal(yearDelay(ctx[HOVER]-49)),"s / yr")}
+    label(ctx,pen(905,863,0),hint,JADE)
+    for j in 0 .. 4 {
+        x=971+36*j
+        register(ctx,rect(x,852,36,38),50+j)
+        ink=HAZE
+        if rate(ctx)==j+1 {ink=JADE hair(ctx,at(x+5,886),26,JADE)}
+        if ctx[HOVER]==50+j {ink=LIGHT}
+        paceMark(ctx,at(x+18,870),j+1,ink)
+    }
+    if ctx[SPEED]>0 {button(ctx,rect(1118,854,76,34),30,"Pause")}
+    else {button(ctx,rect(1118,854,76,34),30,"Run")}
+    if n>0 {stampArt(ctx,at(1225,871),14,LIGHT)}
+    else {ring(ctx,at(1225,871),13,COPPER)}
+    s=quantity(n,"seal")
+    if not alive(g,i) {s="Exile"}
+    label(ctx,pen(1249,862,1),s,LIGHT)
+    button(ctx,rect(1334,852,147,38),31|(2<<16),"End year")
+}
+fn pactAlarm(g) {
+    if season(g)>=200 {return 0}
+    i=us(g)
+    for t in 1 .. lo(3,201-season(g)) {
+        for j in 0 .. 15 {if accord(g,i,j)==t and alive(g,j) {return t}}
+    }
+    return 0
+}
+fn pactRibbon(ctx,t) {
+    g=ctx[G] i=us(g) s="" id=23
+    for j in 0 .. 15 {
+        if accord(g,i,j)!=t or not alive(g,j) {continue}
+        if len(s) {s=join(s,", ") id=23} else {id=501+j}
+        s=join(s,title(g,j))
+    }
+    hue=WARM if t==1 {hue=HOT}
+    register(ctx,rect(1242,815,260,33),id)
+    slab(ctx,rect(1246,819,2,25),hue)
+    right(ctx,pen(1480,814,0),s,BONE)
+    right(ctx,pen(1480,830,0),join("Pact ends before winter ",decimal(stamp(g)+t-1)),hue)
+}
+fn lettersBar(ctx) {
+    g=ctx[G] i=us(g)
+    tone(ctx,rect(0,814,1506,86),0x162f34,0x08161d)
+    slab(ctx,rect(0,814,1506,1),WARM)
+    s=ctx[TOAST] col=JADE cap="ORDER"
+    if len(s)==0 {s=news(g) col=WARM cap="NEWS"}
+    if ctx[NOTICE] and not len(ctx[TOAST]) {
+        cap="BATTLE" s=lastField(g,i) col=JADE
+    }
+    if watchSender(g,i)!=NONE {
+        cap="THREAT" col=HOT s=alertText(ctx)
+        slab(ctx,rect(0,815,5,33),HOT)
+    }
+    label(ctx,pen(24,826,0),cap,col)
+    k=1 if extent(ctx,s,k)>1130-310*ctx[NOTICE] {k=0}
+    label(ctx,pen(107,825,k),s,BONE)
+    t=pactAlarm(g)
+    if t {pactRibbon(ctx,t)}
+    else {right(ctx,pen(1480,826,0),join(upper(epoch(age(g))),"    /    YEAR ",decimal(lo(200,season(g)+1))," OF 200"),HAZE)}
+    register(ctx,rect(0,814,1240-300*ctx[NOTICE],35),29)
+    if ctx[NOTICE] {
+        id=1100 b=staff(g,i,0)
+        if b[CO_TALLY]>1 and b[CO_BOOK+8]==season(g) {id=1042}
+        button(ctx,rect(950,816,289,30),id|(3<<16),victoryNote(g,i))
+    }
+    slab(ctx,rect(23,848,1458,1),0x334444)
+    button(ctx,rect(14,854,80,34),6,"Almanac")
+    button(ctx,rect(95,854,101,34),5,"Save / load")
+    button(ctx,rect(196,854,60,34),7,"Menu")
+    post_=vState(g) txt_="Post   U"
+    if post_[3] {txt_="Riding  U"}
+    if post_[33] and vRecord(post_,0)[0]==season(g) {txt_="Mail   U"}
+    if post_[0] {pane(ctx,rect(261,854,81,36),0x5f2521,COPPER)}
+    button(ctx,rect(260,854,85,34),2290,txt_)
+    promiseStrip(ctx)
+    yearStation(ctx)
+}
+fn indicator(ctx,x,txt,v) {
+    label(ctx,pen(x,15,0),txt,HAZE)
+    label(ctx,pen(x,39,4),v,BONE)
+    slab(ctx,rect(x-17,16,1,51),EDGE)
+}
+fn budget(ctx,x,v) {
+    c=JADE
+    if v<0 {c=HOT}
+    right(ctx,pen(x,46,0),plus(v),c)
+}
+fn dispatchKey(ctx,x,id,s) {
+    register(ctx,rect(x,18,142,49),id)
+    key="A" if id==1060 {key="R"} else if id==760 {key="B"}
+    c=BONE
+    if ctx[HOVER]==id {c=LIGHT accentLine(ctx,at(x+12,66),120,WARM)}
+    courtMark(ctx,x+16,id)
+    label(ctx,pen(x+39,34,1),s,c)
+    mid(ctx,pen(x+114,36,0),key,WARM)
+    slab(ctx,rect(x-13,24,1,36),EDGE)
+}
+fn stats(ctx) {
+    g=ctx[G] i=us(g) r=g[1][i]
+    tone(ctx,rect(0,0,1507,86),0x1e393a,0x0a1b22)
+    slab(ctx,rect(0,84,1508,2),COPPER)
+    stampArt(ctx,at(47,42),29,LIGHT)
+    register(ctx,rect(12,9,215,70),17)
+    label(ctx,pen(92,12,4),upper(title(g,i)),BONE)
+    rank=ashRank(g,i)
+    if formed(g,i) and not ashGod(g) {rank=styleName(g,i)}
+    if not alive(g,i) {rank="In exile"}
+    f=1 if extent(ctx,rank,1)>131 {f=0}
+    label(ctx,pen(93,49,f),rank,WARM)
+    ct=vec3(0,0,0)
+    if alive(g,i) {ct=net(g,i)}
+    indicator(ctx,246,"SILVER",decimal(r[VAULT])) if alive(g,i) {budget(ctx,358,ct[0])}
+    indicator(ctx,397,"RICE",decimal(r[RICE])) if alive(g,i) {budget(ctx,496,ct[1])}
+    indicator(ctx,535,"IN ARMS",decimal(totalHost(g,i)))
+    indicator(ctx,649,"PEACE",decimal(r[PEACE]))
+    indicator(ctx,758,"FAME",decimal(r[FAME]))
+    indicator(ctx,867,"FORECAST",wordAt("Fair Rain Flood Sun",wind(g,i)))
+    register(ctx,rect(229,3,795,79),19)
+    if ctx[HOVER]==19 {slab(ctx,rect(229,80,780,2),WARM)}
+    dispatchKey(ctx,1032,1040,"Armies")
+    dispatchKey(ctx,1185,1060,"Trade")
+    dispatchKey(ctx,1338,760,"Letters")
+}
+fn readout(ctx) {
+    g=ctx[G]
+    p=ctx[HOTKEY]
+    if p<1 or p>57 or ctx[MODAL] {return 0}
+    p-=1 i=g[2][p]
+    s=join(locale(g,p),"   /   ",styleName(g,i),"   /   ",ashRank(g,i))
+    if ctx[STAGE] {
+        s=join(s,"    /    ",custom(p),"    /    ",faith(p))
+        j=occupiedBy(g,p)
+        if j!=NONE {s=join(s,"    /    Occupied from ",title(g,j))}
+        if not intel(g,us(g),p) {s=join(s,"    /    No scouts")}
+    }
+    w=extent(ctx,s,1)+37
+    x=lim(ctx[MOUSEX]+18,8,1498-w)
+    y=lim(ctx[MOUSEY]+17,129,947)
+    pane(ctx,rect(x,y,w,36),INK,COPPER)
+    label(ctx,pen(x+17,y+10,1),s,PAPER)
+    return 0
+}
+fn playing(ctx) {
+    printWorld(ctx) zoomPad(ctx) start_=ctx[NHITS] stats(ctx) keyline(ctx)
+    shift(ctx,0,180) lettersBar(ctx) shift(ctx,480,0) inspector(ctx) residentPanel(ctx) shift(ctx,0,0) holdChrome(ctx,start_)
+}
+fn veil(ctx) {
+    if host(5,"helio_wash",ctx[0][0:AREA])!=1 {stop("Could not shade frame")}
+}
+fn modalWindow(ctx,b,s) {
+    layer(ctx,b)
+    x=xp(b) y=yp(b) w=wide(b)
+    label(ctx,pen(x+29,y+23,4),s,LIGHT)
+    button(ctx,rect(x+w-114,y+21,85,33),4,"Close")
+    rail(ctx,x+29,y+67,w-58)
+}
+fn bookPage(ctx) {
+    g=ctx[G] start=ctx[PAGE]*15
+    modalWindow(ctx,rect(305,81,830,735),"The court chronicle")
+    button(ctx,rect(684,101,144,34),760,"Private letters")
+    button(ctx,rect(839,101,165,34),740,"Historical atlas")
+    for k in 0 .. 15 {
+        j=start+k
+        if j>=g[0][ROWS] {break}
+        e=entry(g,j)
+        y=170+k*38
+        c=HAZE
+        if significant(g,e) {c=BONE}
+        if k%2==0 {slab(ctx,rect(336,y-8,767,34),LAC)}
+        label(ctx,pen(348,y,0),decimal(lo(883,e[0]+684)),WARM)
+        s=passage(g,e)
+        if extent(ctx,s,1)>681 {para(ctx,rect(414,y-8,681,0),s,c)}
+        else {label(ctx,pen(414,y-1,1),s,c)}
+    }
+    button(ctx,rect(336,753,128,37),32,"<  Newer")
+    mid(ctx,pen(720,765,0),join("CHRONICLE   /   ",decimal(g[0][ROWS])),HAZE)
+    button(ctx,rect(979,753,125,37),33,"Older  >")
+}
+fn foreignFigure(ctx,i,y,c) {
+    g=ctx[G] seen=seatSight(g,i)
+    right(ctx,pen(735,y+9,1),viewStrength(totalHost(g,i),seen),c)
+    v="?" if seen==2 {v=decimal(g[1][i][PEACE])}
+    right(ctx,pen(827,y+9,1),v,c)
+}
+fn scoreBoard(ctx) {
+    g=ctx[G] used=bytes(15)
+    modalWindow(ctx,rect(272,55,896,790),"The fifteen houses")
+    label(ctx,pen(305,139,0),"HOUSE",WARM)
+    label(ctx,pen(456,139,0),"STATUS",WARM)
+    for j in 0 .. 6 {right(ctx,pen(643+92*j,139,0),wordAt("LAND TROOPS PEACE FAME PACTS LEGACY",j),WARM)}
+    for k in 0 .. 15 {
+        best=-1 i=0
+        for j in 0 .. 15 {if not used[j] and legacy(g,j)>best {best=legacy(g,j) i=j}}
+        used[i]=1
+        y=163+40*k r=g[1][i]
+        c=BONE
+        if not alive(g,i) {c=HAZE}
+        if alive(g,i) {hot(ctx,rect(299,y,843,36),501+i,(i==us(g))*3)}
+        gem(ctx,at(316,y+18),6,crownink(i))
+        label(ctx,pen(332,y+9,1),title(g,i),c)
+        law=ashRank(g,i)
+        if not alive(g,i) {law="Exiled"}
+        label(ctx,pen(456,y+10,0),law,c)
+        right(ctx,pen(643,y+9,1),decimal(r[SIZE]),c)
+        foreignFigure(ctx,i,y,c)
+        right(ctx,pen(919,y+9,1),decimal(r[FAME]),c)
+        right(ctx,pen(1011,y+9,1),decimal(allyCount(g,i)),c)
+        right(ctx,pen(1103,y+9,1),decimal(best),LIGHT)
+    }
+    if season(g)==200 {button(ctx,rect(572,777,296,43),1161,"The last winter")}
+    else {mid(ctx,pen(720,793,1),g[20][155],HAZE)}
+}

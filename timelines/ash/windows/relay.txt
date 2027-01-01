@@ -1,0 +1,34 @@
+fn nPreviewMode() {return 0}
+fn nProof(ctx,d,m) {return 0}
+fn vPreviewMode() {
+    a=split("--below-test --below-start --below-chart --below-letter --below-palace --below-market --below-roster --below-receipt --below-guide --below-return --below-take --below-seized --below-road --below-map --below-vote --below-home --below-census --below-law --below-shelf --below-cordon --below-docket --below-end --below-table --below-wait --below-dragon --below-token --below-packed --below-given --below-tailor --below-kitchen --below-yard --below-people --below-house --below-raft --below-landing --below-arrive --below-plain --below-job --below-pocket --below-read --below-booth --below-reunion --below-door --below-items --below-lantern --below-collect --below-crown --below-use --below-gift",32)
+    for k in 0 .. len(a) {if winArg(a[k]) {return k+1}}
+    return 0
+}
+fn vTestOpen(ctx,d,k) {
+    repaint(ctx) events(ctx,d)
+    if k==1 {testClick(ctx,d,732,38)}
+    else {testKey(ctx,d,85)}
+    if ctx[MODAL]!=VDESK or ctx[PAGE] {stop("No night entrance")}
+    if k {
+        repaint(ctx)
+        testClick(ctx,d,1152,374+(k-1)*224)
+        if pending(ctx[G]) {testKey(ctx,d,49)}
+        if ctx[MODAL]!=VDESK or ctx[PAGE]!=1 {stop("Post did not open")}
+    }
+}
+fn vTestRide(ctx,d,z,k) {
+    g=ctx[G] b=vState(g)
+    if ctx[PAGE]!=1 {action(ctx,2321)}
+    repaint(ctx) p=vPoint(z)
+    testClick(ctx,d,xp(p)+240,yp(p)+90)
+    if ctx[VTO]!=z {stop("Missed station")}
+    testKey(ctx,d,48+k) testKey(ctx,d,13)
+    if b[3]!=k or b[2]!=z {stop("Bag did not move")}
+    testKey(ctx,d,27) testKey(ctx,d,13)
+    if pending(g) {testKey(ctx,d,49)}
+    if ctx[MODAL]==NDESK {testKey(ctx,d,27)}
+    if ctx[MODAL]==DDESK {testKey(ctx,d,27)}
+    testKey(ctx,d,85)
+    if b[3] or ctx[PAGE]!=6 {stop("Missing receipt")}
+}

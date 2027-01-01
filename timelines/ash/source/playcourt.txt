@@ -1,0 +1,149 @@
+use interface
+# Native test only. No state from here is written to a player slot.
+fn promiseProbe(ctx) {
+    g=ctx[G] total=0
+    for i in 0 .. 15 {
+        for j in 0 .. 3 {
+            a=aims(g,i,j) k=number(a)
+            s=join("250 / ",wordAt(a,1),"  ",goalKind(k))
+            v=extent(ctx,after(a,3),1)+extent(ctx,s,0)
+            total=hi(total,v)
+            if v>401 {stop("Wide mission ",a)}
+        }
+    }
+    put("45 missions. Maximum width ",decimal(total)," of 413.\n")
+}
+fn notesProbe(ctx) {
+    g=ctx[G] long=0
+    for i in 0 .. 15 {
+        for j in 1 .. 25 {
+            s=detailOrder(g,i,j)
+            y=para(ctx,rect(1059,729,345,0),s,HAZE)
+            if y>783 {put("Long detail ",decimal(j),"\n") long+=1}
+        }
+    }
+    if long {stop("Order help exceeds three lines")}
+    put("360 descriptions. Beyond three lines ",decimal(long),".\n")
+}
+fn linksProbe(ctx) {
+    g=ctx[G] roads=0
+    for p in 0 .. 57 {
+        y=para(ctx,rect(1058,668,345,0),roadNames(g,p),BONE)
+        roads=hi(roads,(y-668)/18)
+        if y>722 {stop("Wide roads ",decimal(p))}
+    }
+
+put("57 road lists. Max lines ",decimal(roads),".\n")
+}
+fn centerTest(ctx,id) {
+    hits=ctx[HITS]
+    for n in 0 .. ctx[NHITS] {
+        if get4(hits,12*n+8)!=id {continue}
+        b=get8(hits,12*n)
+        x=xp(b)+wide(b)/2 y=yp(b)+tall(b)/2
+        if x<0 or y<0 or x>=1920 or y>=1080 {stop("Offscreen ",decimal(id))}
+        if hit(ctx,x,y)!=id {stop("Intercept ",decimal(id))}
+        return at(x,y)
+    }
+    stop("Missing ",decimal(id))
+}
+fn touchMark(ctx,id) {
+    p=centerTest(ctx,id)
+    if tap(ctx,xp(p),yp(p))!=id {stop("Tap lost")}
+}
+fn courtProbe(ctx) {
+    g=ctx[G] i=us(g) n=0
+    for j in 0 .. 15 {
+        ctx[G]=court(ctx[10],j,684) ctx[PICK]=home(j)
+        ctx[TAB]=0 resetFrame(ctx) shift(ctx,480,0) inspector(ctx) shift(ctx,0,0)
+        for k in 400 .. 405 {centerTest(ctx,k) n+=1}
+        for k in 301 .. 308 {if k!=305 {centerTest(ctx,k) n+=1}}
+        centerTest(ctx,323) n+=1
+        r=status(ctx[G],j) id=308 if r==4 {id=305} else if not r {id=309}
+        centerTest(ctx,id) n+=1
+    }
+    ctx[G]=g ctx[PICK]=home(i) repaint(ctx)
+    put(decimal(n)," court and tab centers.\n")
+}
+fn keyProbe(ctx) {
+    g=ctx[G] i=us(g) r=g[1][i]
+    cash=r[VAULT] rice=r[RICE] seals=g[0][SEALS]
+    centerTest(ctx,14) centerTest(ctx,740)
+    for k in 49 .. 52 {
+        commandKey(ctx,k)
+        if ctx[TAB]!=k-49 or ctx[SPEED] {stop("Number changed time")}
+    }
+    commandKey(ctx,'m')
+    if ctx[MODAL]!=14 or ctx[MODE]!=0 {stop("M changed map")}
+    commandKey(ctx,27) commandKey(ctx,'a')
+    if ctx[TAB]!=4 and not ctx[MODAL] {stop("A did not open army command")}
+    if ctx[MODAL] {commandKey(ctx,27)}
+    commandKey(ctx,49) action(ctx,126)
+    if ctx[PICK]!=25 or ctx[TAB]!=1 or marching(g,i) {stop("Inspection dispatched an army")}
+    repaint(ctx) centerTest(ctx,315) centerTest(ctx,763)
+    commandKey(ctx,27)
+    if ctx[MODAL]!=7 or marching(g,i) {stop("Right click issued orders")}
+    commandKey(ctx,27) repaint(ctx)
+    touchMark(ctx,400) repaint(ctx)
+    at_=centerTest(ctx,306)
+    track(ctx,xp(at_),yp(at_)) repaint(ctx)
+    if ctx[HELP]!=detailOrder(g,i,FEED) {stop("No dinner preview")}
+    touchMark(ctx,306)
+    if ctx[MODAL]!=70 {stop("No feast")}
+    commandKey(ctx,27)
+    if ctx[MODAL] {stop("Feast still open")}
+    if season(g)!=0 or marching(g,i) or r[VAULT]!=cash or r[RICE]!=rice or g[0][SEALS]!=seals {stop("Inspection spent resources")}
+    put("Dais 1 2 3 M A district 25 right-click mapping feast preview and cancellation. No march, time, seal or stock change.\n")
+}
+fn warnProbe(ctx) {
+    g=ctx[G] i=us(g)
+    a=army(g,7,1)
+    a[TARGET]=home(i) a[CLAIM]=i a[HOST]=28 a[DUE]=2
+    a[FROM]=home(7)
+    if concealed(g,7,1) and watchSender(g,i)==7 {stop("Hidden flank leaked")}
+    a[DUE]=season(g)+1
+    if watchSender(g,i)!=7 or watchHost(g,i)!=28 {stop("Wrong sender")}
+    repaint(ctx)
+    touchMark(ctx,29)
+    if ctx[PICK]!=home(i) or ctx[TAB]!=4 {stop("Wrong defense")}
+    put("Synthetic second-army alert reached ",locale(g,ctx[PICK]),".\n")
+}
+fn billsProbe(ctx) {
+    g=court(ctx[10],0,684)
+    a=army(g,0,1) b=army(g,0,2)
+    g[1][0][HOST]=155 a[HOST]=57 b[HOST]=45
+    b[PATRON]=0
+    if totalHost(g,0)!=257 or progress(g,0,3)!=155 {stop("Royal mission confused with total troops")}
+    imprint(g)
+    if g[10][87]!=255 {stop("Atlas wrapped at 256")}
+    if payStrength(g,0)!=207 {stop("Patron coverage at home")}
+    bill=armyDebit(g,0)
+    if bill[0]!=-8 or bill[1]!=-25 {stop("Home upkeep")}
+    a[TARGET]=2 b[TARGET]=3
+    bill=armyDebit(g,0)
+    if bill[0]!=-10 or bill[1]!=-32 {stop("March upkeep")}
+    put("Synthetic payroll 155 royal, 257 total. Atlas 255+. Upkeep 8/25 home and 10/32 on campaign.\n")
+}
+fn envoyProbe(ctx) {
+    g=court(ctx[10],8,684) i=us(g) j=7
+    draft(g,57,j,i) g[1][i][INBOX]=57
+    if not validOffer(g,i) {stop("Synthetic pact failed")}
+    text=note(g,i,57,1)
+    a=army(g,j,1)
+    before=rider(g,i,57)
+    a[HOST]+=3
+    if rider(g,i,57)!=before or note(g,i,57,1)!=text or not len(before) {stop("Pact leaked a foreign muster")}
+    if not answer(g,i,1) {stop("Pact could not be declined")}
+    g[1][j][HOST]+=5 a[HOST]=0
+    if deposition(g,g[11][0:18])!=text {stop("Letter changed after a muster")}
+    put("Pact terms stay private. Archived offer survives later muster.\n")
+}
+fn main(pack,mode_) {
+    ctx=initialize(pack) ctx[PICK]=home(8) begin(ctx)
+    if kind(mode_)==2 {
+        ctx[HOVER]=number(mode_) repaint(ctx) bitmap(ctx[0]) return 0
+    }
+    promiseProbe(ctx) notesProbe(ctx) linksProbe(ctx) courtProbe(ctx) keyProbe(ctx) warnProbe(ctx)
+    billsProbe(ctx) envoyProbe(ctx)
+    return 0
+}

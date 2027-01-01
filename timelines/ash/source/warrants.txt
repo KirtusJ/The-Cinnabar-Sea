@@ -1,0 +1,158 @@
+use porcelain
+fn benefit(c) {
+    if c=='T' {return "2 annual silver"}
+    if c=='F' {return "3 annual rice"}
+    if c=='S' {return "4 more per muster"}
+    if c=='D' {return "8 defense"}
+    if c=='R' {return "2 fame per feast, 3 regard per gift"}
+    if c=='N' {return "3 cheaper voyages, 5 extra cargo"}
+    if c=='W' {return "9 attack"}
+    return "1 annual peace"
+}
+fn talent(k) {return wordAt("Factor Steward Captain Warden Envoy Pilot Marshal Healer",k)}
+fn goalKind(k) {
+    return split("districts held|silver stored|rice stored|royal troops|peace|battles won|voyages completed|works built|alliances signed|fame|years ruled|age reached",124)[k]
+}
+fn charges(g,i,a) {
+    coins=cashCost(g,i,a) rice=riceCost(a)
+    if not coins and not rice {return "1 seal"}
+    if not coins {return join(decimal(rice)," rice")}
+    if not rice {return join(decimal(coins)," silver")}
+    return join(decimal(coins)," silver  ",decimal(rice)," rice")
+}
+fn orderName(a) {
+    return split("None|Muster|Give relief|Buy rice|Sell rice|Send a junk|Hold feast|Post watch|Secede|Renew seal|Watchtower|Market|Irrigation|Send gifts|Sign pact|Send army|Issue charter|Grant freedom|Unite houses|Stir dissent|Recall army|Offer tribute|End pact|Collect levy|Close tolls",124)[a]
+}
+fn resultText(g,i,a) {
+    r=g[1][i]
+    if a==MUSTER {return join("+",decimal(musterGain(g,i))," troops")}
+    if a==HOSPICE {return join("+",decimal(lo(14,100-r[PEACE]))," peace, 2 fame")}
+    if a==BUY {return join("+",decimal(lo(28,250-r[RICE]))," rice")}
+    if a==SELL {return join("+",decimal(lo(grainBid(g,i),250-r[VAULT]))," silver")}
+    if a==CHART {return "Chart a sea or carry cargo"}
+    if a==FEED {return "Choose a guest"}
+    if a==DEFEND {return "+14 defense, 3 years"}
+    if a==LEAVE {return "Free, -9 peace"}
+    if a==SEAL {return "+13 authority, -3 peace"}
+    if a==WALL {return join("+",decimal(13+worksTrain(g,i))," defense here")}
+    if a==TRADE {
+        n=district(g,i,BAZAAR)
+        if n<2 {return "+2 annual silver"}
+        if n%2 {return "+1 annual silver"}
+        return "Half a trade pair"
+    }
+    if a==PADDY {
+        if district(g,i,IRRIGATE)>=2 {return "+1 annual rice"}
+        return "+3 annual rice"
+    }
+    if a==GIFTS {return join("+",decimal(giftWarmth(g,i))," regard")}
+    if a==PACT {return join("Ends winter ",decimal(stamp(g)+14))}
+    if a==INVASION {return "Launch campaign"}
+    if a==WOO {return "Bind house, -7 authority"}
+    if a==LIBERATE {return "Release from charter"}
+    if a==UNION {return "Absorb all, -26 authority"}
+    if a==SCHEME {return "-21 loyalty, -3 authority"}
+    if a==RECALL {return join("Recover ",decimal(lo(7,250-r[RICE]))," rice")}
+    if a==SUBMIT {return "Pay tribute, +12 fame"}
+    if a==REVOKE {return "End aid, -30 regard"}
+    if a==LEVY {return join("+",decimal(lo(20,250-r[VAULT]))," silver, -9 peace")}
+    return "Shut tolls, 3 winters"
+}
+fn detailOrder(g,i,a) {
+    if a==FEED {return g[20][91]}
+    if a==MUSTER {return join(unitName(g,i),"   /   ",resultText(g,i,a)," from ",decimal(manpower(g,i))," reserves. Below ten left costs 2 peace.")}
+    if a==LEVY {return join("Collect the next tax early. ",resultText(g,i,a),".")}
+    if a==HOSPICE {return join("Open the granary and pay the healers. ",resultText(g,i,a),".")}
+    if a==BUY {return join("Weather and trade set the price. ",resultText(g,i,a)," after storage limits.")}
+    if a==SELL {return join("A cut route hurts sales. ",resultText(g,i,a)," after treasury limits.")}
+    if a==SEAL {return g[20][92]}
+    if a==WALL {return join("Garrison a new watchtower. ",resultText(g,i,a)," and 2 fame.")}
+    if a==LIBERATE {return g[20][93]}
+    if a==EMBARGO {return g[20][94]}
+    if a==UNION {return g[20][95]}
+    if a==WOO {return g[20][96]}
+    if a==INVASION {return g[20][97]}
+    if a==CHART {return g[20][98]}
+    if a==LEAVE {return g[20][99]}
+    if a==TRADE {return join(resultText(g,i,a),g[20][100])}
+    if a==PADDY {return join(resultText(g,i,a),g[20][101])}
+    if a==DEFEND {if g[1][i][WARD]==1 {return "The watch stands this winter. Renew it for three years."} return g[20][102]}
+    if a==REVOKE {return g[20][103]}
+    if a==PACT {return g[20][104]}
+    if a==GIFTS and ashEmpire(g) and i==crown(g) {return "The recipient also gains 10 loyalty and 5 silver."}
+    return join("One seal. ",orderName(a),"   /   ",resultText(g,i,a),".")
+}
+# Ink plates beside a warrant. All marks use the same clipped canvas as type.
+fn riceBowl(ctx,p,c) {
+    x=xp(p) y=yp(p)
+    for k in 0 .. 7 {slab(ctx,rect(x-10+k,y-1+k,21-2*k,1),c)}
+    slab(ctx,rect(x-5,y+7,11,2),c)
+    for k in 0 .. 3 {circle(ctx,at(x+k*5-5,y-5-2*(k==1)),2,BONE)}
+}
+fn watchRoof(ctx,p,c) {
+    x=xp(p) y=yp(p)
+    slab(ctx,rect(x-6,y-2,13,11),c)
+    slab(ctx,rect(x-2,y+2,5,7),INK)
+    slab(ctx,rect(x-9,y-6,19,2),c)
+    for j in 0 .. 4 {slab(ctx,rect(x-2-j,y-10+j,5+2*j,1),c)}
+}
+fn warrantMark(ctx,p,a,c) {
+    x=xp(p) y=yp(p)
+    if a==FEED {
+        circle(ctx,p,8,RUST) ring(ctx,p,8,LIGHT)
+        slab(ctx,rect(x-4,y-10,9,2),c) slab(ctx,rect(x-4,y+8,9,2),c)
+        slab(ctx,rect(x,y+10,2,3),c) gem(ctx,p,4,BONE)
+    } else if a==BUY {riceBowl(ctx,p,c)}
+    else if a==HOSPICE {
+        slab(ctx,rect(x-3,y-9,7,19),c) slab(ctx,rect(x-9,y-3,19,7),c)
+    } else if a==TRADE {
+        slab(ctx,rect(x-10,y-8,21,4),c)
+        for k in 0 .. 4 {circle(ctx,at(x-8+k*5,y-3),2,c)}
+        slab(ctx,rect(x-8,y,2,7),c) slab(ctx,rect(x+7,y,2,7),c)
+        slab(ctx,rect(x-10,y+6,21,3),c)
+    } else if a==DEFEND or a==WALL {watchRoof(ctx,p,c)}
+    else if a==LEVY or a==SELL {
+        circle(ctx,p,9,c) slab(ctx,rect(x-3,y-3,7,7),INK) ring(ctx,p,7,COPPER)
+    } else if a==PADDY {
+        for k in 0 .. 3 {slab(ctx,rect(x-9,y+k*6-6,19,3),c)}
+    } else if a==CHART {
+        slab(ctx,rect(x-2,y-10,2,14),c)
+        for k in 0 .. 4 {slab(ctx,rect(x,y-8+k*3,9-k,2),c)}
+        for k in 0 .. 5 {slab(ctx,rect(x-10+k,y+5+k,21-2*k,1),c)}
+    } else if a==SEAL {stampArt(ctx,p,11,c)}
+    else {
+        slab(ctx,rect(x-7,y-9,2,20),c)
+        slab(ctx,rect(x-5,y-8,14,11),c)
+        gem(ctx,at(x+2,y-3),3,INK)
+    }
+}
+fn notice(ctx,a,no) {
+    if ctx[HOVER]==300+a {
+        g=ctx[G] i=us(g)
+        ctx[HELP]=detailOrder(g,i,a)
+        if len(no) {ctx[HELP]=join(no,".  ",orderName(a),"    /    ",resultText(g,i,a),".")}
+    }
+}
+fn warrant(ctx,y,a) {
+    g=ctx[G] i=us(g)
+    no=permits(g,i,a,ctx[PICK])
+    c=0 ink=BONE gold=WARM s=charges(g,i,a)
+    if a==LEVY {s=resultText(g,i,a)}
+    if a==LEAVE {c=2}
+    if a==FEED {c=3 gold=JADE}
+    if len(no) {
+        c=4 ink=HAZE gold=HAZE
+        if a>=WALL and a<=PADDY and g[3][ctx[PICK]]&works(a) {s="Built" gold=JADE}
+        if a==DEFEND and g[1][i][WARD]>1 {s=join("Posted   ",quantity(g[1][i][WARD],"year"))}
+        if a==FEED and tableLaid(g,i) {s="Guests received"}
+    }
+    if c==3 and ctx[HOVER]==300+a {c=1}
+    tabWash(ctx,rect(1057,y,352,39),300+a,0)
+    hair(ctx,at(1102,y+40),295,0x2f4945)
+    if c==2 {gold=HOT}
+    if ctx[HOVER]==300+a {ink=LIGHT}
+    warrantMark(ctx,at(1080,y+19),a,gold)
+    label(ctx,pen(1104,y+11,1),orderName(a),ink)
+    right(ctx,pen(1396,y+12,0),s,gold)
+    notice(ctx,a,no)
+}

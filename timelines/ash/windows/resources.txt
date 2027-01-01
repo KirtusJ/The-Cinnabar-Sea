@@ -1,0 +1,61 @@
+# A resource tree with five RT_ICON images and one RT_GROUP_ICON.
+# Directory and name offsets are relative to the tree. Data addresses are RVAs.
+data EDGES = 10 20 30 40 80
+fn branch(b,at,n) { set2(b,at+14,n) }
+fn entry(b,at,id,link) {
+    set4(b,at,id) set4(b,at+4,link | 0x80000000)
+}
+fn language(b,at,d,content) {
+    branch(b,at,1)
+    set4(b,at+16,1033) set4(b,at+20,d)
+    set4(b,d,content[0]) set4(b,d+4,content[1])
+}
+fn image_blob(icons,start,n) {
+    pitch = ((n+31)/32)*4
+    full = 40+4*n*n
+    b = bytes(full+pitch*n)
+    set4(b,0,40) set4(b,4,n) set4(b,8,n*2)
+    set2(b,12,1) set2(b,14,32) set4(b,20,4*n*n)
+    for y in 0 .. n {
+        src = start+4*n*(n-1-y)
+        paste(b,40+4*n*y,icons[src:src+4*n])
+        for x in 0 .. n {
+            if icons[src+4*x+3] == 0 {
+                p = full+y*pitch+x/8
+                b[p] = b[p] | (128 >> (x%8))
+            }
+        }
+    }
+    return b
+}
+fn resource_tree(icons,base) {
+    if len(icons) != 96256 { stop("missing Heliograph icons") }
+    # root 32, icon dir 56, group dir 24, six language dirs of 24,
+    # six data entries of 16, one group record of 76, then pixel data.
+    a = bytes(110000)
+    branch(a,0,2)
+    entry(a,16,3,32) entry(a,24,14,88)
+    branch(a,32,5) branch(a,88,1)
+    entry(a,104,1,232)
+    c = list(2)
+    c[0] = base+352 c[1] = 76
+    language(a,232,336,c)
+    set2(a,354,1) set2(a,356,5)
+    src = 0
+    at = 428
+    for i in 0 .. 5 {
+        n = EDGES[i]
+        b = image_blob(icons,src,n)
+        entry(a,48+8*i,i+1,112+24*i)
+        c[0] = base+at c[1] = len(b)
+        language(a,112+24*i,256+16*i,c)
+        p = 358+i*14
+        a[p] = n a[p+1] = n
+        set2(a,p+4,1) set2(a,p+6,32)
+        set4(a,p+8,len(b)) set2(a,p+12,i+1)
+        paste(a,at,b)
+        at += len(b)
+        src += n*n*4
+    }
+    return a[0:at]
+}

@@ -1,0 +1,287 @@
+use interface
+# Miro. Replay the manually explored opening by mouse, then use interface
+# commands in place of repeating these controls for two hundred years.
+fn clickAt(ctx,s) {
+    if s[0]=='k' {commandKey(ctx,number(s[1:len(s)])) repaint(ctx) return 0}
+    xy=split(s,45)
+    tap(ctx,number(xy[0]),number(xy[1]))
+    repaint(ctx)
+}
+fn clickList(ctx,mode) {
+    repaint(ctx)
+    ids=split(mode,44)
+    for j in 0 .. len(ids) {clickAt(ctx,ids[j])}
+}
+fn tryAct(ctx,a,p) {
+    g=ctx[G]
+    if len(permits(g,7,a,p)) {return 0}
+    if a>=WALL and a<=PADDY or a==INVASION {
+        action(ctx,401)
+        while ctx[PICK]!=p {action(ctx,26)}
+    } else if a==GIFTS or a==PACT {
+        action(ctx,402)
+        if chosen(ctx)!=7 {action(ctx,23)}
+        action(ctx,501+g[2][p])
+    } else if a==CHART {action(ctx,403)}
+    else {action(ctx,400)}
+    old=g[0][SEALS]
+    action(ctx,300+a)
+    if g[0][SEALS]!=old-1 {stop("Order failed")}
+    return 1
+}
+fn addWorks(ctx,a,cap) {
+    g=ctx[G] num=0 start=NONE
+    for p in 0 .. 57 {
+        if g[2][p]!=7 {continue}
+        if g[3][p]&works(a) {num+=1}
+        else if start==NONE and not len(permits(g,7,a,p)) {start=p}
+    }
+    if num>=cap or start==NONE {return 0}
+    return tryAct(ctx,a,start)
+}
+fn pactBid(ctx,avoidSeat) {
+    g=ctx[G]
+    if allyCount(g,7)==3 {return 0}
+    best=0 who=NONE
+    for j in 0 .. 15 {
+        if j==7 or (avoidSeat and j==crown(g)) or not alive(g,j) or accord(g,7,j) or truce(g,7,j) or allyCount(g,j)>=3 {continue}
+        z=g[1][j]
+        q=regard(g,7,j)+z[HOST]/6
+        if q>best {who=j best=q}
+    }
+    if who==NONE {return 0}
+    p=g[1][who][CITY]
+    if regard(g,7,who)<allianceNeed(g,7,who) {return tryAct(ctx,GIFTS,p)}
+    return tryAct(ctx,PACT,p)
+}
+# First run, no invasions. Prefer cargo to taxes and fill every available chart.
+fn turnMarine(ctx) {
+    g=ctx[G] r=g[1][7] s=r[VAULT] t=r[RICE] p=r[PEACE] c=r[CITY]
+    if threats(g,7) {
+        if tryAct(ctx,DEFEND,c) {return 1}
+        if r[HOST]<120 and tryAct(ctx,MUSTER,c) {return 1}
+    }
+    if t<21 and tryAct(ctx,BUY,c) {return 1}
+    if s<12 and p>=66 {return tryAct(ctx,LEVY,c)}
+    if (p<71 or r[QDONE]<2 and p<89 or season(g)>=194 and p<98) and tryAct(ctx,HOSPICE,c) {return 1}
+    if tryAct(ctx,CHART,c) {return 1}
+    if r[BUILT]<4 {
+        if addWorks(ctx,PADDY,2) or addWorks(ctx,TRADE,2) {return 1}
+    }
+    if s<30 and p>82 {return tryAct(ctx,LEVY,c)}
+    if r[QDONE]<3 {
+        if t>75 and tryAct(ctx,SELL,c) {return 1}
+        if p>=91 {return tryAct(ctx,LEVY,c)}
+        return 0
+    }
+    if s>=45 and pactBid(ctx,0) {return 1}
+    if t<40 and s>=100 and tryAct(ctx,BUY,c) {return 1}
+    if s>=80 and t>=44 and r[HOST]<88 and tryAct(ctx,MUSTER,c) {return 1}
+    if s>=92 and (addWorks(ctx,PADDY,99) or addWorks(ctx,TRADE,99) or addWorks(ctx,WALL,99)) {return 1}
+    if t>=50 and r[FAME]<248 and tryAct(ctx,FEED,c) {return 1}
+    return 0
+}
+# Compare the same attack and defense forecasts displayed in District.
+fn findBattle(ctx) {
+    g=ctx[G] r=g[1][7]
+    if r[TARGET]!=NONE {return 0}
+    top=-1000 id=NONE
+    for p in 0 .. 57 {
+        if len(permits(g,7,INVASION,p)) {continue}
+        j=g[2][p]
+        lead=breakwall(g,7,p)-defense(g,7,p)
+        if lead<26 and not (p==0 and lead>6) {continue}
+        weight=lead+legacy(g,j)/10
+        if p==0 {weight+=500}
+        if bridge(g,0,p)==1 {weight+=90}
+        if house(p)==7 {weight+=55}
+        if g[3][p]&IRRIGATE {weight+=14}
+        if g[3][p]&BAZAAR {weight+=12}
+        if weight>top {top=weight id=p}
+    }
+    if id==NONE {return 0}
+    return tryAct(ctx,INVASION,id)
+}
+# Campaign 1 raises troops. Campaign 2 secures the north diplomatically.
+fn turnCrown(ctx,campaign) {
+    g=ctx[G] r=g[1][7] s=r[VAULT] t=r[RICE] p=r[PEACE] c=r[CITY]
+    if threats(g,7) and tryAct(ctx,DEFEND,c) {return 1}
+    if t<23 and tryAct(ctx,BUY,c) {return 1}
+    if s<15 and p>=60 {return tryAct(ctx,LEVY,c)}
+    if (p<73 or r[QDONE]<2 and p<89 or season(g)>=194 and p<98) and tryAct(ctx,HOSPICE,c) {return 1}
+    if campaign==1 {
+        if r[HOST]<54 and t>=30 and tryAct(ctx,MUSTER,c) {return 1}
+    } else if season(g)<12 and alive(g,5) and not accord(g,7,5) and not truce(g,7,5) {
+        k=g[1][5][CITY]
+        if tryAct(ctx,PACT,k) {return 1}
+        if regard(g,7,5)<52 and tryAct(ctx,GIFTS,k) {return 1}
+    }
+    if (s<174 or r[SIGHT]<2+2*age(g)) and tryAct(ctx,CHART,c) {return 1}
+    if t<36 and s>=44 and tryAct(ctx,BUY,c) {return 1}
+    if r[BUILT]<4 {
+        if addWorks(ctx,PADDY,2) or addWorks(ctx,TRADE,2) {return 1}
+    }
+    if s<30 and p>82 {return tryAct(ctx,LEVY,c)}
+    if r[QDONE]<3 {
+        if t>75 and tryAct(ctx,SELL,c) {return 1}
+        if p>=91 {return tryAct(ctx,LEVY,c)}
+        if campaign==1 {
+            if s<100 and r[HOST]<73 and t>42 and tryAct(ctx,MUSTER,c) {return 1}
+        } else if threats(g,7) and tryAct(ctx,MUSTER,c) {return 1}
+        return 0
+    }
+    if t<57 and s>=74 and tryAct(ctx,BUY,c) {return 1}
+    if s>=58 and pactBid(ctx,campaign==2) {return 1}
+    if s>=65 and t>=38 and r[HOST]<138 and tryAct(ctx,MUSTER,c) {return 1}
+    if s>=84 and t>=42 and p>=72 and (r[SIZE]<15 or season(g)>179) and findBattle(ctx) {return 1}
+    if s>=92 and (addWorks(ctx,PADDY,99) or addWorks(ctx,TRADE,99) or addWorks(ctx,WALL,99)) {return 1}
+    if s>=140 and t>=54 and crown(g)==7 and g[0][AUTH]<90 and tryAct(ctx,SEAL,c) {return 1}
+    if t>=95 and r[FAME]<248 and tryAct(ctx,FEED,c) {return 1}
+    return 0
+}
+fn reportMarine(g) {
+    r=g[1][7] i=first(g)
+    put(yearText(g)," ",prince(g,7)," L",decimal(r[SIZE])," S",decimal(r[VAULT])," R",decimal(r[RICE])," H",decimal(r[HOST]))
+    put(" P",decimal(r[PEACE])," F",decimal(r[FAME])," M",decimal(r[QDONE])," V",decimal(r[SAIL])," B",decimal(r[BUILT])," A",decimal(allyCount(g,7)))
+    put(" W",decimal(r[WON])," score ",decimal(legacy(g,7))," leader ",title(g,i)," ",decimal(legacy(g,i))," seat ",title(g,crown(g)),"\n")
+}
+# Run 3 leaves the charter, then courts the emperor in hopes of a patent.
+fn petitionYun(ctx) {
+    g=ctx[G] r=g[1][7] c=r[CITY] j=crown(g)
+    if status(g,7)==3 and tryAct(ctx,LEAVE,c) {return 1}
+    if r[VAULT]<14 and r[PEACE]>=47 {return tryAct(ctx,LEVY,c)}
+    if r[PEACE]<54 and tryAct(ctx,HOSPICE,c) {return 1}
+    if status(g,7)==4 and regard(g,7,j)<98 and tryAct(ctx,GIFTS,g[1][j][CITY]) {return 1}
+    if threats(g,7) {
+        if tryAct(ctx,DEFEND,c) {return 1}
+        if r[HOST]<55 and tryAct(ctx,MUSTER,c) {return 1}
+    }
+    if r[RICE]<32 and tryAct(ctx,BUY,c) {return 1}
+    if r[PEACE]<65 and tryAct(ctx,HOSPICE,c) {return 1}
+    if tryAct(ctx,CHART,c) {return 1}
+    if r[VAULT]>38 and (addWorks(ctx,PADDY,2) or addWorks(ctx,TRADE,2)) {return 1}
+    if r[HOST]<50 and r[VAULT]>42 and tryAct(ctx,MUSTER,c) {return 1}
+    if r[VAULT]<22 and r[PEACE]>60 {return tryAct(ctx,LEVY,c)}
+    return 0
+}
+# Read-only snapshots of a real dispatch. Do not replace the live game.
+fn marinerSnapshot(ctx) {
+    b=bind(ctx[G]) before=unbind(ctx[10],b)
+    if kind(before)!=3 or bind(before)!=b or not pending(before) {stop("Dispatch lost in ledger")}
+    return before
+}
+fn verifyCourier(g,b,opt) {
+    old=b[1][7] r=g[1][7] j=old[SENDER] id=old[INBOX]
+    if validOffer(b,7)!=id or r[REQUEST] or r[REBUFF]!=season(g)+6 {stop("Invalid courier")}
+    if r[VAULT]!=old[VAULT] or r[RICE]!=old[RICE] {stop("Unexpected charge on receipt")}
+    if opt {
+        if status(g,7)!=status(b,7) or accord(g,7,j)!=accord(b,7,j) {stop("Declined offer took effect")}
+        if regard(g,7,j)!=hi(0,regard(b,7,j)-12) {stop("Refusal cost")}
+    } else if id==57 {
+        if accord(g,7,j)!=15 or accord(g,j,7)!=15 or allyCount(g,7)>3 {stop("Pact terms")}
+        if r[FAME]!=lo(250,old[FAME]+4) or regard(g,7,j)!=lo(100,regard(b,7,j)+7) {stop("Pact reward")}
+    } else {
+        if r[DUTY]!=1 or r[LOYAL]!=74 or crown(g)!=j or g[0][AUTH]!=b[0][AUTH]-7 {stop("Patent terms")}
+    }
+}
+fn verifyDispatch(ctx,b,opt) {
+    g=ctx[G] r=g[1][7] old=b[1][7] id=old[INBOX]
+    if pending(g) or ctx[MODAL] or g[0][SEALS]!=b[0][SEALS] {stop("Unresolved letter or spent seal")}
+    if ctx[TOAST]!=passage(g,entry(g,0)) {stop("Receipt does not match Chronicle")}
+    t=18*season(g) saved=g[11][t:t+18]
+    if saved[0]!=id or saved[1]!=opt or deposition(g,saved)!=note(b,7,id,1) {stop("Private record mismatch")}
+    for n in 0 .. 5 {
+        if saved[7+n]-128!=r[n]-old[n] {stop("Private account mismatch")}
+    }
+    if id<=58 {verifyCourier(g,b,opt) return 0}
+    if id==59 {
+        if r[FOSTER]!=1+opt or r[FAIR]!=season(g)+8 {stop("Apprentice missing")}
+        return 0
+    }
+    if r[FOSTER]!=3 or season(g)<old[FAIR] {stop("Homecoming timing")}
+    if id==60 and not opt and g[0][AUTH]!=hi(0,b[0][AUTH]-8) {stop("Publication authority")}
+    if id==62 {
+        c='R'
+        if opt {c='T'}
+        if skill(r,c)!=skill(old,c)+1 {stop("Missing talent")}
+    }
+}
+fn letterTrial(ctx,verbose,campaign) {
+    g=ctx[G] r=g[1][7] k=r[INBOX] opt=0
+    if campaign==4 and k==59 {opt=1}
+    if campaign==5 and (k==57 or k==58) {opt=1}
+    if verbose {put(yearText(g)," ",note(g,7,k,0),"\n")}
+    if verbose and k>=57 {
+        j=r[FRIEND]
+        if k<=58 {j=r[SENDER]}
+        put("  ",title(g,j)," regard ",decimal(regard(g,7,j))," host ",decimal(g[1][j][HOST])," alive ",decimal(alive(g,j)),"\n")
+        put("  ",terms(g,7,k,opt),"\n")
+    }
+    before=0
+    if k>=57 {before=marinerSnapshot(ctx)}
+    action(ctx,600+opt)
+    if k>=57 {verifyDispatch(ctx,before,opt)}
+    if verbose and k>=57 {
+        put("  Receipt ",ctx[TOAST],"\n")
+        put("  Chronicle ",passage(g,entry(g,0)),"\n")
+    }
+}
+fn marineYear(ctx,verbose,campaign) {
+    g=ctx[G] size=g[1][7][SIZE]
+    if ctx[MODAL]==60 {letterTrial(ctx,verbose,campaign)}
+    if alive(g,7) {
+        for t in 0 .. 2 {
+            if campaign==3 or campaign==5 {if not petitionYun(ctx) {break}}
+            else if campaign==4 {if not turnCrown(ctx,2) {break}}
+            else if campaign {if not turnCrown(ctx,campaign) {break}}
+            else if not turnMarine(ctx) {break}
+        }
+    }
+    if not stepYear(ctx) {stop("Year could not advance")}
+    if verbose and (season(g)%10==0 or season(g)<20 or size!=g[1][7][SIZE]) {reportMarine(g)}
+}
+fn probeSeed(ctx,num) {
+    action(ctx,208) action(ctx,1)
+    g=ctx[G]
+    tryAct(ctx,CHART,home(7)) tryAct(ctx,HOSPICE,home(7)) stepYear(ctx)
+    action(ctx,600)
+    tryAct(ctx,LEVY,home(7)) tryAct(ctx,PADDY,home(7)) stepYear(ctx)
+    while season(g)<=50 {
+        r=g[1][7]
+        if r[INBOX]==62 {
+            put("Exile on attempt ",decimal(num)," seed ",decimal(ctx[PILL])," season ",decimal(season(g))," friend ",title(g,r[FRIEND]),"\n")
+            return 1
+        }
+        if not alive(g,7) or r[FOSTER]==3 {break}
+        marineYear(ctx,0,2)
+    }
+    commandKey(ctx,27) action(ctx,35) action(ctx,40)
+    action(ctx,7) action(ctx,36) action(ctx,4)
+    return 0
+}
+fn main(pack,mode,path,post) {
+    ctx=initialize(pack)
+    if mode=="probe" {
+        for i in 0 .. number(path) {if probeSeed(ctx,i) {return 0}}
+        put("No exile\n")
+        return 0
+    }
+    if mode[0]=='=' {clickList(ctx,mode[1:len(mode)]) bitmap(ctx[0]) return 0}
+    if kind(path)==2 and number(path)>=100 {
+        action(ctx,7)
+        for j in 100 .. number(path) {action(ctx,36)}
+        action(ctx,4)
+        path="2"
+    }
+    clickList(ctx,"136-520,1200-801,1366-40,1101-237,1091-42,1121-473,764-866,518-566,1122-555,136-521,1116-506,764-866")
+    g=ctx[G] pic=mode[0]=='!' campaign=0
+    if kind(path)==2 {campaign=number(path)}
+    if pic {mode=mode[1:len(mode)]}
+    if not pic {reportMarine(g)}
+    while season(g)<number(mode) {marineYear(ctx,not pic,campaign)}
+    if pic {
+        if kind(post)==2 {clickList(ctx,post)} else {repaint(ctx)}
+        bitmap(ctx[0])
+    }
+    return 0
+}

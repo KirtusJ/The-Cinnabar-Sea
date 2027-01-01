@@ -1,0 +1,106 @@
+use base
+# OBJ to grouped Heliograph meshes. Preserve Blender's triangle decisions.
+fn milli(s) {
+    sign=1
+    if s[0]=='-' {sign=-1 s=s[1:len(s)]}
+    p=find(s,'.',0)
+    f=0
+    if p<len(s) {f=(number(join(s[p+1:len(s)],"0000")[0:4])+5)/10}
+    return (number(s)*1000+f)*sign
+}
+fn offset(id) {
+    if id<60 {return vec3((id%15-7)*2600,id/15*2900,0)}
+    if id<83 {return vec3(((id-60)%8-4)*3200,(id-60)/8*3200,0)}
+    if id>=86 {i=id-86 return vec3((i%5-2)*3000,i/5*2900,0)}
+    return vec3(0,0,0)
+}
+fn addFace(g,a,b,c) {
+    f=g[1] r=g[2] k=(g[3]*160+g[4])*8
+    i=g[6]+16
+    g[6]=i
+    if lo(a,lo(b,c))<=0 or hi(a,hi(b,c))>g[5] {stop("Bad OBJ index")}
+    set4(f,i,get4(r,k)) set4(f,i+4,a) set4(f,i+8,b) set4(f,i+12,c)
+    set4(r,k,i) set4(r,k+4,get4(r,k+4)+1)
+}
+fn readLine(g,s) {
+    if len(s)<3 {return 0}
+    if s[0]=='o' and s[1]==32 {
+        id=number(s[3:len(s)])
+        if s[2]=='C' {id+=60} else if s[2]=='W' {id+=83} else if s[2]=='R' {id+=86} else if s[2]!='P' {stop("Unknown workshop")}
+        g[3]=id g[7]=offset(id)
+    } else if s[0]=='v' and s[1]==32 {
+        g[5]+=1
+        for j in 0 .. 3 {
+            v=milli(wordAt(s,j+1))-g[7][j]
+            if mag(v)>16000 {stop("Scale mismatch")}
+            set2(g[0],g[5]*6+2*j,v)
+        }
+    } else if s[0]=='u' and len(s)>8 and s[0:8]=="usemtl M" {g[4]=number(s[8:len(s)])}
+    else if s[0]=='f' and s[1]==32 {
+        a=number(wordAt(s,1)) b=number(wordAt(s,2)) c=number(wordAt(s,3))
+        addFace(g,a,b,c)
+        d=number(wordAt(s,4))
+        if d>0 {addFace(g,a,c,d)}
+    }
+    return 0
+}
+fn vertex(b,i) {return vec3(signed(get2(b,i*6),16),signed(get2(b,i*6+2),16),signed(get2(b,i*6+4),16))}
+fn minus(v,w) {return vec3(v[0]-w[0],v[1]-w[1],v[2]-w[2])}
+fn normal(g,i,world) {
+    a=vertex(g[0],get4(g[1],i+4))
+    b=minus(vertex(g[0],get4(g[1],i+8)),a)
+    c=minus(vertex(g[0],get4(g[1],i+12)),a)
+    x=b[1]*c[2]-b[2]*c[1]
+    y=b[2]*c[0]-b[0]*c[2]
+    z=b[0]*c[1]-b[1]*c[0]
+    d=hi(1,root(x*x+y*y+z*z))
+    if world and x*a[0]+y*a[1]+z*a[2]<0 {d=-d}
+    n=bytes(3)
+    n[0]=(x*126/d)&255 n[1]=(y*126/d)&255 n[2]=(z*126/d)&255
+    return n
+}
+fn feed(g,b,i,cfg) {
+    j=cfg[0] t=cfg[1] sided=cfg[2]
+    n=normal(g,i,cfg[3])
+    for r in 0 .. 3 {
+        v=j*3+r p=get4(g[1],i+4+r*4)*6
+        paste(b,12+v*9,g[0][p:p+6]) paste(b,18+v*9,n)
+        set2(b,12+t*27+j*6*sided+r*2,v)
+        if sided==2 {set2(b,22+t*27+j*12-r*2,v)}
+    }
+}
+fn submit(g,id,m) {
+    k=(id*160+m)*8
+    i=get4(g[2],k)
+    t=get4(g[2],k+4)
+    if t==0 {return 0}
+    if t>21845 {stop("Chunk too large")}
+    h=bytes(2) h[0]=id h[1]=m
+    # Studio solids and the planetary sheets have outward winding.
+    # Deliberately open chart lines stay visible from both sides.
+    sided=1
+    if id==85 or id==84 and m<100 {sided=2}
+    b=bytes(12+t*(27+sided*6))
+    set4(b,0,t*3) set4(b,4,t*sided) set4(b,8,15500)
+    if id<83 or id>=86 {set4(b,8,3300)}
+    cfg=arr(4,0) cfg[1]=t cfg[2]=sided cfg[3]=id>=83 and id<86
+    for j in 0 .. t {
+        cfg[0]=j feed(g,b,i,cfg)
+        i=get4(g[1],i)
+    }
+    put(h) writePart(b)
+    return 0
+}
+fn main(obj) {
+    n=count(obj,10)+5
+    g=list(8)
+    g[0]=bytes(n*6) g[1]=bytes(n*32) g[2]=bytes(106*160*8)
+    g[3]=0 g[4]=0 g[5]=0 g[6]=0 g[7]=vec3(0,0,0)
+    p=0
+    while p<len(obj) {
+        end=find(obj,10,p)
+        readLine(g,obj[p:end]) p=end+1
+    }
+    for id in 0 .. 106 {for m in 0 .. 160 {submit(g,id,m)}}
+    return 0
+}

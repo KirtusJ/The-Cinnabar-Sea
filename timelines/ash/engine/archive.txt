@@ -1,0 +1,23 @@
+# Construct a closed Humboldt application from the receiver, translated
+# lab program, original asset pack and Canary's checked function table.
+# host(6,13,n) reads archive part n. No files are read by the lab at run time.
+fn field(d) {
+    size = bytes(4)
+    set4(size,0,len(d))
+    put(size,d)
+}
+fn main(code,program,pack) {
+    render=read("render.table")
+    if kind(render)!=2 or len(render)<4 {stop("missing Heliograph table")}
+    if program[0:4] != "HB03" or len(code) == 0 or pack[0:4] != "HG01" {
+        stop("unexpected lab payload")
+    }
+    put("\x07\0\0\0")
+    field(host(6,13,0)) field(host(6,13,1))
+    field(code) field(program) field(pack)
+    field(render)
+    icons = read("signet.bgra")
+    if kind(icons) != 2 or len(icons) != 16384 { stop("invalid desktop icons") }
+    field(icons)
+    return 0
+}

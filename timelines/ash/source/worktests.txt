@@ -1,0 +1,146 @@
+use folio
+# Cross-check the accounts alongside the normal campaign. With count 0
+# only the transaction checks run. See checks/WorksPaths.md.
+fn confirmWorks(a,s) {
+    if not a {stop("Estate check failed / ",s)}
+}
+fn shareTrial(book) {
+    g=court(book,8,311) r=g[1][8] b=estate(g,8)
+    r[VAULT]=176 r[RICE]=190 r[FAME]=208
+    b[IX_MATCH]=2
+    before=bind(g)
+    m=net(g,8) net(g,8)
+    confirmWorks(bind(g)==before,"The forecast changed state")
+    tally(g,8)
+    confirmWorks(r[VAULT]==176+m[0] and r[RICE]==190+m[1],"Budget failed to reconcile")
+    confirmWorks(b[IX_GRANT]==m[3] and b[IX_GRANT+1]==m[4] and get2(b,IX_SHARES)==m[3]+m[4],"Subscription lost")
+    confirmWorks(r[FAME]+get2(b,IX_LEGACY)==208,"Endorsements lost")
+    b[IX_MATCH]=0 m=net(g,8)
+    confirmWorks(not m[3] and not m[4],"Double collection")
+    old=r[VAULT] r[RICE]=11 price=grainAsk(g,8)
+    industryDelegation(g,8,2)
+    confirmWorks(r[VAULT]==old-price and r[RICE]==39 and g[0][SEALS]==1,"Clerk overcharge")
+    confirmWorks(b[IX_STAMP]==9 and b[IX_AUTH]==1,"Unused seal")
+    b[IX_WORK]=0 r[RICE]=8
+    industryDelegation(g,8,1)
+    confirmWorks(r[RICE]==8,"Clerk ignoring opt-out")
+    g[0][YEAR]=182
+    confirmWorks(chartReach(g,8)==2 and not powder(g,8),"Calendar unlocked a discovery")
+    teach(g,8,1,120)
+    confirmWorks(chartReach(g,8)==4,"Printed charts unavailable")
+    teach(g,8,4,100) teach(g,8,8,100)
+    confirmWorks(chartReach(g,8)==8 and not powder(g,8),"Wrong navigational reach")
+    teach(g,8,7,120)
+    confirmWorks(not powder(g,8),"Foundry without powder")
+    teach(g,8,5,120) teach(g,8,6,120)
+    confirmWorks(powder(g,8)==3,"Arsenal unavailable")
+    b[IX_POWER]+=1
+    confirmWorks(not validIndustry(g,8),"Bad ownership accepted")
+}
+fn scaleTrial(book) {
+    g=court(book,8,311) r=g[1][8] z=arr(3,0) sizes=vec3(4,7,18)
+    for k in 0 .. 3 {
+        for p in 1 .. 57 {
+            if r[SIZE]>=sizes[k] {break}
+            if g[2][p]==8 {continue}
+            v=g[1][g[2][p]]
+            if p==v[CITY] {continue}
+            v[SIZE]-=1 g[2][p]=8 r[SIZE]+=1
+        }
+        z[k]=houseIncome(g,8)[0]
+        confirmWorks(seals(g,8)==2+(r[SIZE]>=9),"Seal threshold")
+    }
+    confirmWorks(z[0]<z[1] and z[1]<z[2],"Larger districts yield less")
+    g[12][CLAIMANT+2]=2
+    confirmWorks(houseIncome(g,8)[0]<z[2] and not openWorkshop(g,8,2),"Taxes in occupation")
+    put("Unimproved silver, same ruler and army at 4, 7, 18 integrated districts ",decimal(z[0])," ",decimal(z[1])," ",decimal(z[2]),"\n")
+}
+fn contactTrial(book) {
+    g=court(book,8,568) b=estate(g,8) j=cargoBuyer(g,8)
+    teach(g,8,1,40) teach(g,j,2,100)
+    industryYear(g)
+    confirmWorks(sendReader(g,8,j) and not sendReader(g,8,j),"Reader bypass")
+    confirmWorks(agentAt(g,8)==j and intel(g,8,g[1][j][CITY])==2,"Reader unseen")
+    old=b[IX_COPIES]
+    exchangeArt(g,8,j)
+    confirmWorks(b[IX_COPIES]==old+1,"Inspector failed to copy an exemplar")
+    g[0][YEAR]+=10
+    confirmWorks(agentAt(g,8)==NONE,"Reader indefinite")
+    k=patron(g,8) p=home(8)
+    b[IX_BANK+k]=localPrice(k) b[IX_SITE+k]=p
+    investYear(g,8,k)
+    confirmWorks((g[3][p]&estateFlag(k)) and b[IX_DEEDS]==1,"No privately funded site")
+    confirmWorks(setDeed(g,8,(k+1)%3) and not setDeed(g,8,k),"Letters patent changed during term")
+    g[0][YEAR]+=8
+    confirmWorks(not setDeed(g,8,k),"Changed before ninth winter")
+    g[0][YEAR]+=1
+    confirmWorks(setDeed(g,8,k),"Grant did not lapse")
+}
+fn foundationTrial(book) {
+    g=court(book,8,311) b=estate(g,8)
+    confirmWorks(not subscriptions(250,0) and not subscriptions(134,1) and subscriptions(135,1)==1 and subscriptions(250,1)==5,"Match threshold")
+    confirmWorks(not subscriptions(69,2) and subscriptions(70,2)==1 and subscriptions(250,2)==10,"Underwriting threshold")
+    for p in 0 .. 57 {if g[2][p]==8 {g[3][p]=7}}
+    for k in 0 .. 3 {
+        for l in 0 .. 3 {
+            n=89+80*l
+            b[IX_BANK+k]=n-1
+            confirmWorks(not endow(g,8,k),"Unfunded foundation")
+            b[IX_BANK+k]=n
+            confirmWorks(endow(g,8,k) and not b[IX_BANK+k],"Foundation price")
+            confirmWorks(projectRank(g,8,k)==l+1 and localWorks(g,b[IX_HOME+k])==k+1,"Foundation moved")
+        }
+        b[IX_BANK+k]=42
+        confirmWorks(endow(g,8,k) and not b[IX_BANK+k] and b[IX_HELP]==k+1,"Mature foundation stood idle")
+    }
+    confirmWorks(industryLegacy(g,8)==54 and validIndustry(g,8),"Missing foundation legacy")
+}
+fn surveyWorks(g,s) {
+    high=0 low=3
+    for i in 0 .. 15 {
+        if not alive(g,i) {continue}
+        b=estate(g,i) r=g[1][i]
+        confirmWorks(validIndustry(g,i) and r[SIGHT]<=chartReach(g,i),"Live court out of bounds")
+        s[0]+=1 s[1]+=r[VAULT] s[2]+=r[RICE] s[3]+=r[FAME]
+        s[4]+=r[VAULT]==250 s[5]+=r[RICE]==250 s[6]+=r[FAME]==250
+        s[7]+=b[IX_DEEDS] s[8]+=r[BUILT] s[9]+=b[IX_COPIES] s[10]+=b[IX_AGENTS]
+        s[11]+=b[IX_LEVEL]+b[IX_LEVEL+1]+b[IX_LEVEL+2]
+        s[12+powder(g,i)]+=1
+        for k in 0 .. 9 {s[16+k]+=knows(g,i,k)}
+        s[25]+=get2(b,IX_SHARES) s[26]+=b[IX_WRITS]
+        s[27]+=r[VAULT]<10 s[28]+=r[RICE]<10
+        s[29]+=b[IX_POWER+b[IX_MARK]]>=50
+        high=hi(high,powder(g,i)) low=lo(low,powder(g,i))
+        if r[SIZE]==1 {
+            s[32]+=1 s[33]+=r[RICE]<10 s[34]+=r[VAULT]<10
+            s[35]+=warWear(g,i)>=20
+        }
+    }
+    s[30]+=high==3 s[31]+=low<high
+}
+fn main(buf,lower,count_,step) {
+    book=books(buf)
+    shareTrial(book) scaleTrial(book) contactTrial(book) foundationTrial(book)
+    put("PASS bounds, clerk priorities, subscriptions, scale, occupation, reader, knowledge, commissions and nine foundation stages\n")
+    t=number(step) n=number(count_)
+    if not n {return 0}
+    if t<1 or t>200 or 200%t {stop("Use a divisor of 200 for the sample interval")}
+    totals=list(200)
+    for j in 0 .. 200/t {totals[j]=arr(36,0)}
+    for s in number(lower) .. number(lower)+n {
+        g=court(book,15,s)
+        openingMail(g)
+        for y in 0 .. 200 {
+            if not years(g) {stop("Unexpected pause")}
+            if season(g)%t==0 {surveyWorks(g,totals[season(g)/t-1])}
+        }
+        if years(g) {stop("Overrun")}
+    }
+    put("winter live silver rice fame fullSilver fullRice fullFame private allWorks copied readers projects powder0 powder1 powder2 powder3 irrigation print forge register pilots firepots lock cannon survey subscriptions clerks broke hungry majority worlds3 varied cities cityHunger cityBroke cityWear\n")
+    for j in 0 .. 200/t {
+        put(decimal((j+1)*t))
+        for k in 0 .. 36 {put(" ",decimal(totals[j][k]))}
+        put("\n")
+    }
+    return 0
+}

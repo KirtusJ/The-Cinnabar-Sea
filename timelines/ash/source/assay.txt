@@ -1,0 +1,29 @@
+use interface
+fn mark(t,s) {u=time() put(" ",s,decimal(u-t)) return u}
+fn sample(ctx) {
+    t=time() g=ctx[G]
+    resetFrame(ctx)
+    t=mark(t,"clear")
+    for p in 0 .. 57 {ctx[9][p]=districtInk(ctx,p)}
+    earth(ctx)
+    t=mark(t,"globe")
+    landscape(ctx) sea(ctx) islands(ctx)
+    t=mark(t,"nature")
+    for i in 0 .. 15 {village(ctx,i)}
+    t=mark(t,"houses")
+    for p in 0 .. 57 {localFlag(ctx,p)}
+    for i in 0 .. 15 {realmTag(ctx,i)}
+    t=mark(t,"labels")
+    letterhead(ctx) keyline(ctx) zoomPad(ctx)
+    t=mark(t,"heading")
+    printHero(ctx)
+    t=mark(t,"hero")
+    veil(ctx)
+    t=mark(t,"fade")
+    put("\n")
+}
+fn main(pack) {
+    ctx=initialize(pack)
+    for i in 0 .. 4 {sample(ctx)}
+    return 0
+}

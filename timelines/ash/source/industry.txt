@@ -1,0 +1,452 @@
+# The three seals of a charter. Until a deed is granted, its price is
+# private money. Only posted matching grants come out of the treasury.
+const IND=12288
+const IX_MARK=0
+const IX_TERM=1
+const IX_MATCH=2
+const IX_WORK=3
+const IX_SPY=4
+const IX_TILL=5
+const IX_SITE=6
+const IX_POWER=9
+const IX_BANK=12
+const IX_LEVEL=15
+const IX_HOME=18
+const IX_ART=21
+const IX_CERT=30
+const IX_HAND=39
+const IX_GAIN=48
+const IX_FROM=57
+const IX_COPY=66
+const IX_DEEDS=75
+const IX_DUE=76
+const IX_GRANT=77
+const IX_CREDIT=79
+const IX_LEGACY=80
+const IX_STAMP=82
+const IX_COPIES=83
+const IX_SHARES=84
+const IX_AGENTS=86
+const IX_WRITS=87
+const IX_AUTH=88
+const IX_HELP=89
+const IX_TAKEN=90
+const IX_PRIZE=91
+const IX_GRAIN=92
+const IX_LAST=93
+const IX_LESSON=94
+const IX_SOURCE=95
+# Last receipt for each mature foundation. Winter, two realized gains,
+# and the original counterparty of a guild payment, including after exile.
+const IX_SLIP=96
+fn estateSlip(b,k) {p=IX_SLIP+4*k return b[p:p+4]}
+const IX_BUILD=14208
+fn estate(g,i) {return g[12][IND+128*i:IND+128*i+128]}
+fn patron(g,i) {return g[12][IND+128*i]}
+fn artSkill(g,i,k) {return g[12][IND+128*i+IX_ART+k]}
+fn knows(g,i,k) {return artSkill(g,i,k)==100}
+fn projectRank(g,i,k) {return g[12][IND+128*i+IX_LEVEL+k]}
+fn localWorks(g,p) {return g[12][IX_BUILD+p]}
+fn agentAt(g,i) {
+    b=estate(g,i) j=b[IX_SPY]
+    if j<15 and b[IX_TILL]>season(g) and alive(g,j) and alive(g,i) {return j}
+    return NONE
+}
+fn powder(g,i) {
+    if not knows(g,i,5) {return 0}
+    return 1+knows(g,i,6)+knows(g,i,7)
+}
+fn worksTrain(g,i) {
+    return knows(g,i,2)+(projectRank(g,i,2)>0 or patron(g,i)==2 and estate(g,i)[IX_POWER+2]>=50)
+}
+fn chartReach(g,i) {
+    return 2+2*knows(g,i,1)+2*knows(g,i,4)+2*knows(g,i,8)
+}
+fn teach(g,i,k,d) {
+    if k<0 or k>8 or d<=0 or knows(g,i,k) {return 0}
+    b=estate(g,i)
+    b[IX_ART+k]=lo(100,b[IX_ART+k]+d)
+    if b[IX_ART+k]==100 {
+        b[IX_CERT+k]=lo(200,season(g)+1)
+        if i==us(g) {line(g,92,vec3(i,k,b[IX_HAND+k]))}
+    }
+    return 1
+}
+fn setupIndustry(g) {
+    for i in 0 .. 15 {
+        b=estate(g,i)
+        t="002012211021011"[i]-48
+        b[IX_MARK]=t b[IX_MATCH]=1 b[IX_WORK]=3 b[IX_SPY]=NONE
+        for k in 0 .. 3 {
+            b[IX_POWER+k]=29+13*(k==t)
+            b[IX_BANK+k]=4+roll(g,i,4330+k)%7
+            b[IX_SITE+k]=investSite(g,i,k) b[IX_HOME+k]=NONE
+        }
+        for k in 0 .. 9 {
+            b[IX_ART+k]=(k<3)*(17+roll(g,i,4340+k)%13)+roll(g,i,4350+k)%6
+        }
+        b[IX_ART+"302040245024141"[i]-48]+=12
+        # Older ledgers keep every chart already earned.
+        if season(g)>0 {oldWorkshop(g,i,b)}
+        for k in 0 .. 3 {
+            if g[1][i][SIGHT]>2+2*k {
+                j="148"[k]-48 b[IX_ART+j]=100 b[IX_CERT+j]=season(g)
+            }
+        }
+    }
+}
+fn oldWorkshop(g,i,b) {
+    # Reconstruct expertise from verifiable accomplishments, never the date.
+    r=g[1][i]
+    work=r[BUILT]*7+5*r[QDONE] crews=r[SAIL]*3 force=r[WON]*6
+    for k in 0 .. 9 {
+        n=work+crews/3
+        if k==3 or k==8 {n=7*r[SWORN]+work/3+crews/2}
+        if k==4 {n=crews+8*r[SIGHT]}
+        if k>=5 and k<=7 {n=work/2+force-(k-5)*28}
+        b[IX_ART+k]=lo(100,b[IX_ART+k]+hi(0,n))
+        if b[IX_ART+k]==100 {b[IX_CERT+k]=season(g)}
+    }
+}
+fn validIndustry(g,i) {
+    b=estate(g,i)
+    if b[IX_MARK]>2 or b[IX_MATCH]>2 or b[IX_WORK]>7 {return 0}
+    if b[IX_SPY]!=NONE and (b[IX_SPY]>=15 or b[IX_SPY]==i) {return 0}
+    if b[IX_POWER]+b[IX_POWER+1]+b[IX_POWER+2]!=100 {return 0}
+    for k in 0 .. 3 {
+        slip=estateSlip(b,k)
+        if slip[0]>season(g)+1 or slip[1]>4+2*(k==2) or slip[2]>9-6*(k>0)-(k==2) or slip[3]>15 {return 0}
+        if (not slip[0] and (slip[1] or slip[2] or slip[3])) or (slip[0] and b[IX_LEVEL+k]!=3) {return 0}
+        if slip[3] and k!=1 or b[IX_BANK+k]>250 {return 0}
+        if slip[0] and not slip[1] and not slip[2] {return 0}
+        if not k and slip[2] and slip[2]!=9 {return 0}
+        if k==1 and ((slip[2]>0)!=(slip[3]>0) or slip[3]==i+1) {return 0}
+        if b[IX_LEVEL+k]>3 {return 0}
+        if b[IX_SITE+k]!=NONE and b[IX_SITE+k]>=57 {return 0}
+        if b[IX_HOME+k]!=NONE and b[IX_HOME+k]>=57 {return 0}
+    }
+    if g[1][i][SIGHT]>chartReach(g,i) or b[IX_HELP]>3 {return 0}
+    for k in 0 .. 9 {
+        if b[IX_ART+k]>100 or b[IX_HAND+k]>15 or b[IX_FROM+k]>4 {return 0}
+        if b[IX_COPY+k]>100 or b[IX_GAIN+k]>100 {return 0}
+        if (b[IX_CERT+k]!=0)!=knows(g,i,k) {return 0}
+    }
+    if not i {for p in 0 .. 57 {if localWorks(g,p)>3 {return 0}}}
+    return 1
+}
+fn industryLegacy(g,i) {
+    b=estate(g,i)
+    return (b[IX_LEVEL]+b[IX_LEVEL+1]+b[IX_LEVEL+2])*6+get2(b,IX_LEGACY)/4
+}
+fn setDeed(g,i,k) {
+    b=estate(g,i)
+    if k==b[IX_MARK] or season(g)<b[IX_TERM] {return 0}
+    b[IX_MARK]=k b[IX_TERM]=season(g)+9
+    return 1
+}
+fn manageDeed(g,i) {
+    b=estate(g,i) r=g[1][i]
+    k="002012211021011"[i]-48
+    if warWear(g,i)>20 or threats(g,i) {k=2}
+    else if r[RICE]<37 {k=0}
+    else if r[VAULT]<46 {k=1}
+    else if r[INTENT]==1 and r[HOST]>60 {k=2}
+    else if r[INTENT]==4 {k=1}
+    setDeed(g,i,k)
+    b[IX_MATCH]=1+(r[VAULT]>174 and r[RICE]>80)
+    if r[QDONE]<3 and number(aims(g,i,r[QDONE]))==1 {b[IX_MATCH]=0}
+    b[IX_WORK]=3+4*(r[INTENT]==4 or r[SIGHT]<chartReach(g,i))
+}
+fn industryYear(g) {
+    for i in 0 .. 15 {
+        if not alive(g,i) {continue}
+        b=estate(g,i)
+        b[IX_STAMP]=0 b[IX_CREDIT]=not cargoState(g,i)
+        if i!=us(g) {manageDeed(g,i)}
+        paste(b,IX_COPY,b[IX_ART:IX_ART+9])
+    }
+}
+fn openWorkshop(g,i,p) {
+    return g[2][p]==i and g[8][p]<=season(g) and occupiedBy(g,p)==NONE and not sacked(g,p)
+}
+fn subscriptions(h,law) {
+    if law==2 {return lim((h-62)/8,0,10)}
+    if law {return lim((h-122)/13,0,5)}
+    return 0
+}
+# Pure estimate. Searches and hovers must never collect a subscription.
+fn industryIncome(g,i,m) {
+    b=estate(g,i)
+    for p in 0 .. 57 {
+        if g[2][p]!=i or not openWorkshop(g,i,p) {continue}
+        m[0]+=riteBonus(g,i,p)
+        j=localWorks(g,p)
+        if j==1 {m[1]+=1}
+        if j==2 {m[0]+=1}
+        if j==3 and marching(g,i) {m[1]+=1}
+    }
+    m[0]+=knows(g,i,3)*(1+g[1][i][SIZE]/8)+(b[IX_POWER+1]>=50)
+    m[1]+=knows(g,i,0)+(b[IX_POWER]>=50)
+    if wind(g,i)==2 {m[1]+=2*b[IX_LEVEL]}
+    room=250-b[IX_BANK+b[IX_MARK]]
+    for k in 0 .. 2 {
+        m[3+k]=lo(room,subscriptions(g[1][i][k]+m[k],b[IX_MATCH]))
+        room-=m[3+k]
+        m[k]-=m[3+k]
+    }
+}
+fn industryFees(g,i,cut) {
+    b=estate(g,i) r=g[1][i]
+    price=cut[3]+cut[4]
+    b[IX_GRANT]=cut[3] b[IX_GRANT+1]=cut[4]
+    set2(b,IX_SHARES,lo(65535,get2(b,IX_SHARES)+price))
+    # A famous court attracts petitioners. Each four endorsements
+    # are worth a permanent legacy point, even if the dynasty falls.
+    n=hi(0,(r[FAME]-122)/24)
+    r[FAME]-=n
+    set2(b,IX_LEGACY,lo(65535,get2(b,IX_LEGACY)+n))
+    moveBy(b,IX_BANK+b[IX_MARK],price+n)
+}
+fn estateFlag(k) {return 4>>k}
+fn localPrice(k) {return 33+k*4}
+fn greatPrice(level) {return 89+80*level}
+fn investSite(g,i,k) {
+    target=NONE best=-1
+    for p in 0 .. 57 {
+        if g[2][p]!=i or g[3][p]&estateFlag(k) or not openWorkshop(g,i,p) {continue}
+        value=roll(g,i,4820+p+64*k)%12+6*(p==g[1][i][CITY])
+        if k==0 {value+=6*(biome(house(p))==0)}
+        if k==1 {value+=8*(p==cargoOrigin(g,i))+6*wharf(p)}
+        if k==2 {
+            links=g[5][p]
+            for n in 0 .. len(links) {
+                j=g[2][links[n]]
+                if j!=i {value+=2+6*atWar(g,i,j)}
+            }
+        }
+        if value>best {target=p best=value}
+    }
+    return target
+}
+fn buildEstate(g,i,k,p) {
+    r=g[1][i] b=estate(g,i)
+    g[3][p]|=estateFlag(k)
+    if b[IX_SITE+k]==p {b[IX_SITE+k]=NONE}
+    moveBy(r,BUILT,1)
+    if k==2 {renewFort(g,i)}
+    teach(g,i,k,3)
+}
+fn shiftPower(b,k) {
+    v=(k+1)%3 w=(k+2)%3
+    if b[IX_POWER+w]>b[IX_POWER+v] {v=w}
+    if b[IX_POWER+k]<68 and b[IX_POWER+v]>16 {
+        b[IX_POWER+v]-=1 b[IX_POWER+k]+=1
+    }
+}
+# A warehouse cannot take delivery of the same relief twice. Leave a
+# fully surplus appropriation on deposit until someone can use it.
+fn payService(g,i,k) {
+    b=estate(g,i) r=g[1][i]
+    if b[IX_BANK+k]<42 {return 0}
+    a=estateSlip(b,k) j=NONE
+    x=0 y=0
+    if not k {
+        x=lo(4,100-r[PEACE]) y=9*(r[RICE]<40)
+    } else if k==1 {
+        j=cargoBuyer(g,i) x=lo(4,100-agentTrust(g,i))
+        if j!=i {y=lo(3,100-regard(g,i,j))}
+    } else {
+        x=lo(6,250-manpower(g,i)) y=lo(2,warWear(g,i))
+    }
+    if not x and not y {return 0}
+    if not k {calm(r,x) moveBy(r,RICE,y)}
+    if k==1 {leanOn(g,i,x) if y {warm(g,i,j,y) a[3]=j+1} else {a[3]=0}}
+    if k==2 {enlist(g,i,x) relieveWar(g,i,y)}
+    b[IX_BANK+k]-=42 b[IX_HELP]=k+1 b[IX_DUE]=season(g)+1
+    a[0]=season(g)+1 a[1]=x a[2]=y
+    return 1
+}
+fn endow(g,i,k) {
+    b=estate(g,i) r=g[1][i] rank=b[IX_LEVEL+k]
+    if rank>=3 {return payService(g,i,k)}
+    if b[IX_BANK+k]<greatPrice(rank) {return 0}
+    p=b[IX_HOME+k]
+    if p==NONE or not openWorkshop(g,i,p) {
+        p=r[CITY]
+        for q in 0 .. 57 {
+            if openWorkshop(g,i,q) and g[3][q]&estateFlag(k) and not localWorks(g,q) {p=q break}
+        }
+    }
+    if not openWorkshop(g,i,p) or not (g[3][p]&estateFlag(k)) {return 0}
+    b[IX_BANK+k]-=greatPrice(rank) b[IX_LEVEL+k]+=1
+    b[IX_HOME+k]=p g[12][IX_BUILD+p]=k+1
+    shiftPower(b,k)
+    teach(g,i,3+k,7)
+    if i==us(g) {line(g,91,vec3(i,k,p))}
+    return 1
+}
+fn investYear(g,i,k) {
+    b=estate(g,i) r=g[1][i]
+    n=1+(b[IX_MARK]==k)+(b[IX_POWER+k]>=50)+lo(3,r[SIZE]/6)
+    if k==0 and r[RICE]>=70 or k==1 and b[IX_CREDIT] or k==2 and r[WARD] {n+=1}
+    if r[PEACE]<38 {n-=1}
+    moveBy(b,IX_BANK+k,n)
+    p=b[IX_SITE+k]
+    if p==NONE or g[3][p]&estateFlag(k) or not openWorkshop(g,i,p) {
+        p=investSite(g,i,k) b[IX_SITE+k]=p
+    }
+    if p==NONE {return endow(g,i,k)}
+    if b[IX_BANK+k]<localPrice(k) {return 0}
+    # A private tower cannot open between a last signal and contact.
+    # Keep the site and the money. A court may still commission a watch.
+    if k==2 and closingSiege(g,p) {return 0}
+    b[IX_BANK+k]-=localPrice(k)
+    buildEstate(g,i,k,p) shiftPower(b,k)
+    moveBy(b,IX_DEEDS,1)
+    if i==us(g) {line(g,90,vec3(i,k,p))}
+    return 1
+}
+fn industryTally(g,i) {
+    b=estate(g,i) r=g[1][i] p=b[IX_MARK]
+    if r[RICE]<24 {p=0}
+    else if warWear(g,i)>=18 {p=2}
+    else if b[IX_CREDIT] and roll(g,i,4990)%3==0 {p=1}
+    shiftPower(b,p)
+    for k in 0 .. 3 {investYear(g,i,k)}
+    apprentices(g,i)
+}
+fn useClerk(g,i,k) {
+    b=estate(g,i) r=g[1][i]
+    if k==0 {
+        if r[RICE]<22 and r[VAULT]>=grainAsk(g,i) {return order(g,i,BUY,0)}
+        if r[VAULT]<19 and r[RICE]>68 {return order(g,i,SELL,0)}
+    }
+    if k==1 and threats(g,i) and not r[WARD] {return order(g,i,DEFEND,0)}
+    if k==2 and r[SIGHT]<chartReach(g,i) and r[VAULT]>=57 and r[RICE]>=52 {return order(g,i,CHART,0)}
+    return 0
+}
+fn industryDelegation(g,i,n) {
+    b=estate(g,i)
+    for k in 0 .. 3 {
+        if not n {return 0}
+        if b[IX_WORK]&(1<<k) and useClerk(g,i,k) {
+            b[IX_STAMP]|=1<<k n-=1 moveBy(b,IX_WRITS,1)
+        }
+    }
+    if n {
+        b[IX_STAMP]|=8
+        moveBy(b,IX_BANK+b[IX_MARK],n*2)
+        moveBy(b,IX_AUTH,n)
+    }
+}
+fn readRule(g,i,j) {
+    if j>=15 or not alive(g,j) or i==j or not alive(g,i) or season(g)>=200 {return "No resident court"}
+    if agentAt(g,i)!=NONE {return "A reader is already abroad"}
+    if i==us(g) and not g[0][SEALS] or g[1][i][INBOX] {return "Requires one seal"}
+    if g[1][i][VAULT]<16 {return "Requires 16 silver"}
+    if artSkill(g,i,1)<20 {return "Need 20 in block printing"}
+    if not atWar(g,i,j) and cargoBuyer(g,i)!=j and cargoBuyer(g,j)!=i and not intel(g,i,g[1][j][CITY]) {
+        return "Reach their capital, trade or fight first"
+    }
+    return ""
+}
+fn sendReader(g,i,j) {
+    if len(readRule(g,i,j)) {return 0}
+    b=estate(g,i) r=g[1][i]
+    if i==us(g) {g[0][SEALS]-=1 line(g,93,vec3(i,j,0))}
+    b[IX_SPY]=j b[IX_TILL]=season(g)+10 r[VAULT]-=16
+    moveBy(b,IX_AGENTS,1)
+    return 1
+}
+fn industryErrand(g,i) {
+    if agentAt(g,i)!=NONE or g[1][i][VAULT]<50 or roll(g,i,4421)%100>=25 {return 0}
+    j=foe(g,i)
+    for q in 0 .. 15 {if atWar(g,i,q) {j=q break}}
+    if not accord(g,i,j) and sendReader(g,i,j) {return 1}
+    if powder(g,i)<3 or not knows(g,i,8) {return sendReader(g,i,cargoBuyer(g,i))}
+    return 0
+}
+# Teachers take their pupils where the work is. Rates are hundredths
+# of a lesson. Distinct rolls for each art prevent synchronized unlocks.
+fn practiceRate(g,i,k) {
+    b=estate(g,i) r=g[1][i]
+    if k==0 {return 90+22*skill(r,'F')+18*(wind(g,i)!=0)}
+    if k==1 {return 81+18*b[IX_CREDIT]+15*skill(r,'T')}
+    if k==2 {return 84+20*(r[WARD]>0)+16*skill(r,'D')}
+    if k==3 {return 48+b[IX_ART+1]/3+10*(r[SIZE]>5)}
+    if k==4 {return 35+22*waterHouse(i)+21*skill(r,'N')+9*(r[VOYAGE]!=0)}
+    if k==5 {return 17+b[IX_ART+2]/2+15*(r[WARD]>0)+7*skill(r,'W')}
+    if k==6 {return b[IX_ART+5]/2+18*knows(g,i,5)+10*knows(g,i,2)}
+    if k==7 {return b[IX_ART+6]/5+6*knows(g,i,5)+22*knows(g,i,6)+12*(biome(i)==4)+(b[IX_POWER+2]-42)/2}
+    return 5+b[IX_ART+3]/3+b[IX_ART+1]/6+18*knows(g,i,4)+12*(r[SIZE]>=7)
+}
+fn readerContact(g,i,j) {
+    if j==agentAt(g,i) {return 1}
+    if estate(g,i)[IX_CREDIT] and cargoBuyer(g,i)==j {return 2}
+    if accord(g,i,j) {return 3}
+    if atWar(g,i,j) {return 4}
+    if throne(g,i)[SPYCITY]==j and throne(g,i)[SPYEND]>season(g) {return 1}
+    return 0
+}
+# Only copy skills already practised by the donor at the opening of
+# this winter. Political ties, traffic and captured equipment can all
+# carry a lesson. Reading a market slip cannot reveal an army.
+fn exchangeArt(g,i,j) {
+    if i==j or j>=15 or not alive(g,j) {return 0}
+    how=readerContact(g,i,j)
+    if not how {return 0}
+    b=estate(g,i) other=estate(g,j)
+    n=roll(g,i,4980+j)%9
+    for f in 0 .. 9 {
+        k=(n+f)%9
+        if how==4 and k!=2 and (k<5 or k>7) {continue}
+        if k>=6 and (how==2 or how==3) and other[IX_COPY+k]<100 {continue}
+        gap=other[IX_COPY+k]-b[IX_ART+k]
+        if gap<6 {continue}
+        school=scholarship(g,i)
+        d=lo(gap,1+knows(g,i,1)+(how==1)*2+b[IX_LEVEL+1]+(school>0)+(school==3))
+        # A printed sketch travels easily. Practised crews do not.
+        if k==6 or k==7 {d=lo(d,1+(how==1)+(how==4)+(b[IX_LEVEL+2]>=2 and k==6))}
+        b[IX_HAND+k]=j+1
+        b[IX_LESSON]=k b[IX_SOURCE]=how b[IX_LAST]=season(g)+1
+        b[IX_FROM+k]=how
+        moveBy(b,IX_COPIES,1)
+        teach(g,i,k,d)
+        return 1
+    }
+    return 0
+}
+fn exchangeYear(g,i) {
+    j=agentAt(g,i)
+    if j!=NONE {
+        if roll(g,i,4961)%100<2+5*atWar(g,i,j) {
+            b=estate(g,i) b[IX_SPY]=NONE b[IX_TILL]=0
+            warm(g,i,j,-15)
+            if i==us(g) or j==us(g) {line(g,94,vec3(i,j,i))}
+        } else if exchangeArt(g,i,j) {return 1}
+    }
+    if roll(g,i,4962)%100>=32+14*knows(g,i,1)+7*projectRank(g,i,1) {return 0}
+    n=roll(g,i,4963)%15
+    for a in 0 .. 15 {
+        if exchangeArt(g,i,(n+a)%15) {return 1}
+    }
+    return 0
+}
+fn apprentices(g,i) {
+    b=estate(g,i) r=g[1][i]
+    exchangeYear(g,i)
+    school=scholarship(g,i)
+    for k in 0 .. 9 {
+        if b[IX_ART+k]!=100 {
+            sponsor_="012012220"[k]-48
+            n=practiceRate(g,i,k)+(8-4*(k>=6))*b[IX_LEVEL+sponsor_]+18*(b[IX_MARK]==sponsor_)
+            if k==1 or k==3 {n+=10*(school-1)}
+            if k==8 {n+=8*(school-2)}
+            if r[PEACE]<38 {n=n*3/4}
+            if k<3 and g[2][cargoOrigin(g,i)]==i and agentTrust(g,i)>=55 {n+=10}
+            if k>=5 and k<=7 and r[WARLAST]==season(g) and season(g) {n+=35}
+            teach(g,i,k,n/100+(roll(g,i,4940+k)%100<n%100))
+        }
+        b[IX_GAIN+k]=b[IX_ART+k]-b[IX_COPY+k]
+    }
+}

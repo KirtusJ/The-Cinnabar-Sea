@@ -1,0 +1,122 @@
+# A sounding mark belongs to the map pass. The public chronicle and
+# reprojected historical maps must not acquire a live targeting mark.
+fn nFluke(ctx,p,ink) {
+    x=xp(p) y=yp(p)
+    circle(ctx,p,23,BG) circle(ctx,p,21,ink) ring(ctx,p,22,LIGHT)
+    # Half-fluke profile measured in columns, mirrored at the notch.
+    top="75432221111111100" bottom="\x13\x13\x12\x0f\x0d\x0b\x0a\x0a\x09\x09\x08\x08\x07\x06\x04\x02\x00"
+    for u in 0 .. 17 {
+        a=top[u]-48 b=bottom[u]
+        for k in 0 .. 2 {
+            v=x+u*(1-2*k)
+            slab(ctx,rect(v,y+a-11,1,b-a+1),WARM)
+            dot(ctx,v,y+a-11,BONE)
+        }
+    }
+    for k in 0 .. 2 {
+        u=1-2*k
+        stroke(ctx,at(x+2*u,y-3),at(x+10*u,y-7),ink)
+    }
+    for j in 0 .. 2 {
+        for k in 0 .. 4 {
+            x1=x-16+8*k
+            v=y+8+j*4
+            stroke(ctx,at(x1,v+2),at(x1+4,v),BONE)
+            stroke(ctx,at(x1+4,v),at(x1+8,v+2),BONE)
+        }
+    }
+    gem(ctx,at(x,y-12),2,BONE)
+}
+# No hit box on the mark. It sits below nameplates and local flags.
+fn nBeacon(ctx) {
+    g=ctx[G]
+    if not ctx[STAGE] or ctx[MODAL]==64 or not nActive(g) {return 0}
+    b=ninth(g) k=b[4]
+    if not visible(ctx,k) {return 0}
+    q=projection(ctx,k) x=xp(q) y=yp(q)
+    c=0xb12d21
+    if b[6] {c=0x12615d}
+    ring(ctx,q,29,INK) ring(ctx,q,30,WARM) ring(ctx,q,31,c) ring(ctx,q,32,INK)
+    for i in 0 .. 4 {
+        m=1-2*(i%2)
+        l=at(x+31*m*(i<2),y+31*m*(i>=2))
+        gem(ctx,l,7,INK) gem(ctx,l,5,LIGHT) gem(ctx,l,3,c)
+    }
+    d=1 if y>=242 {d=-1}
+    u=lim(x,27,1478)
+    v=lim(y,159,960)
+    l=at(u,v+d*77)
+    stroke(ctx,at(x,y+d*38),l,INK)
+    stroke(ctx,at(x+1,y+d*38),at(u+1,v+d*77),WARM)
+    nFluke(ctx,l,c)
+}
+# Prefer the upper left. When the camera has put a hit target there,
+# try other berths before covering a banner, a company or a village.
+fn nBerth(ctx) {
+    g=ctx[G] a=0
+    if nActive(g) and visible(ctx,ninth(g)[4]) {a=projection(ctx,ninth(g)[4])}
+    best=0 count_=9999
+    for k in 0 .. 12 {
+        x=20+(k%2)*1130 y=145+105*(k/2)
+        if a and xp(a)>=x-39 and xp(a)<=x+375 and yp(a)>=y-107 and yp(a)<=y+194 {continue}
+        n=0
+        for i in 0 .. ctx[NHITS] {
+            q=get8(ctx[HITS],12*i)
+            if xp(q)+wide(q)<x-4 or xp(q)>x+340 or yp(q)+tall(q)<y-4 or yp(q)>y+90 {continue}
+            n+=1
+        }
+        if n<count_ {best=at(x,y) count_=n}
+        if not n {break}
+    }
+    return best
+}
+fn nPlaque(ctx) {
+    if not ctx[STAGE] or ctx[MODAL]==64 {return 0}
+    g=ctx[G] b=ninth(g) live=nActive(g) pos=nBerth(ctx)
+    x=xp(pos) y=yp(pos)
+    h=70+16*live area=rect(x,y,336,h)
+    register(ctx,area,2200)
+
+    bg=0x183538 color=COPPER text=BONE seal=0x80402c
+    if live {bg=0x52241e color=HOT seal=0xb12d21}
+    if live and b[6] {bg=0x144140 color=JADE seal=0x12615d}
+    if ctx[HOVER]==2200 {bg=tint(bg,LIGHT,29) color=LIGHT text=LIGHT}
+    slab(ctx,rect(x+3,y+3,336,h),BG)
+    tone(ctx,area,bg,INK) edgeBox(ctx,area,color)
+    edgeBox(ctx,rect(x+4,y+4,328,h-8),0x655535)
+    for j in 0 .. 4 {gem(ctx,at(x+4+(j%2)*327,y+4+j/2*(h-9)),3,LIGHT)}
+    nFluke(ctx,at(x+38,y+h/2),seal)
+    label(ctx,pen(x+72,y+14,3),"The Ninth Mouth",text)
+    pane(ctx,rect(x+291,y+12,29,24),BG,color)
+    mid(ctx,pen(x+305,y+15,1),"N",LIGHT)
+    if not live {
+        s="Read the three wakes"
+        if nNext(g) {s=join("Next wake   /   ",decimal(nNext(g)))}
+        label(ctx,pen(x+72,y+39,1),s,WARM)
+        return 0
+    }
+    for j in 0 .. 9 {
+        c=EDGE
+        if j<b[2] {c=COPPER}
+        if j==b[2] {c=LIGHT}
+        slab(ctx,rect(x+72+j*13,y+40,10,4),c)
+    }
+    s=join("Wake ",decimal(b[0]),"  /  Act")
+    if b[6] {s=join("Wake ",decimal(b[0]),"  /  Sent")}
+    right(ctx,pen(x+317,y+39,0),s,color)
+    s=join(locale(g,b[4]),"  /  Winter ",decimal(683+b[5]))
+    f=1 if extent(ctx,s,f)>243 {f=0}
+    label(ctx,pen(x+72,y+54,f),s,text)
+}
+
+fn nFront(ctx) {
+    # The first choice is available before opening any ledger.
+    x=1195 y=726
+    c=COPPER if ctx[HOVER]==2220 {c=LIGHT}
+    area=rect(x,y,292,254) pane(ctx,area,INK,c)
+    lensPart(ctx,ctx[G][23],rect(x+8,y+8,0,0),vec3(690,163840,rect(x+8,y+8,276,165)))
+    edgeBox(ctx,rect(x+7,y+7,278,167),c)
+    register(ctx,area,2220)
+    mid(ctx,pen(x+146,y+177,4),"The Ninth Mouth",LIGHT)
+    bannerLink(ctx,rect(x+8,y+211,276,37),2220,join("N    /    ",title(ctx[G],chosen(ctx)),"    /    Start in 690"))
+}

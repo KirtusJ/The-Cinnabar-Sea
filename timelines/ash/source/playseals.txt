@@ -1,0 +1,472 @@
+use folio,council
+# The court held to its own record. Run this entry through weave with
+# the current packed book. Optional numeric input is sample passes.
+# One pass = 15 crowns x 8 different Sluices playthroughs.
+# The branch oracle knows the contract, never a story routine's answer.
+data CASE_KEY="FCPHGDTRSLJV"
+# Column deltas offset by 50. Silver rice host peace fame trust regard.
+data CASE_CHOICES=
+"36 70 50 50 50 60 50|"
+"38 50 50 56 50 62 50|"
+"50 34 50 50 57 60 50|"
+"50 38 61 50 50 57 50|"
+"67 50 50 50 43 56 50|"
+"42 50 50 50 50 59 58|"
+"73 50 50 45 50 38 50|"
+"50 74 50 50 44 39 50|"
+"50 37 65 50 50 40 50|"
+"50 50 43 50 59 42 50|"
+"50 41 50 57 50 42 50|"
+"64 50 50 50 50 40 41"
+const SC_CARDS=0
+const SC_ARCS=1
+const SC_ROOTS=2
+const SC_ACTIONS=3
+const SC_VISIT=4
+const SC_OPEN=5
+const SC_MIDDLE=6
+const SC_FINAL=7
+const SC_PASS=8
+const SC_DEAD=9
+const SC_POST=10
+const SC_LOADED=11
+const SC_PAY=12
+const SC_TAKEN=13
+const SC_EARLY=14
+const SC_LATE=15
+const SC_BUYER=16
+const SC_DORMANT=17
+const SC_HURT=18
+const SC_FAINT=19
+const SC_CARRY=20
+const SC_FIGHTS=21
+const SC_TROOPS=22
+const SC_ESCORT=23
+const SC_BILLS=24
+const SC_PAPERS=25
+const SC_LAST=26
+const SC_UNFINISHED=27
+const SC_ONE=28
+const SC_TWO=29
+const SC_THREE=30
+const SC_MAX=31
+const SC_LOW=32
+const SC_HIGH=33
+const SC_SHORT=34
+const SC_SWAPS=35
+const SC_WON=36
+const SC_RELAY=37
+const SC_KEPT=38
+const SC_BRANCHES=39
+const SC_PARTNERS=40
+const SC_EXTENDED=41
+const SC_ENDPAPERS=42
+const SC_RECONSIDER=43
+fn initSeals() {
+    a=arr(44,0)
+    a[SC_BRANCHES]=bytes(220)
+    a[SC_CARDS]=bytes(105) a[SC_ARCS]=bytes(120)
+    a[SC_ROOTS]=bytes(15) a[SC_ACTIONS]=bytes(12)
+    a[SC_VISIT]=bytes(75)
+    a[SC_ONE]=arr(200,0) a[SC_TWO]=arr(200,0) a[SC_THREE]=arr(200,0)
+    a[SC_LOW]=51 a[SC_HIGH]=0
+    return a
+}
+fn objection(g,s) {
+    stop("Seal test ",title(g,us(g))," seed ",decimal(get4(g[0],YSEED)),
+    " year ",decimal(stamp(g))," / ",s)
+}
+fn expected(g,b,c) {
+    n=find(CASE_KEY,c,0)
+    if n>=12 {objection(g,"No promised effect")}
+    row=split(CASE_CHOICES,124)[n]
+    for k in 0 .. 7 {
+        h=100
+        if k<3 or k==4 {h=250}
+        v=b[k]+number(wordAt(row,k))-50
+        if k<5 and k!=3 and v<0 {
+            b[3]=hi(0,b[3]-((-v+1)/2))
+            b[7]=1
+        }
+        b[k]=lim(v,0,h)
+    }
+    if bookman(g,us(g))==us(g) {b[6]=regard(g,us(g),us(g))}
+    return b
+}
+fn purse(g) {
+    i=us(g) b=bytes(8)
+    paste(b,0,g[1][i][0:5])
+    b[5]=agentTrust(g,i) b[6]=regard(g,i,bookman(g,i))
+    return b
+}
+fn proofReading(g,i,id) {
+    if id<70 {row=g[14][i*7+id-63]}
+    else {row=g[15][id-70]}
+    if note(g,i,id,0)!=row[2] or note(g,i,id,1)!=signedLetter(g,i,id,row[3]) {objection(g,"Wrong text")}
+    for opt in 0 .. 2 {
+        w=note(g,i,id,2+opt)
+        if w!=signedLetter(g,i,id,join(row[4+2*opt]," ",row[5+2*opt])) {objection(g,"Wrong ruling")}
+        idx=find(CASE_KEY,w[0],0)
+        if idx/6!=opt {objection(g,"Choice class disagrees with contract")}
+    }
+}
+fn rightSeason(g,id,s,a) {
+    i=us(g) y=season(g) z=family(g,i)
+    if id>=70 {
+        mask=1<<(id-70)
+        if z[5]&mask or s[5]&mask {objection(g,"Repeat itinerary")}
+        if wayfarer(g,id-70)!=i or y-s[4]<5 or y<6 {objection(g,"Wrong itinerary")}
+        s[5]|=mask s[4]=y
+        a[SC_VISIT][5*i+id-70]=1 a[SC_PASS]+=1
+        return 0
+    }
+    if id!=63+s[0] or z[2]!=s[0] or s[0]>=7 {objection(g,"Wrong petition arrived")}
+    if z[3]>y+1 {objection(g,"Impossible hearing date")}
+    if z[3]>y {
+        if z[0]>=35 and g[2][seatLand(g,i)]==i and g[1][i][PEACE]>=40 {objection(g,"No reason to hurry")}
+        a[SC_EARLY]+=1
+    }
+    if z[3]<y {a[SC_LATE]+=1}
+    if g[2][seatLand(g,i)]!=i {a[SC_TAKEN]+=1}
+    if id==63 {
+        if y<2 {objection(g,"Premature hearing")}
+        a[SC_ONE][y]+=1 a[SC_OPEN]+=1
+        a[SC_ROOTS][i]=1
+    } else if id<=65 {
+        a[SC_TWO][y]+=1 a[SC_MIDDLE]+=1
+    } else {
+        a[SC_THREE][y]+=1 a[SC_FINAL]+=1
+        a[SC_MAX]=hi(a[SC_MAX],y)
+    }
+    a[SC_CARDS][i*7+id-63]=1
+}
+fn reading(g,id,opt,s) {
+    i=us(g) y=season(g) a=family(g,i)
+    e=entry(g,0)
+    if e[0]!=y or e[1]!=4 or get2(e,2)!=i or get2(e,4)!=id or get2(e,6)!=opt {objection(g,"Public book mismatch")}
+    if id>=70 {
+        if a[4]!=y or a[5]!=s[5] {objection(g,"Wrong travel date or passport")}
+        return 0
+    }
+    if id<66 {
+        gap=a[3]-y
+        if id==63 and (gap<3 or gap>5) {objection(g,"Second hearing scheduled outside 3..5")}
+        if id!=63 and (gap<5 or gap>10) {objection(g,"Final hearing scheduled outside 5..10")}
+        s[0]=s[0]*2+1+opt
+        if a[2]!=s[0] or a[1] {objection(g,"Next case changed")}
+    } else {
+        s[0]=7 s[3]=1+opt
+        if a[2]!=7 or a[1]!=s[3] {objection(g,"Third chapter did not settle")}
+    }
+}
+fn preserved(g,id,opt,before) {
+    i=us(g) n=18*season(g) h=g[11]
+    if h[n]!=id or h[n+1]!=opt {objection(g,"Private record missing")}
+    if g[12][2048+season(g)]!=128+agentTrust(g,i)-before[5] {objection(g,"Trust history changed")}
+    if h[n+3]!=bookman(g,i) {objection(g,"Partner history changed")}
+    for k in 0 .. 5 {
+        if h[n+7+k]!=128+g[1][i][k]-before[k] {objection(g,"Store change misreported")}
+    }
+    if h[n+13]!=128+regard(g,i,bookman(g,i))-before[6] {objection(g,"Partner change misreported")}
+}
+fn readSealed(book,g,mayStop) {
+    b=bind(g)
+    if not intact(g) or not validHistory(g) {objection(g,"Campaign invalid before binding")}
+    new_=unbind(book,b)
+    if kind(new_)!=3 or bind(new_)!=b {objection(g,"Loss during reload")}
+    if mayStop {
+        if not pending(new_) or years(new_) or order(new_,us(g),MUSTER,home(us(g))) {objection(g,"Pending ruling bypassed")}
+        if bind(new_)!=b {objection(g,"Failed order affected campaign")}
+    }
+    return new_
+}
+fn testify(book,g,id,opt) {
+    new_=readSealed(book,g,1)
+    for k in 0 .. 4 {
+        if note(g,us(g),id,k)!=note(new_,us(g),id,k) {objection(g,"Pending text changed")}
+    }
+    if not answer(new_,us(g),opt) {objection(g,"Reload could not answer")}
+    return bind(new_)
+}
+fn rulerOption(g,id,opt,a) {
+    i=us(g)
+    key=105+id-70
+    if id<70 {key=i*7+id-63}
+    a[SC_BRANCHES][key*2+opt]=1
+    if bookman(g,i)!=cargoBuyer(g,i) or not alive(g,bookman(g,i)) {objection(g,"Inactive buyer")}
+    if bookman(g,i)==i {a[SC_PARTNERS]+=1}
+}
+fn otherSide(c,g,id,opt) {
+    # Complete the counterfactual choice on a separate reload.
+    # The primary campaign continues with the designated strategy.
+    if id<70 {return 0}
+    if c[1][SC_BRANCHES][(105+id-70)*2+opt] {return 0}
+    t=readSealed(c[0],g,1) i=us(g)
+    before=purse(t)
+    expect=expected(t,join(before),note(t,i,id,2+opt)[0])
+    rulerOption(t,id,opt,c[1])
+    if not answer(t,i,opt) or purse(t)[0:7]!=expect[0:7] {objection(g,"Wrong secondary tariff")}
+    preserved(t,id,opt,before)
+    c[1][SC_RECONSIDER]+=1
+    return 1
+}
+fn processCard(c,g,s,id) {
+    a=c[1] i=us(g)
+    rightSeason(g,id,s,a)
+    proofReading(g,i,id)
+    opt=(season(g)+c[2])%2
+    if id<70 {
+        opt=(c[2]>>(2-s[1]))&1
+        s[1]+=1
+        if s[1]==3 {a[SC_ARCS][i*8+c[2]%8]=1}
+    }
+    rulerOption(g,id,opt,a)
+    otherSide(c,g,id,1-opt)
+    c_=note(g,i,id,2+opt)[0]
+    a[SC_ACTIONS][find(CASE_KEY,c_,0)]=1
+    if number(g[13][i][8])!=cargoBuyer(g,i) {
+        a[SC_BUYER]+=1
+        if c_=='D' or c_=='V' {
+            a[SC_DORMANT]+=1
+            if a[SC_DORMANT]<=12 {
+                put(title(g,i)," seed ",decimal(get4(g[0],YSEED))," path ",decimal(c[2]),
+                 " in ",decimal(stamp(g))," ",note(g,i,id,0)," ",c_," original ",title(g,number(g[13][i][8])),
+                 " live ",title(g,cargoBuyer(g,i))," effect ",title(g,bookman(g,i)),"\n")
+            }
+        }
+    }
+    before=purse(g)
+    expect=expected(g,join(before),c_)
+    if expect[7] {a[SC_SHORT]+=1}
+    snap=testify(c[0],g,id,opt)
+    a[SC_LOADED]+=1
+    if not answer(g,i,opt) or pending(g) {objection(g,"Live answer refused")}
+    if bind(g)!=snap {objection(g,"Replay diverged after answer")}
+    if purse(g)[0:7]!=expect[0:7] {objection(g,"Wrong tariff")}
+    reading(g,id,opt,s)
+    preserved(g,id,opt,before)
+    if answer(g,i,1-opt) or bind(g)!=snap {objection(g,"Repeated answer changed ledger")}
+    if agentTrust(g,i)<25 {a[SC_HURT]+=1}
+    slot=112+5*season(g) j=i
+    if id>=70 {j=id-55}
+    s[slot]=id s[slot+1]=opt
+    s[slot+2]=128+agentTrust(g,i)-before[5]
+    s[slot+3]=bookman(g,i) s[slot+4]=officeGeneration(g,j)+1
+}
+fn campLife(g,i,a) {
+    r=g[1][i] q=r[TARGET]
+    if q!=NONE {
+        j=g[2][q]
+        if fieldOrder(g,i,q,(posture(g,j)+2)%3) {a[SC_TROOPS]+=1}
+        return 0
+    }
+    for j in 0 .. 15 {
+        d=g[1][j][TARGET]
+        if d==NONE or g[2][d]!=i {continue}
+        if fieldOrder(g,i,d,(posture(g,j)+2)%3) {a[SC_TROOPS]+=1}
+        if fieldOrder(g,i,d,6) {a[SC_TROOPS]+=1}
+        return 0
+    }
+    if tired(g,i)>44 and r[RICE]>31 {
+        if fieldOrder(g,i,r[CITY],8) {a[SC_TROOPS]+=1}
+    } else if quality(g,i)<64 and r[VAULT]>24 and r[RICE]>31 {
+        if fieldOrder(g,i,r[CITY],7) {a[SC_TROOPS]+=1}
+    }
+    if (cargoState(g,i) and r[VAULT]>16 or agentTrust(g,i)<25) and escortCargo(g,i) {a[SC_ESCORT]+=1}
+}
+fn reclaim(g,i,a) {
+    r=g[1][i]
+    if r[HOST]<36 or r[TARGET]!=NONE or r[VAULT]<26 or r[RICE]<27 {return 0}
+    goal=NONE score_=-10
+    for p in 0 .. 57 {
+        j=g[2][p]
+        if i==j or len(permits(g,i,INVASION,p)) {continue}
+        weight=breakwall(g,i,p)-defense(g,i,p)
+        if house(p)==i {weight+=24}
+        if j==foe(g,i) {weight+=7}
+        if p==seatLand(g,i) {weight+=13}
+        if weight>score_ {score_=weight goal=p}
+    }
+    if goal==NONE or not order(g,i,INVASION,goal) {return 0}
+    a[SC_FIGHTS]+=1
+    return 1
+}
+fn sealOrder(g,i,style,a) {
+    r=g[1][i] p=r[CITY] buyer=bookman(g,i) at_=cargoOrigin(g,i)
+    if threats(g,i) and order(g,i,DEFEND,p) {return 1}
+    if r[PEACE]<50 and order(g,i,HOSPICE,p) {return 1}
+    if r[RICE]<31 and order(g,i,BUY,p) {return 1}
+    if r[VAULT]<18 {
+        if r[RICE]>64 and order(g,i,SELL,p) {return 1}
+        if r[PEACE]>=69 and order(g,i,LEVY,p) {return 1}
+    }
+    if r[HOST]<38+18*(threats(g,i)>0) and order(g,i,MUSTER,p) {return 1}
+    if style%3==2 and r[VAULT]>44 and r[PEACE]>=60 and order(g,i,LEAVE,p) {return 1}
+    if r[VAULT]>29 and r[RICE]>24 and order(g,i,PADDY,at_) {return 1}
+    if r[VAULT]>40 and order(g,i,TRADE,at_) {return 1}
+    if r[VAULT]>46 and order(g,i,WALL,at_) {return 1}
+    if style%3==0 and alive(g,buyer) and not accord(g,i,buyer) {
+        q=g[1][buyer][CITY]
+        if order(g,i,PACT,q) {return 1}
+        if r[VAULT]>=30 and regard(g,i,buyer)<80 and order(g,i,GIFTS,q) {return 1}
+    }
+    if style%3==1 and r[SIGHT]<2 and r[VAULT]>=34 and r[RICE]>=44 and order(g,i,CHART,p) {return 1}
+    if (style%3==2 or i!=g[2][at_]) and reclaim(g,i,a) {return 1}
+    if i==crown(g) and g[0][AUTH]<57 and r[RICE]>49 and order(g,i,SEAL,p) {return 1}
+    if r[PEACE]<67 and r[RICE]>=39 and order(g,i,HOSPICE,p) {return 1}
+    if r[HOST]<61 and r[RICE]>57 and r[VAULT]>=32 and order(g,i,MUSTER,p) {return 1}
+    if r[VAULT]>56 and construct(g,i,PADDY) {return 1}
+    if r[VAULT]>62 and construct(g,i,TRADE) {return 1}
+    if r[VAULT]>64 and construct(g,i,WALL) {return 1}
+    if r[RICE]>113 and r[VAULT]<100 and order(g,i,SELL,p) {return 1}
+    if r[RICE]>127 and order(g,i,FEED,p) {return 1}
+    return 0
+}
+fn laterRecord(g,s,a) {
+    i=us(g)
+    for y in 0 .. season(g) {
+        n=112+y*5 k=18*y
+        if not s[n] {continue}
+        if g[11][k]!=s[n] or g[11][k+1]!=s[n+1] {objection(g,"Record lost after age change")}
+        proofReading(g,i,s[n])
+        if g[12][2048+y]!=s[n+2] or g[11][k+3]!=s[n+3] {objection(g,"Lost historical trust or buyer")}
+        if shrine(g,i)[15+s[n]-63]!=s[n+4] {objection(g,"Signature lost at succession")}
+        if season(g)==50 {a[SC_KEPT]+=1}
+        if season(g)==200 {a[SC_ENDPAPERS]+=1}
+    }
+    if family(g,i)[5]!=s[5] or family(g,i)[1]!=s[3] {objection(g,"Verdict or visitor memory lost")}
+}
+fn activeYear(c,g,s) {
+    i=us(g) a=c[1] r=g[1][i]
+    if pending(g) {
+        id=r[INBOX]
+        if id>=63 and id<=74 {processCard(c,g,s,id)}
+        else {
+            opt=(c[2]+season(g))%2
+            if id==57 or id==58 {opt=(c[2]%3==2)}
+            if not answer(g,i,opt) {objection(g,"Other letter unanswered")}
+            if id==83 or id==84 or benchLetter(id) {s[3]=1+opt}
+        }
+        a[SC_PAPERS]+=1 s[106]+=1
+    }
+    if alive(g,i) {
+        if family(g,i)[1]!=s[3] or family(g,i)[2]!=s[0] {objection(g,"Court displaced a ruling")}
+        if number(g[13][i][8])!=cargoBuyer(g,i) {a[SC_SWAPS]+=1}
+        campLife(g,i,a)
+        for n in 0 .. 2 {
+            if not sealOrder(g,i,c[2],a) {break}
+            a[SC_BILLS]+=1
+        }
+        if not cargoState(g,i) and s[0]==7 {
+            a[SC_CARRY]+=1
+            effect=transit(g,i)
+            if s[3]==2 and effect[0]<2 {objection(g,"Monopoly yielded no silver")}
+            if s[3]==1 and agentTrust(g,i)>=50 and effect[1]<1 {objection(g,"License yielded no rice")}
+        }
+        if family(g,i)[0]<25 {a[SC_FAINT]+=1}
+        if company(g,i)[CO_TALLY] {s[107]=1}
+    }
+    if not years(g) {objection(g,"Did not close the year")}
+    if s[3] and cargoLaw(g,i)!=s[3] {objection(g,"Law did not persist")}
+    if not alive(g,i) and not s[108] {s[108]=season(g)}
+}
+fn carrySeals(c,g,s) {
+    # One case per crown passes through all four ages. Late arrivals
+    # keep their own signatures. Only a real ruling can revise a charter.
+    extra=initSeals() i=us(g)
+    for y in 50 .. 200 {
+        if pending(g) {
+            id=g[1][i][INBOX]
+            if id>=63 and id<=74 {processCard(c,g,s,id)}
+            else {
+                if not answer(g,i,y%2) {objection(g,"Unanswered after the transition")}
+                if id==83 or id==84 or benchLetter(id) {s[3]=1+y%2}
+            }
+        }
+        if alive(g,i) {
+            campLife(g,i,extra)
+            for n in 0 .. 2 {if not sealOrder(g,i,i%3,extra) {break}}
+        }
+        if not years(g) {objection(g,"Blocked later winter")}
+        if s[3] and cargoLaw(g,i)!=s[3] {objection(g,"Law changed without judgment")}
+    }
+    if season(g)!=200 or years(g) {objection(g,"Wrong campaign length")}
+    laterRecord(readSealed(c[0],g,0),s,c[1]) c[1][SC_EXTENDED]+=1
+}
+fn campaignSeals(c,i,p,seed) {
+    g=court(c[0],i,seed)
+    a=c[1] c[2]=p
+    s=bytes(1112)
+    openingMail(g)
+    for y in 0 .. 50 {activeYear(c,g,s)}
+    laterRecord(readSealed(c[0],g,0),s,a) a[SC_RELAY]+=1
+    a[SC_POST]+=1
+    if s[1]<3 {
+        a[SC_UNFINISHED]+=1
+        put("Unfinished ",title(g,i)," ",decimal(seed)," path ",decimal(p%8)," letters ",decimal(s[1])," death ",decimal(s[108]),"\n")
+        if alive(g,i) and not s[108] {objection(g,"Uninterrupted seat missed opening petition")}
+    }
+    if s[108] {a[SC_DEAD]+=1}
+    if s[107] {a[SC_LAST]+=1}
+    if s[3]==1 {a[SC_PAY]+=1}
+    if alive(g,i) {
+        a[SC_LOW]=lo(a[SC_LOW],s[106]) a[SC_HIGH]=hi(a[SC_HIGH],s[106])
+    }
+    a[SC_WON]+=g[1][i][WON]
+    if season(g)!=50 or age(g)!=1 {objection(g,"Wrong age")}
+    if p==i%8 {carrySeals(c,g,s)}
+}
+fn sealRange(a,k,s) {
+    put(s)
+    hist=a[k]
+    for i in 0 .. 200 {if hist[i] {put(" ",decimal(684+i),"=",decimal(hist[i]))}}
+    put("\n")
+}
+fn reportSeals(a) {
+    put("Choice effects ",decimal(count(a[SC_BRANCHES],1)),"/220  visitor counterfactuals ",decimal(a[SC_RECONSIDER]),"  domestic routes ",decimal(a[SC_PARTNERS]),"\n")
+    put("Full extensions ",decimal(a[SC_EXTENDED]),"  private entries preserved to 883 ",decimal(a[SC_ENDPAPERS]),"\n")
+    put("First-age runs ",decimal(a[SC_POST]),"  exiles ",decimal(a[SC_DEAD]),"  unfinished ",decimal(a[SC_UNFINISHED]),"\n")
+    put("Distinct starts ",decimal(count(a[SC_ROOTS],1)),"/15  cards reached ",decimal(count(a[SC_CARDS],1)),"/105  endings ",decimal(count(a[SC_ARCS],1)),"/120\n")
+    put("Ruling codes ",decimal(count(a[SC_ACTIONS],1)),"/12  guest pairs ",decimal(count(a[SC_VISIT],1)),"/75  traveler hearings ",decimal(a[SC_PASS]),"\n")
+    put("Individual stages ",decimal(a[SC_OPEN])," ",decimal(a[SC_MIDDLE])," ",decimal(a[SC_FINAL]),"  licenses ",decimal(a[SC_PAY]),"\n")
+    sealRange(a,SC_ONE,"First")
+    sealRange(a,SC_TWO,"Second")
+    sealRange(a,SC_THREE,"Final")
+    put("Brought forward ",decimal(a[SC_EARLY])," deferred ",decimal(a[SC_LATE])," anchor lost ",decimal(a[SC_TAKEN])," short payments ",decimal(a[SC_SHORT]),"\n")
+    put("Trust below 25 after verdict ",decimal(a[SC_HURT]),"  low trust years ",decimal(a[SC_FAINT]),"  open shipments under the verdict ",decimal(a[SC_CARRY]),"\n")
+    put("Customer displaced years ",decimal(a[SC_SWAPS]),"  petitions ",decimal(a[SC_BUYER]),"  regard paid ",decimal(a[SC_DORMANT]),"\n")
+    put("Pending reloads ",decimal(a[SC_LOADED]),"  reloaded years 50 ",decimal(a[SC_RELAY]),"  private entries preserved ",decimal(a[SC_KEPT]),"\n")
+    put("Letters ",decimal(a[SC_PAPERS]),"  survivor range ",decimal(a[SC_LOW]),"..",decimal(a[SC_HIGH]),"\n")
+    put("Orders ",decimal(a[SC_BILLS]),"  field ",decimal(a[SC_TROOPS]),"  escorts ",decimal(a[SC_ESCORT]),"  invasions ",decimal(a[SC_FIGHTS]),"  wins ",decimal(a[SC_WON]),"  campaigns with field returns ",decimal(a[SC_LAST]),"\n")
+}
+fn domesticFixture(book,opt) {
+    # A deliberate test fixture, separate from the played campaigns.
+    # Once Yun holds all four Hei districts a regard transfer would
+    # incorrectly make a ruler the diplomatic partner of its own desk.
+    g=court(book,0,684)
+    j=number(g[13][0][8])
+    for k in 0 .. 4 {annex(g,0,home(j)+k)}
+    if alive(g,j) or bookman(g,0)!=0 {objection(g,"No domestic buyer")}
+    r=g[1][0] r[INBOX]=64
+    fam=family(g,0) fam[2]=1
+    old=join(g[4])
+    before=purse(g)
+    expect=expected(g,join(before),note(g,0,64,2+opt)[0])
+    if not answer(g,0,opt) or purse(g)[0:7]!=expect[0:7] {objection(g,"Domestic verdict")}
+    if g[4]!=old {objection(g,"Domestic regard leak")}
+    preserved(g,64,opt,before)
+}
+fn main(raw,loops) {
+    runs=1
+    if kind(loops)==2 {runs=number(loops)}
+    a=initSeals() c=vec3(books(raw),a,0)
+    for i in 0 .. 15 {
+        for p in 0 .. 8*runs {
+            campaignSeals(c,i,p,684+i*17+p*271)
+        }
+    }
+    for opt in 0 .. 2 {domesticFixture(c[0],opt)}
+    put("Domestic buyer fixtures 2/2\n")
+    reportSeals(a)
+    return 0
+}

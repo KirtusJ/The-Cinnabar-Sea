@@ -1,0 +1,26 @@
+use interface
+# Portraits for the road register, from the exact casts used in play.
+fn main(pack) {
+    ctx=initialize(pack) g=ctx[G] resetFrame(ctx)
+    tone(ctx,rect(0,0,W,H),0x24454a,0x0a181f)
+    stampArt(ctx,at(83,65),39,LIGHT)
+    label(ctx,pen(150,25,5),"The road register",BONE)
+    label(ctx,pen(153,81,0),"THE CINNABAR SEA       /       THE AGE OF SLUICES       /       684",WARM)
+    right(ctx,pen(1834,59,3),"Fifteen households and five on the road",PAPER)
+    slab(ctx,rect(50,121,1820,2),COPPER)
+    for k in 0 .. 20 {
+        x=240+(k%5)*360 y=280+(k/5)*230
+        a=g[13][k]
+        if k>=15 {slab(ctx,rect(x-178,818,356,1),WARM)}
+        else if k>=5 {slab(ctx,rect(x-178,y-152,356,1),EDGE)}
+        circle(ctx,at(x,y-57),68,0x203c40)
+        ring(ctx,at(x,y-57),68,0x826e4d)
+        shadow(ctx,at(x,y-2),55)
+        impression(ctx,86+k+(k%15)*128,at(x,y-6),660)
+        mid(ctx,pen(x,y+16,3),a[2],BONE)
+        s="Road" if k<15 {s=title(g,k)}
+        mid(ctx,pen(x,y+49,1),join(s,"    /    ",a[1]),WARM)
+    }
+    bitmap(ctx[0])
+    return 0
+}

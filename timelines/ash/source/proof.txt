@@ -1,0 +1,18 @@
+use press,window
+fn main() {
+    host(6,16,host(6,13,5))
+    ctx=openPack(host(6,13,4))
+    if not display(1) {stop("No SDL")}
+    earth(ctx) badge(ctx,0,1200,457)
+    label(ctx,64|(52<<16)|(5<<32),"The Cinnabar Sea",0xffffff)
+    if not checkScreen(ctx[0]) {stop("Readback")}
+    g=court(ctx[10],15,31)
+    openingMail(g)
+    for i in 0 .. 25 {years(g)}
+    if not fileSave(g,9) {stop("Write")}
+    z=fileRead(ctx[10],9)
+    if kind(z)!=3 or bind(z)!=bind(g) {stop("Load")}
+    gone()
+    put("Linux Heliograph 1440 x 900, SDL readback, 25 accounts, disk round trip passed\n")
+    return 0
+}

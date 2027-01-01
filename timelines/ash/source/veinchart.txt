@@ -1,0 +1,157 @@
+use ninthdesk,veinmap
+# The imperial relay sheet. Draw links and counters before station plaques.
+fn vPoint(i) {
+    return at(56+vX(i)*13/10+14*(i==8)-16*(i==11),162+vY(i)*29/20-31*(i==8))
+}
+fn vThread(k) {
+    if not k {return 0xcea673}
+    if k==1 {return 0x61d5df}
+    return 0xb89de8
+}
+fn vLace(ctx,a,z,e) {
+    k=vMode(e%32) col=vThread(k) on=e/32
+    x=xp(a) y=yp(a) u=xp(z)-x v=yp(z)-y
+    n=hi(mag(u),mag(v))
+    if vBlocked(ctx[G],e%32) {col=0x964133}
+    if on {col=0xffe496}
+    for j in 0 .. n {
+        p=at(x+j*u/n,y+j*v/n)
+        if k!=2 or j%13<8 {gem(ctx,p,1+(k==1)+on,col)}
+    }
+    if k==1 and not on {stroke(ctx,a,z,INK)}
+}
+fn vCord(ctx,e,on) {
+    a=vPoint(vA(e)) z=vPoint(vB(e))
+    if on {
+        d=at(0,1) if mag(yp(a)-yp(z))>mag(xp(a)-xp(z)) {d=1}
+        for t in 0 .. 9 {stroke(ctx,a+4*d-t*d,z+4*d-t*d,0xbc732b)}
+    }
+    vLace(ctx,a,z,e+32*on)
+    col=vThread(vMode(e))
+    x=(xp(a)+xp(z))/2 y=(yp(a)+yp(z))/2
+    s=decimal(vState(ctx[G])[88+e])
+    if vBlocked(ctx[G],e) {s="X" col=HOT}
+    if on {circle(ctx,at(x,y),15,LIGHT) col=BG}
+    else {circle(ctx,at(x,y),14,BG)}
+    ring(ctx,at(x,y),12,col)
+    if vState(ctx[G])[106+e] {ring(ctx,at(x,y),16,JADE) ring(ctx,at(x,y),17,JADE)}
+    mid(ctx,pen(x,y-7,0),s,col)
+}
+fn vPlaque(ctx,i,chosen_) {
+    b=vState(ctx[G]) x=xp(vPoint(i)) y=yp(vPoint(i)) lord=vOwner(ctx[G],i)
+
+    c=0x587473 bg=0x153638 name=BONE text=HAZE
+    if i==b[1] {c=0xff9073 bg=0x862f29 text=BONE}
+    if i==chosen_ and i!=b[1] {c=LIGHT bg=0xf1d396 name=INK text=0x654524}
+    if ctx[HOVER]==2300+i {c=BONE bg=tint(bg,0xffffdd,43)}
+    register(ctx,rect(x-63,y-27,126,54),2300+i)
+    pane(ctx,rect(x-63,y-27,126,54),BG,c)
+    slab(ctx,rect(x-60,y-24,120,48),bg)
+    if i==chosen_ or i==b[1] or ctx[HOVER]==2300+i {
+        for h in 0 .. 4 {gem(ctx,at(x-63+125*(h%2),y-27+53*(h/2)),4,c)}
+    }
+    mid(ctx,pen(x,y-19,1),vPortName(i),name)
+    gem(ctx,at(x-39,y+10),6,crownink(lord))
+    mid(ctx,pen(x,y+3,0),upper(title(ctx[G],lord)),text)
+    if b[40+i] {circle(ctx,at(x+43,y+10),10,0x803754) mid(ctx,pen(x+43,y+3,0),decimal(b[40+i]),BONE)}
+}
+
+# The three roofs of the relay house and the two banks in the distance.
+fn vRoof(ctx,x,y,w) {
+    slab(ctx,rect(x-w/2,y,w,18),0x0b2227)
+    for j in 0 .. 4 {slab(ctx,rect(x-11+6*j,y+8,3,7),0xc89454)}
+    for h in 0 .. w {
+        d=12*(w-h)*(w-h)/(w*w)+hi(0,h-w+9)*hi(0,h-w+9)/9
+        for j in 0 .. 2 {
+            u=x+h*(2*j-1)
+            slab(ctx,rect(u,y-3-d,1,8+d),0x0b2227)
+            dot(ctx,u,y-3-d,0xb07a45)
+            if h>w-7 {dot(ctx,u,y+4-(h-w+7)/2,0x8f5937)}
+        }
+    }
+    for j in 0 .. 2 {
+        u=x+(w-7)*(2*j-1)
+        slab(ctx,rect(u,y+4,1,14),0x9c5842)
+        gem(ctx,at(u,y+11),4,0xd55c36)
+        gem(ctx,at(u,y+11),2,0xebaf5a)
+    }
+}
+fn vFerry(ctx,x,y) {
+    for i in 0 .. 10 {slab(ctx,rect(x-42+i,y+i,84-2*i,1),BG)}
+    slab(ctx,rect(x-2,y-71,3,71),BG)
+    for j in 0 .. 51 {
+        w=19+j/4+4*j*(51-j)/700
+        c=tint(0x87513c,0x4d352d,j*4)
+        if j%9==0 {c=0x362b25}
+        slab(ctx,rect(x+3,y-63+j,w,1),c)
+    }
+    stroke(ctx,at(x,y-70),at(x-36,y),0x846440)
+    for j in 0 .. 2 {
+        u=x-34+j*53
+        slab(ctx,rect(u,y-14,1,14),BG)
+        gem(ctx,at(u,y-11),4,0xe5843d)
+        for h in 0 .. 6 {slab(ctx,rect(u-h,y+14+h*4,3+h,1),tint(0xb56d35,0x113134,h*39))}
+    }
+    for j in 0 .. 9 {slab(ctx,rect(x+13-j*6,y+13+j*3,19,1),0x233b38)}
+}
+fn vPeak(ctx,x,y,h) {
+    for j in 0 .. h {
+        d=3+j/4+j*j/(h*3)+noise(j/4,x,h)%5
+        c=tint(0x2a5051,0x102c34,230*j/h)
+        slab(ctx,rect(x-d,y+j,d,1),c)
+        slab(ctx,rect(x,y+j,d*3/4,1),tint(c,BG,63))
+        if j%4==0 {slab(ctx,rect(x-d-5,y+j,4+d/3,1),tint(c,HAZE,22))}
+    }
+}
+fn vPrint(ctx) {
+    tone(ctx,rect(48,180,822,544),0x10222c,0x16333a)
+    for j in 0 .. 35 {
+        x=64+23*j
+        slab(ctx,rect(x,189,1,526),0x173339)
+        if j%2==0 {slab(ctx,rect(55,199+15*j,806,1),0x173339)}
+    }
+    for j in 0 .. 6 {
+        h=56+noise(j,19,2)%96
+        vPeak(ctx,149+47*j,346-h,h)
+    }
+    circle(ctx,at(782,260),45,0x914735)
+    ring(ctx,at(782,260),51,0x6e4937)
+    vPeak(ctx,735,255,104) vPeak(ctx,706,291,68)
+    slab(ctx,rect(790,227,3,104),0x0b2227)
+    gem(ctx,at(791,239),5,0x0b2227)
+    for j in 0 .. 3 {vRoof(ctx,791,264+28*j,26+j*8)}
+    for j in 0 .. 210 {
+        n=noise(63,j,104)
+        x=56+n%749 y=338+noise(n,1,j)%373
+        slab(ctx,rect(x,y,6+n%54,1),0x23444b)
+    }
+    vFerry(ctx,525,569)
+}
+fn vChart(ctx,selected,path) {
+    area=rect(34,112,850,680)
+    tone(ctx,area,0x132c32,0x09181e) edgeBox(ctx,area,COPPER)
+    edgeBox(ctx,rect(39,117,840,670),0x4b493e)
+    for k in 0 .. 4 {gem(ctx,at(39+(k%2)*839,117+k/2*669),4,WARM)}
+    stampArt(ctx,at(82,149),20,LIGHT)
+    label(ctx,pen(118,142,3),"Imperial relay chart",LIGHT)
+    ring(ctx,at(375,149),9,JADE) ring(ctx,at(375,149),10,JADE)
+    label(ctx,pen(391,142,0),"Express",JADE)
+    circle(ctx,at(480,149),9,0x803754)
+    label(ctx,pen(496,142,0),"Mothmilk dependence",BONE)
+    right(ctx,pen(855,142,1),"Choose a station",BONE)
+    vPrint(ctx)
+    rail(ctx,57,179,803)
+    for e in 0 .. 18 {vCord(ctx,e,count(path,e)>0)}
+    for i in 0 .. 12 {vPlaque(ctx,i,selected)}
+    rail(ctx,57,724,803)
+    for j in 0 .. 3 {
+        x=60+j*107 c=vThread(j)
+        slab(ctx,rect(x,755,25,3),c)
+        label(ctx,pen(x+34,748,1),wordAt("Post Canal Tunnel",j),c)
+    }
+    gem(ctx,at(392,757),7,RUST)
+    label(ctx,pen(408,748,1),"Courier",HOT)
+    gem(ctx,at(492,757),7,LIGHT)
+    label(ctx,pen(508,748,1),"Route",LIGHT)
+    right(ctx,pen(854,748,1),"Ring = last load      X = closed",HAZE)
+}

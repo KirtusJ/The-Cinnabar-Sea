@@ -1,0 +1,199 @@
+use paper
+# The strategic projection and the field game share the same geographic
+# positions. At district range the individual companies fall into formation.
+fn unitId(g,i) {
+    if not activeArmy(g,i) {return 1000+i}
+    return 1105+i+activeArmy(g,i)*15
+}
+# Collect the visible commands first. No later sprite can erase a count
+# or conceal the live hit area of a command printed earlier in the frame.
+fn unitTags(ctx) {
+    g=ctx[G]
+    for k in 0 .. 45 {
+        q=ctx[144][k]
+        if not q {continue}
+        i=k%15 saved=selectArmy(g,i,k/15)
+        unitMarker(ctx,q,i,fieldUnit(g,i)[TARGET]!=NONE)
+        selectArmy(g,i,saved)
+    }
+}
+fn tagRoom(ctx,x,y,w) {
+    for k in 0 .. 5 {
+        h=x+(w+12)/2*((k+1)/2)*(1-2*(k%2))
+        b=rect(h,y,w,26)
+        if h>=4 and h+w<1503 and stampFree(ctx,b) {return h}
+    }
+    return -1
+}
+fn unitMarker(ctx,q,i,war) {
+    g=ctx[G] r=fieldUnit(g,i) f=ctx[8][0]
+    s=join(upper(title(g,i)),"  ",viewStrength(r[HOST],mapIntel(ctx,i)))
+    if mapIntel(ctx,i)==2 {
+        if activeArmy(g,i) {s=join(upper(commandName(g,i,activeArmy(g,i))),"  ",decimal(r[HOST]))}
+        else if f>=3040 {s=join(s,"   ",postureName(posture(g,i)))}
+    }
+    w=extent(ctx,s,0)+28 x=xp(q)-w/2 y=yp(q)+5
+    if y<127 or y>964 {return 0}
+    x=tagRoom(ctx,x,y,w)
+    if x<0 {return 0}
+    c=INK d=COPPER e=JADE
+    if i==us(g) {c=0x12433f d=0xf5da90}
+    if war {c=0x88291c d=0xeaa649}
+    if fed(g,i)<35 {e=HOT}
+    if ctx[TAB]==4 and i==us(g) and activeArmy(g,i)==ctx[COMMAND] {c=0x116551 d=LIGHT}
+    if ctx[HOVER]==unitId(g,i) {c=0xa44327}
+    b=rect(x,y,w,26)
+    pane(ctx,b,c,d)
+    if mapIntel(ctx,i)==2 {slab(ctx,rect(x+1,y+23,(w-2)*fed(g,i)/100,2),e)}
+    gem(ctx,at(x+11,y+11),5,crownink(i))
+    label(ctx,pen(x+21,y+5,0),s,BONE)
+    register(ctx,b,unitId(g,i))
+}
+fn mapIntel(ctx,i) {return ctx[136][i+15*activeArmy(ctx[G],i)]}
+fn musterSpot(ctx,i) {
+    g=ctx[G] r=fieldUnit(g,i) k=barracks(g,i)
+    if ctx[16]==64 {k=r[CITY]}
+    p=ctx[6][k] dx=-87
+    if p[0]<-830 {dx=86}
+    if k!=g[1][i][CITY] {dx=-53}
+    a=vec3(p[0]+dx,p[1]-27,0)
+    if activeArmy(g,i)==1 {a=vec3(p[0]+83,p[1]-18,0)}
+    if activeArmy(g,i)==2 {a=vec3(p[0]+23,p[1]-121,0)}
+    if r[TARGET]!=NONE {
+        b=ctx[6][r[FROM]] c=ctx[6][r[TARGET]]
+        n=3+(bridge(g,r[FROM],r[TARGET])==2)
+        d=lim(r[DUE]-season(g),1,n-1)
+        w=1024*d+ctx[139]
+        a=vec3(c[0]+(b[0]-c[0])*w/(n*1024),c[1]+(b[1]-c[1])*w/(n*1024),0)
+    }
+    return a
+}
+fn mapSprite(ctx,id,p,s) {
+    if xp(p)<-175 or xp(p)>1681 or yp(p)<126 or yp(p)>1290 {return 0}
+    b=castFigure(ctx,id%128,id/128)
+    return lensPart(ctx,b[0],p|b[2],vec3(b[1],67108864/hi(2,s),rect(0,126,1506,868)))
+}
+fn wing(ctx,i,q,size) {
+    g=ctx[G] k=posture(g,i)
+    x=xp(q) y=yp(q) unit=i+15*tradition(g,i)+i*128
+    dx=size*66/1024 dy=size*38/1024
+    if k==1 {dx=dx*4/3 dy=2}
+    if k==2 {dx=dx*2/3 dy=dy*2}
+    mapSprite(ctx,unit,at(x-dx,y-dy),size*65/100)
+    if fieldUnit(g,i)[HOST]>=45 {mapSprite(ctx,unit,at(x+dx,y-dy),size*65/100)}
+}
+fn armyFigure(ctx,i) {
+    g=ctx[G] r=fieldUnit(g,i)
+    if not r[HOST] or not mapIntel(ctx,i) {return 0}
+    m=musterSpot(ctx,i)
+    v=ctx[8] a=xy(v,rise(ctx,m,113))
+    if a[2]>=32700 or a[0]<-151 or a[0]>1657 or a[1]<126 or a[1]>1290 {return 0}
+    q=at(a[0],a[1]) f=v[0] w=f*444/31000
+    war=r[TARGET]!=NONE
+    units=ctx[STAGE] and ctx[16]!=64 and ctx[MODE]!=4 and (f>=2460 or ctx[TAB]==4 or war)
+    if mapIntel(ctx,i)<2 {units*=2}
+    size=f*(424+44*(i==chosen(ctx)))*26600/(a[2]*2700)
+    if units==1 and f>=2680 and r[HOST]>=20 {size=size*8/10}
+    if activeArmy(g,i) {size=size*83/100}
+    if ctx[MODE]==4 {size=size*3/5}
+    shadow(ctx,q,size/16)
+    if war and ctx[139] {q=at(xp(q),yp(q)-mag((ctx[139]%256)-128)/40)}
+    if units==1 and f>=2680 and r[HOST]>=20 {wing(ctx,i,q,size)}
+    if activeArmy(g,i)==1 {mapSprite(ctx,86+i+i*128,q,size)}
+    else {mapSprite(ctx,i+tradition(g,i)*15+i*128,q,size)}
+    if activeArmy(g,i)==2 {ring(ctx,at(xp(q),yp(q)-5),size/22,WARM)}
+    if units {
+        unitBounds(ctx,a,rect(0,0,w,size/5),unitId(g,i))
+        ctx[144][i+15*activeArmy(g,i)]=q
+    } else if ctx[MODE]!=4 {
+        unitBounds(ctx,a,rect(0,0,w,size/5),201+i)
+    }
+}
+fn unitBounds(ctx,a,b,id) {
+    x=hi(0,a[0]-wide(b)) y=hi(126,a[1]-tall(b))
+    w=lo(1506,a[0]+wide(b))-x h=lo(994,a[1]+4)-y
+    if w>0 and h>0 {register(ctx,rect(x,y,w,h),id)}
+}
+fn deployed(ctx,i) {
+    g=ctx[G]
+    armyFigure(ctx,i)
+    if not ctx[STAGE] or ctx[16]==64 or ctx[MODE]==4 {return 0}
+    for k in 1 .. 3 {
+        u=army(g,i,k)
+        if not u[HOST] {continue}
+        # At country scale only campaigns are legible. At district
+        # scale show the selected army and the troops of nearby courts.
+        if u[TARGET]==NONE {
+            if ctx[TAB]!=4 and ctx[8][0]<3880 {continue}
+            if i!=us(g) and i!=chosen(ctx) and ctx[8][0]<4250 {continue}
+        }
+        selectArmy(g,i,k) armyFigure(ctx,i)
+    }
+    selectArmy(g,i,0)
+}
+fn direction(ctx,a,b,c) {
+    x=xp(a) y=yp(a) dx=xp(b)-x dy=yp(b)-y
+    steps=hi(1,root(d2(dx,dy))/13)
+    for j in 1 .. steps {
+        p=at(x+dx*j/steps,y+dy*j/steps)
+        circle(ctx,p,4,0x203135) circle(ctx,p,2,c)
+    }
+}
+fn displayedRoute(ctx) {
+    if ctx[95] {return ctx[95]-1}
+    return house(ctx[PICK])
+}
+fn roadLine(ctx) {
+    g=ctx[G] i=displayedRoute(ctx) path=freighter(g,i)
+    color=0xffea86
+    if cargoState(g,i) {color=0xfa6f4a}
+    for j in 1 .. len(path) {
+        a=projection(ctx,path[j-1]) b=projection(ctx,path[j])
+        direction(ctx,a,b,color)
+        ring(ctx,b,13,INK) ring(ctx,b,12,color)
+    }
+}
+fn theAgent(ctx,k,anchor) {
+    g=ctx[G] v=ctx[8] p=ctx[6][anchor]
+    dx=67 dy=8 f=v[0]
+    if p[0]>937 {dx=-75 dy=48}
+    if k>=15 {dx=36 dy=-78}
+    m=vec3(p[0]+dx,p[1]+dy,0)
+    a=xy(v,rise(ctx,m,114))
+    if a[2]>32700 or a[0]<-32 or a[0]>1530 or a[1]<125 or a[1]>1120 {return 0}
+    size=lim(f*390*26600/(a[2]*2700),270,865)
+    if f<2600 {size=lo(325,size)}
+    x=a[0] y=a[1] w=size/12
+    shadow(ctx,at(x,y),size/18)
+    mapSprite(ctx,86+k+(k%15)*128,at(x,y),size)
+    # Clip both ends before packing the unsigned rectangle. An agent just
+    # outside the east edge can have its entire selectable area offscreen.
+    left_=hi(0,x-w) top_=hi(126,y-size/5)
+    if left_<lo(x+w,1506) and top_<lo(y,994) {
+        register(ctx,rect(left_,top_,lo(x+w,1506)-left_,lo(y,994)-top_),1080+k)
+    }
+    if f<2350 or y<149 or y>962 {return 0}
+    t=g[13][k][2]
+    if k>=15 or tradition(g,k)>0 {t=g[13][k][1]}
+    wd=extent(ctx,t,0)+24
+    if x-wd/2<5 or x+wd/2>=1500 {return 0}
+    b=rect(x-wd/2,y+2,wd,20)
+    if overlaps(ctx,b) {return 0}
+    pane(ctx,b,0xf4dfad,0x64472e)
+    mid(ctx,pen(x,y+5,0),t,INK)
+    register(ctx,b,1080+k)
+}
+fn onRoad(ctx) {
+    if ctx[16]==64 or ctx[45] {return 0}
+    g=ctx[G] p=ctx[PICK] i=house(p)
+    if ctx[MODE]==4 {
+        for j in 0 .. 15 {theAgent(ctx,j,cargoOrigin(g,j))}
+        for j in 0 .. 5 {theAgent(ctx,15+j,g[1][wayfarer(g,j)][CITY])}
+    } else if ctx[8][0]>=2720 and ctx[14]!=4 {
+        if ctx[96]>0 {
+            j=ctx[96]-1
+            if j>=15 {theAgent(ctx,j,g[1][wayfarer(g,j-15)][CITY])}
+        }
+        if ctx[8][0]<3880 or not army(g,i,1)[HOST] {theAgent(ctx,i,cargoOrigin(g,i))}
+    }
+}

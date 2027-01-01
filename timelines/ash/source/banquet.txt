@@ -1,0 +1,136 @@
+use marches
+# The table remembers a place for four years. Offsets 7000..7479 in the
+# register are reserved for the fifteen court households. A zero first
+# byte also describes a first-edition game which never recorded names.
+fn tableRoll(g,i) {return g[12][7000+i*32:7032+i*32]}
+fn validTable(g,i) {
+    b=tableRoll(g,i)
+    if b[3] or b[0]>season(g)+1 or b[0]>200 {return 0}
+    if not b[0] {return not b[1] and not b[2]}
+    if b[1]==2 {return b[2]/64<3 and b[2]%64<57}
+    return (b[1]==1 or b[1]==3) and b[2]<15
+}
+fn tableLaid(g,i) {return tableRoll(g,i)[0]==season(g)+1}
+fn oldPlate(g,i) {
+    b=tableRoll(g,i)
+    if b[0]==0 or b[0]+3<season(g) or b[0]>season(g) {return 0}
+    if b[1]==3 and (b[2]>14 or not alive(g,b[2])) {return 0}
+    return b[1]
+}
+fn silkGuest(g,i) {
+    # The contract follows the warehouse to its successor. A domestic
+    # customer sends no foreign envoy. Try the rival, then an ally.
+    j=cargoBuyer(g,i)
+    if j!=i {return j}
+    j=foe(g,i)
+    if j!=i and alive(g,j) {return j}
+    for k in 0 .. 15 {if k!=i and alive(g,k) and accord(g,i,k) {return k}}
+    for k in 0 .. 15 {if k!=i and alive(g,k) {return k}}
+    return i
+}
+fn supperRefusal(g,i) {
+    previous=selectArmy(g,i,1)
+    blocked=not charterReady(g,i)
+    selectArmy(g,i,previous)
+    return blocked
+}
+# Feed the company nearest contact. On the same winter, regulars get
+# their baskets first. At home the same rule favors an actual garrison.
+fn dinnerArmy(g,i) {
+    best=0
+    for k in 1 .. 3 {
+        u=army(g,i,k) a=army(g,i,best)
+        if not u[HOST] {continue}
+        if not a[HOST] or u[TARGET]!=NONE and (a[TARGET]==NONE or u[DUE]<a[DUE]) {best=k}
+    }
+    return best
+}
+fn mealAddress(g,i,k) {
+    a=army(g,i,k)
+    if a[TARGET]!=NONE {return a[TARGET]}
+    p=staff(g,i,k)[CO_SEAT]
+    if p<57 and g[2][p]==i {return p}
+    return g[1][i][CITY]
+}
+fn menuChoice(g,i) {
+    b=tableRoll(g,i)
+    if b[3] {return b[3]-1}
+    if supperRefusal(g,i) or agentTrust(g,i)<40 or g[1][i][PEACE]<57 {return 0}
+    if threats(g,i) or marching(g,i) or tired(g,i)>45 or fed(g,i)<45 {return 1}
+    if oldPlate(g,i)==3 {return 0}
+    if oldPlate(g,i)==1 or regard(g,i,silkGuest(g,i))<50 {return 2}
+    return roll(g,i,1877)%3
+}
+fn supperGift(g,i,k,j) {
+    old=oldPlate(g,i)
+    if old==2 and k==1 and tableRoll(g,i)[2]/64!=dinnerArmy(g,i) {return old}
+    if old==3 and tableRoll(g,i)[2]!=j {return old}
+    if old==k+1 {return 0}
+    return old
+}
+# The short register needs only an address and the two-bit troop type.
+# Archive a watch's patron in the high byte of the chronicle argument.
+fn supperTicket(g,i,b) {
+    if b[1]!=2 {
+        j=i
+        if b[1]==3 {j=b[2] if i==j {j=17}}
+        return b[2]+256*officeGeneration(g,j)
+    }
+    m=b[2]/64
+    if not army(g,i,m)[HOST] {return b[2]+256*58}
+    if m==2 and homeSeat(g,i,m)<57 {return b[2]+256*(1+homeSeat(g,i,m))}
+    return b[2]
+}
+fn serveMeal(g,i,k) {
+    # order() has already paid the seal and rice. A change of guest makes
+    # the previous honoree a host. What they bring depends on their office.
+    b=tableRoll(g,i) r=g[1][i] guest=silkGuest(g,i)
+    old=supperGift(g,i,k,guest)
+    if old {
+        if old==1 {moveBy(r,VAULT,7)}
+        if old==2 {calm(r,4)}
+        if old==3 {leanOn(g,i,8)}
+    }
+    companyId=0
+    if k==0 {
+        leanOn(g,i,14) calm(r,7)
+    } else if k==1 {
+        companyId=dinnerArmy(g,i)
+        previous=selectArmy(g,i,companyId)
+        if fieldUnit(g,i)[HOST] {
+            settleRoll(g,i)
+            c=company(g,i)
+            fileChange(c,CO_TIRE,-18) fileChange(c,CO_RICE,16)
+        }
+        selectArmy(g,i,previous)
+        r[WARD]=hi(2,r[WARD])
+    } else {
+        if guest!=i {warm(g,i,guest,16)}
+        else {calm(r,6)}
+        moveBy(r,FAME,6)
+    }
+    moveBy(r,FAME,skill(r,'R')*2)
+    b[0]=season(g)+1 b[1]=k+1 b[2]=guest b[3]=0
+    # Preserve the place at the time of the meal. Neither conquest nor a
+    # successor warehouse should change who sat at an old banquet.
+    if k==1 {b[2]=mealAddress(g,i,companyId)+64*companyId}
+    if i==us(g) {line(g,30,vec3(i,k,supperTicket(g,i,b)))}
+}
+fn supperLine(g,i,j,p) {
+    if j!=1 and p/256 {
+        if j==0 {return join(holder(g,i,p/256)," ",split(g[16][162+i],124)[3])}
+        if i==p%256 {return join(holder(g,17,p/256)," sent a dispatch home with a fresh cake tied to it.")}
+        return join(holder(g,p%256,p/256)," took a copy of the recipe back to ",title(g,p%256),".")
+    }
+    if j==0 {return split(g[16][6+i],124)[2]}
+    if j==1 {
+        name=companyTitle(i)
+        if p/256==58 {name="The gate volunteers"}
+        else if p/256 and p/256<=57 {name=join(locale(g,p/256-1)," Watch")}
+        else if p/64==1 {name=g[13][i][1]}
+        else if p/64==2 {name="The tower watch"}
+        return join(name," shared steaming baskets on the road to ",locale(g,p%64),".")
+    }
+    if i==p {return "Eni sent a dispatch home with a fresh cake tied to it."}
+    return join(g[13][p][2]," asked for a copy of the recipe to take back to ",title(g,p),".")
+}

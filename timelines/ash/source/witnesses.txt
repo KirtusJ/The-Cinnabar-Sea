@@ -1,0 +1,99 @@
+use contenders
+# Testimony belongs to a particular struggle. The chair and her petition
+# are remembered separately from the alignment the player may later choose.
+# 0 onset, 1 opening, 2 reply, 3 earliest return, 4 first side, 5 speaker,
+# 6 settlement heard, 7 offered side, 8 support at the moment of the letter.
+fn audienceBook(g,i) {p=19600+16*i return g[12][p:p+16]}
+fn witnessName(n) {
+    return wordAt("Yan Shili Byu Teme Adu Haisu Poa Muna Kiki Norin Aini Ena Lisu Fuyan Miri Ara Xue Kele Tayi Soni",n%20)
+}
+fn writBody(g,id,n) {
+    who=witnessName(n)
+    if n>=20 {who=join("Her pupils read from the old testimony. ",who)}
+    return join(who," ",split(g[16][id+50],124)[1])
+}
+fn writTarget(g,i) {
+    k=0 score=-1
+    for j in 1 .. 4 {
+        if not canBlocChoose(g,i,j) {continue}
+        n=blocChief(g,j)
+        v=regard(g,i,n)+roll(g,i,6335+j)%47+28*accord(g,i,n)
+        if v>score {k=j score=v}
+    }
+    return k
+}
+fn presentWrit(g,i,id,k) {
+    t=audienceBook(g,i) t[7]=k t[8]=blocSupport(g,i)
+    t[5]=4*(noise(get4(g[0],YSEED)%99991,t[0],k)%5)+k
+    if id>=146 and id<=154 and season(g)>t[0]+32 {t[5]+=20}
+    j=blocChief(g,k)
+    if id>=146 and id<=154 {j=blocVictor(g)}
+    if j>=15 {j=i}
+    return paperAt(g,i,id,g[1][i][CITY]+57*j)
+}
+fn writCase(g,i) {
+    t=audienceBook(g,i)
+    if not blocAge(g) {
+        if not blocResult(g) or t[6]==blocYear(g) or not t[0] {return 0}
+        if t[1]>=131 and t[1]<=133 and not blocLastRole(g,i) {return presentWrit(g,i,158+alive(g,i),t[4])}
+        if not alive(g,i) {return 0}
+        k=blocLast(g,i)
+        if not k {return 0}
+        id=151+k
+        if blocResult(g)==k {id=145+k} else if blocConcession(g)==k {id=148+k}
+        return presentWrit(g,i,id,k)
+    }
+    y=season(g) start=2+y-blocAge(g) k=blocRole(g,i)
+    if t[0]!=start {
+        t[0]=start t[1]=0 t[2]=0 t[6]=blocYear(g)
+    }
+    if t[1]>=131 and t[1]<=133 and not k {return presentWrit(g,i,158+alive(g,i),t[4])}
+    if not alive(g,i) {
+        if not t[1] and canBlocChoose(g,i,2) {return presentWrit(g,i,157,2)}
+        return 0
+    }
+    if k {
+        if t[1]!=130+k {return presentWrit(g,i,130+k,k)}
+        if t[2] and y>=t[3] {return presentWrit(g,i,t[2],k)}
+        return 0
+    }
+    if not t[1] and ashEmpire(g) and crown(g)==i {return presentWrit(g,i,155+(i!=0),0)}
+    if t[1] and (not t[2] or y<t[3]) {return 0}
+    if blocSupport(g,i) and blocAge(g)<5 {return 0}
+    k=writTarget(g,i)
+    if not k {return 0}
+    if blocSupport(g,i) {return presentWrit(g,i,142+k,k)}
+    if not t[1] {return presentWrit(g,i,133+k,k)}
+    return 0
+}
+fn writGain(id,opt) {
+    if id<=133 {return 8-opt*4}
+    if id>=137 and id<=142 {return 8-opt*11}
+    return 0
+}
+fn entersBloc(id,opt) {return ((id>=134 and id<=136 or id==157) and not opt) or (id>=143 and id<=145 and opt)}
+fn answeringWrit(g,i,id,opt) {
+    t=audienceBook(g,i) k=t[7]
+    if id>=158 {t[1]=id t[2]=0 t[6]=blocYear(g) return 1}
+    if id>=146 and id<=154 {t[6]=blocYear(g) return 1}
+    gain=writGain(id,opt)
+    if gain {blocWeight(g,k,gain)}
+    if id<=136 or id>=155 {
+        t[1]=id t[3]=season(g)+4+roll(g,i,6368)%4 t[4]=k
+        if id<=133 {t[2]=137+2*(id-131)+opt} else {t[2]=1}
+    } else {if not t[1] {t[1]=id} t[2]=0}
+    if entersBloc(id,opt) {
+        if canBlocBreak(g,i,k) {return blocBreak(g,i,k)}
+        return blocChoice(g,i,k)
+    }
+    return 1
+}
+fn chooseWrit(g,i,id) {
+    t=audienceBook(g,i) j=blocChief(g,t[7])
+    if id==157 {return exileSupport(g,i)>75}
+    s=regard(g,i,j)+20*accord(g,i,j)+blocScore(g,t[7])/3+roll(g,i,3923)%21
+    if id<=136 {return s<69}
+    n=blocChief(g,t[8])
+    if n>=15 {return 1}
+    return s>regard(g,i,n)+33*accord(g,i,n)+blocScore(g,t[8])/3+20
+}

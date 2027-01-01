@@ -1,0 +1,205 @@
+use interface
+# Drive the released frame, with the same widgets a pointer can reach.
+# Example arguments after game.pack include '=205 1 sweep', '=crown log'
+# and '=205 1 401 27 bmp'. Use bmp only at the end of a nonlogging path.
+fn touch(ctx,x,y) {
+    out=tap(ctx,x,y)
+    repaint(ctx)
+    return out
+}
+fn pressID(ctx,id) {
+    a=ctx[HITS]
+    for j in 0 .. ctx[NHITS] {
+        n=(ctx[NHITS]-1-j)*12
+        if get4(a,n+8)!=id {continue}
+        b=get8(a,n)
+        x=xp(b)+wide(b)/2 y=yp(b)+tall(b)/2
+        if hit(ctx,x,y)!=id {continue}
+        if not mapArea(x,y) and id>=101 and id<=215 {continue}
+        if touch(ctx,x,y)!=id {stop("Hotspot mismatch ",decimal(id))}
+        return 1
+    }
+    stop("No usable button ",decimal(id)," in tab ",decimal(ctx[TAB])," modal ",decimal(ctx[MODAL]))
+}
+fn keypress(ctx,k) {commandKey(ctx,k) repaint(ctx)}
+fn readstate(ctx) {
+    g=ctx[G] i=us(g) r=g[1][i]
+    put(yearText(g)," ",title(g,i)," / ",lawName(r[DUTY])," pick ",locale(g,ctx[PICK])," tab ",decimal(ctx[TAB])," seals ",decimal(g[0][SEALS]))
+    put(" silver ",decimal(r[VAULT])," rice ",decimal(r[RICE])," host ",decimal(r[HOST])," peace ",decimal(r[PEACE])," voyage ",decimal(r[VOYAGE])," charts ",decimal(r[SIGHT]))
+    put(" won ",decimal(r[WON])," size ",decimal(r[SIZE])," voyages ",decimal(r[SAIL]))
+    put(" at Red Stair ",decimal(breakwall(g,i,0))," against ",decimal(defense(g,i,0))," ",title(g,crown(g))," / ",ctx[TOAST]," / ",news(g),"\n")
+    if pending(g) {
+        id=r[INBOX] put(note(g,i,id,0)," 1 ",note(g,i,id,2)," 2 ",note(g,i,id,3),"\n")
+    }
+}
+fn printLens(ctx) {
+    v=ctx[8]
+    put("Lens ",decimal(v[0])," yaw ",decimal(v[1])," pitch ",decimal(v[2]),"\n")
+}
+fn pointsAt(ctx) {
+    printLens(ctx)
+    for p in 0 .. 57 {
+        if not visible(ctx,p) {continue}
+        a=ctx[7][p] x=a[0] y=a[1]
+        put(decimal(p)," ",locale(ctx[G],p)," at ",decimal(x),",",decimal(y)," raster ",decimal(mapPick(ctx,x,y))," hot ",decimal(hit(ctx,x,y)),"\n")
+    }
+}
+fn miss(ctx,p,x,y) {
+    put(locale(ctx[G],p)," at ",decimal(x),",",decimal(y)," selected ",locale(ctx[G],ctx[PICK]),"\n")
+}
+fn sweep(ctx) {
+    printLens(ctx)
+    seen=0 wrong=0 raster=0
+    for p in 0 .. 57 {
+        if not visible(ctx,p) {continue}
+        a=ctx[7][p] x=a[0] y=a[1]
+        if not mapArea(x,y) {continue}
+        if hit(ctx,x,y)>=8 and hit(ctx,x,y)<=11 {continue}
+        seen+=1
+        if mapPick(ctx,x,y)!=p {raster+=1}
+        id=touch(ctx,x,y)
+        if not id or ctx[PICK]!=p {
+            wrong+=1 put("hot ",decimal(id)," ") miss(ctx,p,x,y)
+        }
+    }
+    put("District centers ",decimal(seen)," wrong ",decimal(wrong)," raster misses ",decimal(raster),"\n")
+}
+fn captions(ctx) {
+    printLens(ctx)
+    seen=0 wrong=0
+    for j in 0 .. ctx[NHITS] {
+        a=ctx[HITS] b=get8(a,j*12) id=get4(a,j*12+8)
+        if id<101 or id>215 or tall(b)!=20 and tall(b)!=26 {continue}
+        x=xp(b)+wide(b)/2 y=yp(b)+tall(b)/2
+        if not mapArea(x,y) {continue}
+        p=id-101
+        if id>=201 {p=ctx[G][1][id-201][CITY]}
+        seen+=1
+        if hit(ctx,x,y)!=id {wrong+=1 put("Overlap at ",decimal(x),",",decimal(y)," expected ",decimal(id)," got ",decimal(hit(ctx,x,y)),"\n")}
+    }
+    put("Label centers ",decimal(seen)," obscured ",decimal(wrong),"\n")
+}
+fn outer(ctx) {
+    for j in 0 .. ctx[NHITS] {
+        a=ctx[HITS] b=get8(a,j*12) id=get4(a,j*12+8)
+        if id<101 or id>215 {continue}
+        x=xp(b)+wide(b)/2 y=yp(b)+tall(b)/2
+        if not mapArea(x,y) and hit(ctx,x,y)==id {
+            put("Outside map ",decimal(x),",",decimal(y)," hotspot ",decimal(id),"\n")
+        }
+    }
+}
+fn tour(ctx) {
+    firstP=ctx[PICK] maxErr=0 faults=0
+    pressID(ctx,401)
+    for k in 0 .. 57 {
+        pressID(ctx,26)
+        p=(firstP+1+k)%57
+        if ctx[PICK]!=p {stop("Wrong next district ",decimal(p))}
+        pressID(ctx,27)
+        a=ctx[7][p] x=a[0] y=a[1]
+        maxErr=hi(maxErr,hi(mag(x-514),mag(y-450)))
+        if mapPick(ctx,x,y)!=p or not visible(ctx,p) {stop("Bad recenter ",decimal(p))}
+        if not touch(ctx,x,y) or ctx[PICK]!=p {faults+=1 miss(ctx,p,x,y)}
+    }
+    pressID(ctx,25)
+    if ctx[PICK]!=(firstP+56)%57 {stop("Wrong previous district")}
+    pressID(ctx,26)
+    if ctx[PICK]!=firstP {stop("Wrong wraparound")}
+    put("All 57 centered. Worst axis offset ",decimal(maxErr)," px. Wrong clicks ",decimal(faults),"\n")
+}
+fn gesture(ctx,i) {
+    x=noise(i,117,13)%1026 y=126+noise(i,918,55)%688
+    v=ctx[8]
+    if i%8==0 {rotateMap(ctx,x-513,y-470)}
+    if i%8==1 {zoom(ctx,1,x,y)}
+    if i%8==2 {commandKey(ctx,1073741903+i/8%4)}
+    if i%8==3 {track(ctx,x,y)}
+    if i%8==4 {rotateMap(ctx,2*x-1026,2*y-940)}
+    if i%8==5 {zoom(ctx,-1,x,y)}
+    if i%8==6 {commandKey(ctx,9)}
+    if i%8==7 {tap(ctx,x,y)}
+    repaint(ctx)
+    if v[0]<645 or v[0]>4060 or v[1]<0 or v[1]>8191 or mag(v[2])>1800 {stop("Camera bounds")}
+    if ctx[PICK]<0 or ctx[PICK]>56 or ctx[MODAL] {stop("Focus bounds")}
+}
+fn stress(ctx) {
+    before=bind(ctx[G])
+    for i in 0 .. 128 {gesture(ctx,i)}
+    keypress(ctx,1073741898)
+    if bind(ctx[G])!=before {stop("Camera changed campaign")}
+    if ctx[8][0]!=1327 or ctx[8][1]!=6 or ctx[8][2]!=-46 {stop("Home drift")}
+    put("128 actions and Home. No game-state drift. ") printLens(ctx)
+}
+fn doStep(ctx,cmd) {
+    if cmd=="log" {readstate(ctx)}
+    else if cmd=="history" {basinHistory(ctx)}
+    else if cmd=="pts" {pointsAt(ctx)}
+    else if cmd=="sweep" {sweep(ctx)}
+    else if cmd=="captions" {captions(ctx)}
+    else if cmd=="outer" {outer(ctx)}
+    else if cmd=="tour" {tour(ctx)}
+    else if cmd=="stress" {stress(ctx)}
+    else if cmd=="bmp" {bitmap(ctx[0])}
+    else if cmd=="auto" {if ctx[MODAL]==60 {pressID(ctx,600)}}
+    else if cmd=="home" {keypress(ctx,1073741898)}
+    else if cmd=="end" {keypress(ctx,13)}
+    else if cmd=="tab" {keypress(ctx,9)}
+    else if cmd=="esc" {keypress(ctx,27)}
+    else if cmd=="near" {for j in 0 .. 11 {keypress(ctx,'+')}}
+    else if cmd=="far" {for j in 0 .. 11 {keypress(ctx,'-')}}
+    else if cmd[0]=='k' {keypress(ctx,number(cmd[1:len(cmd)]))}
+    else if cmd[0]=='w' {v=split(cmd[1:len(cmd)],44) zoom(ctx,number(v[0]),number(v[1]),number(v[2])) repaint(ctx)}
+    else if cmd[0]=='d' {v=split(cmd[1:len(cmd)],44) rotateMap(ctx,number(v[0]),number(v[1])) repaint(ctx)}
+    else if cmd[0]=='t' {v=split(cmd[1:len(cmd)],44) touch(ctx,number(v[0]),number(v[1]))}
+    else if cmd[0]=='h' {v=split(cmd[1:len(cmd)],44) track(ctx,number(v[0]),number(v[1])) repaint(ctx)}
+    else {pressID(ctx,number(cmd))}
+}
+fn travel(ctx,mode) {
+    cmds=split(mode,32)
+    for i in 0 .. len(cmds) {doStep(ctx,cmds[i])}
+}
+fn crownRun(ctx,accept) {
+    travel(ctx,"205 1 323 323 end 601 302 302 end 403 305 401 312 end 600 311 26 312 end end 311")
+    travel(ctx,"end 403 305 end auto end auto end 305 end end end 601 305 end auto end auto 305 end auto end auto")
+    travel(ctx,"305 400 303 end auto 302 303 end auto 403 305 400 303 end auto 303 303 end 600 303 302 end auto 302 302")
+    travel(ctx,"end auto 301 301 end auto 301 301 end auto 301 301 end auto 301 301 end auto 308 307")
+    # Under the oath rules the pact comes before the arrears petition.
+    # Keep the historical clicks as a second deterministic branch.
+    g=ctx[G]
+    travel(ctx,"end")
+    if g[1][4][INBOX]!=57 {stop("Expected The Two Brass Cups in 711")}
+    pressID(ctx,601-accept)
+    travel(ctx,"400 301 t510,465 315")
+    if g[1][4][TARGET]!=0 {stop("The host did not march to Red Stair")}
+    travel(ctx,"end")
+    if not pending(g) or note(g,4,g[1][4][INBOX],0)!="Third Raft" {stop("Expected Third Raft in 712")}
+    if accept {travel(ctx,"601 400 302 end")}
+    else {travel(ctx,"600 400 302 303 end")}
+    if us(g)!=4 or season(g)!=29 or not intact(g) {stop("Invalid Hei campaign in 713")}
+    if accept {
+        if crown(g)!=4 or g[1][4][CITY]!=0 or g[1][4][WON]!=1 {stop("Hei did not seize Red Stair")}
+    } else {
+        if crown(g)!=0 or g[1][4][LOST]!=1 {stop("Expected Yun to repel Hei")}
+    }
+}
+fn basinHistory(ctx) {
+    g=ctx[G]
+    for j in 0 .. g[0][ROWS] {
+        e=entry(g,j)
+        if e[0]<27 {break}
+        if significant(g,e) {put(decimal(e[0]+684)," ",passage(g,e),"\n")}
+    }
+}
+fn main(pack,mode) {
+    ctx=initialize(pack)
+    repaint(ctx)
+    if len(mode)>=5 and mode[0:5]=="crown" {
+        crownRun(ctx,1)
+        if len(mode)>6 {travel(ctx,mode[6:len(mode)])}
+    } else if len(mode)>=6 and mode[0:6]=="replay" {
+        crownRun(ctx,0)
+        if len(mode)>7 {travel(ctx,mode[7:len(mode)])}
+    } else {travel(ctx,mode)}
+    return 0
+}

@@ -1,0 +1,192 @@
+# The Five Roads. The player's first message comes from home. Once the
+# capital changes, letters spread by trade routes, even after the god dies.
+# 22 signed replies, 22 dates, 5 last tool uses, 1 common observance count.
+# Dates are stored as completed winters + 1. A zero sheet is a valid import.
+fn ashRoads(g) {return g[12][17904:18000]}
+# Yun, Tao, Lin, Sen, Hei, Orun, Kha, Miro, Dais, Pel, Nar, Vel, Suy, Iro, Ami.
+fn rdHome(i) {
+    if i>=15 {return 0}
+    return "001301222314443"[i]-48
+}
+fn rdRegion(k) {return split("Sweetwater|The High March|The White Coast|The Orchards|The Outer Tide|The meeting of roads",124)[k]}
+fn rdSteps(g,k) {
+    h=ashRoads(g) n=0
+    for j in 0 .. 4-2*(k==5) {if h[k*4+j] {n+=1}}
+    return n
+}
+fn rdDone(g) {
+    n=0
+    for j in 0 .. 5 {if ashRoads(g)[j*4+3] {n+=1}}
+    return n
+}
+# Edges are the estuary spokes and the four coastal paths.
+fn rdNear(k,j) {return k!=j and (not k or not j or (k+j)%2)}
+fn rdConnected(g,k,date_) {
+    if rdHome(us(g))==k {return 1}
+    h=ashRoads(g)
+    for j in 0 .. 5 {
+        d=h[23+j*4]
+        if d and d<date_ and rdNear(k,j) {return 1}
+    }
+    return 0
+}
+fn ashRoadsUsed(g) {
+    h=ashRoads(g)
+    for j in 44 .. 49 {if h[j]==season(g)+1 {return 1}}
+    return 0
+}
+fn ashRoadsValid(g) {
+    h=ashRoads(g)
+    if count(h,0)==96 {return 1}
+    lim_=lo(200,season(g)+1) born=ash(g)[7] here=rdHome(us(g))
+    if us(g)>=15 or not h[here*4] or count(h[50:96],0)!=46 {return 0}
+    if h[49] and not h[20] {return 0}
+    if h[20] and h[49]!=season(g)/10-(h[42]-1)/10 {return 0}
+    for t in 0 .. 22 {
+        d=h[22+t]
+        if h[t]>2 or (h[t]>0)!=(d>0) or d>lim_ {return 0}
+        if not d {continue}
+        if t!=here*4 and (not born or d<=born) {return 0}
+        if t%4 and (not h[t-1] or h[21+t]+2>d) {return 0}
+        if t<20 and t%4==0 and not rdConnected(g,t/4,d) {return 0}
+        if t>=20 {
+            n=0
+            for j in 0 .. 5 {if h[25+j*4] and h[25+j*4]<d {n+=1}}
+            if n<3+2*(t-20) {return 0}
+        }
+        for j in 0 .. t {if h[j+22]==d {return 0}}
+    }
+    for k in 0 .. 5 {
+        d=h[44+k]
+        if not d {continue}
+        if d>lim_ or not h[4*k] or d<h[22+4*k] {return 0}
+        for j in 0 .. k {if h[44+j] and mag(d-h[44+j])<5 {return 0}}
+        for j in 0 .. 3 {if d==ashLife(g)[70+j] {return 0}}
+        for j in 0 .. 15 {if d==g[29][139+j] {return 0}}
+    }
+    return 1
+}
+fn ashRoadsLegacy(g) {
+    if us(g)>=15 {return 0}
+    return rdDone(g)*3+rdSteps(g,5)*4
+}
+fn rdClosed(g) {
+    if us(g)>=15 {return "Observe only"}
+    if season(g)>=200 {return "The accounts are closed"}
+    if pending(g) {return "Read the court letter first"}
+    return ""
+}
+fn rdWait(g,k) {
+    if k<0 or k>5 {return "No such road"}
+    h=ashRoads(g) n=rdSteps(g,k) t=k*4+n
+    if n==4 or t==22 {return "All replies signed"}
+    b=rdClosed(g)
+    if len(b) {return b}
+    if t!=rdHome(us(g))*4 and not ash(g)[7] {return "These letters begin when Nacre takes the seat."}
+    if k==5 {
+        if not n and rdDone(g)<3 {return "Finish three roads to call the assembly."}
+        if n and rdDone(g)<5 {return "Finish all five roads to settle the charter."}
+    } else if not rdConnected(g,k,season(g)+1) {return "Sign two replies on a neighboring road first."}
+    if n and h[21+t]+1>season(g) {return join("The next letter arrives in ",decimal(685+h[21+t]),".")}
+    for j in 22 .. 44 {if h[j]==season(g)+1 {return "Send one letter each winter."}}
+    return ""
+}
+# One letter each winter. A journey out and back takes two winters.
+# The two choices always include at least one that can be made in exile.
+# The third letter has its own price at every home court. Entries are
+# paired by reply. A and B in the final pair become effects 17 and 18.
+fn rdEffect(g,t,b) {
+    if t%4==2 and t/4==rdHome(us(g)) and us(g)<15 {
+        return "453232540110542301105432450123"[2*us(g)+b]-48
+    }
+    return "103245670154326710325467320154672310456789AB"[2*t+b]-48
+}
+fn rdBan(g,k,b) {
+    if b<0 or b>1 {return "Choose a reply"}
+    s=rdWait(g,k)
+    if len(s) {return s}
+    r=g[1][us(g)] e=rdEffect(g,4*k+rdSteps(g,k),b)
+    if (e==1 or e==5) and r[VAULT]<9 {return "Need 9 silver"}
+    if e==3 and r[RICE]<10 {return "Need 10 rice"}
+    return ""
+}
+fn rdAnswer(g,k,b) {
+    if len(rdBan(g,k,b)) {return 0}
+    ashInit(g)
+    i=us(g) r=g[1][i] a=ash(g) h=ashRoads(g) t=4*k+rdSteps(g,k) e=rdEffect(g,t,b)
+    h[t]=b+1 h[t+22]=season(g)+1
+    if e==0 {moveBy(r,VAULT,12) calm(r,-3)}
+    if e==1 {moveBy(r,VAULT,-9) calm(r,7)}
+    if e==2 {moveBy(r,RICE,11) ashShift(a,47+i,4)}
+    if e==3 {moveBy(r,RICE,-10) ashShift(a,32+i,10)}
+    if e==4 {moveBy(r,FAME,7) calm(r,-4)}
+    if e==5 {moveBy(r,VAULT,-9) moveBy(r,FAME,4)}
+    if e==6 {moveBy(r,VAULT,8) ashShift(a,47+i,-10)}
+    if e==7 {moveBy(r,FAME,7) ashShift(a,32+i,6)}
+    for j in 0 .. 15 {
+        if k<5 and rdHome(j)!=k {continue}
+        if e==5 {
+            if alive(g,j) {moveBy(g[1][j],RICE,8)}
+            else {petitioners(g,j,8)}
+        }
+        if i!=j and e==6 {warm(g,i,j,-6)}
+        if i!=j and e==7 {warm(g,i,j,6)}
+        if e==8 {ashShift(a,47+j,-16)}
+        if e==9 {ashShift(a,32+j,9)}
+        if e==17 and alive(g,j) {calm(g[1][j],10)}
+        if e==18 and not alive(g,j) {petitioners(g,j,24)}
+    }
+    if e==17 {moveBy(r,FAME,9)}
+    if e==18 {moveBy(r,RICE,28)}
+    return 1
+}
+fn rdLast(g) {
+    h=ashRoads(g) t=0
+    for z in 44 .. 49 {t=hi(t,h[z])}
+    return t
+}
+fn rdToolBan(g,k) {
+    if k<0 or k>=5 or not ashRoads(g)[k*4] {return "Sign the first letter to keep this tool"}
+    s=rdClosed(g)
+    if len(s) {return s}
+    if ashSpent(g) {return "Use one item each winter"}
+    d=rdLast(g)
+    if d and d+4>season(g) {return join("Tools ready in ",decimal(688+d))}
+    return ""
+}
+# Regional tools have one shared five-winter cooldown. Their last letter
+# decides whether the rare version helps the bearer or the whole road.
+fn rdUse(g,k) {
+    if len(rdToolBan(g,k)) {return 0}
+    ashInit(g)
+    h=ashRoads(g) i=us(g) a=ash(g) r=g[1][i] final_=h[k*4+3]
+    h[k+44]=season(g)+1
+    ashTune(g,k)
+    n=1+(final_==1)
+    if k==0 {moveBy(r,VAULT,8*n)}
+    if k==1 {ashShift(a,32+i,6*n)}
+    if k==2 {ashShift(a,47+i,-9*n) moveBy(r,FAME,3*n)}
+    if k==3 {moveBy(r,RICE,10*n)}
+    if k==4 {calm(r,5*n) moveBy(r,HOST,4*n)}
+    if final_==2 {
+        for j in 0 .. 15 {
+            if rdHome(j)!=k {continue}
+            if alive(g,j) {calm(g[1][j],5)}
+            else {petitioners(g,j,8)}
+            if j!=i {warm(g,i,j,4)}
+        }
+    }
+    return 1
+}
+# The assembly keeps meeting, even if the Seat changes hands again.
+fn ashRoadsYear(g) {
+    h=ashRoads(g)
+    if not h[20] or not season(g) or season(g)%10 {return 0}
+    h[49]+=1
+    for j in 0 .. 15 {
+        if h[20]==1 {ashShift(ash(g),47+j,-5)}
+        else {ashShift(ash(g),32+j,3)}
+        if h[21]==1 and alive(g,j) {calm(g[1][j],4)}
+        if h[21]==2 and not alive(g,j) {petitioners(g,j,8)}
+    }
+}

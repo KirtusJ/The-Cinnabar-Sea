@@ -1,0 +1,893 @@
+use paper,columns,beacon,veinglobe
+# Hereditary colors are different from the legal register.
+fn chosen(ctx) {return ctx[G][2][ctx[PICK]]}
+fn seat(p) {return p==home(house(p))}
+fn flagInk(i,s) {
+    if s==0 {return 0xc14131}
+    if s==1 {return 0xdd7a54}
+    if s==2 {return 0xe9b74f}
+    if s==3 {return 0x51b7ae}
+    if i==0 {return 0x8977bf}
+    return crownink(i)
+}
+fn districtInk(ctx,p) {
+    g=ctx[G] i=g[2][p] duty=status(g,i)
+    if ctx[MODE]==5 {return 70+vDepot(p)}
+    if ctx[MODE]==4 {return ctx[97][house(p)]}
+    # The deep water swatch is Nacre's title deed. Other allegiances,
+    # trade, terrain and diplomatic filters keep their independent keys.
+    if ctx[MODE]<=1 and ash(g)[0]==3 and p==ashSeat(g) {return 69}
+    if ctx[MODE]==1 {return 70+i}
+    if ctx[MODE]==2 {return 94+biome(house(p))}
+    if ctx[MODE]==3 {
+        if i==us(g) {return 71}
+        if accord(g,i,us(g)) {return 77}
+        if truce(g,i,us(g)) {return 92}
+        if foe(g,us(g))==i {return 85}
+        return 96
+    }
+    # An office is a gold mark. The ruler keeps the dye of its own house.
+    if duty==0 and i and i==crown(g) {return 70+i}
+    if duty==0 {return 85}
+    if duty==1 {return 86+(i*7)%6}
+    if duty==2 {return 92}
+    if i==0 {return 93}
+    return 70+i
+}
+fn indexMark(ctx,x,y) {
+    if x<0 or x>=1506 or y<0 or y>=1080 or kind(ctx[RELIEF])!=2 {return -1}
+    v=ctx[8] z=GLASS*65536/v[0]
+    u=1536+sar((x-753+v[1]*v[0]/GLASS)*z+z/2,16)
+    b=1536+sar((y-560+v[2]*v[0]/GLASS)*z+z/2,16)
+    if u<0 or b<0 or u>=PAPERW or b>=PAPERW {return -1}
+    value=get4(ctx[102],(b*PAPERW+u)*4)
+    if value<16777216 {return -1}
+    return (value-16777216)>>14
+}
+fn mapPick(ctx,x,y) {
+    p=indexMark(ctx,x,y)
+    if p>=0 {return p}
+    for j in 1 .. 10 {
+        p=indexMark(ctx,x+j,y)
+        if p<0 {p=indexMark(ctx,x-j,y)}
+        if p<0 {p=indexMark(ctx,x,y+j)}
+        if p<0 {p=indexMark(ctx,x,y-j)}
+        if p>=0 {return p}
+    }
+    return -1
+}
+fn projection(ctx,p) {
+    a=ctx[7][p]
+    return at(a[0],a[1])
+}
+fn visible(ctx,p) {
+    a=ctx[7][p]
+    return a[2]<32600 and a[0]>1 and a[0]<1500 and a[1]>67 and a[1]<1050
+}
+fn shadow(ctx,p,w) {
+    x=xp(p) y=yp(p)
+    h=hi(2,w/4)
+    for j in 0 .. h*2+1 {
+        v=j+y-h
+        if v<126 or v>=994 {continue}
+        u=root(h*h-(j-h)*(j-h))*w/h
+        left=hi(0,x-u) right_=lo(1506,x+u)
+        if right_<=left {continue}
+        n=(v*W+(left+right_)/2)*4
+        n=tint(get4(ctx[0],n)&0xffffff,0x141c2d,97)
+        runInk(ctx[0],(v*W+left)*4,right_-left,n)
+    }
+}
+fn landscape(ctx) {
+    g=ctx[G] v=ctx[8][0]
+    for p in 0 .. 57 {
+        if not visible(ctx,p) {continue}
+        a=ctx[6][p] d=biome(house(p))
+        if v>2740 {hinterland(ctx,p,d,a)}
+        if g[1][g[2][p]][CITY]==p or p==ashSeat(g) {continue}
+        b=76
+        if d==1 {b=79}
+        if d==2 or d==4 {b=81}
+        if d==3 {b=77}
+        if d==5 {b=78}
+        if ctx[135][p] {
+            if g[3][p]&IRRIGATE {b=80}
+            if g[3][p]&TOWER {b=60+house(p)}
+            if g[3][p]&BAZAAR {b=82}
+        }
+        n=1
+        if b>=76 and b<=81 and (ctx[MODE]==2 or p%2==0 and (d==2 or d==4 or d==1)) {n=3}
+        for j in 0 .. n {
+            q=vec3(a[0]+j*29,a[1]+(j%2)*24,0)
+            if j and b>=76 and b<=79 {b=76+(p+j)%4}
+            s=201+noise(p,j,10)%123
+            if b==81 {s+=145}
+            plant(ctx,q,b+g[2][p]*100,s)
+        }
+        if v>2050 and p%2 and d==0 {plant(ctx,vec3(a[0]-36,a[1]-17,0),80,312)}
+    }
+}
+fn hinterland(ctx,p,d,a) {
+    g=ctx[G] i=g[2][p] v=ctx[8][0]
+    if v>=3610 {
+        # The natural cover stays visible beyond the scouts' reach.
+        for j in 0 .. 3 {
+            k=noise(p,j,187)
+            q=vec3(a[0]-52+j*29,a[1]+49+k%15,0)
+            t=76+(k/17)%2
+            if d==4 or d==2 {t=79}
+            if d==1 and j==1 or d==5 {t=78}
+            if d==3 {t=77}
+            plant(ctx,q,t,118+k%79)
+        }
+    }
+    if not ctx[135][p] or ctx[16]==64 {return 0}
+    if sacked(g,p) or not worksOpen(g,p) {return 0}
+    n=schoolSite(g,p)
+    if n {
+        plant(ctx,vec3(a[0]+42,a[1]+29,0),60+12+100*i,147+n*45)
+        if n>1 {plant(ctx,vec3(a[0]+62,a[1]+33,0),78,140)}
+    }
+    if v<3480 {return 0}
+    t=localWorks(g,p)
+    if t==1 or g[3][p]&IRRIGATE {plant(ctx,vec3(a[0]-45,a[1]-45,0),80,187+84*(t==1))}
+    if t==2 or g[3][p]&BAZAAR {plant(ctx,vec3(a[0]+37,a[1]-39,0),82,190+88*(t==2))}
+    if t==3 {plant(ctx,vec3(a[0]-39,a[1]+6,0),66+i*100,231)}
+}
+fn overlaps(ctx,b) {
+    if xp(b)<67 and yp(b)+tall(b)>859 {return 1}
+    for i in 0 .. ctx[NHITS] {
+        q=get8(ctx[HITS],i*12)
+        if tall(q)!=26 and tall(q)!=20 {continue}
+        if xp(b)+wide(b)+3<=xp(q) or xp(q)+wide(q)+3<=xp(b) {continue}
+        if yp(b)+tall(b)+3<=yp(q) or yp(q)+tall(q)+3<=yp(b) {continue}
+        return 1
+    }
+    return 0
+}
+fn relocate(ctx,x,y,w) {
+    if x-w/2<66 and y>840 {x=68+w/2}
+    for j in 0 .. 7 {
+        h=y+((j+1)/2)*(1-j%2*2)*30
+        if h<142 or h>975 or overlaps(ctx,rect(x-w/2,h-13,w,26)) {continue}
+        return at(x,h)
+    }
+    return 0
+}
+fn banner(ctx,p,id,t) {
+    x=xp(p) y=yp(p)
+    width=extent(ctx,t,3)+31
+    x=lim(x,width/2+8,1497-width/2)
+    if y<140 or y>980 {return 0}
+    p=relocate(ctx,x,y,width)
+    if not p {return 0}
+    x=xp(p) y=yp(p)
+    g=ctx[G]
+    pick=id==chosen(ctx)
+    active=pick or ctx[HOVER]==201+id
+    bg=0x12282b fg=BONE rim=0x977b45
+    if active {bg=0x882d21 rim=LIGHT}
+    if ctx[STAGE] and id==us(g) and not active {bg=0x15504b rim=JADE}
+    if ashMask(g,id) {bg=0x09262e rim=JADE fg=LIGHT if active {rim=LIGHT}}
+    b=rect(x-width/2,y-13,width,26)
+    slab(ctx,rect(x-width/2+2,y-11,width,27),0x22211a)
+    pane(ctx,b,bg,rim)
+    hue=flagInk(id,status(g,id))
+    if status(g,id)==3 or not status(g,id) {hue=crownink(id)}
+    gem(ctx,at(x-width/2+12,y),6,hue)
+    if status(g,id)==0 {gem(ctx,at(x-width/2+12,y),3,WARM)}
+    if status(g,id)==3 {ring(ctx,at(x-width/2+12,y),7,BONE)}
+    if status(g,id)==4 {gem(ctx,at(x-width/2+12,y),3,bg)}
+    # A pearl in a dark collar, unlike the ring of an imperial tributary.
+    if ash(g)[0]==3 and ash(g)[62+id] {
+        ring(ctx,at(x-width/2+12,y),8,WARM)
+        pearlMap(ctx,at(x-width/2+12,y),4)
+    }
+    if ashMask(g,id) {pearlMap(ctx,at(x-width/2+12,y),6)}
+    mid(ctx,pen(x+7,y-10,3),t,fg)
+    register(ctx,b,201+id)
+    return 0
+}
+fn village(ctx,i) {
+    g=ctx[G] r=g[1][i] k=r[CITY]
+    p=ctx[6][k] base=projection(ctx,k) s=368
+    if k==ashSeat(g) {return 0}
+    if visible(ctx,k) {shadow(ctx,base,ctx[8][0]*s/30000)}
+    plant(ctx,p,60+house(k)+i*100,s)
+}
+# The court and the capital marker are independent. A conqueror can
+# leave the household in another town without making a second palace.
+fn pearlMap(ctx,p,r) {
+    circle(ctx,p,r,0x0b2b31)
+    circle(ctx,p,r-1,0x63b5ac)
+    circle(ctx,p,r-2,BONE)
+    dot(ctx,xp(p)-1,yp(p)-1,0xffffff)
+}
+fn ashPoint(q,s,u,v) {return at(xp(q)+u*s/100,yp(q)+v*s/100)}
+fn splitHorns(ctx,q,s,c) {
+    for k in 0 .. 2 {
+        d=1-2*k
+        r=ashPoint(q,s,8*d,-10)
+        h=ashPoint(q,s,11*d,-17)
+        for n in 0 .. hi(1,s/54) {
+            stroke(ctx,at(xp(q)+n,yp(q)),at(xp(r)+n,yp(r)),c)
+            stroke(ctx,at(xp(r)+n,yp(r)),at(xp(h)+n,yp(h)),c)
+            stroke(ctx,at(xp(r)+n,yp(r)),ashPoint(q,s,14*d,-11),c)
+        }
+        gem(ctx,h,hi(1,s/75),LIGHT)
+    }
+}
+# A serpent winds behind and in front of the lock. The two passes share
+# a curve so that the roof always interrupts the far half of each turn.
+fn mapScale(ctx,p,r,i) {
+    x=xp(p) y=yp(p)
+    circle(ctx,p,r+1,0x092532)
+    circle(ctx,p,r,0x173947)
+    circle(ctx,at(x,y-r/4),r*3/4,0x115957)
+    circle(ctx,at(x-r/5,y-r/2),r/2,0x167375)
+    gem(ctx,at(x-r/5,y-r*2/3),hi(1,r/3),0x5ec8a9)
+    if i%2 {
+        stroke(ctx,at(x-r/2,y+r/3),at(x,y+3*r/4),0xbf7d32)
+        stroke(ctx,at(x,y+3*r/4),at(x+r/2,y+r/3),WARM)
+    }
+    if i%3==1 {
+        stroke(ctx,at(x,y-r/2),at(x+r/4,y-r*3/2),0x935628)
+        gem(ctx,at(x+r/4,y-r*5/4),r/3,0xffcd70)
+    }
+    if i%5==3 {pearlMap(ctx,at(x-r/2,y+r/2),hi(3,r/3))}
+}
+fn debtLoop(ctx,q,s,far) {
+    t=ctx[2] v=ashStage(ctx[G])
+    for i in 0 .. 17+12*v {
+        a=i*256
+        if ((a%8192)>=4096)!=far {continue}
+        u=(34-i/5)*qcos(t,a)/16384
+        y=-6-i*(72-7*v)/38+9*qsin(t,a)/16384
+        p=ashPoint(q,s,u,y)
+        r=hi(2,s*(3+i/11)/100)
+        mapScale(ctx,p,r,i)
+    }
+}
+fn arrearsHead(ctx,q,s,v) {
+    i=16+12*v a=i*256
+    q=ashPoint(q,s,(34-i/5)*qcos(ctx[2],a)/16384,-6-i*(72-7*v)/38+9*qsin(ctx[2],a)/16384)
+    q=ashPoint(q,s,0,-4)
+    r=hi(8,s*12/100)
+    splitHorns(ctx,q,s,0x6c3214)
+    splitHorns(ctx,at(xp(q)-1,yp(q)-1),s,LIGHT)
+    gem(ctx,q,r+2,0x061921) gem(ctx,q,r,0x0d4855)
+    gem(ctx,ashPoint(q,s,0,-1),r*3/4,0x1e8e80)
+    gem(ctx,ashPoint(q,s,0,-5),r/3,WARM)
+    for k in 0 .. 2 {
+        d=1-2*k
+        p=ashPoint(q,s,5*d,0)
+        stroke(ctx,p,ashPoint(q,s,12*d,-7),WARM)
+        circle(ctx,p,hi(3,s/32),BG)
+        gem(ctx,p,hi(2,s/48),LIGHT)
+        stroke(ctx,ashPoint(q,s,5*d,-1),ashPoint(q,s,5*d,1),INK)
+        p=ashPoint(q,s,15*d,8)
+        stroke(ctx,ashPoint(q,s,1*d,4),p,WARM)
+        stroke(ctx,p,ashPoint(q,s,22*d,2),WARM)
+        stroke(ctx,ashPoint(q,s,6*d,5),ashPoint(q,s,5*d,11),BONE)
+        stroke(ctx,ashPoint(q,s,11*d,-7),ashPoint(q,s,6*d,-3),COPPER)
+        gem(ctx,ashPoint(q,s,3*d,-7),hi(1,s/70),0x57bdab)
+    }
+    p=ashPoint(q,s,0,6)
+    circle(ctx,p,r/2+1,0x0b2c2d)
+    circle(ctx,p,r/2,0x167478)
+    gem(ctx,ashPoint(q,s,-2,6),hi(1,s/65),INK)
+    gem(ctx,ashPoint(q,s,2,6),hi(1,s/65),INK)
+    stroke(ctx,ashPoint(q,s,-3,9),ashPoint(q,s,3,9),BG)
+    for k in 0 .. 2 {
+        x=(1-2*k)*4
+        stroke(ctx,ashPoint(q,s,x,9),ashPoint(q,s,x,13),BONE)
+        stroke(ctx,ashPoint(q,s,x+1,9),ashPoint(q,s,x,13),LIGHT)
+    }
+    if v>=2 {pearlMap(ctx,ashPoint(q,s,0,-6),hi(3,r/3))}
+    if v==3 {
+        for k in 0 .. 7 {
+            p=ashPoint(q,s,(k-3)*4,17-mag(k-3)*2)
+            pearlMap(ctx,p,hi(2,s/48))
+        }
+    }
+}
+fn ashTeeth(ctx,q,s,k) {
+    d=1-2*k
+    for n in 0 .. 4 {
+        u=14+6*n r=hi(2,s/28)
+        x=ashPoint(q,s,u*d,-5)
+        y=ashPoint(q,s,(u+2)*d,-10-6*((k+n)%3))
+        for a in 0 .. r {
+            v=xp(x)+a-r/2
+            stroke(ctx,at(v,yp(x)),y,INK)
+        }
+        gem(ctx,x,r+2,0x172d36)
+        gem(ctx,x,r,0xb49c77)
+        stroke(ctx,at(xp(x)+1,yp(x)),at(xp(y)+1,yp(y)),LIGHT)
+    }
+}
+# The jewellery crosses real architecture. Each new wing inherits its
+# place from the lock and disappears with the creditor. The teeth stay.
+fn wetPalace(ctx,k,q,s) {
+    a=ctx[6][k] v=ashStage(ctx[G]) i=crown(ctx[G])
+    for n in 0 .. 2 {
+        d=1-2*n
+        if v>=2 {
+            plant(ctx,vec3(a[0]+48*d,a[1]+20,0),60+100*i,177+44*(v==3))
+            pearlMap(ctx,ashPoint(q,s,22*d,-28),hi(3,s/33))
+        }
+        if v==3 {ashTeeth(ctx,q,s,n)}
+    }
+}
+fn ashWreck(ctx,p,s) {
+    if not visible(ctx,p) {return 0}
+    q=projection(ctx,p)
+    # Broken shells and flooded footings survive the next capital move.
+    for k in 0 .. 2 {
+        d=1-2*k
+        h=ashPoint(q,s,24*d,-3)
+        splitHorns(ctx,h,s*2/3,0x524d41)
+        ashTeeth(ctx,q,s,k)
+        for j in 0 .. 5 {
+            z=ashPoint(q,s,(13+j*4)*d,j%2)
+            gem(ctx,z,hi(2,s/30),0x142d33)
+            gem(ctx,z,hi(1,s/45),0x99b9ae)
+        }
+    }
+}
+fn stairMap(ctx) {
+    g=ctx[G] a=ash(g) k=ashSeat(g) i=g[2][k]
+    s=lim(ctx[8][0]*100/1584,58,320)
+    if a[8] and a[152] {ashWreck(ctx,a[152]-1,s)}
+    p=ctx[6][k] q=projection(ctx,k)
+    if not visible(ctx,k) {plant(ctx,p,60+house(k)+i*100,485) return 0}
+    power=485
+    if a[0]==3 {
+        power+=ashStage(g)*24
+        wetPalace(ctx,k,q,s)
+        debtLoop(ctx,q,s,1)
+    }
+    if not ashEmpire(g) and a[0]!=3 {power=345}
+    shadow(ctx,q,ctx[8][0]*power/30000)
+    plant(ctx,p,60+house(k)+i*100,power)
+    if a[0]==3 {
+        debtLoop(ctx,q,s,0)
+        arrearsHead(ctx,q,s,ashStage(g))
+        return 0
+    }
+    # No banner at a vacant seat. The empty standard still marks the gate.
+    if not ctx[STAGE] {return 0}
+    h=ashPoint(q,s,18,-34)
+    stroke(ctx,ashPoint(q,s,18,-7),h,INK)
+    stroke(ctx,ashPoint(q,s,17,-7),at(xp(h)-1,yp(h)),LIGHT)
+    r=lim(s/12,6,14)
+    gem(ctx,h,r+2,INK) gem(ctx,h,r+1,WARM) gem(ctx,h,r,INK)
+    if ashEmpire(g) {
+        gem(ctx,h,r-1,crownink(i))
+        gem(ctx,h,r/3,BONE)
+    }
+}
+fn sea(ctx) {
+    # A pair of actual trading junks ride the old sounding lines.
+    g=ctx[G]
+    p=vec3(-829+(season(g)*3)%140,-688,0)
+    plant(ctx,p,775,393)
+    plant(ctx,vec3(1030,356+(season(g)%67),0),1175,425)
+    if ctx[STAGE] and g[1][us(g)][VOYAGE] {
+        plant(ctx,vec3(1120-(3-g[1][us(g)][VOYAGE])*172,-690,0),75+us(g)*100,720)
+    }
+}
+fn localFlag(ctx,k) {
+    if not visible(ctx,k) {return 0}
+    g=ctx[G] p=projection(ctx,k)
+    x=xp(p) y=yp(p)
+    if ctx[STAGE] and ctx[16]!=64 and y>168 and y<958 and x>75 and x<1432 {
+        v=occupiedBy(g,k)
+        if v!=NONE or sacked(g,k) and ctx[135][k] {
+            s="SACKED"
+            if v!=NONE {s=join("HELD FROM ",upper(title(g,v)))}
+            w=extent(ctx,s,0)+16
+            b=rect(x-w/2,y-46,w,20)
+            pane(ctx,b,0x75251f,WARM)
+            mid(ctx,pen(x,y-43,0),s,BONE) register(ctx,b,101+k)
+        }
+    }
+    if ctx[PICK]==k {ring(ctx,p,14,LIGHT) ring(ctx,p,15,0x703f20)}
+    if g[1][g[2][k]][CITY]==k {return 0}
+    gem(ctx,p,5,0x2c2520) gem(ctx,p,3,BONE)
+    register(ctx,rect(x-6,y-6,13,13),101+k)
+    if ctx[8][0]>=2780 {
+        text=locale(g,k) w=extent(ctx,text,0)+12
+        if y>=129 and y<=964 and x-w/2>=4 and x+w/2<1498 {
+            b=rect(x-w/2,y+8,w,20)
+            if overlaps(ctx,b) {return 0}
+            pane(ctx,b,INK,EDGE)
+            mid(ctx,pen(x,y+11,0),text,PAPER)
+            register(ctx,b,101+k)
+        }
+    }
+    return 0
+}
+fn advanceLine(ctx,a,b) {
+    if not visible(ctx,a) and not visible(ctx,b) {return 0}
+    p=projection(ctx,a) q=projection(ctx,b)
+    x=xp(p) y=yp(p) dx=xp(q)-x dy=yp(q)-y
+    n=hi(1,root(d2(dx,dy))/9)
+    for j in 1 .. n {
+        v=at(x+j*dx/n,y+j*dy/n)
+        circle(ctx,v,3,0x4e2118) circle(ctx,v,2,0xffcc55)
+    }
+    ring(ctx,q,15,0xab2916) ring(ctx,q,14,0xf6d78e)
+    return 0
+}
+fn realmTag(ctx,i) {
+    g=ctx[G] k=g[1][i][CITY]
+    if not alive(g,i) or not visible(ctx,k) {return 0}
+    p=projection(ctx,k) y=yp(p)+21
+    if y>=970 {y=yp(p)-58}
+    if ctx[MODE]==4 and ctx[8][0]<2300 {y=yp(p)+25}
+    if i==10 and ctx[8][0]<1980 {y=yp(p)+24}
+    s=title(g,i)
+    if ctx[8][0]>=2680 {s=styleName(g,i)}
+    if ash(g)[0]==3 and i==crown(g) {s="Nacre"}
+    banner(ctx,at(xp(p)-7,y),i,upper(s))
+    return 0
+}
+# Dates belong to the winter being closed. Draw only known marches,
+# at most one tag per district. Two simultaneous fronts can converge.
+fn arrivalDates(ctx) {
+    g=ctx[G] marks=bytes(57)
+    if ctx[TAB]!=4 or not ctx[STAGE] or ctx[16]==64 or ctx[MODE]==4 {return marks}
+    for q in 0 .. 45 {
+        if not ctx[136][q] {continue}
+        i=q%15 a=army(g,i,q/15) p=a[TARGET]
+        if p==NONE or (i!=us(g) and g[2][p]!=us(g) and ctx[PICK]!=p) {continue}
+        if not marks[p] or a[DUE]<marks[p] {marks[p]=a[DUE]}
+    }
+    return marks
+}
+fn outerTick(n) {
+    n=n%8
+    a=1-2*(n>4)
+    if n%2 {return 16*a}
+    if n%4 {return 22*a}
+    return 0
+}
+fn winterInk(ctx) {
+    if ctx[TAB]!=4 or not ctx[STAGE] or ctx[16]==64 or ctx[MODE]==4 {return 0}
+    m=arrivalDates(ctx)
+    for p in 0 .. 57 {
+        if not m[p] or not visible(ctx,p) {continue}
+        q=projection(ctx,p) x=xp(q) y=yp(q)
+        if x<27 or x>1479 or y<154 or y>966 {continue}
+        soon=m[p]<=season(ctx[G])+1
+        c=0x743106 d=0xffdf74
+        if soon {
+            c=0x922817 d=0xfff2c9
+            ring(ctx,q,21,c) ring(ctx,q,22,d) ring(ctx,q,23,c)
+        } else {
+            for n in 0 .. 8 {
+                v=at(x+outerTick(n),y+outerTick(n+2))
+                circle(ctx,v,3,c) circle(ctx,v,2,d)
+            }
+        }
+        if ctx[8][0]>=2100 {winterTag(ctx,p,m[p],vec3(c,d,0))}
+    }
+}
+fn stampFree(ctx,b) {
+    if xp(b)<5 or xp(b)+wide(b)>1498 or yp(b)<128 or yp(b)>969 or overlaps(ctx,b) {return 0}
+    for i in 0 .. ctx[NHITS] {
+        n=12*i id=get4(ctx[HITS],n+8)
+        if (id<1000 or id>=1015) and (id<1120 or id>=1150) {continue}
+        t=get8(ctx[HITS],n)
+        if xp(b)>xp(t)+wide(t) or xp(b)+wide(b)<xp(t) {continue}
+        if yp(b)<yp(t)+tall(t) and yp(b)+tall(b)>yp(t) {return 0}
+    }
+    return 1
+}
+fn winterTag(ctx,p,date,dye) {
+    q=projection(ctx,p)
+    s=join("Winter ",decimal(683+date))
+    w=extent(ctx,s,0)+18
+    for k in 0 .. 8 {
+        b=marginTag(ctx,q,vec3(k,w,0),dye)
+        if not b {continue}
+        pane(ctx,b,dye[0],dye[1]) mid(ctx,pen(xp(b)+w/2,yp(b)+3,0),s,dye[1])
+        register(ctx,b,101+p)
+        break
+    }
+}
+fn marginTag(ctx,q,a,dye) {
+    x=xp(q) y=yp(q) k=a[0] w=a[1]
+    d=(1-2*(k%2))*(1-2*(x>748))
+    h=1-2*((k/2)%2)
+    dist=26+22*(k/4)
+    b=rect(x+d*dist-w*(d<0),y-h*dist-10,w,20)
+    if not stampFree(ctx,b) {return 0}
+    for z in 17 .. dist {
+        dot(ctx,x+d*z,y-h*z,dye[0]) dot(ctx,x+d*z,y+1-h*z,dye[1])
+    }
+    return b
+}
+fn islands(ctx) {
+    if not ctx[STAGE] {return 0}
+    g=ctx[G] r=g[1][us(g)]
+    for j in 0 .. 8 {
+        p=anchorage(j)
+        q=rise(ctx,p,555)
+        if q[2]>32600 {continue}
+        if j<r[SIGHT] {
+            plant(ctx,vec3(p[0]-125,p[1]-90,0),75+us(g)*100,579)
+            plant(ctx,p,60+(j*7+4)%15+us(g)*100,460)
+        }
+    }
+}
+# The divine weather wheel. Its marks belong to the land, not the banner
+# that happens to own it. Neither the archive nor the trading overlays
+# borrow the current sky. The engraved relief is left untouched.
+fn stormDye(k) {
+    if not k {return 0x87f9dc}
+    if k==1 {return 0xd2edff}
+    if k==2 {return 0xffcd76}
+    if k==3 {return 0xff9d97}
+    return 0x76dfff
+}
+fn stormFlare(ctx,p,r,c) {
+    gem(ctx,p,r+1,0x18303c)
+    gem(ctx,p,r,c)
+    slab(ctx,rect(xp(p),yp(p)-r-1,1,2*r+3),LIGHT)
+    slab(ctx,rect(xp(p)-r,yp(p),r*2+1,1),LIGHT)
+}
+# An open shell holds the freshwater spring above the brine.
+fn stormLustre(ctx,q,r) {
+    circle(ctx,q,r+1,0x0c3034)
+    circle(ctx,q,r,0x557f98)
+    circle(ctx,at(xp(q),yp(q)-r/6),r*9/10,0xb9d8c8)
+    circle(ctx,at(xp(q)-r/8,yp(q)-r/5),r*3/4,0xffedcd)
+    circle(ctx,at(xp(q)-r/5,yp(q)-r/3),r*2/5,0xfffce8)
+    circle(ctx,at(xp(q)-r/3,yp(q)-r/2),hi(1,r/6),0xffffff)
+}
+fn stormPearl(ctx,q,s) {
+    for j in 0 .. 7 {
+        x=(j-3)*6 b=ashPoint(q,s,x,mag(x)*2/3-23)
+        r=hi(3,s/13)
+        c=at(xp(b),yp(b)+r*2)
+        circle(ctx,b,r,0x4a3549) circle(ctx,c,r,0x513747)
+        circle(ctx,b,r-1,0xe5a19c) circle(ctx,c,r-1,0xcc776b)
+        stroke(ctx,b,ashPoint(q,s,0,7),0xffedcb)
+        stroke(ctx,at(xp(b)-2,yp(b)),ashPoint(q,s,-3,7),0xa8575b)
+        gem(ctx,b,hi(1,r/3),LIGHT)
+    }
+    stormLustre(ctx,q,hi(5,s/7))
+    for j in 0 .. 3 {
+        for a in 0 .. 11 {
+            p=ashPoint(q,s,(a-5)*4,17-mag(a-5)*2-j*2)
+            circle(ctx,p,hi(2,s/27),tint(0x163455,0x9cefc8,j*96))
+        }
+    }
+    stormFlare(ctx,ashPoint(q,s,-7,-7),hi(2,s/19),0xffffff)
+}
+# The snow climbs. Blue ice above the watch, orange boot cord below.
+fn stormIce(ctx,q,s) {
+    for j in 0 .. 3 {
+        x=(j-1)*16
+        a=ashPoint(q,s,x-4,11-4*j)
+        b=ashPoint(q,s,x+5,-15-14*(j==1))
+        r=hi(3,s*(11+3*(j==1))/100)
+        stormSliver(ctx,a,b,r)
+        stroke(ctx,a,at(xp(b)-1,yp(b)),LIGHT)
+        gem(ctx,ashPoint(q,s,x,14-4*j),hi(2,s/32),0xea5f19)
+        gem(ctx,b,hi(1,s/40),0xfff8de)
+    }
+    stroke(ctx,ashPoint(q,s,-17,14),ashPoint(q,s,17,6),0xffbd51)
+    stormFlare(ctx,ashPoint(q,s,6,-29),hi(2,s/20),0xa7f6ff)
+}
+# The foundries have tapped a second river in the sky.
+fn stormBell(ctx,q,s) {
+    r=hi(3,s/12)
+    z=ashPoint(q,s,0,-23)
+    circle(ctx,z,r,0x5e2517) circle(ctx,z,r-1,0xf1a649)
+    circle(ctx,z,r/2,INK)
+    for j in 0 .. 32 {
+        t=ashPoint(q,s,0,j-20)
+        n=hi(4,s*(12+j*j/106)/100)
+        c=0x453129
+        if j%8>1 and j<29 {c=0xbd5723}
+        slab(ctx,rect(xp(t)-n,yp(t),2*n,3),0x3d2929)
+        slab(ctx,rect(xp(t)-n+1,yp(t),n*3/2,2),c)
+        slab(ctx,rect(xp(t)-n*2/3,yp(t),n/3,2),0xffcf71)
+        if j%8==2 or j==29 {slab(ctx,rect(xp(t)-n,yp(t),n*2,1),0xffdc90)}
+    }
+    for j in 0 .. 3 {
+        z=ashPoint(q,s,(j-1)*11,9)
+        stroke(ctx,z,ashPoint(q,s,(j-1)*11,16),LIGHT)
+        pearlMap(ctx,ashPoint(q,s,(j-1)*11,17+4*(j==1)),hi(3,s/20))
+    }
+    stormFlare(ctx,ashPoint(q,s,0,-4),hi(2,s/17),LIGHT)
+}
+# Numbered fruit hangs black even on branches still in blossom.
+fn stormFruit(ctx,q,s) {
+    r=hi(3,s/10)
+    for j in 0 .. 3 {
+        x=15*(j-1)
+        p=ashPoint(q,s,x,13-6*(j%2))
+        stroke(ctx,ashPoint(q,s,1,18),p,0x352137)
+        stroke(ctx,p,ashPoint(q,s,x+4,-14),0x673345)
+    }
+    for j in 0 .. 7 {
+        x=j%3*14-14
+        y=j/3*12-14
+        if j==6 {x=0}
+        p=ashPoint(q,s,x,y-4*(j==1))
+        circle(ctx,p,r+1,0x482032)
+        circle(ctx,p,r,0xcc435f)
+        circle(ctx,at(xp(p)+1,yp(p)+1),r-1,0x211c36)
+        circle(ctx,at(xp(p)-r/4,yp(p)-r/4),r/2,0x6d3458)
+        stroke(ctx,p,ashPoint(q,s,x+6,y-9),0xda826d)
+        gem(ctx,ashPoint(q,s,x+7,y-10),hi(2,s/24),0xffc258)
+    }
+    stormFlare(ctx,ashPoint(q,s,-5,-16),hi(2,s/20),0xff7f6e)
+}
+# A fishing boat can drift under this wave and still be dry.
+fn stormCrest(ctx,q,s) {
+    for j in 0 .. 5 {
+        stormRibbon(ctx,q,s,j)
+    }
+    for j in 0 .. 14 {
+        p=ashPoint(q,s,j*4-26,18-j%4)
+        r=hi(1,s/27)
+        circle(ctx,p,r+1,0x12597b)
+        circle(ctx,at(xp(p),yp(p)-1),r,0x3d91b7)
+        dot(ctx,xp(p),yp(p)-r,0xf4ffff)
+    }
+    stormFlare(ctx,ashPoint(q,s,5,-23),hi(2,s/23),0xefffff)
+}
+fn stormRibbon(ctx,q,s,j) {
+    c=tint(0x103857,0x3dc4bc,j*53)
+    r=hi(2,s/22)
+    for i in 0 .. 51 {
+        a=3620+i*136
+        v=34-j*2-i/2
+        p=ashPoint(q,s,-6+i/2-j+(v+2)*qcos(ctx[2],a)/16384,(v+1)*qsin(ctx[2],a)/16384-1+j)
+        circle(ctx,p,r,c)
+        if not j and i>8 or i>42 and j<3 {
+            circle(ctx,p,r-1,0xe5fbff)
+            if i%3==0 {circle(ctx,at(xp(p)+r/2,yp(p)-r),hi(1,r/2),0xe3f8fd)}
+        }
+        if j%2 {dot(ctx,xp(p),yp(p)-1,0x66cace)}
+    }
+}
+fn stormSeal(ctx,p,k,s) {
+    if k==0 {stormPearl(ctx,p,s)}
+    if k==1 {stormIce(ctx,p,s)}
+    if k==2 {stormBell(ctx,p,s)}
+    if k==3 {stormFruit(ctx,p,s)}
+    if k==4 {stormCrest(ctx,p,s)}
+}
+fn stormDrift(ctx,t,k,s) {
+    for j in 0 .. 3 {
+        p=ashPoint(t,s,j*12-12,j*3-10*(j==1))
+        r=hi(3,(7-j)*s/100)
+        if k==0 {
+            stroke(ctx,ashPoint(p,s,-9,8),ashPoint(p,s,9,8),0xa7ecda)
+            stormLustre(ctx,p,r)
+        }
+        if k==1 {
+            a=ashPoint(p,s,0,13)
+            for m in 0 .. 2*r {
+                stroke(ctx,a,at(xp(p)-r+m,yp(p)-r+mag(m-r)),0x96c6cf)
+            }
+            stroke(ctx,p,a,0x315572)
+            gem(ctx,p,r,0xdefbff)
+        }
+        if k==2 {
+            stroke(ctx,p,ashPoint(p,s,0,-10-j*4),0xffca79)
+            circle(ctx,p,r+1,0x713623)
+            circle(ctx,p,r,0xffaf67)
+            circle(ctx,at(xp(p)-1,yp(p)-1),r/2,BONE)
+        }
+        if k==3 {
+            circle(ctx,p,r+1,0x441331)
+            circle(ctx,p,r,0xb6314a)
+            circle(ctx,at(xp(p)+1,yp(p)+2),r-1,0x351b30)
+            gem(ctx,at(xp(p)-2,yp(p)-2),2,0xffbe60)
+            stroke(ctx,p,ashPoint(p,s,5,-12),0xe1a84b)
+        }
+        if k==4 {
+            for m in 0 .. 7 {
+                b=ashPoint(p,s,m*3,mag(3-m)*2)
+                circle(ctx,b,hi(2,r/2),0x216980)
+                circle(ctx,at(xp(b),yp(b)-1),hi(1,r/3),0x9edeea)
+                dot(ctx,xp(b),yp(b)-1,0xffffff)
+            }
+        }
+    }
+}
+fn stormDust(ctx,p,k,s) {
+    q=projection(ctx,p) c=stormDye(k)
+    if not ashGod(ctx[G]) {c=0xbfc8b2}
+    for j in 0 .. 10 {
+        n=noise(j,p,17)
+        x=(n%54+23)*(1-j%2*2)
+        y=n/56%87-63
+        b=ashPoint(q,s,x,y)
+        r=hi(1,s*(2+n%3)/110)
+        if j%3==0 {circle(ctx,b,r,INK) circle(ctx,at(xp(b),yp(b)-1),r,c)}
+        else {
+            stroke(ctx,b,ashPoint(q,s,x+4,y+1+7*(k==1)),c)
+            dot(ctx,xp(b),yp(b),LIGHT)
+        }
+    }
+}
+fn stormCountry(ctx) {
+    g=ctx[G]
+    if not ctx[STAGE] or ctx[MODAL]==64 or ctx[MODE]>1 or not ash(g)[7] or season(g)>=200 {return 0}
+    k=ashFront(g,season(g)+1)
+    s=lim(ctx[8][0]*100/1970,52,207)
+    for p in 0 .. 57 {
+        if not visible(ctx,p) or rdHome(house(p))!=k or p==ashSeat(g) {continue}
+        stormTown(ctx,p,k,s)
+    }
+}
+fn stormTown(ctx,p,k,s) {
+    g=ctx[G]
+    q=projection(ctx,p)
+    x=45-90*(p%2==0)
+    if xp(q)<72 {x=45}
+    if xp(q)>1432 {x=-45}
+    major=seat(p) or g[1][g[2][p]][CITY]==p
+    if major or s>81 {stormDust(ctx,p,k,s)}
+    if not major and s<90 {return 0}
+    t=ashPoint(q,s,x,-32)
+    v=s*(61+39*major)/100
+    if not major {t=ashPoint(t,s,0,noise(p,k,7)%13-6)}
+    if not ashGod(g) {
+        t=ashPoint(q,s,x,-10)
+        for j in 0 .. 7 {
+            z=ashPoint(t,v,(j-3)*5,-mag(j-3))
+            gem(ctx,z,hi(3,v/22),0x3c5051)
+            gem(ctx,z,hi(2,v/28),0xe9ead3)
+        }
+        if major {pearlMap(ctx,t,hi(3,v/17))}
+        return 0
+    }
+    if not major {stormDrift(ctx,t,k,v) return 0}
+    shadow(ctx,ashPoint(t,v,0,19),v*22/100)
+    stormSeal(ctx,t,k,v)
+}
+# A small moving legend. Find free water rather than covering a name or
+# stealing an existing click. Omit it if every berth is occupied.
+fn stormBerth(ctx) {
+    for j in 0 .. 58 {
+        x=1150-1076*(j%2)
+        y=915-j/2*27
+        n=0
+        for i in 0 .. ctx[NHITS] {
+            q=get8(ctx[HITS],12*i)
+            if xp(q)+wide(q)<x-4 or xp(q)>x+340 or yp(q)+tall(q)<y-4 or yp(q)>y+71 {continue}
+            n+=1 break
+        }
+        if not n {return at(x,y)}
+    }
+    return 0
+}
+fn stormLeaf(ctx) {
+    g=ctx[G]
+    if ctx[MODAL]==64 or ctx[MODE]>1 or not ash(g)[7] or season(g)>=200 {return 0}
+    p=stormBerth(ctx)
+    if not p {return 0}
+    k=ashFront(g,season(g)+1)
+    x=xp(p) y=yp(p) c=stormDye(k)
+    b=rect(x,y,336,64)
+    register(ctx,b,2997)
+    tone(ctx,b,0x173b42,INK)
+    edgeBox(ctx,rect(x+3,y+3,330,58),0x215159)
+    edgeBox(ctx,b,c)
+    if ctx[HOVER]==2997 {edgeBox(ctx,rect(x+2,y+2,332,60),LIGHT)}
+    nFit(ctx,rect(x+68,y+10,197,3),ashFloodName(k),LIGHT)
+    s=rdRegion(k)
+    if not ashGod(g) {s=join("Echo    /    ",s)}
+    else if rdSteps(g,k)==4 {s=join("Kept    /    ",s)}
+    nFit(ctx,rect(x+68,y+36,197,1),s,c)
+    circle(ctx,at(x+34,y+32),26,0x0a2127)
+    ring(ctx,at(x+34,y+32),26,COPPER)
+    stormSeal(ctx,at(x+34,y+33),k,66)
+    b=rect(x+274,y+6,56,52)
+    pane(ctx,b,BG,COPPER)
+    if ctx[HOVER]==2999 {edgeBox(ctx,b,LIGHT)}
+    mid(ctx,pen(x+302,y+13,2),"J",WARM)
+    mid(ctx,pen(x+302,y+36,0),"ROADS",PAPER)
+    register(ctx,b,2999)
+}
+fn stormSliver(ctx,a,b,r) {
+    h=yp(a)-yp(b)
+    for m in 0 .. 2*r+1 {
+        c=0x237495
+        if m<r {c=0x6fbacb}
+        if m==0 or m==2*r {c=0x192a4c}
+        n=h*(r-mag(m-r))/r
+        x=xp(b)+m-r
+        y=yp(b)+mag(m-r)/2
+        stroke(ctx,at(x,y),at(x-n/3,y+n),c)
+        stroke(ctx,at(x,y),at(x-n/12,y+n/4),tint(c,0xfffdfe,197))
+    }
+    stroke(ctx,a,at(xp(b)-r,yp(b)+r/2),0xc2eaf5)
+    stroke(ctx,at(xp(b)+r,yp(b)+r/2),a,0x133957)
+}
+fn topography(ctx) {
+    g=ctx[G]
+    earth(ctx)
+    landscape(ctx) sea(ctx) islands(ctx)
+    stormCountry(ctx)
+    if ctx[16]!=64 and (ctx[MODE]==4 or ctx[95]) {roadLine(ctx)}
+    for i in 0 .. 15 {
+        if not alive(g,i) {continue}
+        for k in 0 .. 1+2*(ctx[16]!=64) {
+            u=army(g,i,k)
+            if u[TARGET]!=NONE and ctx[136][i+15*k] {advanceLine(ctx,u[FROM],u[TARGET])}
+        }
+    }
+    for i in 0 .. 15 {if alive(g,i) {village(ctx,i)}}
+    stairMap(ctx)
+    ctx[144]=arr(45,0)
+    for i in 0 .. 15 {if alive(g,i) {deployed(ctx,i)}}
+    nBeacon(ctx)
+    if ctx[STAGE] {ddBeacon(ctx)}
+    onRoad(ctx) winterInk(ctx) unitTags(ctx)
+}
+fn mapReports(ctx) {
+    g=ctx[G] ctx[135]=bytes(57) ctx[136]=bytes(45)
+    live=ctx[STAGE] and ctx[16]!=64
+    for p in 0 .. 57 {
+        t=2
+        if live {t=intel(g,us(g),p)}
+        ctx[135][p]=t
+        k=districtInk(ctx,p)
+        if not t and k>=70 and len(ctx[4])>=132*65536 {k+=31}
+        ctx[9][p]=k
+    }
+    for i in 0 .. 15 {
+        for k in 0 .. 3 {
+            t=2
+            if live {t=commandIntel(g,i,k)}
+            ctx[136][i+15*k]=t
+        }
+    }
+}
+fn printWorld(ctx) {
+    g=ctx[G]
+    if not ctx[99] {
+        if ctx[MODE]==4 {
+            if kind(ctx[97])!=2 {ctx[97]=bytes(15)}
+            for i in 0 .. 15 {ctx[97][i]=71 if cargoState(g,i) {ctx[97][i]=87}}
+        }
+        mapReports(ctx)
+    }
+    if ctx[16]!=64 {ctx[91]=1}
+    topography(ctx)
+    if ctx[MODE]==5 and ctx[16]!=64 {
+        if not ctx[99] {veil(ctx)}
+        vDark(ctx) ctx[91]=0
+        return 0
+    }
+    for p in 0 .. 57 {localFlag(ctx,p)}
+    for i in 0 .. 15 {if i!=chosen(ctx) {realmTag(ctx,i)}}
+    realmTag(ctx,chosen(ctx)) ctx[91]=0
+    if ctx[STAGE] {nPlaque(ctx) ddPlaque(ctx) stormLeaf(ctx)} else {vTile(ctx) nFront(ctx)}
+}
+fn portrait(ctx,i,p,size) {
+    # Dedicated depth target, held while the identity and lens are unchanged.
+    c=ctx[3] g=ctx[G] id=i+tradition(g,i)*15
+    if activeArmy(g,i)==1 {id=86+i}
+    key=ctx[OFFSET]*1000000+size*128+id+1
+    if ctx[84]!=key {
+        ctx[84]=key
+        saved=ctx[0] ctx[0]=bytes(272*272*8)
+        set4(c,0,272) set4(c,4,272) set4(c,8,3210)
+        position(c,vec3(0,-1000*size/1024,9630),size)
+        turn(ctx,200+ctx[OFFSET],84) glaze(ctx,id,i)
+        ctx[85]=ctx[0][0:272*272*4]
+        ctx[0]=saved set4(c,0,W) set4(c,4,H)
+    }
+    lensPart(ctx,ctx[85],rect(xp(p)+ctx[72],yp(p)+ctx[73],136,136),vec3(272,65536,rect(0,0,W,H)))
+}

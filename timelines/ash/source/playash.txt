@@ -1,0 +1,290 @@
+use playdragonskit
+# The Ash Interregnum, legal 200-winter campaigns. Input 2 is
+# opening * 10 + orders. Opening 0 normal, 1 Granary, 2 Witness,
+# 3 Robes. Orders 0 leave Ash alone, 1 resist, 2 file a calendar,
+# 3 collect, 4 observer, 5 cross-pack play. Other inputs seed and count.
+fn swFail(g,t) {
+    stop(t," seed ",decimal(get4(g[0],YSEED))," winter ",decimal(season(g))," phase ",decimal(ash(g)[0])," court ",decimal(us(g)))
+}
+fn swRule(g) {
+    if not ashValid(g) {swFail(g,"Ash state")}
+    if not vValid(g) {swFail(g,"Post")}
+    if not validWars(g) {swFail(g,"Wars")}
+    if not validContenders(g) {swFail(g,"Petitions")}
+    if not intact(g) {swFail(g,"Ledger")}
+    a=ash(g)
+    if ashGod(g) and (not a[6] or crown(g)+1!=a[9] or a[9]==us(g)+1) {swFail(g,"Holder")}
+    for j in 0 .. 15 {
+        if not ashEmpire(g) and status(g,j)!=4 {swFail(g,"Charter under vacancy")}
+        if not alive(g,j) and status(g,j)!=4 {swFail(g,"Charter in exile")}
+        if a[62+j] and not ashGod(g) {swFail(g,"Ghost tribute")}
+    }
+}
+fn swAtlas(g) {
+    a=ash(g) z=season(g)*120 h=g[10]
+    if h[z:z+57]!=g[2] {swFail(g,"Province in atlas")}
+    if h[z+117]!=g[0][AUTH] or h[z+118]!=first(g) {swFail(g,"Authority or leader in atlas")}
+    if h[z+119]!=(a[1]+64*(not ashEmpire(g))+128*(a[7]>0)) {swFail(g,"Seat in atlas")}
+    for i in 0 .. 15 {
+        if h[z+57+i]!=g[1][i][CITY] or h[z+72+i]!=status(g,i) {swFail(g,"Home or office in atlas")}
+    }
+}
+fn swReload(book,g,s) {
+    z=bind(g)
+    if len(z)!=57344 {swFail(g,"Save length")}
+    q=unbind(book,z)
+    if kind(q)!=3 {swFail(g,"Save refused")}
+    if bind(q)!=z or q[44]!=g[44] {swFail(g,"Save or customs changed")}
+    if (ashRecord(q,0)!=ashRecord(g,0)) {swFail(g,"Record changed")}
+    s[14]+=1
+    return q
+}
+fn swObserve(g,s) {
+    a=ash(g) x=a[0]
+    s[x]+=1
+    s[6]=hi(s[6],ashCount(g))
+    if us(g)<15 and a[62+us(g)] {s[7]+=1}
+    if s[8]>a[5] {swFail(g,"Ruin erased")}
+    s[8]=a[5]
+    if s[9]!=a[1] {s[10]+=1}
+    s[9]=a[1]
+    if a[0]==5 and a[2]!=s[11] {s[12]+=1}
+    if not a[2] and s[11] and ashEmpire(g) {s[13]+=1}
+    if not a[2] and not s[11] and not s[15] and ashEmpire(g) and season(g)>0 {s[13]+=1}
+    s[11]=a[2] s[15]=ashEmpire(g)
+    if not ashEmpire(g) {s[16]=1}
+    if ashGod(g) and ashStage(g)==3 {s[21]+=1}
+    if a[4]>s[17] {s[17]=a[4]}
+}
+fn swCsv(g,s,m) {
+    a=ash(g)
+    put(decimal(get4(g[0],YSEED)),",",decimal(us(g)),",",decimal(m/10),",",decimal(m%10),",",decimal(season(g)))
+    for n in 0 .. 8 {put(",",decimal(s[n]))}
+    put(",",decimal(a[17]),",",decimal(a[7]),",",decimal(a[8]),",",decimal(a[0]),",",decimal(s[8]),",",decimal(s[10]))
+    put(",",decimal(s[12]),",",decimal(s[13]),",",decimal(s[14]),",",decimal(s[17]),",",decimal(s[18]),",",decimal(s[19]))
+    put(",",decimal(a[10]),",",decimal(first(g)),",",decimal(a[2]),",",decimal(a[1]),",",decimal(s[20]),",",decimal(s[21]),"\n")
+}
+fn swPlay(book,seed,m) {
+    g=0 i=seed%15
+    if m/10 {g=ashStart(book,i,seed,m/10)}
+    else {
+        g=court(book,i,seed) openingMail(g)
+        if m==4 {g[0][PERSON]=15}
+    }
+    s=arr(22,0) s[9]=ashSeat(g) s[15]=ashEmpire(g)
+    swRule(g) swAtlas(g) g=swReload(book,g,s)
+    if m/10==1 and ash(g)[0]!=2 {swFail(g,"Granary")}
+    if m/10==2 and (not ashGod(g) or not ash(g)[62+i]) {swFail(g,"Witness")}
+    if m/10==3 and (not ash(g)[11] or i!=crown(g)) {swFail(g,"Robes")}
+    if season(g) {swObserve(g,s)}
+    while season(g)<200 {
+        a=ash(g) before=a[0] mark=a[157] c=ashCount(g)
+        if m!=4 {
+            ptMail(g)
+            if nActive(g) {nSend(g,ninth(g)[8])}
+            swActions(g,m%10,s)
+            ptHome(g) ptVisit(g,6)
+        }
+        if not years(g) {swFail(g,"Winter stalled")}
+        swRule(g) swAtlas(g) swObserve(g,s)
+        if a[0]!=before or mark!=a[157] or c!=ashCount(g) or season(g)%20==0 {g=swReload(book,g,s)}
+    }
+    if season(g)!=200 or years(g) or not validHistory(g) {swFail(g,"Horizon")}
+    swCsv(g,s,m)
+}
+fn main(raw,mode,seed,n) {
+    book=books(raw)
+    if mode=="controls" {swControls(book) return 0}
+    if mode=="older" {swLegacy(book,seed) return 0}
+    for j in 0 .. number(n) {swPlay(book,number(seed)+j,number(mode))}
+    return 0
+}
+# A player can seek relief, file an old/new calendar, or feed the collector.
+# A fourth policy stresses ordinary mail, school, market and courier decisions.
+fn swWrit(g,k,p,s) {
+    if len(ashBlock(g,k,p)) {return 0}
+    if not ashAct(g,k,p) {swFail(g,"Legal writ refused")}
+    s[18]+=1
+    swRule(g)
+    return 1
+}
+fn swTalk(g,m,s) {
+    c=ashCase(g)
+    if c==30 {return 0}
+    i=roll(g,us(g),30902)%2
+    if m==1 or m==3 {
+        # Each effect is already visible on the card. Prefer a stronger
+        # dragon in the collection arm and a weaker one in the resistance.
+        i=(ashDelta(g,1,5)>ashDelta(g,0,5))==(m==3)
+    }
+    if len(ashBan(g,i)) {i=1-i}
+    if len(ashBan(g,i)) {swFail(g,"Unpayable witness")}
+    if not ashAnswer(g,i) {swFail(g,"Witness declined")}
+    if ashLife(g)[c]!=i+1 or ashLife(g)[30+c]!=season(g)+1 {swFail(g,"Wrong answer")}
+    s[19]+=1
+    swRule(g)
+}
+fn swMarket(g,s) {
+    i=us(g)
+    if not vState(g)[0] {vStart(g)}
+    for n in 0 .. 6 {
+        x=roll(g,i,30711+n) k=x%10 y=x/10 ok=0
+        if k==0 {ok=vSend(g,y%12,1+y/12%6,y%2)}
+        if k==1 {ok=vWrit(g,y%5,y%18)}
+        if k==2 {ok=vTrade(g,1+y%5)}
+        if k==3 {ok=pAnswer(g,y%12,1+y%3)}
+        if k==4 {ok=pJob(g,vState(g)[1],1+y%2)}
+        if k==5 {ok=rAct(g,y%15)}
+        if k==6 {ok=vBack(g,1+y%3)}
+        if k==7 {ok=adopt(g,i,y%4,1+y/4%2)}
+        if k==8 {ok=deed(g,i,y%3)}
+        if k==9 {ok=rite(g,i)}
+        if ok {s[20]+=1 swRule(g)}
+    }
+}
+fn swActions(g,m,s) {
+    if not m {return 0}
+    i=us(g)
+    if m==5 {swMarket(g,s)}
+    swTalk(g,m,s)
+    p=g[1][i][CITY] a=ash(g) w=ashPath(g)
+    if m==5 {
+        for k in 0 .. 6 {
+            v=roll(g,i,k+31017)
+            if v%3==0 {p=v/3%57}
+            if swWrit(g,v/171%6,p,s) {break}
+        }
+        return 0
+    }
+    if w==1 {
+        if a[11]==1 {swWrit(g,m==2,p,s)}
+        if m==2 and swWrit(g,4,p,s) {return 1}
+        return swWrit(g,2+(m==3),p,s)
+    }
+    if m==2 {
+        if swWrit(g,4,p,s) {return 1}
+        if w==2 {return swWrit(g,0,p,s)}
+        return 0
+    }
+    if w==3 {
+        if m==3 {return swWrit(g,0,p,s)}
+        if swWrit(g,2,p,s) or swWrit(g,5,p,s) {return 1}
+        return swWrit(g,1,p,s) or swWrit(g,3,p,s)
+    }
+    if w==4 {
+        if m==3 {return swWrit(g,0,p,s)}
+        if swWrit(g,5,p,s) or swWrit(g,2,p,s) {return 1}
+        return swWrit(g,1,p,s)
+    }
+    # In the comparison from the Last Witness, all ordinary choices after
+    # the fall remain those of the control except for answering witnesses.
+    return 0
+}
+# Recompute the outer checksum after corrupting one semantic field:
+# a malformed seat, chart, story, title or tribute must still be refused.
+fn swReject(book,g,at_,v) {
+    b=bind(g) b[at_]=v set4(b,8,fold(b))
+    if kind(unbind(book,b))==3 {swFail(g,"Damaged register accepted")}
+}
+fn swLegacy(book,raw) {
+    g=unbind(book,raw)
+    if kind(g)!=3 or bind(g)!=raw or ash(g)[159] {stop("Pre-Ash save changed on opening")}
+    swRule(g)
+    from_=stamp(g) s=arr(22,0)
+    while season(g)<200 {
+        ptMail(g)
+        if nActive(g) {nSend(g,ninth(g)[8])}
+        ptHome(g) ptVisit(g,6)
+        if not years(g) {swFail(g,"Legacy date stalled")}
+        swRule(g) swAtlas(g)
+        if season(g)%10==0 {g=swReload(book,g,s)}
+    }
+    put("PASS legacy ",decimal(from_)," through 883 with ",decimal(s[14])," unchanged reopens\n")
+}
+fn swStep(g) {
+    ptMail(g)
+    if nActive(g) {nSend(g,ninth(g)[8])}
+    ptHome(g) ptVisit(g,6)
+    if not years(g) {swFail(g,"Continuation stalled")}
+    swRule(g) swAtlas(g)
+}
+fn swParity(book,g,s) {
+    # Two independent runs: one uninterrupted and one restored every close.
+    q=swReload(book,g,s)
+    for k in 0 .. 12 {
+        swStep(g) swStep(q)
+        if bind(g)!=bind(q) {swFail(g,"Reopened replay diverged")}
+        q=swReload(book,q,s)
+    }
+}
+fn swControls(book) {
+    swCustom(book)
+    s=arr(22,0)
+    for pick_ in 0 .. 2 {
+        g=ashStart(book,8,1508,3)
+        ptMail(g)
+        if not swWrit(g,pick_,0,s) {swFail(g,"Residence")}
+        if (g[1][8][CITY]==ashSeat(g))!= (pick_==0) or crown(g)!=8 {swFail(g,"Seat and household")}
+        g=swReload(book,g,s)
+        if not swWrit(g,2+pick_,0,s) or ash(g)[13]!=1+pick_ {swFail(g,"Regency")}
+        swParity(book,g,s)
+    }
+    g=ashStart(book,8,1508,3)
+    ptMail(g)
+    if not swWrit(g,4,0,s) or ashSeat(g)!=home(8) {swFail(g,"Travelling capital")}
+    swParity(book,g,s)
+    g=ashStart(book,8,1508,3)
+    ptMail(g)
+    if not swWrit(g,5,0,s) or ashEmpire(g) or g[0][AUTH] {swFail(g,"Vacancy")}
+    swParity(book,g,s)
+    g=ashStart(book,8,1508,2)
+    ptMail(g)
+    swTalk(g,1,s)
+    if not s[19] {swFail(g,"No story in Witness")}
+    off=32768+19840
+    swReject(book,g,off+1,57)
+    swReject(book,g,off+6,0)
+    swReject(book,g,off+9,9)
+    swReject(book,g,off+14,16)
+    swReject(book,g,off+40,101)
+    swReject(book,g,off+157,40)
+    swReject(book,g,off+158,41)
+    swReject(book,g,32768+14920+ash(g)[19]-1,3)
+    swReject(book,g,4830+119,63)
+    swReject(book,g,16+AUTH,1)
+    swParity(book,g,s)
+    put("PASS two residences, two regencies, seat move, vacancy, tribute answer, 10 invalid ledgers and five 12-winter continuation pairs\n")
+}
+
+# The three customs arise from the fourth, eighth and twelfth tribute
+# letters. Exercise the public gates, check the five-winter interval,
+# then keep the last clause in effect through changes of government.
+fn swCustom(book) {
+    s=arr(22,0)
+    g=ashStart(book,5,1505,2)
+    wanted=0 hits=0
+    while season(g)<200 {
+        ptMail(g)
+        if nActive(g) {nSend(g,ninth(g)[8])}
+        swActions(g,3,s)
+        h=ashLife(g)
+        if not wanted and h[15] {
+            if h[60]!=1 or h[61]!=season(g)+5 {swFail(g,"No first custom")}
+            wanted=1
+        }
+        if wanted and wanted<3 and h[15+4*wanted] and season(g)>=h[61] {
+            if not ashInstall(g,wanted) or ashInstall(g,0) {swFail(g,"Custom cooldown")}
+            wanted+=1
+        }
+        if h[60]!=wanted {swFail(g,"Wrong active custom")}
+        ptHome(g) ptVisit(g,6)
+        if not years(g) {swFail(g,"Custom winter stalled")}
+        if wanted and season(g)%5==0 {hits+=1}
+        if ashLife(g)[62]!=hits {swFail(g,"Fifth winter missed or counted twice")}
+        swRule(g) swAtlas(g)
+        if season(g)%5==0 {g=swReload(book,g,s)}
+    }
+    if wanted!=3 or not hits or ashInstall(g,0) {swFail(g,"Incomplete customs")}
+    put("PASS all three street customs, cooldown, ",decimal(hits)," observances through 883\n")
+}
+
