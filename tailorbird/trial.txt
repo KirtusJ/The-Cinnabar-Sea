@@ -1,4 +1,4 @@
-use desktop
+use desktop,unfold
 # Separate entry for a disposable guest. Never run in the normal game.
 # The private scratch ledger is outside the four playable slots.
 fn trialNeed(ok,msg) {if not ok {log("FAIL ") log(msg) log("\n") stop(msg)}}
@@ -59,7 +59,7 @@ fn trialTable(ctx) {
     log("CINNABAR PASS Common Table, hidden job, Root Market and saved answer\n")
 }
 fn main() {
-    ctx=initialize(host(5,12,"sea.pack",0))
+    ctx=initialize(unfold(host(5,12,"sea.pack",0)))
     trialNeed(birdOpen(ctx),"window")
     ctx[PILL]=684
     repaint(ctx) trialNeed(flip(ctx),"title")
@@ -77,6 +77,7 @@ fn main() {
     for t in 1 .. 200 {
         if pending(ctx[G]) {action(ctx,600+t%2)}
         if ctx[MODAL]==NDESK {action(ctx,4)}
+        if ctx[MODAL]==DDESK {action(ctx,4)}
         trialNeed(stepYear(ctx),"winter")
         ctx[QUICK]=0
         if (t+1)%50==0 {log("CINNABAR winter ") log(decimal(t+1)) log("\n")}

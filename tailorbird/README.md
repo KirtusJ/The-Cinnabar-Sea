@@ -29,6 +29,8 @@ Use QEMU x86-64 with UEFI. The launcher looks for QEMU on PATH or in Program Fil
 
 The launcher verifies the ISO on first use and creates **Cinnabar-World.img** next to it. This disk holds your campaigns. Back it up while the VM is off. Keep the same disk for the next session. To start a separate world, put the three launch files in a fresh folder. The three manual ledgers live under `/notes/Cinnabar-1.sav` through `/notes/Cinnabar-3.sav`. The decade ledger is `/notes/Cinnabar-0.sav`.
 
+The data of the present source is 62 MB and would not fit that partition as it is. The build folds it to 36 MB with `source/squeeze.txt` and the game unfolds it at the start. Folding, unfolding and the size of the program have been checked. An image with the present source has not been built or booted yet.
+
 **Use this image as a dedicated VM.** The published UEFI file and the expansion both fit the 64 MiB startup partition. Neither leaves enough space for the usual backup and staged update. Keep it separate from an installed system. Booting read-only as a CD or in snapshot mode can discard your saves. This build is meant for a private game disk. It has no bundled AI model or audio.
 
 ## Build from source

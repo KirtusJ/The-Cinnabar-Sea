@@ -1,0 +1,17 @@
+# The pack made by source/squeeze.txt, as it was.
+fn unfold(s) {
+    b=bytes(get8(s,0)+8) i=8 o=0
+    while i<len(s) {
+        a=s[i]>>4 n=s[i]&15 i+=1
+        if a==15 {a=get2(s,i) i+=2}
+        if n==15 {n=get2(s,i) i+=2}
+        paste(b,o,s[i:i+a]) i+=a o+=a
+        if n {
+            n+=5 k=s[i]|(s[i+1]<<8)|(s[i+2]<<16) i+=3
+            while n>k {paste(b,o,b[o-k:o]) o+=k n-=k}
+            paste(b,o,b[o-k:o-k+n]) o+=n
+        }
+    }
+    if o!=get8(s,0) {return nil}
+    return b[0:o]
+}

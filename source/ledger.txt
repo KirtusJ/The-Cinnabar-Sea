@@ -42,6 +42,11 @@ const VOYAGE=29
 const SIGHT=30
 const REBEL=31
 const BOON=32
+const W_PICK=40
+const W_KEEP=41
+const W_WHEN=42
+const W_ROAD=43
+const W_LOST=44
 const TAGS=48
 const WARLAST=105
 const LOST=106
@@ -66,7 +71,12 @@ fn epoch(a) {if a==3 {return "High Seals"} return wordAt("Sluices Soundings Kiln
 fn us(g) {return g[0][PERSON]}
 fn crown(g) {return g[2][0]}
 fn royal(g) {return g[1][crown(g)]}
-fn title(g,i) {if i>14 {return "The sea"} return g[6][i][1]}
+fn title(g,i) {
+    if i>14 {return "The sea"}
+    # Somebody has this name now. See mountainLegacy and dFinish.
+    if i==us(g) and g[12][14498]==3 {return "- - -"}
+    return g[6][i][1]
+}
 fn locale(g,p) {return g[6][house(p)][29+p-home(house(p))]}
 fn prince(g,i) {
     r=g[1][i]
@@ -165,8 +175,50 @@ fn imprint(g) {
 # and the first shrine. The view follows g[12] through restore and migration.
 # An earlier ledger and a fresh court both start with 480 blank bytes.
 fn vState(g) {return g[26]}
+# House customs. Effects are a letter and an amount. Their sums are kept
+# beside the register and are rebuilt whenever a court changes a custom.
+# While a written opening plays they weigh nothing.
+fn craft(g,i,c) {if g[12][14502] {return 0} return g[44][i*26+c-97]-128}
+fn amount(s) {
+    if s[1]=='-' {return -number(s[2:len(s)])}
+    return number(s[1:len(s)])
+}
+fn addCraft(g,i,s,k) {
+    if not k {return 0}
+    a=split(s,32)
+    for j in 0 .. len(a) {
+        n=i*26+a[j][0]-97
+        g[44][n]=lim(g[44][n]+amount(a[j])*k,0,255)
+    }
+}
+fn wayOf(r,j) {return (r[W_PICK]>>(2*j))&3}
+fn walked(r,k) {return (r[W_ROAD]>>(2*k))&3}
+fn destiny(r) {
+    for k in 0 .. 3 {if walked(r,k)==3 {return k}}
+    return NONE
+}
+fn deedAt(g,i,k,w) {return g[46][i*9+k*3+w]}
+fn habits(g,i) {
+    r=g[1][i] w=g[45][i]
+    for j in 0 .. 26 {g[44][i*26+j]=128}
+    addCraft(g,i,w[2],1)
+    addCraft(g,i,w[7],r[W_KEEP]/3)
+    for j in 0 .. 4 {if wayOf(r,j) {addCraft(g,i,w[7+6*j+3*wayOf(r,j)],1)}}
+    for k in 0 .. 3 {for n in 0 .. walked(r,k) {addCraft(g,i,deedAt(g,i,k,n)[6],1)}}
+}
+fn conquests(g,i) {
+    n=0
+    for p in 0 .. 57 {if g[2][p]==i and house(p)!=i {n+=1}}
+    return n
+}
+fn customsValid(g,i) {
+    r=g[1][i] n=0
+    for j in 0 .. 4 {if wayOf(r,j)>2 {return 0}}
+    for k in 0 .. 3 {n+=walked(r,k)==3}
+    return r[W_KEEP]<=9 and n<=1 and r[W_ROAD]<64
+}
 fn court(book,player,seed) {
-    g=list(36) g[10]=bytes(24120) g[11]=bytes(3800)
+    g=list(48) g[10]=bytes(24120) g[11]=bytes(3800)
     g[12]=bytes(24576) g[13]=book[2][0] g[14]=book[2][1] g[15]=book[2][2]
     g[16]=book[2][3] g[17]=book[2][4] g[18]=book[2][5] g[19]=book[2][6]
     g[20]=book[2][7] g[21]=book[2][8] g[22]=book[2][9] g[23]=book[2][10]
@@ -174,12 +226,15 @@ fn court(book,player,seed) {
     g[26]=g[12][15900:16380] g[27]=book[2][13] g[28]=book[2][14]
     g[29]=g[12][20000:20480] g[30]=book[2][15] g[31]=book[2][16] g[32]=book[2][17] g[33]=book[2][18]
     g[34]=book[2][19] g[35]=book[2][20]
+    for k in 36 .. 44 {g[k]=book[2][k-15]}
+    g[44]=bytes(390)
+    for k in 45 .. 48 {g[k]=book[2][k-16]}
     g[0]=bytes(2048) g[1]=list(15) g[2]=bytes(57) g[3]=bytes(57) g[4]=bytes(675)
     g[5]=list(57) g[6]=book[0] g[7]=book[1] g[8]=bytes(57) g[9]=points()
     set4(g[0],YSEED,seed) g[0][PERSON]=player g[0][SEALS]=2 g[0][AUTH]=72
     for p in 0 .. 57 {g[2][p]=house(p)}
     roads(g)
-    for i in 0 .. 15 {opening(g,i)}
+    for i in 0 .. 15 {opening(g,i) habits(g,i)}
     for i in 0 .. 15 {g[12][24*i]=number(g[13][i][6]) g[12][24*i+3]=2+roll(g,i,271)%2}
     setupRoutes(g) setupCompanies(g) setupRetinues(g)
     setupWars(g) setupIndustry(g) setupThrones(g)
@@ -207,7 +262,7 @@ fn books(b) {
     for j in 0 .. 105 {
         if number(tales[j][1])!=j%7 {stop("Bad path")}
     }
-    registries=list(21)
+    registries=list(32)
     registries[0]=groups registries[1]=tales registries[2]=guests
     registries[3]=split(readPart(b,p),10)
     registries[4]=catalog(readPart(b,p),15,7)
@@ -232,6 +287,17 @@ fn books(b) {
     registries[18]=catalog(readPart(b,p),12,8)
     registries[19]=catalog(readPart(b,p),15,6)
     registries[20]=join(readPart(b,p))
+    registries[21]=catalog(readPart(b,p),122,3)
+    for k in 22 .. 29 {registries[k]=join(readPart(b,p))}
+    registries[29]=catalog(readPart(b,p),15,36)
+    lines=split(readPart(b,p),10) roads_=list(135)
+    if len(lines)!=135 {stop("Catalog roads")}
+    for j in 0 .. 135 {
+        roads_[j]=split(lines[j],124)
+        if len(roads_[j])!=8 or number(roads_[j][0])!=j/9 {stop("Catalog road ",decimal(j))}
+    }
+    registries[30]=roads_
+    registries[31]=split(readPart(b,p),10)
     if len(registries[7])<156 {stop("Missing almanac leaves")}
     for i in 0 .. 15 {
         target=number(registries[4][i][1])
@@ -263,7 +329,7 @@ fn legacy(g,i) {
     r=g[1][i]
     if r[SIZE]==0 {return 0}
     return r[SIZE]*10+r[PEACE]+r[FAME]+r[QDONE]*42+r[SIGHT]*18+allyCount(g,i)*16+
-      r[BUILT]*2+r[WON]*2+r[VAULT]/8+r[RICE]/12+(crown(g)==i)*g[0][AUTH]+industryLegacy(g,i)+dynastyLegacy(g,i)
+      r[BUILT]*2+r[WON]*2+r[VAULT]/8+r[RICE]/12+(crown(g)==i)*g[0][AUTH]+industryLegacy(g,i)+dynastyLegacy(g,i)+mountainLegacy(g,i)+craft(g,i,'l')
 }
 fn first(g) {
     id=0

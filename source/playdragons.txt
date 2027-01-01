@@ -1,0 +1,10 @@
+use playdragonskit
+fn main(book,policy,seed,n) {
+    b=books(book) m=number(policy) a=number(seed)
+    for t in 0 .. number(n) {
+        g=court(b,(a+t*7)%15,a+t) openingMail(g)
+        for y in 0 .. 200 {ptYear(b,g,m)}
+        ptTell(g,m)
+    }
+    return 0
+}

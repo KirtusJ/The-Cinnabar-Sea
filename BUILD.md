@@ -2,14 +2,14 @@
 
 ## The Common Table
 
-The source on main includes The Ninth Mouth, The Empire Below and The Common Table. The book contains eight 600 by 400 postal illustrations and fifteen 128 by 128 inventory plates. Use the same Humboldt checkout as below. Run in PowerShell 7 from this source root.
+The source includes The Ninth Mouth, The Empire Below, The Common Table, The Mountains Are Counting and the house books. The book contains ten 690 by 412 plates of the whale and the dragons, eight 600 by 400 postal illustrations and fifteen 128 by 128 inventory plates. Use the same Humboldt checkout as below. Run in PowerShell 7 from this source root.
 
 ~~~powershell
 ./windows/build.ps1 -Humboldt ../Humboldt -Out ../Common
 ./windows/verify.ps1 -Folder ../Common/Play -Scratch ../Smoke
 ~~~
 
-HB03 limits the application to 262144 bytes. The Windows harness therefore has separate diagnostic builds. These use the same gameplay, book, renderer and Win32 input. Only the automated drives and frame recording switches differ. The default portable build includes the normal game, save checker, preview and campaign test. Use the indicated builds for the additional switches.
+HB03 limits the application to 262144 bytes. It calls the first 256 functions of a program in three or four bytes and later ones in five, so **source/busiest.txt** puts the functions that are called most at the front. It also leaves out functions that nothing calls and packs pens and rectangles whose numbers are fixed. The rules stay the same, [which was checked](checks/Whole.md). Without that step this source does not fit. The full set of test drives does not fit beside the game either, so the Windows harness has separate diagnostic builds. These use the same gameplay, book, renderer and Win32 input. Only the automated drives and frame recording switches differ. The default portable build includes the normal game, save checker, preview and campaign test. Use the indicated builds for the additional switches.
 
 ~~~powershell
 foreach($s in 'table','post','mouth'){
@@ -37,7 +37,7 @@ Choose a target for **Courts of Smoke**. The ports share the simulation, art and
 
 ## The Empire Below
 
-The four postal openings ship together. Follow [the build steps above](#the-common-table) for the desired platform. The updated game book includes the correspondence, the household stories and all eight postal plates. The new native game pack SHA-256 is **6DEAF0A4DC7D55E0EF80F4A642410E6927C89E4411EDE63C975DF8CD05B382B2**. Packaged installers and previously published downloads predate this work.
+The four postal openings ship together. Follow [the build steps above](#the-common-table) for the desired platform. The updated game book includes the correspondence, the household stories and all eight postal plates. The new native game pack SHA-256 is **036E666ACDA9E05824568E78F6D6D60739D7C2FDB47D14C80A8BEE47AAE4EAAE**. Packaged installers and previously published downloads predate this work.
 
 For [gameplay](docs/EmpireBelow.md) press **U** at the title. Run the [matched campaign checks](checks/below/README.md) to compare ruler policies and the [census checks](checks/Below.md) for all four hearings. Original game assets for the new post are part of this source snapshot. Blender is only needed to rerender them.
 
@@ -54,7 +54,7 @@ Open **The Cinnabar Sea.exe** in the new Play folder. Press **J**, then **2**. [
 
 ### Older tools
 
-Some of the original standalone development tools, including the ones importing the full interface, exceed the bytecode limit if run directly after weaving. Once you have built the book, add the following step between weaving and running the tool. Replace the example name and use the tool's regular arguments after the program. Give each tool its own matching directory of strings.
+Some of the original standalone development tools, including the ones importing the full interface, exceed the bytecode limit if run directly after weaving. Once you have built the book, add the following steps between weaving and running the tool. Replace the example name and use the tool's regular arguments after the program. Give each tool its own matching directory of strings.
 
 ~~~sh
 HB=../Humboldt/humboldt
@@ -63,7 +63,8 @@ LIMITS="--memory 1000000000 --steps 15000000000"
 t=playkilns
 mkdir -p "$B/$t.data"
 "$HB" run source/weave.txt "=$t" --read source --output "$B/$t.woven" $LIMITS
-"$HB" run source/pressbanks.txt "$B/$t.woven" =bench --output "$B/$t.txt" $LIMITS
+"$HB" run source/pressbanks.txt "$B/$t.woven" =bench --output "$B/$t.pressed" $LIMITS
+"$HB" run source/busiest.txt "$B/$t.pressed" --output "$B/$t.txt" $LIMITS
 "$HB" run source/pressbanks.txt "$B/$t.woven" =words --output "$B/$t.data/Ninth.words" $LIMITS
 "$HB" run "$B/$t.txt" "$B/book" --read "$B/$t.data" --allow functions $LIMITS
 ~~~
@@ -99,7 +100,8 @@ LIMITS="--memory 1000000000 --steps 15000000000"
 "$HB" run source/bundle.txt "$B/models" art/compass.bin art/letters.pack "$B/book" --output "$B/game.pack" $LIMITS
 
 "$HB" run source/weave.txt =app --read source --output "$B/woven.txt"
-"$HB" run source/pressbanks.txt "$B/woven.txt" =source --output "$B/app.txt" $LIMITS
+"$HB" run source/pressbanks.txt "$B/woven.txt" =source --output "$B/pressed.txt" $LIMITS
+"$HB" run source/busiest.txt "$B/pressed.txt" --output "$B/app.txt" $LIMITS
 "$HB" make "$B/app.txt" --output "$B/app.hb"
 "$HB" code "$B/app.hb" "$B/app.eh"
 test "$("$HB" run "$H/src/eh02.hb" "$B/app.eh")" = 1
@@ -147,6 +149,8 @@ The archive embeds the function table alone. The bound command is a studio tool.
 
 ## Exercising the model
 
+Tools that take in the full interface, such as `capture`, need the steps under [older tools](#older-tools) first. The same goes for the tools further down this page.
+
 ~~~sh
 "$HB" run source/weave.txt =census --read source --output "$B/census.txt"
 "$HB" run "$B/census.txt" "$B/book" =1 =1 =3 --steps 80000000000 --memory 900000000
@@ -182,7 +186,7 @@ For the last command substitute any seat from 0 through 14 for 8. Use [the trial
 
 ## Artist's workshop
 
-The four editable Blender scenes are under [art](art). Their names match four `.hg` runtime streams. Humboldt wrote the original geometry, with a common integer sine table and material names. For the native Blender pass we used the Wavefront interface in Blender 4.5.9 LTS, triangulated faces, checked outward normals on solid parts and exported named geometry. The planet has open sheets and water lines. Preserve orientation, names, material groups and gallery offsets on export. The conversion expects ordinary OBJ text with positive indices. A different tessellation or export order can change pixel coverage.
+The four editable Blender scenes are under [art](art). Their names match four `.hg` runtime streams. Humboldt wrote the original geometry, with a common integer sine table and material names. For the native Blender pass we used the Wavefront interface in Blender 4.5.9 LTS, and 5.3.1 for the present planet, triangulated faces, checked outward normals on solid parts and exported named geometry. The planet has open sheets and water lines. Preserve orientation, names, material groups and gallery offsets on export. The conversion expects ordinary OBJ text with positive indices. A different tessellation or export order can change pixel coverage.
 
 To inspect the original control meshes in a new work folder, keep the material tables beside the OBJ files.
 

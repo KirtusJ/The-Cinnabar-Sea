@@ -1,4 +1,4 @@
-use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper,trucepage,workshops,inscription,ninthtrials,veindesk
+use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper,trucepage,workshops,inscription,ninthtrials,veindesk,dragondesk,housebook
 # Dispatch user input against the same rectangular targets we draw.
 # 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
 # 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
@@ -33,6 +33,7 @@ fn loaded(ctx,z) {
 }
 fn views(ctx,which) {
     if which==VDESK {vDesk(ctx)}
+    else if which==DDESK {ddDesk(ctx)}
     else if which==NDESK {nDesk(ctx)}
     else if which==NTRIALS {nTrials(ctx)}
     else if which==74 {trucePage(ctx)}
@@ -49,7 +50,7 @@ fn views(ctx,which) {
     else if which==7 {gameMenu(ctx)}
     else if which==12 {bookPage(ctx)}
     else if which==13 {scoreBoard(ctx)}
-    else if which==14 {ideas(ctx)}
+    else if which==14 {houseBook(ctx)}
     else if which==19 {industryPage(ctx)}
     else if which==60 {decision(ctx)}
     else if which==61 {ending(ctx)}
@@ -90,6 +91,16 @@ fn repaint(ctx) {
     }
     ctx[READY]=0
 }
+# A mountain interrupts the court when it wakes and when it is over.
+fn ddArrive(ctx) {
+    g=ctx[G]
+    if pending(g) or ctx[MODAL] {return 0}
+    for k in 0 .. 6 {
+        b=dRec(g,k) woke=b[0]==1 and stamp(g)==dDawn(k)
+        over=k==5 and b[0]==5 and b[9]==season(g)
+        if woke or over {popup(ctx,DDESK) ctx[PAGE]=k ctx[SPEED]=0}
+    }
+}
 fn stepYear(ctx) {
     ctx[DRIFT]=0
     g=ctx[G] i=us(g)
@@ -128,7 +139,7 @@ fn stepYear(ctx) {
     if vState(g)[0] {vNotice(ctx)}
     if pending(g) {popup(ctx,60)}
     if season(g)==200 {popup(ctx,61)}
-    else {nArrive(ctx)}
+    else {nArrive(ctx) ddArrive(ctx)}
     ctx[139]=0 ctx[138]=0
     if not ctx[MODAL] and not ctx[STAR] {
         for k in 0 .. 45 {
@@ -258,7 +269,7 @@ fn bindChoice(ctx,id) {
     }
     if id==40 {rest(ctx,ctx[WHERE]) return 0}
     if id==35 or id==38 or (id>=630 and id<=633) or (id>=621 and id<=623) {
-        if ctx[STAGE] and (id<620 or id>=630 or kind(ctx[STORE][id-620])==3) {
+        if ctx[STAGE] and (id<620 or id>=630 or kind(ctx[STORE][id-620])==3 or ctx[STORE][id-620]==1) {
             ctx[WHERE]=id popup(ctx,62)
         } else {rest(ctx,id)}
     }
@@ -276,6 +287,8 @@ fn action(ctx,id) {
     }
     if id==2290 and not ctx[MODAL] {vOpen(ctx) return 1}
     if ctx[MODAL]==NDESK {return nControl(ctx,id)}
+    if ctx[MODAL]==DDESK {return ddControl(ctx,id)}
+    if id==2600 and ctx[STAGE] and not ctx[MODAL] and not dAsleep(g) {popup(ctx,DDESK) ctx[PAGE]=hi(0,ddAwake(g)) return 1}
     if ctx[MODAL]==NTRIALS {
         if id==4 {popup(ctx,0)}
         if id>=2256 and id<=2259 {nEmbark(ctx,id-2255)}
@@ -290,7 +303,7 @@ fn action(ctx,id) {
     if id==1161 and ctx[STAGE] and season(g)==200 {popup(ctx,61) return 1}
     if ctx[MODAL]==60 {
         if id==600 or id==601 {
-            answer(g,us(g),id-600) ctx[TOAST]=passage(g,entry(g,0)) popup(ctx,0) nArrive(ctx)
+            answer(g,us(g),id-600) ctx[TOAST]=passage(g,entry(g,0)) popup(ctx,0) nArrive(ctx) ddArrive(ctx)
             if vState(g)[0]==1 and not season(g) and not ctx[MODAL] {vOpen(ctx)}
         }
         return 0
@@ -306,6 +319,7 @@ fn action(ctx,id) {
     if id>=1100 and id<=1106 {replayAction(ctx,id) return 1}
     if id>=1060 and id<=1099 {roadChoice(ctx,id) return 1}
     if id>=1000 and id<=1042 or id>=1110 and id<1113 or id>=1120 and id<1150 {followField(ctx,id) return 1}
+    if id>=2700 and id<2740 {return houseAction(ctx,id)}
     if id==1 {begin(ctx)}
     else if id==2 or id==3 {
         chooseLand(ctx,home((chosen(ctx)+15+2*id-5)%15))
@@ -342,7 +356,7 @@ fn action(ctx,id) {
     else if id>=770 and id<970 {ctx[PAGE]=id-770}
     else if id>=720 and id<=730 {dial(ctx,id)}
     else if id>=700 and id<=707 {focusHarbor(ctx,id-700)}
-    else if id>=650 and id<=653 {ctx[PAGE]=id-650}
+    else if id>=650 and id<=654 {ctx[PAGE]=id-650}
     else if id>=35 and id<=40 or id>=621 and id<=633 {bindChoice(ctx,id)}
     else {jump(ctx,id)}
     return 1
@@ -381,6 +395,8 @@ fn commandKey(ctx,k) {
     if not ctx[MODAL] and k==118 and ctx[STAGE] and vState(ctx[G])[0] {action(ctx,2291) return 0}
     if not ctx[MODAL] and k==117 {action(ctx,2290) return 0}
     if ctx[MODAL]==NDESK {nKey(ctx,k) return 0}
+    if ctx[MODAL]==DDESK {ddKey(ctx,k) return 0}
+    if not ctx[MODAL] and ctx[STAGE] and k=='d' {action(ctx,2600) return 0}
     if ctx[MODAL]==NTRIALS {
         if k>=49 and k<=52 {action(ctx,2256+k-49)}
         if k==27 or k=='j' {action(ctx,4)}
@@ -389,6 +405,7 @@ fn commandKey(ctx,k) {
     if not ctx[MODAL] and not ctx[STAGE] and k=='j' {action(ctx,2255) return 0}
     if not ctx[MODAL] and k=='n' {action(ctx,2220-20*(ctx[STAGE]>0)) return 0}
     if ctx[MODAL]==70 and k>=49 and k<=51 {action(ctx,1200+k-49) return 0}
+    if ctx[MODAL]==14 and k>=49 and k<=51 {action(ctx,2730+k-49) return 0}
     if ctx[MODAL]==60 {
         if k==49 or k==50 {action(ctx,600+k-49)}
         if k==27 {popup(ctx,7)}

@@ -1,5 +1,7 @@
 # Reading the passes
 
+The old books behind the dragons are listed in [The Mountains Are Counting](Dragons.md#what-is-old-and-what-is-ours).
+
 These were design inputs for an invented world. All countries, incidents, names, costumes, relief and rules in the campaign are original. The dates below belong to that world.
 
 ## Authority

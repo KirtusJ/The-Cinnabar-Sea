@@ -1,4 +1,4 @@
-use petitions,workshops,hourglass
+use petitions,workshops,hourglass,houseways
 fn yearText(g) {return decimal(lo(stamp(g),883))}
 fn describe(g,i,id) {return note(g,i,id,0)}
 fn passage(g,e) {
@@ -10,6 +10,7 @@ fn passage(g,e) {
     if c==103 {return join("The street assembly voted for ",a,".    U    /    The Empire Below")}
     if c==100 {return join(a," took custody of ",locale(g,p)," from ",title(g,j),".")}
     if c>=96 and c<=99 {return nNews(g,e)}
+    if c>=111 and c<=116 {return dNews(g,e)}
     if c>=31 and c<=38 {return warLine(g,e)}
     if c>=52 and c<=59 {return contenderLine(g,e)}
     if c>=60 and c<=64 {return tideChronicle(g,e)}
@@ -62,11 +63,24 @@ fn passage(g,e) {
     if c==23 {return join("Flood water reached ",locale(g,j),". The markets shut early.")}
     if c==24 {return join(title(g,j)," declined the embassy from ",a,".")}
     if c==30 {return supperLine(g,i,j,p)}
+    if c>=117 and c<=121 {return houseNews(g,i,vec3(c,j,p))}
     return "The river runs."
+}
+fn houseNews(g,i,z) {
+    c=z[0] j=z[1] w=g[45][i] a=title(g,i)
+    if c<119 {
+        b=deedAt(g,i,j/3,j%3)
+        if c==118 {return join(a," has walked its road to the end: ",b[2],".")}
+        return join(b[3],".  ",b[7])
+    }
+    if c==119 {return join(w[6+6*j+3*z[2]],".  ",w[8+6*j+3*z[2]])}
+    if c==121 {return join(a,": ",w[33],".  ",w[34])}
+    if z[2] {return join("Our ",w[4]," now number ",decimal(j),". The house is the stronger for it.")}
+    return join("Our ",w[4]," are down to ",decimal(j),". The house feels the loss.")
 }
 fn significant(g,e) {
     i=us(g) c=e[1]
-    if c>=96 and c<=99 {return 1}
+    if c>=96 and c<=99 or c>=111 and c<=116 or c==118 or c==121 {return 1}
     if c==15 and get2(e,2)!=i and e[9] {return 0}
     if c>=52 and c<=59 {return c==52 or c==54 or c==55 or get2(e,2)==i or get2(e,4)==i}
     if c>=31 and c<=49 {return i==get2(e,2) or i==get2(e,4) or c==40 or c==41 or c==45}
@@ -125,6 +139,14 @@ fn promiseStrip(ctx) {
     if j>=3 {key=1404 shortcut="C"}
     if blocAge(g) {key=1440 shortcut="C" name="Three petitions" s=blocTitle(blocSupport(g,i))}
     if not alive(g,i) {key=1400 shortcut="C" name="A court in exile" s=join(decimal(exileSupport(g,i))," support")}
+    k=firstDeed(g,i) w=firstChoice(g,i)
+    if k!=NONE {
+        key=14 shortcut="M"
+        name=deedAt(g,i,k,walked(g[1][i],k))[3] s="Ready to claim"
+    } else if w!=NONE {
+        key=14 shortcut="M"
+        name=after(g[6][i][6+w],1) s="Choose how"
+    }
     register(ctx,rect(354,850,462,43),key)
     c=WARM if ctx[HOVER]==key {c=LIGHT}
     ring(ctx,at(369,871),12,COPPER)

@@ -1,0 +1,16 @@
+use ninthroads
+# Computer courts only. Per court: wins, survivals. Then peace, legacy, finished roads, winners' legacy.
+fn mark(c,i,k,n) {set4(c,8*i+4*k,get4(c,8*i+4*k)+n)}
+fn still(g) {for j in 0 .. 390 {g[44][j]=128} for i in 0 .. 15 {r=g[1][i] r[W_PICK]=170 r[W_KEEP]=0 r[W_WHEN]=250 r[W_ROAD]=63 r[W_LOST]=r[LOST]}}
+fn main(raw,mode,seed,n) {
+    book=books(raw) c=bytes(160) s=number(seed)
+    for t in 0 .. number(n) {
+        g=court(book,0,s+t) openingMail(g) g[0][PERSON]=15
+        if mode=="off" {dHush(g)}
+        for y in 0 .. 200 {if mode=="nohouse" {still(g)} if not years(g) {stop("Stalled")}}
+        mark(c,first(g),0,1)
+        for i in 0 .. 15 {if alive(g,i) {mark(c,i,1,1) set4(c,128,get4(c,128)+g[1][i][PEACE]) set4(c,132,get4(c,132)+legacy(g,i))} set4(c,136,get4(c,136)+(destiny(g[1][i])!=NONE))}
+        set4(c,140,get4(c,140)+legacy(g,first(g)))
+    }
+    for i in 0 .. 15 {put(decimal(get4(c,8*i))," ",decimal(get4(c,8*i+4))," ")} for k in 0 .. 4 {put(decimal(get4(c,128+4*k))," ")} put("\n") return 0
+}

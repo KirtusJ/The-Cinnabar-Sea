@@ -5,6 +5,7 @@ param(
     [string]$Book,
     [string]$Out="$PSScriptRoot/trial",
     [switch]$Refresh,
+    [switch]$Awake,
     [string[]]$Modes=@("counter","journeys","roll","exile","risk","wake","cohort")
 )
 $ErrorActionPreference='Stop'
@@ -12,6 +13,7 @@ if ((Test-Path -LiteralPath $Out) -and !$Refresh){throw "Supply a new output fol
 $Game=(Resolve-Path $Game).Path
 $src=(New-Item -ItemType Directory -Path "$Out/src" -Force).FullName
 Copy-Item "$Game/source/*.txt" $src -Force
+if(!$Awake){& "$PSScriptRoot/../asleep.ps1" -Source $src}
 Copy-Item -LiteralPath "$PSScriptRoot/sundries.txt" -Destination $src -Force
 function Invoke-Satchel {
     & $Humboldt @args

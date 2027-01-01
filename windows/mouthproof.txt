@@ -115,6 +115,7 @@ fn nProof(ctx,d,m) {
         }
         if m==6 {return previewWin(ctx)}
         if ctx[MODAL]==NDESK {testKey(ctx,d,27)}
+        if ctx[MODAL]==DDESK {testKey(ctx,d,27)}
         testKey(ctx,d,13)
         if season(g)!=7+k {stop("Bell calendar stalled")}
     }

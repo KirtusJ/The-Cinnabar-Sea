@@ -90,7 +90,7 @@ fn garrisonCost(g,i) {
 fn garrisonRice(g,i) {return 2*occupationCount(g,i)}
 fn musterGain(g,i) {
     n=charterLimit(g,i)-fieldUnit(g,i)[HOST]
-    return lim(n,0,lo(manpower(g,i),14+4*skill(g[1][i],'S')))
+    return lim(n,0,lo(manpower(g,i),14+4*skill(g[1][i],'S')+craft(g,i,'m')))
 }
 fn musterGate(g,i) {
     a=fieldUnit(g,i)

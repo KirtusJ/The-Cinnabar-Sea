@@ -174,16 +174,18 @@ fn winRead(p) {
     if n==32768 {id=64}
     if n==40960 {id=65}
     if n==SHEET {id=66}
-    if not id {host(7,69,"") return 0}
+    if not id {host(7,69,"") return 1}
     b=bytes(n)
     ok=host(7,id,b) and host(7,72,"")==n
-    if not host(7,69,"") or not ok {return 0}
+    if not host(7,69,"") or not ok {return 1}
     return b
 }
 fn fileRead(book,slot) {
     b=winRead(winPath(slot,0))
-    if kind(b)!=2 {return 0}
-    return unbind(book,b)
+    if kind(b)!=2 {return b}
+    # 1 is a file that is there and cannot be read.
+    z=unbind(book,b) if kind(z)!=3 {return 1}
+    return z
 }
 fn fileSave(g,slot) {
     if not intact(g) {return 0}

@@ -8,6 +8,20 @@ A field guide for one player. Change the world seed in Settings before choosing 
 | Linux x86-64 | After installing the Debian package, use the games menu or run `the-cinnabar-sea`. In the portable folder run `./Cinnabar` with SDL2 installed. |
 | Tailorbird OS | From the `Play` folder, run `.\Play.ps1` in PowerShell with QEMU x86-64 and UEFI available. Find **Cinnabar** in the bird menu. |
 
+## Everything in one game
+
+Every pack runs in the same campaign on the same map. You can answer one, two or none of them.
+
+| Pack | Key | When it speaks up |
+| --- | --- | --- |
+| [Your house book](#your-house-book) | M | From the first spring |
+| [The Ninth Mouth](#the-ninth-mouth) | N on the map, J at the title | 690, 750 and 850 |
+| [The Mountains Are Counting](#the-mountains-are-counting) | D | The first dragon wakes in 716 |
+| [The Empire Below](#the-empire-below) | U, then V for the night map | When you charter the post |
+| [The Common Table](#the-common-table) | U, then P, B or I | While the post is running |
+
+The written openings under **U** and the chapters under **J** keep their original figures. Dragons and house books sleep through the years that lead up to them. Both wake when you take the seal, except in the last opening, which begins in 881.
+
 ## The Empire Below
 
 **On main, after v1.3.0.** [The expansion](docs/EmpireBelow.md) runs from **U** at court selection or **U**, then **1** from a continuing game. Back up existing files and use a fresh writable folder. While the post is active, **U** opens the desk and **V** toggles the night globe. Court dispatches still take priority.
@@ -37,6 +51,20 @@ Before dispatch, click a living court in **The fleet** to give it your standing.
 Inside the hunt, **B** compares borders. Choose a numbered bell for the winter of impact, or **Whole wake** for everything since the first warning. The map includes ordinary wars. The wake log names the districts lost to flooding.
 
 In the year a challenge finishes, **R**, then **Y** replays the chapter and discards unsaved progress. **Esc** cancels. Collect all five endings of *A crown for two* in one session. Closing the game clears the seals. A loaded save resumes the campaign without the chapter restart prompt.
+
+## The Mountains Are Counting
+
+Press **D** on the map. Six mountains, and a page for each. **1** asks for rain, **2** stays to listen and **3** makes a compact once you are trusted. When a dragon is awake the same keys mean ward, pearl and scale. Left and right go from mountain to mountain. [The chapter](docs/Dragons.md) has the rules.
+
+## Your house book
+
+Press **M**. Then **1** for ideas, **2** for roads and **3** for the public promises. The strip at the foot of the map tells you when a deed is ready or an idea needs a decision. Nothing here costs a seal, and rival courts live by the same rules. The [house books](docs/HouseBooks.md) list everything for all fifteen courts.
+
+- **Tradition:** always on.
+- **Keepsake:** from zero to nine of a thing your house treasures. It can grow every seven years and shrink every two. The Ideas page names both conditions. Every three give a bonus.
+- **Rite:** one act no other house knows. It costs three keepsakes, so weigh it against the bonus you lose.
+- **Ideas:** each school of practice you reach has two ways to live it. The choice is final. An idea waits until you decide.
+- **Roads:** three roads of three deeds. The second deeds open in 734 and the last in 784. You can finish only one road. It adds 40 or more legacy and gives your house a new name.
 
 ## The first two winters
 
@@ -180,7 +208,7 @@ These dates name the histories. A school, a letter or a fleet already on its way
 
 ## The winter of 883
 
-The house with the highest legacy among the landed courts leads the histories. Each district counts for ten, each original promise for 42 and each mandate for 17. The roll also counts peace, fame, charts, pacts, authority at the seat, works, victories, stored silver and rice, private foundations, public endorsements, formed titles, laws, education and restoration. The verdict records the fate of the empire separately from your household's last letter. You can still read that letter in exile.
+The house with the highest legacy among the landed courts leads the histories. Each district counts for ten, each original promise for 42, each mandate for 17 and a finished road for 40 or more. A compact with a dragon adds 15, and the way Buzhou ends can add 40 to 90. The roll also counts peace, fame, charts, pacts, authority at the seat, works, victories, stored silver and rice, private foundations, public endorsements, formed titles, laws, education and restoration. The verdict records the fate of the empire separately from your household's last letter. You can still read that letter in exile.
 
 **Y** opens the historical atlas. Click any district. A narrow strip above the land chart follows its owners. The deeds on the right show up to four changes through the year you are viewing. Click a deed to jump to that winter or a year on the chart to move farther back. These are titles at winter close. A temporary occupying army can leave without changing a deed. Closing the atlas restores your map and selection.
 
@@ -204,7 +232,8 @@ The private archive covers the campaign. The public chronicle retains 160 entrie
 | Turn the globe one eighth | O |
 | Replay an engagement or return to court | Space or Enter in a battle report |
 | Answer a dispatch | 1 or 2, or click a ruling |
-| Missions, chronicle, private letters, atlas | M, L, B, Y |
+| House book, chronicle, private letters, atlas | M, L, B, Y |
+| Dragons, night post, night map | D, U, V |
 | Models, cities and ship | G or click the court portrait |
 | Turn a model, browse letters or winters | Left and right |
 | Toggle a model's rotation or play history | Space in that view |

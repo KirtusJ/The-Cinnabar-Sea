@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory)][string]$Out,
     [ValidateSet('play','table','mouth','post')][string]$Suite='play',
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
-    [string]$GamePackHash='6DEAF0A4DC7D55E0EF80F4A642410E6927C89E4411EDE63C975DF8CD05B382B2'
+    [string]$GamePackHash='036E666ACDA9E05824568E78F6D6D60739D7C2FDB47D14C80A8BEE47AAE4EAAE'
 )
 $ErrorActionPreference='Stop'
 $homeHB=(Resolve-Path -LiteralPath $Humboldt).Path
@@ -48,7 +48,9 @@ try{
     # Keep the checked HB03 program below 256 KiB. The same woven source
     # supplies both the text lookup indices and the read-only bank payload.
     Invoke-Cinnabar run source/weave.txt =native --read $set --output "$dest/woven.txt" @limits
-    Invoke-Cinnabar run source/pressbanks.txt "$dest/woven.txt" =source --output "$dest/app.txt" @limits
+    Invoke-Cinnabar run source/pressbanks.txt "$dest/woven.txt" =source --output "$dest/pressed.txt" @limits
+    # The busiest functions go first: HB03 calls those in fewer bytes.
+    Invoke-Cinnabar run source/busiest.txt "$dest/pressed.txt" --output "$dest/app.txt" @limits
     Invoke-Cinnabar make "$dest/app.txt" --output "$dest/app.hb"
     Invoke-Cinnabar code "$dest/app.hb" "$dest/app.eh"
     $ok=Invoke-Cinnabar run "$src/eh02.hb" "$dest/app.eh"

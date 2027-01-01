@@ -1,5 +1,11 @@
 # The imperial collection
 
+## The Mountains Are Counting
+
+[![The dragon Jiao at Rainstairs](plates/MountainsJiao.png)](Dragons.md)
+
+Seven plates, one for each dragon and two for Buzhou. Press **D** on the map. [The chapter](Dragons.md) · [Scripts that made them](../art/dragons)
+
 ## The Common Table
 
 [![The supper seal, the seventh pot and thirteen other objects](../art/objects/contact.jpg)](CommonTable.md)

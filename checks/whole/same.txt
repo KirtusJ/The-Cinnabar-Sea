@@ -1,0 +1,28 @@
+use ninthroads
+# With dragons and house books asleep: fold sums to compare with an older build.
+fn wipe(g) {a=g[12] was=a[14502] a[14502]=0 n=fold(bind(g)) a[14502]=was return n}
+fn main(raw,from) {
+    book=books(raw) n=number(from)
+    for i in n .. n+4 {
+        if i>14 {break}
+        g=court(book,i,684+i) openingMail(g) dHush(g)
+        vStart(g)
+        for y in 0 .. 200 {
+            if pending(g) {answer(g,i,y%2)}
+            b=vState(g)
+            if not b[3] {vSend(g,(b[1]+1+y%6)%12,1+y%6,y%2)}
+            if y%4==0 {vWrit(g,y%5,y%18)}
+            if y%3==0 and alive(g,i) {policyYear(g,i)}
+            years(g)
+            if y%50==49 {put(decimal(i)," ",decimal(y)," ",decimal(wipe(g)),"\n")}
+        }
+    }
+    if n==0 {
+        for k in 1 .. 5 {g=nTrialStart(book,k) put("mouth ",decimal(k)," ",decimal(wipe(g)),"\n")}
+    }
+    if n==4 {
+        g=nPassage(book,1,7431,31) put("below ",decimal(wipe(g)),"\n") g=nPassage(book,4,1027,42) put("below ",decimal(wipe(g)),"\n")
+        g=nPassage(book,1,7460,192) put("raft ",decimal(wipe(g)),"\n")
+    }
+    return 0
+}

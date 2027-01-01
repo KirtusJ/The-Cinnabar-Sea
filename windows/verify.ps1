@@ -60,7 +60,7 @@ try{Invoke-SeaTrial '--self-test' 'lock' 13}finally{$guard.Dispose()}
 if((Get-FileHash -LiteralPath $done).Hash -ne $first -or (Test-Path "$done.tmp")){throw 'Failure damaged the previous ledger or left an incomplete write'}
 Invoke-SeaTrial '--preview' 'preview'
 $frame=(Get-FileHash -LiteralPath "$dir/preview.log").Hash
-if($frame -ne 'B7C1540C94E7CA1AD4461DD4F7906AA97DB8CB18DD29CEE1F5245E904E55B8A5'){throw 'Opening frame differs from the reference rendering'}
+if($frame -ne 'ABF608F9414695221983C50A66E28D100C2B032E9FDD94C07E7B57DC86B4FBC8'){throw 'Opening frame differs from the reference rendering'}
 [IO.File]::Move("$dir/preview.log","$dir/preview.bmp")
 Write-Host "Verified EXE $expected"
 Write-Host "Final ledger $first"

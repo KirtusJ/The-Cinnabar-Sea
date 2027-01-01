@@ -4,7 +4,7 @@ The imperial register lists one seal, seven vassals, three marches, two tributar
 
 [Yun](#yun) · [Tao](#tao) · [Lin](#lin) · [Sen](#sen) · [Hei](#hei) · [Orun](#orun) · [Kha](#kha) · [Miro](#miro) · [Dais](#dais) · [Pel](#pel) · [Nar](#nar) · [Vel](#vel) · [Suy](#suy) · [Iro](#iro) · [Ami](#ami)
 
-[How to play](../PLAY.md) · [Costume plates](Collection.md) · [Back to the game](../README.md)
+[House books](HouseBooks.md) · [How to play](../PLAY.md) · [Costume plates](Collection.md) · [Back to the game](../README.md)
 
 ## Yun
 

@@ -1,5 +1,19 @@
 # The Cinnabar Sea · Release catalogue
 
+## Every pack in one game
+
+The source now holds all of these in one campaign, on a resculpted planet with a landmark for each of the 57 districts. The v1.3.0 installers below predate every one of them.
+
+| Pack | Key | Guide |
+| --- | --- | --- |
+| House books | M | [Traditions, keepsakes, rites, ideas and roads for fifteen courts](HouseBooks.md) |
+| The Mountains Are Counting | D | [Five dragons, six mountains](Dragons.md) |
+| The Ninth Mouth | N on the map, J at the title | [A whale in 690, 750 and 850](Ninth.md) |
+| The Empire Below | U, V | [The night post](EmpireBelow.md) |
+| The Common Table | U, then P, B or I | [Households and heirlooms](CommonTable.md) |
+
+[How the whole was checked](../checks/Whole.md) · [Balance](../checks/HouseBooks.md)
+
 ## On main · The Empire Below
 
 **The continental expansion includes The Common Table.** The [main source download](https://github.com/KirtusJ/The-Cinnabar-Sea/archive/refs/heads/main.zip) includes both chapters and The Ninth Mouth. [Build the current game](../BUILD.md#the-common-table) for Windows, Linux or Tailorbird OS. The v1.3.0 installers below predate these additions.

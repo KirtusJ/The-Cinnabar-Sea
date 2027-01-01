@@ -1,0 +1,69 @@
+use ninthroads,treasure,folio
+# Every pack at once: a busy court tries all sorts of actions. Each winter must be valid and each ninth must reopen unchanged.
+fn ptHome(g) {
+    i=us(g)
+    if not alive(g,i) {return 0}
+    r=g[1][i]
+    for k in 0 .. g[0][SEALS] {
+        if r[PEACE]<54 and order(g,i,HOSPICE,0) {continue}
+        if threats(g,i) and not r[WARD] and order(g,i,DEFEND,0) {continue}
+        if r[RICE]<45 and order(g,i,BUY,0) {continue}
+        if r[VAULT]<65 and r[RICE]>=72 and order(g,i,SELL,0) {continue}
+        if r[VAULT]<24 and r[PEACE]>68 and order(g,i,LEVY,0) {continue}
+        if r[RICE]>=60 and order(g,i,CHART,0) {continue}
+        if r[HOST]<55 and r[VAULT]>78 and r[RICE]>54 and order(g,i,MUSTER,0) {continue}
+        break
+    }
+}
+
+fn whole(g,k,i) {
+    if not vValid(g) or not pValid(g) or not pJobsValid(g) or not rValid(g) or not dValid(g) or not nValid(g) or not customsValid(g,i) {
+        stop("Bad after ",decimal(k)," year ",decimal(stamp(g))," court ",decimal(us(g)))
+    }
+}
+fn act(g,n,c) {
+    x=noise(season(g)*40+n,us(g)+7919*n,31) k=(x>>8)%12 y=(x>>12)%997 done=0 i=us(g)
+    if k==0 {done=vSend(g,y%12,1+y/12%6,y%2)}
+    if k==1 {done=vWrit(g,y%5,y%18)}
+    if k==2 {done=vTrade(g,1+y%5)}
+    if k==3 {done=pAnswer(g,y%12,1+y%3)}
+    if k==4 {done=pJob(g,vState(g)[1],1+y%2)}
+    if k==5 {done=rAct(g,y%15)}
+    if k==6 and y%5==0 {done=vBack(g,1+y%3)}
+    if k==7 {done=dDo(g,y%6,1+y/6%6)}
+    if k==8 {done=adopt(g,i,y%4,1+y/4%2)}
+    if k==9 {done=deed(g,i,y%3)}
+    if k==10 {done=rite(g,i)}
+    if k==11 and nActive(g) {done=nSend(g,1+y%4)}
+    if done {c[k]+=1}
+    whole(g,k,i)
+    return done
+}
+fn spare(g) {for j in 0 .. 15 {if g[1][j][45]+g[1][j][46]+g[1][j][47] {stop("A spare byte is in use")}}}
+fn again(book,g) {
+    q=unbind(book,bind(g))
+    if kind(q)!=3 {stop("No reload ",decimal(stamp(g)))}
+    if bind(q)!=bind(g) {stop("Changed on reload")}
+    for j in 0 .. 390 {if q[44][j]!=g[44][j] {stop("House effects changed on reload ",decimal(stamp(g)))}}
+    return q
+}
+fn main(raw,seed,n) {
+    book=books(raw) c=arr(14,0) s=number(seed)
+    for t in 0 .. number(n) {one(book,s+t,t,c)}
+    put("campaigns ",decimal(number(n))," acts") for k in 0 .. 14 {put(" ",decimal(c[k]))} put("\n") return 0
+}
+fn one(book,z,t,c) {
+        i=z%15 g=court(book,i,z) openingMail(g)
+        for y in 0 .. 200 {
+            if y==t%90 {vStart(g)}
+            if pending(g) {answer(g,i,(y+t)%2)}
+            for k in 0 .. 18 {act(g,k+t,c)}
+            ptHome(g)
+            if not years(g) {stop("Stalled")}
+            if not intact(g) {stop("Invalid after winter ",decimal(stamp(g))," court ",decimal(i)," seed ",decimal(z))}
+            spare(g)
+            if y%9==0 {g=again(book,g)}
+        }
+        c[12]+=dEnd(g)>0
+        for j in 0 .. 15 {c[13]+=destiny(g[1][j])!=NONE}
+}

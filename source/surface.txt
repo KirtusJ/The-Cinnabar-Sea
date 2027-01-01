@@ -353,6 +353,7 @@ fn topography(ctx) {
     ctx[144]=arr(45,0)
     for i in 0 .. 15 {if alive(g,i) {deployed(ctx,i)}}
     nBeacon(ctx)
+    if ctx[STAGE] {ddBeacon(ctx)}
     onRoad(ctx) winterInk(ctx) unitTags(ctx)
 }
 fn mapReports(ctx) {
@@ -393,7 +394,7 @@ fn printWorld(ctx) {
     for p in 0 .. 57 {localFlag(ctx,p)}
     for i in 0 .. 15 {if i!=chosen(ctx) {realmTag(ctx,i)}}
     realmTag(ctx,chosen(ctx)) ctx[91]=0
-    if ctx[STAGE] {nPlaque(ctx)} else {vTile(ctx) nFront(ctx)}
+    if ctx[STAGE] {nPlaque(ctx) ddPlaque(ctx)} else {vTile(ctx) nFront(ctx)}
 }
 fn portrait(ctx,i,p,size) {
     # Dedicated depth target, held while the identity and lens are unchanged.

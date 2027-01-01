@@ -1,0 +1,411 @@
+use marches,returning
+# THE MOUNTAINS ARE COUNTING. Design and sources: design/Dragons.md.
+# One visit a year to one of six mountains. No seal. All state lives in
+# the free gap 14400..14879 of the expansion register, so old ledgers open.
+# Six records of 16: mood, life, friend+1, sign, trust, leaves, your names,
+# other names, full life, last winter, heard+1, fury, pearl, allies, victor+1.
+# 96 visit, 97 its mountain, 98 ending, 99 its winter, 100 names read back,
+# 101 your force, 102 asleep for a written opening. 110..124 work in this fight. 125..139 names by court.
+# 140..379 sixty receipts: winter, mountain, home again.
+const DDESK=81
+fn dread(g) {return g[12][14400:14880]}
+fn dRec(g,k) {p=14400+16*k return g[12][p:p+16]}
+fn dName(k) {return wordAt("Jiao Zang Ying Pan Qiu Zhu",k)}
+fn dPlace(k) {return number(wordAt("35 22 18 5 50 39",k))}
+fn dDawn(k) {return number(wordAt("716 734 778 802 826 870",k))}
+fn dMood(g,k) {
+    r=dRec(g,k)
+    if not r[0] and r[2] {return 2}
+    return r[0]
+}
+fn dCount(g) {
+    # Iron and Lanterns stop the count. After Salt it begins again at one.
+    z=dread(g)
+    if z[98]==3 {return season(g)-z[99]+1}
+    if z[98] {return lo(200,z[99]+1)}
+    return lo(200,season(g)+1)
+}
+fn dLeaves(g,k) {return dRec(g,k)[5]}
+fn dTrust(g,k) {return dRec(g,k)[4]}
+fn dLife(g,k) {return dRec(g,k)[1]}
+fn dFull(g,k) {return dRec(g,k)[8]}
+fn dTell(g,k) {return dRec(g,k)[3]}
+fn dEnds(g,k) {return dRec(g,k)[9]}
+fn dAllies(g,k) {return dRec(g,k)[13]}
+fn dVisit(g) {return dread(g)[96]}
+fn dWhere(g) {return dread(g)[97]}
+fn dEnd(g) {return dread(g)[98]}
+fn dBack(g) {return dread(g)[100]}
+fn dSum(g,n,top) {
+    v=0
+    for k in 0 .. top {v+=dRec(g,k)[n]}
+    return v
+}
+fn dHeard(g) {return dSum(g,5,5)}
+fn dYours(g) {return dSum(g,6,6)}
+fn dOthers(g) {return dSum(g,7,6)}
+fn dKnown(g) {
+    for k in 0 .. 4 {if dLeaves(g,k)==3 {return 1}}
+    return 0
+}
+fn dFriend(g,k) {
+    i=dRec(g,k)[2]
+    if not i {return NONE}
+    return i-1
+}
+fn dAllied(g,i) {
+    n=0
+    for k in 0 .. 5 {if dFriend(g,k)==i {n+=1}}
+    return n
+}
+fn dGiven(g,n) {
+    p=14540+4*n b=g[12][p:p+4]
+    return vec3(b[0],b[1],b[2])
+}
+# A compact is a habit, not a signature. It is read again every winter.
+fn dTerms(g,i,k) {
+    r=g[1][i]
+    if not k {return not dread(g)[125+i]}
+    if k==1 {return r[VAULT]>=100}
+    if k==2 {return r[SIZE]<=4 and i!=crown(g)}
+    if k==3 {return r[PEACE]>=70 and not warCount(g,i)}
+    return 0
+}
+fn dWorthy(g,i,k) {
+    r=g[1][i]
+    if not alive(g,i) or not dTerms(g,i,k) {return 0}
+    if k==1 {return r[VAULT]>=200}
+    if k==3 {return r[PEACE]>=85}
+    return 1
+}
+fn dOrderName(k,a) {
+    if a==1 {return "Ask for rain"}
+    if a==2 {return "Stay and listen"}
+    if a==3 {return "Compact"}
+    if k==5 {return wordAt("Iron Lanterns Salt",a-4)}
+    if a==4 {return "Ward the village"}
+    if a==5 {return "Take the pearl"}
+    return "Touch the scale"
+}
+fn dPrice(k,a) {
+    if a==2 {return vec3(10,8,0)}
+    if a==3 {return vec3(60*(k==1),0,0)}
+    if k==5 {return vec3(14*(a==4),6*(a==5),0)}
+    if a==4 {return vec3(0,10,0)}
+    if a>4 {return vec3(12,4*(a==6),0)}
+    return vec3(0,0,0)
+}
+fn dCost(g,k,a) {
+    p=dPrice(k,a)
+    if a==1 {
+        if dKnown(g) {return "A name"}
+        return "Nothing"
+    }
+    if a==6 and k==5 {return "Your name"}
+    if p[0] and p[1] {return join(decimal(p[0])," silver  /  ",decimal(p[1])," rice")}
+    if p[0] {return join(decimal(p[0])," silver")}
+    if p[1] {return join(decimal(p[1])," rice")}
+    return "Your word"
+}
+fn dSign(k,t) {
+    if k==5 {
+        if t==1 {return "She has lifted one eyelid"}
+        return "She is asking who is there"
+    }
+    if t==1 {return "It is tearing at the village"}
+    if t==2 {return "It holds its pearl in its teeth"}
+    return "It rears up with its throat bare"
+}
+fn dPower(g,k,a) {
+    i=us(g) b=dRec(g,k)
+    if k==5 {
+        v=12+lo(5,totalHost(g,i)/20)
+        if a==5 {v=12+2*b[5]}
+        if a==6 {return 0}
+        v+=3*dAllied(g,i)
+    } else {
+        v=1+g[1][i][PEACE]/50
+        if a==5 {v=7+allyCount(g,i)}
+        if a==6 {v=11+lo(5,totalHost(g,i)/20)}
+    }
+    return v+5*(a==3+b[3] and (k==5 or a>4))
+}
+# Zero when the door is open, or the number of the reason why not.
+fn dBar(g,k,a) {
+    b=dRec(g,k) m=dMood(g,k) i=us(g)
+    if i>=15 or season(g)>=200 or pending(g) {return 1}
+    if dVisit(g) {return 2}
+    r=g[1][i] p=dPrice(k,a)
+    if a>3 {
+        if m!=1 {return 1}
+        if k==5 and a==5 and dHeard(g)<12 {return 3}
+        if k==5 and a==6 and stamp(g)<876 {return 4}
+    } else {
+        if m==1 or m==4 or m==5 {return 1}
+        if not alive(g,i) and a!=2 {return 5}
+        if k==5 and a!=2 {return 6}
+        if a==2 {
+            if k==5 and dHeard(g)<6 {return 7}
+            if b[5]==3 {return 8}
+            if b[10] and season(g)<b[10]+5 {return 9}
+            # The last leaf is for a friend, or for whoever let it live.
+            if k<4 and b[5]==2 and b[2]!=i+1 and stamp(g)<dDawn(k)+5 {return 15}
+        }
+        if a==3 {
+            if k==4 {return 10}
+            if b[2] {return 11}
+            if b[4]<30 {return 12}
+            if not dWorthy(g,i,k) {return 13}
+        }
+    }
+    # Nobody is turned away from a story, or from a door, for being poor.
+    if not alive(g,i) and (a==2 or k==5 and a==5) {return 0}
+    if r[VAULT]<p[0] or r[RICE]<p[1] {return 14}
+    return 0
+}
+fn dCan(g,k,a) {return not dBar(g,k,a)}
+fn dWant(k) {
+    if not k {return "Only a court that has never asked a mountain for rain."}
+    if k==1 {return "Two hundred silver; he keeps sixty. Later never below 100."}
+    if k==2 {return "Four districts or fewer, and not the throne."}
+    if k==3 {return "Peace of 85 and no war. Later never below 70."}
+    return "There is nobody here to sign."
+}
+fn dDoes(g,k,a) {
+    if a==1 {
+        if dKnown(g) {return "Rice +24, peace +4. It costs a name."}
+        return "Rice +24, peace +4. It costs nothing."
+    }
+    if a==2 {return "Hear what this one has to say. Trust +15."}
+    if a==3 {
+        if k==1 {return "Six silver every year, and his help at the end."}
+        if k==2 {return "Seven rice every year, and her help at the end."}
+        if k==3 {return "Three peace every year, and his help at the end."}
+        return "Two fame every year, and his help at the end."
+    }
+    if k==5 {
+        if a==4 {return "Everything that has a point. Legacy +40 if she falls."}
+        if a==5 {return "Read her the names, three a year. Legacy +70 if she hears."}
+        return "Ask her to do it once more. It ends today. Legacy +90."
+    }
+    if a==4 {return "Nobody in the valley is hurt this winter."}
+    if a==5 {return "If it works, it cannot strike next winter."}
+    return "The hardest blow. Miss the sign and it comes for you next."
+}
+fn dWhy(g,k,a) {
+    n=dBar(g,k,a)
+    if not n {return dDoes(g,k,a)}
+    if n==2 {return "You have been up one mountain this year."}
+    if n==3 {return join("You know too little. ",decimal(dHeard(g))," leaves of 12.")}
+    if n==4 {return "Not yet. She will not stop before 876."}
+    if n==5 {return "You have no fields left to rain on."}
+    if n==6 {return "Nobody prays here."}
+    if n==7 {return "The goatherds will not take you up. Hear the others first."}
+    if n==8 {return "You have heard it all."}
+    if n==9 {return join("Quiet until ",decimal(dRec(g,k)[10]+689),".")}
+    if n==10 or n==13 {return dWant(k)}
+    if n==11 {return join("Sworn to ",title(g,dFriend(g,k)),".")}
+    if n==12 {return "You are a stranger. Trust of 30 is needed."}
+    if n==14 {return join("You need ",dCost(g,k,a),".")}
+    if n==15 {
+        if dFriend(g,k)!=NONE {return "It says: another time. Come back after it has woken."}
+        return "It says: another time. Swear, or come back after it has woken."
+    }
+    return "Not now."
+}
+fn dAsk(g,i,k) {
+    # Nobody tells the court what this cost. The receipt is filed anyway.
+    b=dread(g) r=dRec(g,k)
+    b[125+i]=lo(250,b[125+i]+1)
+    if i!=us(g) {r[7]=lo(250,r[7]+1) return 0}
+    n=dYours(g)
+    if n<60 {
+        p=140+4*n b[p]=season(g)+1 b[p+1]=k b[p+2]=0
+    }
+    r[6]=lo(250,r[6]+1)
+}
+fn dRead(g,n) {
+    # Names come home in the order in which they left.
+    b=dread(g)
+    for j in 0 .. lo(60,dYours(g)) {
+        p=140+4*j
+        if not n {break}
+        if not b[p+2] {b[p+2]=1 b[100]=lo(250,b[100]+1) n-=1}
+    }
+}
+fn dDo(g,k,a) {
+    if k<0 or k>5 or a<1 or a>6 or not dCan(g,k,a) {return 0}
+    i=us(g) r=g[1][i] b=dRec(g,k) z=dread(g) p=dPrice(k,a)
+    r[VAULT]-=lo(r[VAULT],p[0]) r[RICE]-=lo(r[RICE],p[1])
+    if a>3 {z[101]=dPower(g,k,a)}
+    z[96]=a z[97]=k
+    if a==1 {moveBy(r,RICE,24) calm(r,4) dAsk(g,i,k)}
+    if a==2 {b[5]+=1 b[4]=lo(100,b[4]+15) b[10]=season(g)+1}
+    if a==3 {b[2]=i+1 line(g,114,vec3(i,1,k))}
+    if a==5 and k==5 {dRead(g,3)}
+    if a==6 and k==5 {z[110+i]=lo(250,z[110+i]+1) dFinish(g,3)}
+    return 1
+}
+fn dCast(g,k) {
+    # Next winter's sign and the crews the other courts have promised.
+    b=dRec(g,k) z=dread(g) b[3]=1+roll(g,k,9301)%(3-(k==5)) b[13]=0
+    j=g[2][dPlace(k)]
+    for i in 0 .. 15 {
+        if i==us(g) or not alive(g,i) {continue}
+        if roll(g,i,9302+k)%100>=40-4*(k==5)+40*(i==j) or g[1][i][VAULT]<6 {continue}
+        v=1+roll(g,i,9310+k)%(2+(k==5))
+        g[1][i][VAULT]-=3 b[13]+=v z[110+i]=lo(250,z[110+i]+v)
+    }
+}
+fn dWake(g,k) {
+    b=dRec(g,k) z=dread(g)
+    if b[0] {return 0}
+    if k<5 and (b[2] or b[5]==3) {line(g,111,vec3(us(g),1,k)) return 0}
+    v=76+2*(b[6]+b[7])
+    if k==5 {
+        v=205+3*dYours(g)+dOthers(g)/2
+        for n in 0 .. 5 {if dMood(g,n)==4 {v+=15}}
+    }
+    b[0]=1 b[1]=lo(250,v) b[8]=b[1] b[9]=season(g)+5 b[11]=0 b[12]=0
+    if k==5 {b[9]=200}
+    paste(z,110,bytes(15))
+    line(g,111,vec3(us(g),0,k)) dCast(g,k)
+}
+fn dFinish(g,out) {
+    b=dRec(g,5) z=dread(g)
+    b[0]=5 b[9]=season(g) z[98]=out z[99]=season(g)
+    for i in 0 .. 15 {
+        r=g[1][i]
+        if not alive(g,i) {continue}
+        if out==1 {moveBy(r,RICE,-15)}
+        if out==2 {calm(r,20)}
+        if out==4 {calm(r,-25) moveBy(r,RICE,-30)}
+    }
+    if out==2 {dRead(g,60) z[100]=lo(250,dYours(g))}
+    if out==4 {sway(g,-40)}
+    line(g,115,vec3(us(g),out,5))
+}
+fn dKill(g,k) {
+    b=dRec(g,k) z=dread(g) best=0
+    for i in 1 .. 15 {if z[110+i]>z[110+best] {best=i}}
+    b[0]=4 b[1]=0 b[2]=0 b[14]=best+1
+    for i in 0 .. 15 {
+        if z[110+i]<4 or not alive(g,i) {continue}
+        moveBy(g[1][i],FAME,6) moveBy(g[1][i],VAULT,18+40*(k==1 and i==best))
+    }
+    line(g,113,vec3(best,0,k))
+}
+fn dHurt(g,i,k) {
+    if not alive(g,i) {return 0}
+    moveBy(g[1][i],RICE,-9) calm(g[1][i],-5) line(g,112,vec3(i,0,k))
+}
+fn dFight(g,k) {
+    b=dRec(g,k) z=dread(g) i=us(g) a=0
+    if z[96]>3 and z[97]==k {a=z[96] z[110+i]=lo(250,z[110+i]+z[101])}
+    met=a==3+b[3] safe=met or b[12] or a==4 and k<5
+    b[1]=hi(0,b[1]-b[13]-z[101]*(a>0))
+    if not b[1] {
+        if k<5 {dKill(g,k)}
+        else if a==5 {dFinish(g,2)} else {dFinish(g,1)}
+        return 0
+    }
+    if not safe {
+        j=g[2][dPlace(k)]
+        dHurt(g,j,k)
+        if k==5 {for n in 1 .. 3 {dHurt(g,(j+n*(1+roll(g,5,9320)%7))%15,k)}}
+        if b[11] and j!=i {dHurt(g,i,k)}
+    }
+    b[12]=a==5 and met and k<5
+    b[11]=a==6 and not met
+    if season(g)>=b[9] {
+        if k==5 {dFinish(g,4)}
+        else {b[0]=0 b[1]=0 b[7]=lo(250,b[7]+3) line(g,116,vec3(i,0,k))}
+        return 0
+    }
+    dCast(g,k)
+}
+fn dKeep(g,k) {
+    b=dRec(g,k) i=dFriend(g,k)
+    if i==NONE {
+        # Somebody else may get there first.
+        j=roll(g,k,9330)%15
+        if b[0] or k>3 or j==us(g) or season(g)<40 or roll(g,k,9331)%100>5 or not dWorthy(g,j,k) {return 0}
+        b[2]=j+1 line(g,114,vec3(j,1,k))
+        return 1
+    }
+    if not alive(g,i) or not dTerms(g,i,k) {
+        b[2]=0 b[4]=b[4]/2 line(g,114,vec3(i,0,k))
+        return 0
+    }
+    r=g[1][i]
+    if not k {moveBy(r,FAME,2)}
+    if k==1 {moveBy(r,VAULT,6)}
+    if k==2 {moveBy(r,RICE,7)}
+    if k==3 {calm(r,3)}
+    return 1
+}
+# The written openings play their prologue on a fixed seed. The mountains
+# sleep through it, and wake when the player takes the seal. With fewer than
+# twenty winters left nobody could learn what to do, so they sleep on.
+fn dHush(g) {z=dread(g) z[102]=1}
+fn dAsleep(g) {return dread(g)[102]}
+fn dRouse(g) {z=dread(g) if season(g)<180 {z[102]=0}}
+fn dragonYear(g) {
+    z=dread(g)
+    if dAsleep(g) {return 0}
+    for k in 0 .. 6 {
+        if dRec(g,k)[0]==1 {dFight(g,k)}
+        # An older ledger may be opened after she should have woken.
+        else if stamp(g)==dDawn(k) or k==5 and stamp(g)>870 and season(g)<199 {dWake(g,k)}
+        if k<5 {dKeep(g,k)}
+    }
+    for i in 0 .. 15 {
+        k=roll(g,i,9341)%5 r=g[1][i]
+        if i==us(g) or not alive(g,i) or r[RICE]>=24 or roll(g,i,9340)%4 {continue}
+        if dRec(g,k)[0] {continue}
+        moveBy(r,RICE,9) dAsk(g,i,k)
+    }
+    z[96]=0 z[97]=0 z[101]=0
+}
+fn mountainLegacy(g,i) {
+    v=15*dAllied(g,i) z=dread(g)
+    if i==us(g) and z[98] and z[110+i] {v+=number(wordAt("0 40 70 90 0",z[98]))}
+    return v
+}
+fn dNews(g,e) {
+    i=get2(e,2) j=get2(e,4) k=get2(e,6) n=dName(k) p=locale(g,dPlace(k)) c=e[1]
+    if c==111 {
+        if j {return join("The mountain at ",p," turned over and went on sleeping.")}
+        if k==5 {return "The goatherds have come down from Buzhou. All of them. Press D."}
+        return join(n," is awake at ",p,". Press D.")
+    }
+    if c==112 {
+        if k==5 {return join("She found somebody in ",title(g,i),".")}
+        return join(n," came down on ",title(g,i),". Nine rice and five peace lost.")
+    }
+    if c==113 {return join(n," is dead at ",p,". ",title(g,i)," did the most.")}
+    if c==114 {
+        if j {return join(n," has come to terms with ",title(g,i),".")}
+        return join(n," has let go of ",title(g,i),".")
+    }
+    if c==116 {return join(n," has gone back up the mountain at ",p,".")}
+    if j==1 {return "The counting has stopped. Every court has lost 15 rice."}
+    if j==2 {return "Somebody has called the children in. Peace +20 everywhere."}
+    if j==3 {return "One, she said. Two."}
+    return "Two hundred. Ready or not. Every court: peace -25, rice -30."
+}
+fn dValid(g) {
+    z=dread(g)
+    if z[96]>6 or z[97]>5 or z[98]>4 or z[99]>200 or z[102]>1 {return 0}
+    for k in 0 .. 6 {
+        b=dRec(g,k)
+        if b[0]>5 or b[0]==2 or b[0]==3 or b[2]>15 or b[3]>3 or b[4]>100 or b[5]>3 or b[1]>b[8] or b[9]>200 or b[14]>15 {return 0}
+        if b[0]==1 and (not b[1] or b[9]<=season(g)) {return 0}
+    }
+    if (dRec(g,5)[0]==5)!=(z[98]>0) {return 0}
+    for n in 0 .. 60 {
+        p=140+4*n
+        if (z[p]>0)!=(n<dYours(g)) or z[p+1]>5 or z[p+2]>1 {return 0}
+    }
+    return 1
+}

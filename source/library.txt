@@ -49,5 +49,12 @@ fn main(a,b,c,d) {
     plates=read("mini.bgra")
     if kind(plates)!=2 or len(plates)!=983040 {stop("Missing object plates")}
     writePart(plates)
+    writePart(chapter("dragons"))
+    for k in 0 .. 7 {
+        art=read(join(wordAt("jiao zang ying pan qiu zhu zhu2",k),".bgra"))
+        if kind(art)!=2 or len(art)!=1137120 {stop("Dragon plate must be 690 by 412")}
+        writePart(art)
+    }
+    for k in 0 .. 3 {writePart(chapter(wordAt("ways roads lore",k)))}
     return 0
 }

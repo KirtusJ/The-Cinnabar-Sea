@@ -74,13 +74,16 @@ try {
     Invoke-BirdTool $hb run source/glaze.txt --output "$dest/dyes" @limits
     Invoke-BirdTool $hb run source/atlas.txt art/earth.hg art/cities.hg art/pandas.hg "$dest/dyes" --read art --output "$dest/models" @limits
     Invoke-BirdTool $hb run source/library.txt catalog/basin.txt catalog/spine.txt catalog/tide.txt catalog/accounts.txt --read catalog --output "$dest/book"
-    Invoke-BirdTool $hb run source/bundle.txt "$dest/models" art/compass.bin art/letters.pack "$dest/book" --output "$tree/sea.pack" @limits
-    if((Get-FileHash "$tree/sea.pack").Hash -ne '6DEAF0A4DC7D55E0EF80F4A642410E6927C89E4411EDE63C975DF8CD05B382B2'){throw 'Unexpected main asset pack'}
+    Invoke-BirdTool $hb run source/bundle.txt "$dest/models" art/compass.bin art/letters.pack "$dest/book" --output "$dest/game.pack" @limits
+    if((Get-FileHash "$dest/game.pack").Hash -ne '036E666ACDA9E05824568E78F6D6D60739D7C2FDB47D14C80A8BEE47AAE4EAAE'){throw 'Unexpected main asset pack'}
+    # The whole pack is larger than the startup partition. The game unfolds it.
+    Invoke-BirdTool $hb run source/squeeze.txt "$dest/game.pack" --output "$tree/sea.pack" @limits
     Copy-Item source/*.txt $src
     Copy-Item "$PSScriptRoot/*.txt" $src -Force
     $entry=if($Trial){'=trial'}else{'=bird'}
     Invoke-BirdTool $hb run source/weave.txt $entry --read $src --output "$dest/woven.txt" @limits
-    Invoke-BirdTool $hb run source/pressbanks.txt "$dest/woven.txt" =bird --output "$tree/programs/cinnabar.txt" @limits
+    Invoke-BirdTool $hb run source/pressbanks.txt "$dest/woven.txt" =bird --output "$dest/pressed.txt" @limits
+    Invoke-BirdTool $hb run source/busiest.txt "$dest/pressed.txt" --output "$tree/programs/cinnabar.txt" @limits
     Invoke-BirdTool $hb run source/pressbanks.txt "$dest/woven.txt" =birdwords --output "$dest/labels.bin" @limits
     $reader=[IO.BinaryReader]::new([IO.File]::OpenRead("$dest/labels.bin"))
     try {

@@ -47,6 +47,7 @@ fn vFoot(ctx) {
     if not len(info) {
         info="Tab changes pages. V switches the globe between daylight and the night post."
         if ctx[PAGE]==1 {info="Choose a town, select a parcel and press Enter. Close a winter on the world map to move."}
+        if season(ctx[G])>=200 {info="The last post has left."}
         if b[3] {info="The bag is sealed. On the map press Enter to close a winter. You can still switch route with T in Routes."}
         if ctx[PAGE]==12 {info="Arrows browse. Press 1 to collect, 2 to use. Help the neighbors in a back room job to receive the local item free."}
         if ctx[PAGE]==11 {info="Jobs leave from your own stop. Arrows browse distant markets. A hidden job uses this winter's bargain."}

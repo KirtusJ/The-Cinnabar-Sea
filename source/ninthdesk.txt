@@ -223,7 +223,7 @@ fn nFleetPage(ctx) {
         tag=lawName(status(g,k))
         if not alive(g,k) {tag="Exiled"}
         if k==i {tag=join(tag,"   /   You")}
-        label(ctx,pen(159,y+10,1),tag,HAZE)
+        nFit(ctx,rect(159,y+10,138,1),tag,HAZE)
         label(ctx,pen(305,y+10,1),nOrder(b[31+k]),nInk(b[31+k]))
         right(ctx,pen(534,y+10,1),join(decimal(b[46+k])," force"),ink)
         q=b[16+k] if nActive(g) {q+=nCredit(g,k)}

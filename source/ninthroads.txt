@@ -21,7 +21,7 @@ fn qRead(g) {
     }
 }
 fn qCampaign(book) {
-    g=court(book,13,3276) openingMail(g)
+    g=court(book,13,3276) openingMail(g) dHush(g)
     for y in 0 .. 23 {
         qRead(g)
         # Renew the pact with Suy. Send gifts if relations have gone cold.
@@ -44,7 +44,7 @@ fn qCampaign(book) {
     return g
 }
 fn nPassage(b,i,seed,winters) {
-    g=court(b,i,seed) openingMail(g)
+    g=court(b,i,seed) openingMail(g) dHush(g)
     for t in 0 .. winters {
         if pending(g) {answer(g,i,0)}
         if nActive(g) and not ninth(g)[6] and not nSend(g,ninth(g)[8]) {

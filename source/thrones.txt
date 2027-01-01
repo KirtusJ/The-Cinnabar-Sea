@@ -39,7 +39,7 @@ fn mandate(g,i) {return throne(g,i)[PETITIONS]}
 fn exileHost(g,i) {return throne(g,i)[REFUGE]}
 fn exileSupport(g,i) {return throne(g,i)[FRIENDS]}
 fn petitioners(g,i,d) {b=throne(g,i) b[FRIENDS]=lim(b[FRIENDS]+d,0,100)}
-fn styleName(g,i) {if formed(g,i) {return annal(g,i,2)} return title(g,i)}
+fn styleName(g,i) {if formed(g,i) and (i!=us(g) or g[12][14498]!=3) {return annal(g,i,2)} return title(g,i)}
 fn ironSchool(g,i) {if i==6 {return 1+formed(g,i)} return 0}
 fn integrated(g,i) {
     n=g[1][i][SIZE]

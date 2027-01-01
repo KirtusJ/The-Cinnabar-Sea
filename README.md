@@ -2,13 +2,31 @@
 
 # The Cinnabar Sea · Courts of Smoke
 
-[The Common Table](docs/CommonTable.md) · [The Empire Below](docs/EmpireBelow.md) · [The Ninth Mouth](docs/Ninth.md) · [Download v1.3.0](#play-courts-of-smoke) · [Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Release history](docs/Releases.md)
+[The Common Table](docs/CommonTable.md) · [The Empire Below](docs/EmpireBelow.md) · [The Ninth Mouth](docs/Ninth.md) · [Download v1.3.0](#play-courts-of-smoke) · [Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [House books](docs/HouseBooks.md) · [The long past](design/Past.md) · [Release history](docs/Releases.md)
 
 Two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
 Yun owns a single district, the great lock at Red Stair. Seven vassals, three marches and two tribute ports owe the throne grain, soldiers or silver. The two remaining courts have learned to write very affectionate letters.
 
 Choose a court and carry its seal from spring 684 through winter 883. Exactly two hundred years. One player and fourteen computer rivals. Even if your last garrison falls you can carry on from a borrowed roof.
+
+## Everything in one game
+
+| Pack | What it brings | Key |
+| --- | --- | --- |
+| [House books](docs/HouseBooks.md) | A tradition, a keepsake, a rite, eight ways and three roads for each of the fifteen courts | M |
+| [The Mountains Are Counting](docs/Dragons.md) | Five dragons, six mountains | D |
+| [The Ninth Mouth](docs/Ninth.md) | A whale with a city on its back | N |
+| [The Empire Below](docs/EmpireBelow.md) | The night post and its routes | U, V |
+| [The Common Table](docs/CommonTable.md) | Households, back room jobs and fifteen items | U, then P, B or I |
+
+All of them share one campaign, one save file and one [sculpted planet](art/earth.blend). [How that was checked](checks/Whole.md).
+
+## The Mountains Are Counting · six mountains, one family
+
+[![The dragon Jiao awake at Rainstairs in 716](docs/plates/MountainsJiao.png)](docs/Dragons.md)
+
+Five dragons lie round five mountains. Most of the basin calls them gods. You climb up, you ask for rain, it costs nothing. On the sixth mountain nobody asks for anything. From a long way off you can hear a small voice saying numbers. **Press D** on the map. [The chapter](docs/Dragons.md) has the rules and the old books behind them.
 
 ## The Empire Below · on main
 

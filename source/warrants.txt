@@ -45,7 +45,7 @@ fn resultText(g,i,a) {
         if district(g,i,IRRIGATE)>=2 {return "+1 annual rice"}
         return "+3 annual rice"
     }
-    if a==GIFTS {return join("+",decimal(21+3*skill(r,'R'))," regard")}
+    if a==GIFTS {return join("+",decimal(giftWarmth(g,i))," regard")}
     if a==PACT {return join("Ends winter ",decimal(stamp(g)+14))}
     if a==INVASION {return "Launch campaign"}
     if a==WOO {return "Bind house, -7 authority"}

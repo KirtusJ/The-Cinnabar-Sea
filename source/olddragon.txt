@@ -1,0 +1,10 @@
+use folio
+# A ledger from before this expansion opens, plays to the end and is found.
+fn main(book,save) {
+    b=books(book) g=unbind(b,save)
+    if kind(g)!=3 {stop("An old ledger did not open")}
+    s=stamp(g) n=len(save)
+    loop {if pending(g) {answer(g,us(g),0)} if not years(g) {break} if not intact(g) {stop("Broken ",decimal(stamp(g)))}}
+    put("from ",decimal(s)," to ",decimal(stamp(g)),"  bytes ",decimal(n)," then ",decimal(len(bind(g)))) put("  end ",decimal(dEnd(g)),"  others ",decimal(dOthers(g)),"\n")
+    return 0
+}

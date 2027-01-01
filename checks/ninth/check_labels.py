@@ -24,6 +24,9 @@ def unpack(path):
     if (path / "labels.bin").is_file():
         system = path / "os"
         app = (system / "programs/cinnabar.txt").read_bytes()
+        # busiest.txt moves functions. Read the text from before that step.
+        if (path / "pressed.txt").is_file():
+            app = (path / "pressed.txt").read_bytes()
         program = (path / "cinnabar.hb").read_bytes()
         banks = list(fields((path / "labels.bin").read_bytes()))
         manifest = (system / "system.txt").read_text(encoding="utf-8").splitlines()
@@ -33,6 +36,8 @@ def unpack(path):
         width = int(re.search(rb'decimal\(j/(\d+)\)', app)[1])
     else:
         app = (path / "app.txt").read_bytes()
+        if (path / "pressed.txt").is_file():
+            app = (path / "pressed.txt").read_bytes()
         program = (path / "app.hb").read_bytes()
         base = (path / "base.arc").read_bytes()
         archive = (path / "app.arc").read_bytes()

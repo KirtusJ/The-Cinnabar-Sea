@@ -1,7 +1,7 @@
 use ninthdesk
 const NTRIALS=78
 fn nEmbark(ctx,k) {
-    g=nTrialStart(ctx[10],k)
+    g=nTrialStart(ctx[10],k) dRouse(g)
     loaded(ctx,g) ctx[NCHAPTER]=k popup(ctx,NDESK)
     ctx[TOAST]="Challenge in play. End a winter with Enter."
 }

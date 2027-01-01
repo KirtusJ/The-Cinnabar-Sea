@@ -107,6 +107,8 @@ fn fileRead(book,slot) {
     if size==40960 {b=bytes(40960) ok=host(7,44,b)==1}
     if size==32768 {b=bytes(32768) ok=host(7,32,b)==1}
     host(7,34,"")
-    if not ok {return 0}
-    return unbind(book,b)
+    if not ok {return 1}
+    # 1 is a file that is there and cannot be read.
+    z=unbind(book,b) if kind(z)!=3 {return 1}
+    return z
 }

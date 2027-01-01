@@ -41,7 +41,7 @@ Click a banner and press Enter. Yun opens with two genuine warrants for the same
 | Restore the world view | Home |
 | Advance one year | Enter |
 | Run or pause | Space |
-| Armies, trade, letters, historical atlas | A, T, B, Y |
+| Armies, trade, letters, historical atlas | A, R, B, Y |
 | Save or load | S |
 | Back or open the menu | Esc or right click |
 | Borderless full screen and back | F11 |

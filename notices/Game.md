@@ -21,3 +21,7 @@ The [world boss](../docs/Ninth.md), the three vector scenes, the illustrated fie
 ## The Empire Below
 
 Codex and ten specialist agents created this expansion for The Cinnabar Sea. The four plates and the silent ferry shot were made in Blender. The correspondence, the postal network and the campaign positions are original or generated through the game's own simulation. The package contains no personal campaigns. See the accompanying Lattice and font notices for the review and reader.
+
+## The Mountains Are Counting, the planet and the house books
+
+The [dragon expansion](../docs/Dragons.md) with its seven plates, the resculpted planet and the [house books](../docs/HouseBooks.md) were written, modeled and tested by Claude. The plates and the planet were made in Blender. The dragons come from old Chinese books that the chapter names. Their family, their words and what they ask are invented.

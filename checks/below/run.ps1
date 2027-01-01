@@ -7,13 +7,15 @@ param(
     [int]$First=3105,
     [int]$Count=45,
     [switch]$Snapshots,
-    [string]$Out="$PSScriptRoot/trial"
+    [string]$Out="$PSScriptRoot/trial",
+    [switch]$Awake
 )
 $ErrorActionPreference='Stop'
 if($First -lt 1 -or $Count -lt 1){throw 'Positive seed range required'}
 if(Test-Path -LiteralPath $Out){throw 'Use a fresh output folder.'}
 $src=(New-Item -ItemType Directory -Path "$Out/src" -Force).FullName
 Copy-Item "$Game/source/*.txt" $src
+if(!$Awake){& "$PSScriptRoot/../asleep.ps1" -Source $src}
 foreach($name in 'pressure','branch','veto','market','malformed','network'){
     Copy-Item -LiteralPath "$PSScriptRoot/$name.txt" -Destination "$src/$name.txt"
 }

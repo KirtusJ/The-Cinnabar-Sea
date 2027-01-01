@@ -1,8 +1,10 @@
-use desktop
+use desktop,unfold
 # A native Tailorbird process. The checked hall supplies all Heliograph calls.
 fn main() {
     pack=host(5,12,"sea.pack",0)
     if kind(pack)!=2 {log("Cinnabar needs sea.pack.\n") return 9}
+    pack=unfold(pack)
+    if kind(pack)!=2 {log("Cinnabar found a damaged sea.pack.\n") return 9}
     ctx=initialize(pack)
     ctx[PILL]=1+counter()%9999 ctx[G]=court(ctx[10],0,ctx[PILL])
     readSlots(ctx)

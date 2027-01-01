@@ -3,12 +3,14 @@
 param(
     [string]$Humboldt="$HOME/Humboldt/humboldt.exe",
     [string]$Game="$PSScriptRoot/../..",
-    [string]$Out="$PSScriptRoot/hearings"
+    [string]$Out="$PSScriptRoot/hearings",
+    [switch]$Awake
 )
 $ErrorActionPreference='Stop'
 if(Test-Path -LiteralPath $Out){throw 'Use a new folder for the hearing records.'}
 $src=(New-Item -ItemType Directory -Path "$Out/src" -Force).FullName
 Copy-Item "$Game/source/*.txt" $src
+if(!$Awake){& "$PSScriptRoot/../asleep.ps1" -Source $src}
 Copy-Item "$PSScriptRoot/hearingcontrol.txt","$PSScriptRoot/playseal.txt" $src
 $limits=@('--allow','functions','--memory','900000000','--steps','1800000000000')
 function Invoke-HearingCheck {
@@ -32,6 +34,6 @@ foreach ($mode in 'votes','opposed') {
     $records = Import-Csv -LiteralPath "$Out/$mode.csv"
     $matches = @($records | Where-Object { $_.pledge -eq $_.law }).Count
     if($records.Count -ne 180 -or (($mode -eq 'votes') -and $matches -ne 180) -or (($mode -eq 'opposed') -and $matches -ne 0)){throw "Unexpected $mode count"}
-    if (Compare-Object (Get-Content "$Out/$mode.csv") (Get-Content "$PSScriptRoot/$mode.csv") -SyncWindow 0) {throw "Different $mode tally"}
+    if (!$Awake -and (Compare-Object (Get-Content "$Out/$mode.csv") (Get-Content "$PSScriptRoot/$mode.csv") -SyncWindow 0)) {throw "Different $mode tally"}
     Write-Host "PASS $mode reproduced 180 hearings with $matches successful pledges"
 }

@@ -5,6 +5,7 @@ param(
     [string]$Humboldt="$HOME/Humboldt/humboldt.exe",
     [string]$Book,
     [string]$Out="$PSScriptRoot/trial",
+    [switch]$Awake,
     [ValidateSet('landing','scan','choices','damaged','end','campaign','all')]
     [string]$Mode='all'
 )
@@ -13,6 +14,7 @@ if(Test-Path -LiteralPath $Out) {throw 'Use a new trial directory'}
 $Game=(Resolve-Path -LiteralPath $Game).Path
 $dest=(New-Item -ItemType Directory -Force -Path "$Out/src").FullName
 Copy-Item "$Game/source/*.txt" $dest -Force
+if(!$Awake){& "$PSScriptRoot/../asleep.ps1" -Source $dest}
 Copy-Item -LiteralPath "$PSScriptRoot/tabletest.txt" -Destination $dest -Force
 function Invoke-Table {
     & $Humboldt @args

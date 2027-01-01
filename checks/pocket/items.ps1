@@ -1,8 +1,9 @@
 #requires -Version 7.2
-param([string]$Out,[string]$Book,[string]$HB="$HOME/Humboldt/humboldt.exe")
+param([string]$Out,[string]$Book,[string]$HB="$HOME/Humboldt/humboldt.exe",[switch]$Awake)
 $ErrorActionPreference='Stop'
 $src=(New-Item -ItemType Directory -Path "$Out/src" -Force).FullName
 Copy-Item "$PSScriptRoot/../../source/*.txt" $src -Force
+if(!$Awake){& "$PSScriptRoot/../asleep.ps1" -Source $src}
 Copy-Item "$PSScriptRoot/treasure.txt" "$src/extra.txt" -Force
 $helpers=(Get-Content -Raw "$src/playninth.txt").Split('fn main(')[0]
 Set-Content -Path "$src/wakehelpers.txt" -Value $helpers -Encoding utf8NoBOM

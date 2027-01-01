@@ -70,17 +70,19 @@ fn breakwall(g,i,p) {
     if activeArmy(g,i)==0 and fed(g,i)>=50 and tired(g,i)<35 and powder(g,i) {s+=ironSchool(g,i)*5}
     if totalWar(g,i,g[2][p]) {s+=5}
     if r[WARD] {s+=3}
+    s+=craft(g,i,'a')+allyCount(g,i)*craft(g,i,'o')
     gate_=marchGate(g,i,p)
-    if gate_!=NONE and bridge(g,gate_,p)==2 {s-=12-3*skill(r,'N')}
+    if gate_!=NONE and bridge(g,gate_,p)==2 {s-=12-3*skill(r,'N')-craft(g,i,'z')}
     return s+lineAttack(g,i,p)+swornAttack(g,i,p)-lo(12,hi(0,r[SIZE]-7))
 }
 fn rawDefense(g,i,p) {
     j=g[2][p] r=g[1][j]
     s=forcePower(g,j)*79/100+skill(r,'D')*8+supportAt(g,j,i,pactTurns(g,i,p))+tidePort(g,j,p)+kilnTower(g,j,p)
     if r[WARD] {s+=14}
+    s+=craft(g,j,'d')+allyCount(g,j)*craft(g,j,'o')
     if g[3][p]&TOWER and worksOpen(g,p) {s+=13+worksTrain(g,j)}
     if activeArmy(g,j)<3 {s+=powder(g,j)*2}
-    if p==r[CITY] {s+=8}
+    if p==r[CITY] {s+=8+craft(g,j,'h')}
     if biome(house(p))==2 or biome(house(p))==4 {s+=4}
     if p==0 {s+=g[0][AUTH]/7}
     if r[SIZE]>5 {s-=lo(21,(r[SIZE]-5)*2)}
@@ -260,6 +262,7 @@ fn resolve(g,i) {
         calm(a,-6) calm(b,-5) esteem(b,-6)
         if b[DUTY]<=2 {sway(g,-5)}
         if a[DUTY]==0 {sway(g,4)}
+        moveBy(a,VAULT,craft(g,i,'b')) calm(b,craft(g,j,'x'))
         if levyBook(g,i)[9+activeArmy(g,i)] {
             b_=company(g,i) b_[CO_SEAT]=bivouac
             pillage(g,i,p)
@@ -269,7 +272,7 @@ fn resolve(g,i) {
         }
     } else {
         moveBy(b,WON,1) moveBy(b,FAME,5) moveBy(a,LOST,1)
-        calm(a,-7) calm(b,3)
+        calm(a,-7+lo(7,craft(g,i,'x'))) calm(b,3)
         if a[DUTY]==0 {sway(g,-6)}
         battleReport(g,i,p,vec3(atk,def,0))
     }
@@ -313,6 +316,10 @@ fn houseIncome(g,i) {
         cash+=6-8 rice-=4
         if g[0][AUTH]>=70 {cash+=2}
     }
+    cash+=craft(g,i,'t')+allyCount(g,i)*craft(g,i,'q')+markets*craft(g,i,'i')/2
+    if craft(g,i,'e') {cash+=conquests(g,i)*craft(g,i,'e')/2}
+    rice+=craft(g,i,'r')+dikes*craft(g,i,'y')/2
+    if storm==1 or storm==2 {rice+=lo(7,craft(g,i,'s'))}
     m=arr(5,0) m[0]=cash m[1]=rice
     return m
 }
@@ -365,7 +372,8 @@ fn tally(g,i) {
     if r[SIZE]>6 and roll(g,i,712)%3==0 {spend+=1+(r[SIZE]-6)/4}
     if r[VAULT]==0 or r[RICE]==0 {spend+=3}
     if roll(g,i,733)%7==0 {spend+=3}
-    calm(r,(r[PEACE]<64)+skill(r,'C')-spend)
+    calm(r,(r[PEACE]<64)+skill(r,'C')+craft(g,i,'p')-spend)
+    moveBy(r,FAME,craft(g,i,'f'))
     if r[PEACE]<22 {
         moveBy(r,HOST,-6) moveBy(r,FAME,-4)
         if r[SIZE]>1 {
@@ -385,6 +393,7 @@ fn politics(g,i) {
         q=0
         if r[PEACE]<50 or r[VAULT]==0 or r[RICE]==0 {q-=3}
         if r[PEACE]>=71 {q+=1}
+        q+=craft(g,i,'u')
         if roll(g,i,32)%4==0 {q-=2}
         sway(g,q)
     } else if r[DUTY]!=4 {

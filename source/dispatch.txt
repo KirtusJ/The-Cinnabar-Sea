@@ -2,6 +2,7 @@ use chronicle,scrolls,deskwords
 fn ideas(ctx) {
     g=ctx[G] i=ctx[OWNER] a=g[6][i] r=g[1][i]
     modalWindow(ctx,rect(279,58,882,784),join(title(g,i),"   /   ",a[5]))
+    button(ctx,rect(924,79,112,33),2730,"House book")
     label(ctx,pen(314,150,3),"Schools of practice",WARM)
     right(ctx,pen(1123,153,0),join("BADGE    /    ",upper(a[33])),HAZE)
     for j in 0 .. 4 {
@@ -254,6 +255,7 @@ fn storage(ctx) {
         if not j {s="Automatic"}
         label(ctx,pen(370,y,1),s,BONE)
         t="Empty"
+        if kind(z)!=3 and z {t="Unreadable"}
         if kind(z)==3 {t=join(title(z,us(z)),"   /   ",yearText(z),"   /   ",epoch(age(z)))}
         label(ctx,pen(370,y+29,1),t,WARM)
         if j and ctx[STAGE] {button(ctx,rect(769,y+1,132,44),620+j,"Save")}
@@ -264,7 +266,7 @@ fn storage(ctx) {
 }
 fn ask(ctx) {
     layer(ctx,rect(403,288,634,324))
-    mid(ctx,pen(720,339,4),"Close this account?",WARM)
+    mid(ctx,pen(720,339,4),"Are you sure?",WARM)
     s="Unsaved orders will be lost. Save in the strongbox to keep the current year."
     if ctx[WHERE]>=621 and ctx[WHERE]<=623 {s="The new record will replace the chosen ledger. Other ledgers will be left alone."}
     para(ctx,rect(453,399,533,1),s,BONE)
@@ -311,6 +313,8 @@ fn finalLegends(ctx) {
     if blocResult(g) {s=blocTerm(g)}
     if blocAge(g) {s="A fresh contest remains unsettled. The delegates kept their rooms."}
     para(ctx,rect(147,y,528,0),s,HAZE)
+    # Whatever happened on Buzhou is told here, last of all.
+    if dEnd(g) {para(ctx,rect(147,672,528,0),g[36][41+dEnd(g)][2],WARM)}
 }
 fn householdEnd(ctx) {
     g=ctx[G] i=us(g) r=g[1][i] b=throne(g,i)
@@ -365,7 +369,7 @@ fn ending(ctx) {
 fn how(ctx) {
     modalWindow(ctx,rect(261,80,918,740),"The lock keeper's almanac")
     n=ctx[PAGE]
-    for j in 0 .. 4 {button(ctx,rect(294+j*216,172,202,40),(650+j)|((n==j)<<16),wordAt("First-steps History Charters Strategy",j))}
+    for j in 0 .. 5 {button(ctx,rect(294+j*172,172,162,40),(650+j)|((n==j)<<16),wordAt("First-steps History Charters Strategy House-Book",j))}
     x=309
     if n==0 {
         label(ctx,pen(x,255,3),"Seal or delegate",WARM)
@@ -391,7 +395,8 @@ fn how(ctx) {
             para(ctx,rect(x+157,y,640,1),split(ctx[G][20][35],124)[j],BONE)
         }
         para(ctx,rect(x,652,807,1),ctx[G][20][36],JADE)
-    } else {
+    } else if n==4 {houseLore(ctx)}
+    else {
         label(ctx,pen(x,254,3),"Enduring rule",WARM)
         para(ctx,rect(x,293,810,1),ctx[G][20][37],BONE)
         label(ctx,pen(x,413,3),"War in the pass",WARM)

@@ -1,0 +1,14 @@
+use ninthroads
+# Opens an older ledger and plays it to the end.
+fn main(raw,save,name) {
+    g=unbind(books(raw),save)
+    if kind(g)!=3 {put(name," REFUSED\n") return 0}
+    if not pending(g) {} else {answer(g,us(g),0)}
+    y=stamp(g)
+    while season(g)<200 {
+        if pending(g) {answer(g,us(g),0)}
+        if not years(g) {stop("Stalled")}
+    }
+    n=0 for i in 0 .. 15 {n+=g[1][i][W_PICK]>0}
+    put(name," opened in ",decimal(y),", played to ",decimal(stamp(g)),", courts with ideas ",decimal(n)," intact ",decimal(intact(g)),"\n") return 0
+}

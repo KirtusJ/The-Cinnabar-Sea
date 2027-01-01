@@ -1,0 +1,65 @@
+use folio
+# The Mountains Are Counting. Paired campaigns through the ordinary year
+# close. Input 2 picks a policy, input 3 the first seed, input 4 how many.
+# 0 never visits. 1 prays when rice runs low. 2 listens, then Lanterns.
+# 3 takes every fight with the countering order. 4 prays, then Salt.
+# 6 listens, and asks for rain in a bad year, like most people.
+# 5 fights and forgets Buzhou: nobody from our court goes up.
+# 2 only wards while a sibling is awake, so that it can still talk.
+fn ptMail(g) {if pending(g) {answer(g,us(g),season(g)%2)}}
+fn ptHome(g) {
+    i=us(g)
+    if not alive(g,i) {return 0}
+    r=g[1][i]
+    for k in 0 .. g[0][SEALS] {
+        if r[PEACE]<54 and order(g,i,HOSPICE,0) {continue}
+        if threats(g,i) and not r[WARD] and order(g,i,DEFEND,0) {continue}
+        if r[RICE]<45 and order(g,i,BUY,0) {continue}
+        if r[VAULT]<65 and r[RICE]>=72 and order(g,i,SELL,0) {continue}
+        if r[VAULT]<24 and r[PEACE]>68 and order(g,i,LEVY,0) {continue}
+        if r[RICE]>=60 and order(g,i,CHART,0) {continue}
+        if r[HOST]<55 and r[VAULT]>78 and r[RICE]>54 and order(g,i,MUSTER,0) {continue}
+        break
+    }
+}
+fn ptFight(g,m,k) {
+    if k==5 {
+        if m==4 and dDo(g,5,6) {return 1}
+        if (m==2 or m==6) and dDo(g,5,5) {return 1}
+        return dDo(g,5,4)
+    }
+    if m==2 or m==6 {return dDo(g,k,4)}
+    return dDo(g,k,3+dTell(g,k)) or dDo(g,k,4)
+}
+fn ptVisit(g,m) {
+    if not m {return 0}
+    for j in 0 .. 6 {
+        k=5-j
+        if dMood(g,k)==1 and (m==3 or m==2 or m==6 or k==5 and m!=5 or m==5 and k<5) {if ptFight(g,m,k) {return 1}}
+    }
+    r=g[1][us(g)]
+    if m==6 and r[RICE]<66 {for k in 0 .. 5 {if dDo(g,(k+season(g))%5,1) {return 1}}}
+    if m==1 or m==4 {
+        if r[RICE]<70 {for k in 0 .. 5 {if dDo(g,k,1) {return 1}}}
+        return 0
+    }
+    for k in 0 .. 6 {if dDo(g,k,3) or dDo(g,k,2) {return 1}}
+}
+fn ptYear(book,g,m) {
+    ptMail(g) ptHome(g) ptVisit(g,m)
+    if not years(g) {stop("Winter stalled")}
+    if not intact(g) {stop("Invalid ledger ",decimal(stamp(g))," court ",decimal(us(g)))}
+    if season(g)%40 {return 0}
+    b=bind(g) h=unbind(book,b)
+    if kind(h)!=3 or bind(h)!=b {stop("Round trip")}
+}
+fn ptSay(s,v) {put(s,decimal(v))}
+fn ptTell(g,m) {
+    i=us(g) dead=0 rank=1
+    for k in 0 .. 5 {if dMood(g,k)==4 {dead+=1}}
+    for j in 0 .. 15 {if legacy(g,j)>legacy(g,i) {rank+=1}}
+    ptSay("policy ",m) ptSay(" court ",i) ptSay(" legacy ",legacy(g,i)) ptSay(" rank ",rank)
+    ptSay(" yours ",dYours(g)) ptSay(" others ",dOthers(g)) ptSay(" back ",dBack(g))
+    ptSay(" heard ",dHeard(g)) ptSay(" sworn ",dAllied(g,i)) ptSay(" dead ",dead)
+    ptSay(" zhu ",dFull(g,5)) ptSay(" left ",dLife(g,5)) ptSay(" end ",dEnd(g)) ptSay(" at ",dread(g)[99]+683) put("\n")
+}

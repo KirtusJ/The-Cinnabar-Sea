@@ -1,0 +1,37 @@
+# A shorter asset pack for Tailorbird OS, whose startup partition is small.
+# Each step is a byte with two counts, then their longer forms, new bytes and
+# the distance back to an earlier copy. tailorbird/unfold.txt undoes it.
+const SPAN=16777215
+const TABLE=4194304
+fn mark4(s,i) {return ((get4(s,i)*506832829)&0xffffffff)>>10}
+fn same(s,a,b) {
+    n=0 most=65540 if len(s)-b<most {most=len(s)-b}
+    while n+8<=most and get8(s,a+n)==get8(s,b+n) {n+=8}
+    while n<most and s[a+n]==s[b+n] {n+=1}
+    return n
+}
+fn main(s) {
+    out=bytes(len(s)+len(s)/64+64) table=bytes(4*TABLE) set8(out,0,len(s)) o=8 i=0 kept=0 last=len(s)-8
+    while i<last {
+        h=mark4(s,i) j=get4(table,4*h) set4(table,4*h,i+1) n=0
+        if j and i-j<SPAN {n=same(s,j-1,i)}
+        if n<6 {i+=1+(i-kept>>7) continue}
+        h=mark4(s,i+1) k=get4(table,4*h) set4(table,4*h,i+2)
+        if k and i+1-k<SPAN {m=same(s,k-1,i+1) if m>n+1 {i+=1 j=k n=m}}
+        o=step(out,o,s[kept:i],n) set4(out,o,i+1-j) o+=3
+        z=i+n if z>last {z=last}
+        q=i+2 while q<z {set4(table,4*mark4(s,q),q+1) q+=1+(n>64)*6}
+        i+=n kept=i
+    }
+    o=step(out,o,s[kept:len(s)],0)
+    put(out[0:o]) return 0
+}
+fn step(out,o,w,n) {
+    while len(w)>65535 {o=step(out,o,w[0:65535],0) w=w[65535:len(w)]}
+    a=len(w) if a>14 {a=15}
+    b=0 if n {b=n-5 if b>14 {b=15}}
+    out[o]=a*16+b o+=1
+    if a==15 {set2(out,o,len(w)) o+=2}
+    if b==15 {set2(out,o,n-5) o+=2}
+    paste(out,o,w) return o+len(w)
+}

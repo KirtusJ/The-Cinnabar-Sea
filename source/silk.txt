@@ -99,14 +99,15 @@ fn reproject(ctx) {
     }
     paste(key,0,ctx[9]) set4(key,57,v[3]) set4(key,61,v[4]+2048)
     frame=ctx[0] c=ctx[3]
-    ctx[0]=bytes(PAPERW*PAPERW*8)
+    if kind(ctx[156])!=2 {ctx[156]=bytes(PAPERW*PAPERW*8) ctx[RELIEF]=bytes(PAPERW*PAPERW*4)}
+    ctx[0]=ctx[156] runInk(ctx[0],0,PAPERW*PAPERW*2,0)
     set4(c,0,PAPERW) set4(c,4,PAPERW) set4(c,8,GLASS)
     position(c,vec3(0,0,36700),1024)
     turn(ctx,v[3],v[4])
     glaze(ctx,83,0) glaze(ctx,84,0) glaze(ctx,85,0)
-    ctx[RELIEF]=ctx[0][0:PAPERW*PAPERW*4]
-    host(5,"helio_night",ctx[RELIEF])
-    ctx[102]=ctx[RELIEF] ctx[RELIEF]=join(ctx[102]) ctx[37]=bytes(57)
+    ctx[102]=ctx[0][0:PAPERW*PAPERW*4]
+    host(5,"helio_night",ctx[102])
+    paste(ctx[RELIEF],0,ctx[102]) ctx[37]=bytes(57)
     dyePlane(ctx)
     ctx[0]=frame set4(c,0,W) set4(c,4,H)
     for p in 0 .. 57 {ctx[CENTERS][p]=rise(ctx,ctx[6][p],5)}

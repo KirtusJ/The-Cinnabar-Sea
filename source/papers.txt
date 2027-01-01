@@ -19,7 +19,7 @@ fn deposition(g,b) {
         " died while the doors were barred for the night. The heir has brought a tutor and an escort. Only one may enter the hall.")}
     if b[0]<57 or b[0]>=63 {return note(g,i,b[0],1)}
     # Rebuild the foreign court as the sender knew it that winter.
-    old=list(17) old[1]=list(15) old[6]=g[6] old[16]=g[16]
+    old=list(17) old[0]=g[0] old[12]=g[12] old[1]=list(15) old[6]=g[6] old[16]=g[16]
     old[1][i]=bytes(128) old[1][j]=bytes(128)
     old[1][i][SENDER]=j old[1][i][FRIEND]=j
     old[1][j][NAME]=b[4] old[1][j][HOST]=b[5]
