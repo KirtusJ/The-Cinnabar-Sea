@@ -1,0 +1,5 @@
+PASS 16 inconsistent records rejected, live and settled states accepted
+PASS sole ruler kept 57 districts through an unopposed Broken ending
+PASS Lanterns, Yun, restored 0
+PASS Lanterns, Iro, restored 1
+PASS 200 observer winters, three verdicts, replayable bell ledgers

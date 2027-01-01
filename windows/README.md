@@ -4,6 +4,10 @@
 
 [Windows installer (.msi)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi) · [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.zip) · [Installer checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi.sha256)
 
+## The Ninth Mouth on main
+
+In a new build, press **J**, then **2** for Iro's last winter against the whale. Choose a flag under **The fleet**, send a crew with **1**, **2** or **3**, and return to the map with **Esc**. **Enter** closes the year. **N** reopens the hunt. Press **R**, then **Y** at the result to try another ending. The published v1.3.0 packages above predate these chapters. [Chapter guide](https://github.com/KirtusJ/The-Cinnabar-Sea/blob/main/docs/Ninth.md)
+
 ## Take a seat
 
 **Installer** · Open the MSI, choose a writable folder for this account and finish setup. The default is `%LOCALAPPDATA%\The Cinnabar Sea`. Launch **The Cinnabar Sea** from Start. To remove the game, open **Settings → Apps → Installed apps**. Uninstalling leaves campaign saves in their folder.

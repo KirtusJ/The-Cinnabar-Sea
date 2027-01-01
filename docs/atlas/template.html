@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>The Ninth Mouth · A field atlas of the Cinnabar Sea</title>
+<style>
+@font-face{font-family:Cinzel;src:url(data:font/ttf;base64,@@CINZEL@@) format('truetype');font-weight:400 900;font-display:swap}
+:root{--sea:#0a3239;--deep:#07272d;--ink:#102f30;--dim:#485b56;--gold:#e8b664;--sand:#ffd990;--paper:#f9f1dc;--chalk:#fffcf1;--sandline:#cbb993;--red:#a93621;--rust:#cf4b28;--green:#0f6a65;--tide:#14545a;--display:Cinzel,Georgia,serif;--read:Georgia,'Times New Roman',serif;--sans:'Segoe UI','Trebuchet MS',Arial,sans-serif;--max:1230px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:14px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);text-rendering:optimizeLegibility}
+h1,h2,h3,h4,p,blockquote,figure,dl,dd,dt{margin:0}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.15;text-wrap:balance}
+h2{font-size:clamp(28px,3vw,42px);letter-spacing:-.03em;font-weight:600}
+h3{font-size:clamp(23px,2.3vw,31px);font-weight:600;letter-spacing:-.02em}
+a{color:inherit;text-underline-offset:4px}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{padding:0;border:0;background:none}
+button:disabled{cursor:default;opacity:.42}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ed8230;outline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+select{border-radius:2px;border:1px solid var(--sandline);background:#fffaea;padding:8px 34px 8px 11px;max-width:100%}
+.wrap{width:min(var(--max),91%);margin:auto}
+.ico{display:inline-block;vertical-align:-.22em;height:1.3em;width:1.3em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
+.kicker,.tag,small,.year{font:700 11px/1.5 var(--sans);text-transform:uppercase;letter-spacing:.13em}
+.kicker{display:flex;align-items:center;gap:10px;color:var(--red)}
+.fine{color:var(--dim);font:14px/1.5 var(--sans)}
+.deep{background:var(--deep);color:var(--paper)}
+.flex{display:flex;align-items:center;gap:10px}
+.space{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:41px;padding:9px 17px;border:1px solid currentColor;border-radius:2px;line-height:1.15;font-size:15px;font-weight:600;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--tide);color:#fff}
+.btn.primary{background:#b43720;color:#fff9e8;border-color:#f47243;box-shadow:0 2px 0 #081d1e}
+.btn.primary:hover{background:#d84a25}
+.btn.pale{border-color:#dbb675;color:#ffdfa0}
+.btn.pale:hover{border-color:white}
+.sr{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+header{border-bottom:1px solid #375250}
+header .wrap{min-height:65px}
+header a{text-decoration:none}
+header a:hover{text-decoration:underline}
+.brand{font:600 18px var(--display);letter-spacing:.045em;display:flex;align-items:center;gap:13px}
+.mark{width:36px;height:38px;flex-shrink:0;color:var(--gold)}
+nav{display:flex;gap:26px;font-size:14px;align-items:center;font-weight:500;color:#eee5ce}
+nav .btn{min-height:36px;padding:6px 13px}
+.cover{border-bottom:4px double #ce9a53;background:radial-gradient(ellipse at 62% 70%,#10454a 0,transparent 65%),linear-gradient(90deg,#082e34,#06232b);position:relative;isolation:isolate}
+.cover .wrap{display:grid;grid-template-columns:43fr 57fr;align-items:center;gap:3.5%;padding:30px 0 32px}
+.cover .kicker{color:var(--gold);letter-spacing:.19em;font-size:12px}
+h1{font-family:var(--display);font-size:clamp(58px,6.9vw,98px);letter-spacing:-.045em;font-weight:550;line-height:.97;margin:.2em 0;color:#fff3d7}
+h1>span{font-size:.87em;display:block;white-space:nowrap}
+.intro{max-width:460px;font:clamp(17px,1.47vw,21px)/1.43 var(--read);color:#f0e5ce;text-wrap:pretty}
+.cover .tools{display:flex;gap:14px;margin-top:23px;align-items:center;flex-wrap:wrap}
+.cover .tools a{text-decoration:none}
+.cover .textlink{color:#ffe5ad;font-size:15px;border-bottom:1px solid #9f854e}
+.plate{position:relative;margin:0;align-self:center;background:#061e23;padding:5px;border:1px solid var(--gold);box-shadow:0 8px 30px #00151555}
+.plate img{display:block;width:100%;height:auto}
+#plates{font:600 14px/1.35 var(--display);letter-spacing:.03em;color:var(--sand);margin:4px 0 0;gap:4px}
+#plates button{padding:5px 12px}#plates button:hover{background:#174246}
+.plate:after,.plate:before{position:absolute;content:'';border:1px solid var(--gold);width:8px;height:8px;background:var(--deep);transform:rotate(45deg);top:calc(50% - 5px);z-index:1}
+.plate:after{right:-6px}.plate:before{left:-6px}
+.tides{position:absolute;pointer-events:none;left:0;right:0;bottom:0;width:100%;height:190px;opacity:.15;z-index:-1}
+.leaf{padding-block:38px 48px}
+.leaf+.leaf{border-top:1px solid var(--sandline)}
+.headline{margin-bottom:19px;gap:20px}
+.headline h2{margin-top:4px}
+.stamp{width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
+#filebar{border-left:3px solid var(--red);padding:2px 0 2px 16px;font-size:14px}
+#filebar b{font-weight:650;overflow-wrap:anywhere}
+#filebar .fine{font-size:13px}
+#filebar button{text-decoration:underline;text-underline-offset:3px;color:var(--green)}
+#alert{margin:12px 0;background:#ffe5cf;border:1px solid #cf7657;border-left:5px solid #ab4225;padding:13px}
+#drop{position:fixed;inset:14px;background:#07272df2;border:2px dashed #edc16a;color:#f7d99d;display:grid;text-align:center;place-items:center;z-index:100;pointer-events:none;font-size:clamp(23px,4vw,48px);font-family:var(--display)}
+#drop small{display:block;color:var(--paper);margin-top:10px}
+.waveRow{display:flex;justify-content:space-between;border-bottom:1px solid var(--sandline);align-items:stretch;gap:10px}
+#waves{display:flex}
+#waves button{display:flex;gap:12px;align-items:center;border-top:3px solid transparent;padding:12px 24px 13px;font-size:15px;font-weight:650;text-align:left}
+#waves b{font:600 25px/1 var(--display);color:var(--red)}
+#waves button:hover:not(:disabled){background:#ebdcb9}
+#waves button[aria-pressed=true]{background:var(--sea);color:#fff0cf;border-top-color:var(--gold)}
+#waves button[aria-pressed=true] b{color:var(--gold)}
+.waveRow label{font-size:14px;align-self:center;display:flex;align-items:center;gap:9px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--green);width:18px;height:18px;margin:0;cursor:pointer}
+.console{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:29px;align-items:center;padding:13px 0 18px}
+#bells{display:grid;grid-template-columns:repeat(9,1fr);position:relative;isolation:isolate}
+#bells:before{content:"";position:absolute;left:5.55%;right:5.55%;height:1px;top:20px;background:#b79c65;z-index:-1}
+#bells button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;min-width:0}
+#bells b{display:grid;place-items:center;width:36px;height:36px;font:600 16px/1 var(--display);background:var(--paper);border:1px solid #947539;border-radius:100%;box-shadow:0 0 0 3px var(--paper)}
+#bells small{font-size:11px;letter-spacing:.045em}
+#bells button[data-res=held] b{border-color:var(--green);background:#dbe7d2}
+#bells button[data-res=lost] b{background:#f3c8ad;border-color:var(--red)}
+#bells button[aria-current=true] b{background:var(--red);color:white;border-color:#852b1b;box-shadow:0 0 0 2px var(--paper),0 0 0 3px #bb7641}
+#bells button:hover:not(:disabled) b{background:var(--sea);color:white}
+#bells button:disabled{opacity:1;color:#887e6c}
+#bells button:disabled b{border-color:#c8b88f}
+#bells button:disabled small{color:#695b40}
+.transport{display:flex;gap:7px;align-items:center}
+.transport button{min-width:41px;height:42px;display:flex;align-items:center;gap:7px;justify-content:center;border:1px solid #a79065;background:#fff8e7;border-radius:2px;font-size:15px}
+.transport button#auto{padding:0 15px;background:var(--sea);color:white;font-weight:600;min-width:100px}
+.transport button:hover:not(:disabled),.transport button#auto:hover:not(:disabled){background:#205c5c;color:white}
+#reading{background:var(--chalk);border:1px solid var(--sandline);box-shadow:0 5px 24px #3c30100b}
+.opening{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.chart{background:#0b3940;color:var(--paper);position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;isolation:isolate}
+.chartbar,.mapfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#092d33;padding:12px 20px;font-size:14px;border-color:#dbba7555;border-style:solid;border-width:0 0 1px}
+.mapfoot{border-width:1px 0 0}
+.chartbar .tag{color:#f5d695}
+#snapshot{display:flex;border:1px solid #778b78;border-radius:2px}
+#snapshot button{padding:5px 12px;font-size:13px}
+#snapshot button[aria-pressed=true]{background:#f7d498;color:var(--ink);font-weight:650}
+#snapshot button:hover:not(:disabled){text-decoration:underline}
+#world{width:100%;display:block;height:auto;max-height:480px}
+#territory path{stroke:#173c3899;stroke-width:3.7;cursor:crosshair}
+#territory path:hover{fill:#ffeeaf;stroke-width:6}
+#chartgroup{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;flex:1;background:radial-gradient(ellipse at center,#125862,#072e36)}
+#mapport{min-width:0;overflow:hidden;position:relative}
+#mapport.enlarged{aspect-ratio:2920/1702;overflow:auto;scrollbar-color:#77a59a #062329;scrollbar-width:thin}
+#mapport.enlarged #world{width:max(170%,920px);max-height:none}
+#mapport:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#lens{display:grid;place-items:center;position:absolute;right:10px;top:10px;border-radius:50%;border:1px solid #99b9a2;background:#06232bf2;color:#ffe2a2;font:22px/1 var(--sans);width:33px;height:33px}
+#lens:hover,#lens[aria-pressed=true]{background:#ffe2a2;color:#092d33}
+#lens[aria-pressed=true]{right:17px}
+@media(max-width:800px){#mapport.enlarged{aspect-ratio:auto;height:min(380px,76vw)}#lens{top:5px;right:5px;width:30px;height:30px}}
+#chartgroup .hint{position:absolute;left:0;right:0;bottom:0;padding:7px 16px;font-size:13px;pointer-events:none;text-align:center;background:#061e23e8;color:var(--paper)}
+.mapfoot select{color:#ffedc2;background:#072b31;border-color:#7a8773;font-size:14px;max-width:57%;padding:5px 8px}
+#holder{font-size:14px;text-align:right;color:#fae7bd}
+.chart .regionName{font:700 48px var(--sans);fill:#fff4cc;stroke:#123635;stroke-width:14;paint-order:stroke;stroke-linejoin:round}
+.chart .callout{font:700 47px var(--sans);fill:white;stroke:#6d220d;stroke-width:15;paint-order:stroke;stroke-linejoin:round}
+.story{padding:clamp(19px,2.4vw,34px);display:flex;flex-direction:column;justify-content:center}
+.story h3{margin:15px 0 9px;line-height:1.15}
+.story .kicker{font-size:11px;letter-spacing:.105em}
+.story blockquote{font:clamp(18px,1.5vw,22px)/1.42 var(--read);color:#2a4039;margin-bottom:18px}
+.pill{display:inline-block;border:1px solid currentColor;padding:3px 8px;letter-spacing:.12em;font-size:11px;text-transform:uppercase;font-weight:750;color:var(--green)}
+.pill.bad{color:var(--red)}
+.docket{border-block:1px solid #dacdae;padding:12px 0;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;row-gap:9px;margin-top:2px}
+.docket dt{font-size:11px;text-transform:uppercase;letter-spacing:.105em;color:var(--dim);font-weight:650}
+.docket dd{font-size:17px;font-weight:600;line-height:1.42}
+.explain{font-size:15px;margin-top:14px;line-height:1.5;color:#364c46}
+.gauge{height:7px;position:relative;background:#dfd4b9;margin:6px 0 5px;overflow:hidden}
+.gauge span{display:block;height:100%;background:var(--rust)}
+.meter{margin-top:16px}
+.meter .space{font-size:14px;gap:8px}
+.meter .tag{color:var(--red)}
+.footnotes{margin-top:12px;display:flex;align-items:start;justify-content:space-between;gap:24px}
+.footnotes p{max-width:830px}
+.footnotes .fine{font-size:13px}
+kbd{font:600 13px var(--sans);background:#fff8e6;border:1px solid var(--sandline);border-bottom-width:2px;padding:0 5px;border-radius:3px}
+.stats{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);border-top:1px solid var(--sandline)}
+.stats>div{padding:22px 26px}
+.stats>div+div{border-left:1px solid #d4c59d}
+.stats h4{font-size:22px;font-weight:550}
+.charts{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;background:repeating-linear-gradient(to bottom,#e6dabf99 0 1px,transparent 1px 24px);margin:19px 0 8px}
+.charts button{display:block;position:relative;height:122px;border-bottom:1px solid #9e8d64}
+.charts button:hover:not(:disabled),.charts button[aria-current=true]{background:#d9c38944}
+.stack,.lev{position:absolute}
+.stack{width:48%;left:26%;bottom:0;background:var(--green)}
+.stack .own,.stack .guard{width:100%;display:block;position:absolute;left:0;top:0;background:#d58a28}
+.stack .guard{background:repeating-linear-gradient(-45deg,#9ea8a5 0 2px,#eef1dd 2px 4px)}
+.lev{left:12%;right:12%;height:3px;background:var(--red);box-shadow:0 0 0 1px #fff5d5aa}
+.legend{display:flex;gap:5px 16px;flex-wrap:wrap;align-items:center;font-size:13px;color:#495f56}
+.legend span:before{content:'';display:inline-block;width:11px;height:10px;margin-right:6px;background:var(--c)}
+.legend span:last-child:before{height:3px;vertical-align:middle}
+#politics .kicker{margin-bottom:9px}
+#politics p{font-size:15px;line-height:1.55;margin-top:11px}
+#politics h4{margin-bottom:7px}
+#politics .result{font:18px/1.4 var(--read);margin-top:12px}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(26px,5vw,70px);margin-top:26px}
+.roster{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.roster button{padding:11px 4px;display:grid;justify-items:center;gap:3px;border:1px solid #cab780;background:var(--chalk);font:600 17px var(--display);border-radius:2px}
+.roster button:before{content:"";width:14px;height:14px;border:1px solid #786849;display:block;background:var(--color);transform:rotate(45deg);margin:3px auto}
+.roster small{font:600 12px var(--sans);letter-spacing:.01em;text-transform:none}
+.roster button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+.roster button:hover{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+#portrait{align-self:center;border-left:1px solid #bda66c;padding-left:clamp(24px,3.9vw,54px)}
+#portrait blockquote{font:italic clamp(19px,1.7vw,23px)/1.45 var(--read);margin:12px 0}
+#portrait h3{font-size:35px;margin-top:7px}
+#portrait .docket{grid-template-columns:1fr 1fr}
+.manual{background:#efe3c5;border-top:3px double var(--sandline)}
+.manual .lead{font:20px/1.5 var(--read);max-width:865px}
+.orders{display:grid;grid-template-columns:repeat(3,1fr);margin:29px 0 24px;gap:26px}
+.orders article{border-top:2px solid #9a7943;padding-top:18px}
+.orders .crest{width:56px;height:56px;flex-shrink:0;background:var(--sea);color:var(--sand);border-radius:50%;padding:10px;box-shadow:0 0 0 2px #efe3c5,0 0 0 3px #ae8143;margin:3px 8px 3px 3px}
+.orders p{margin-top:15px;font-size:16px}
+.orders h3{font-size:24px}
+.manual details{padding:15px 0;border-top:1px solid var(--sandline)}
+details summary{font-size:17px;font-weight:600;cursor:pointer}
+details summary:hover{color:var(--red)}
+.manual details p{max-width:920px;margin:10px 0}
+footer{font-size:14px;padding-block:26px}
+footer details{margin-top:19px}
+footer details summary{font-size:14px}
+pre{white-space:pre-wrap;font-size:13px;color:#e2d5b0}
+#sourceName{color:#fae3ad;font-weight:500;overflow-wrap:anywhere}
+#fileBtn{padding-inline:17px}
+#plan{background:#f3e5c5;padding:24px 26px;border-top:1px solid var(--sandline)}
+#plan select{font-size:15px}
+#plan h3{margin:6px 0}
+#plan h4{font-size:21px}
+#plan .docket{margin:11px 0}
+#plan #options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+#plan details{margin-top:13px;border-top:1px solid var(--sandline)}
+#plan summary{padding:12px 0 0;color:var(--green)}
+#plan details[open] summary{padding-bottom:14px}
+#plan label{flex-wrap:wrap}
+#plan .brief{font:18px/1.46 var(--read);max-width:840px;margin:7px 0}
+#plan #projection{max-width:930px}
+#filebar{max-width:420px}
+#funds{font-size:15px}
+#plan article .fine{overflow-wrap:anywhere}
+#plan article{padding:16px 19px;background:var(--chalk);border:1px solid var(--sandline)}
+#plan article .space{gap:6px;flex-wrap:wrap}
+#plan article .fine{margin-top:8px}
+#plan article{display:flex;flex-direction:column}
+#plan article .branchBody{margin:0 0 14px}
+#plan article button{margin:auto 0 0;font-size:14px;line-height:1.25;align-self:start;padding:7px 12px;border:1px solid var(--green);color:var(--green);font-weight:600}
+#plan article button:hover{background:var(--green);color:white}
+#branchBack{border-top:1px solid var(--sandline);padding:18px 24px;flex-wrap:wrap;background:#f4e6c5}
+#branchBack button{background:var(--sea);color:white;font-size:14px}
+#branchBack button:hover{background:#185a5d}
+#plan label{font-size:14px}
+@media(max-width:1080px){#plan #options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:670px){#plan{padding:18px}#plan #options{grid-template-columns:1fr}#plan .space{align-items:start;flex-direction:column}#plan article .space{flex-direction:row}}
+@media(max-width:800px){#filebar{max-width:100%}}
+
+.reelNotice{color:#9c2c16;font-size:14px;font-weight:550;margin-top:8px}
+@media(max-width:1000px){
+ .wrap{width:93%}h1{font-size:clamp(50px,7.2vw,74px)}.cover .wrap{grid-template-columns:42fr 58fr;gap:3%}.cover .kicker{font-size:10px}.cover .tools{margin-top:15px}.intro{font-size:17px}.cover .tools .btn{padding:9px 12px}
+ .opening{grid-template-columns:minmax(0,54fr) minmax(0,46fr)}.story{padding:19px}.story h3{font-size:23px}.story blockquote{font-size:17px}.docket dd{font-size:15px}.stats>div{padding:18px}.stats h4{font-size:20px}
+ nav{gap:15px}.waveRow #waves button{padding:10px 14px}.chartbar,.mapfoot{padding:11px 13px}.mapfoot{gap:8px}
+}
+@media(max-width:800px){
+ header .wrap{min-height:60px}.brand{font-size:16px}.brand .mark{width:31px}nav a{display:none}
+ .cover .wrap{grid-template-columns:1fr;padding:25px 0;gap:22px}.cover .kicker{font-size:11px}h1{font-size:clamp(34px,8vw,60px)}h1>span{display:inline;font-size:inherit}.intro{max-width:590px}.plate{width:min(100%,610px);margin:auto}
+ .leaf{padding-block:28px 36px}.headline{align-items:start;flex-direction:column;gap:12px}.opening,.stats,.split{grid-template-columns:1fr}.stats>div+div{border-left:0;border-top:1px solid var(--sandline)}.stats>div{padding:20px}.story{padding:20px}.story h3{font-size:26px}.story blockquote{font-size:19px}.mapfoot select{max-width:55%}
+ .waveRow{flex-direction:column-reverse;border:none;gap:10px}.waveRow #waves{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--sandline)}.waveRow #waves button{justify-content:center;padding:10px 5px;gap:8px}.waveRow label{align-self:start}.console{grid-template-columns:1fr;gap:10px;padding:14px 0}.transport{justify-content:center}.transport button{min-width:54px}.footnotes .fine+.fine{display:none}
+ #portrait{border-left:0;padding:0}.orders{grid-template-columns:1fr;gap:18px}.orders article p{margin-top:8px}.manual .lead{font-size:18px}
+}
+@media(max-width:510px){
+ .wrap{width:92%}.cover .wrap{gap:18px;padding:24px 0}.brand{gap:7px;font-size:14px;letter-spacing:0}.brand .mark{width:27px}.cover .kicker{font-size:10px;letter-spacing:.16em}header .wrap{gap:4px}#fileBtn{padding:6px 10px;font-size:14px;gap:6px}.waveRow #waves button{font-size:13px}.waveRow #waves b{font-size:19px}.mapfoot,.chartbar{font-size:12px}.mapfoot select,#holder{font-size:12px}.chartbar .tag{font-size:10px;letter-spacing:.05em}#snapshot button{padding:5px 8px;font-size:12px}.mapfoot{padding:8px}.chartbar{padding:8px 12px}#bells b{width:29px;height:29px;font-size:15px}#bells:before{top:17px}#bells small{font-size:10px}.headline h2{font-size:29px}.roster{gap:5px}.roster button{font-size:14px;padding:9px 0}.roster button:before{height:11px;width:11px}.roster small{font-size:11px}.story,.stats>div{padding:16px}.stats h4{font-size:19px}.stats .space{gap:8px;flex-wrap:wrap}.cover .tools{gap:15px}.cover .textlink,.cover .tools .btn{font-size:14px}
+}
+@media(max-width:380px){.brand{font-size:12px}.cover h1{font-size:30px}.waveRow #waves button{font-size:12px;gap:5px}.chartbar{gap:4px}.cover .tools{gap:9px}.cover .tools .btn,.cover .textlink{font-size:13px}.roster button{font-size:12px}}
+@media(max-width:380px){
+ .waveRow #waves button{flex-direction:column;align-items:center;padding:8px 2px;gap:4px}
+ #bells small{text-transform:none;font-size:10px;letter-spacing:0}
+ .roster{grid-template-columns:repeat(3,1fr)}
+ #plates{font-size:12px}
+ .headline h2{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.transport,nav,.cover .tools,#filebar button,footer,.waveRow label{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.wrap{width:100%}body{font-size:12px}.cover .wrap{grid-template-columns:42fr 58fr}h1{font-size:42px}.leaf{break-before:page}#reading,.orders{break-inside:avoid}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<symbol id="sigil" viewBox="0 0 42 42">
+ <circle cx="21" cy="21" r="20" stroke="currentColor" fill="none" stroke-width=".85"/><circle cx="21" cy="21" r="17.5" fill="#ac3524" stroke="currentColor"/>
+ <path d="M7 15Q19 13 21 23Q24 13 35 15Q28 17 28 21Q28 25 22 29V31H20V29Q14 25 14 21Q14 17 7 15Z" fill="currentColor"/>
+ <path d="M11 12H31M15 9H27M10 27Q16 24 21 28Q26 24 32 27M12 31Q16 29 21 32Q26 29 30 31M16 35H26" stroke="currentColor" fill="none" stroke-width="1.25"/>
+</symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M3 17v4h18v-4M12 16V3M6 9l6-6 6 6"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M10 5l7 7-7 7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 4v16m8-16v16"/></symbol>
+<symbol id="loop" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 5v5h5"/></symbol>
+<symbol id="north" viewBox="0 0 64 64">
+ <circle cx="32" cy="32" r="22" fill="none" stroke="#e9c879" stroke-width="1"/>
+ <path d="M32 2L35 29L62 32L35 35L32 62L29 35L2 32L29 29Z" fill="#edc776"/>
+ <path d="M32 2L32 32L35 29ZM62 32L32 32L35 35ZM32 62L32 32L29 35ZM2 32L32 32L29 29Z" fill="#ac4d2a"/>
+ <circle cx="32" cy="32" r="3" fill="#112c31" stroke="#e9c879" stroke-width="1"/>
+</symbol>
+<symbol id="spear" viewBox="0 0 50 50"><path d="M7 43L36 14M28 9L43 7L41 22L38 13L33 16L38 12Z M11 34L16 39M15 30L20 35M23 27C30 28 43 29 40 38S19 45 23 38S37 37 35 40"/></symbol>
+<symbol id="lamp" viewBox="0 0 50 50"><path d="M18 13V6Q25 2 32 6V13M14 13H36Q48 25 36 37H14Q2 25 14 13Z M20 13Q13 25 20 37M30 13Q37 25 30 37M9 21H41M9 29H41M16 40H34M25 40V47M21 43V46M29 43V46"/></symbol>
+<symbol id="scale" viewBox="0 0 50 50"><path d="M4 15H46L34 8H16ZM10 15L3 31H17L10 15M3 31Q10 43 17 31M40 15L33 31H47L40 15M33 31Q40 43 47 31M25 15V42M16 43H34M25 8V3"/></symbol>
+</defs></svg>
+<header class="deep">
+ <div class="wrap space">
+ <a href="#top" class="brand"><svg class="mark" aria-hidden="true"><use href="#sigil"/></svg>The Cinnabar Sea</a>
+ <nav aria-label="On this page">
+  <a href="#log">Wake log</a><a href="#houses">Houses</a><a href="#rules">Field guide</a>
+  <button type="button" class="btn pale" id="fileBtn"><svg class="ico" aria-hidden="true"><use href="#upload"/></svg>Load save</button>
+ </nav>
+ </div>
+</header>
+<main id="top">
+ <section class="cover deep">
+ <svg class="tides" aria-hidden="true"><defs><pattern id="tide" width="108" height="54" patternUnits="userSpaceOnUse">
+ <g fill="none" stroke="#cbac74" stroke-width="1">
+ <path d="M-54 54A54 54 0 0 1 54 54A54 54 0 0 1 162 54M-44 54A44 44 0 0 1 44 54M64 54A44 44 0 0 1 152 54M-34 54A34 34 0 0 1 34 54M74 54A34 34 0 0 1 142 54M-24 54A24 24 0 0 1 24 54M84 54A24 24 0 0 1 132 54"/>
+ </g></pattern>
+ <linearGradient id="fade" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/></linearGradient>
+ <mask id="fog"><rect width="100%" height="100%" fill="url(#fade)"/></mask>
+ </defs><rect width="100%" height="100%" fill="url(#tide)" mask="url(#fog)"/></svg>
+ <div class="wrap">
+ <div>
+  <p class="kicker">World boss <i class="stamp"></i> The field atlas</p>
+  <h1><span>The Ninth</span> Mouth</h1>
+  <p class="intro">Fifteen courts have a seat on the river. The sixteenth arrives on the back of a whale.</p>
+  <div class="tools"><a href="#log" class="btn primary"><svg class="ico" aria-hidden="true"><use href="#play"/></svg>Explore the voyage</a><a href="#rules" class="textlink">How to play</a></div>
+ </div>
+ <figure class="plate"><img id="printPlate" src="data:image/png;base64,@@ART@@" width="690" height="412" alt="A whale bearing an entire city, gold bells along its gills, bursts through a fleet beneath a vermilion sun."><figcaption id="plates" class="space" hidden>
+    <button id="prevPrint" aria-label="Previous illustration"><svg class="ico"><use href="#left"/></svg></button>
+    <span id="printName" aria-live="polite"></span>
+    <button id="nextPrint" aria-label="Next illustration"><svg class="ico"><use href="#right"/></svg></button>
+  </figcaption></figure>
+ </div>
+ </section>
+ <section class="leaf wrap" id="log" aria-labelledby="journalName">
+  <div class="space headline">
+    <div><p class="kicker"><i class="stamp"></i> 01 &nbsp; The wake log</p><h2 id="journalName">A pilot’s record</h2></div>
+    <div id="filebar">
+     <b id="source"></b>
+     <div id="meta" class="fine"></div>
+     <div class="fine"><button id="importBtn">Choose a save</button> or drop a .sav file here. <button id="training" hidden>Try an open bell</button> <button id="restore" hidden>Return to sample</button></div>
+    </div>
+  </div>
+  <input hidden type="file" id="import" accept=".sav,application/octet-stream">
+  <div id="alert" hidden role="alert"></div>
+  <div id="voyage">
+   <div class="waveRow">
+    <div id="waves" role="group" aria-label="Choose a wake"></div>
+    <label><input type="checkbox" id="hide" checked> Hide later results</label>
+   </div>
+   <div class="console">
+    <div id="bells" role="group" aria-label="Choose a bell"></div>
+    <div class="transport">
+      <button id="prev" title="Previous bell (left arrow)" aria-label="Previous bell"><svg class="ico" aria-hidden="true"><use href="#left"/></svg></button>
+      <button id="auto" aria-label="Play record"><svg class="ico" aria-hidden="true"><use href="#play"/></svg>Play</button>
+      <button id="next" title="Next bell (right arrow)" aria-label="Next bell"><svg class="ico" aria-hidden="true"><use href="#right"/></svg></button>
+    </div>
+   </div>
+  </div>
+  <div id="reading">
+   <div class="opening">
+    <figure class="chart">
+     <div class="chartbar">
+      <span class="tag" id="mapYear">The Sweetwater</span>
+      <div id="snapshot" role="group" aria-label="Atlas snapshot"><button id="before">Before</button><button id="after">After</button></div>
+     </div>
+     <div id="chartgroup">
+     <div id="mapport" role="region" aria-label="Map viewport">
+     <svg id="world" viewBox="-1460 -852 2920 1702" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="District chart">
+       <defs>
+       <pattern id="engraving" width="95" height="42" patternUnits="userSpaceOnUse">
+         <path d="M5 25q10 5 17 0t17 0t17 0M65 5h20" fill="none" stroke="#81c1b0" stroke-opacity=".23" stroke-width="2.5"/>
+       </pattern>
+       <pattern id="hatched" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+         <path d="M0 0V24" stroke="#442a17" stroke-width="3" opacity=".21"/>
+       </pattern>
+       <path id="land0" d="M-1098 -472L-1070 -517L-955 -561L-900 -557L-886 -588L-802 -564L-713 -623L-622 -621L-556 -649L-458 -593L-323 -647L-239 -638L-171 -712L-146 -690L-63 -735L0 -713L131 -755L182 -719L226 -750L307 -693L372 -702L438 -619L543 -597L588 -537L615 -580L693 -544L790 -610L883 -625L972 -602L1033 -565L1050 -486L1009 -414L1014 -377L981 -316L1010 -267L974 -229L899 -208L912 -172L1032 -166L1020 -100L990 -51L995 -20L948 18L885 22L860 92L842 185L805 192L745 163L657 207L603 168L574 118L535 77L476 116L442 184L414 119L349 157L247 187L192 233L159 282L171 364L114 501L72 593L-2 633L-93 701L-180 734L-252 693L-327 715L-382 672L-474 703L-521 665L-598 646L-693 636L-799 652L-836 578L-807 487L-879 416L-852 346L-898 285L-861 229L-787 190L-769 127L-802 56L-812 7L-839 -63L-818 -141L-780 -183L-809 -258L-932 -319L-963 -365L-1060 -385Z"/>
+       <path id="land7" d="M-1225 221L-1205 134L-1122 32L-1158 -88L-1120 -197L-1089 -172L-1003 -201L-926 -300L-864 -295L-820 -231L-855 -187L-838 -87L-890 -42L-876 44L-926 107L-994 132L-1005 236L-1102 278L-1150 310Z"/>
+       <path id="land13" d="M1164 -10L1228 -55L1304 -17L1281 11L1306 43L1255 119L1165 137L1160 236L1086 288L1041 357L1116 413L1193 495L1180 558L1091 576L1001 466L935 464L905 391L923 306L990 257L1001 187L1075 154L1094 84Z"/>
+       <path id="land14" d="M238 246L331 207L424 213L500 286L605 277L689 250L766 290L791 356L747 418L668 425L647 488L682 544L640 607L550 644L498 602L476 541L409 506L350 428L277 412L220 365Z"/>
+       <clipPath id="border0"><use href="#land0"/></clipPath>
+       <clipPath id="border7"><use href="#land7"/></clipPath>
+       <clipPath id="border13"><use href="#land13"/></clipPath>
+       <clipPath id="border14"><use href="#land14"/></clipPath>
+       <path id="coastline" d="M0 0"/>
+       <g id="edges"><use href="#land0"/><use href="#land7"/><use href="#land13"/><use href="#land14"/></g>
+       <marker id="pointArrow" markerWidth="4" markerHeight="4" refX="3.5" refY="2" orient="auto"><path d="M0 0L4 2L0 4L1 2Z" fill="#ab2c19"/></marker>
+       </defs>
+       <rect x="-1460" y="-852" width="2920" height="1702" fill="url(#engraving)"/>
+       <path d="M-1120 -852V850M-560 -852V850M0 -852V850M560 -852V850M1120 -852V850M-1460 -560H1460M-1460 0H1460M-1460 560H1460" stroke="#d4b66d" stroke-width="2.3" opacity=".28"/>
+       <g fill="none" stroke="#83beb4" stroke-linejoin="round">
+        <use href="#edges" opacity=".16" stroke-width="83"/><use href="#edges" opacity=".26" stroke-width="47"/><use href="#edges" stroke="#f5ce86" stroke-width="15"/>
+       </g>
+       <g id="territory"></g>
+       <g pointer-events="none">
+        <use href="#edges" fill="url(#hatched)" stroke="#173f3e" stroke-width="4"/>
+        <g id="dots"></g><g id="track"></g><g id="labels"></g><g id="mark"></g><g id="pin"></g>
+        <g fill="#f8d79b" text-anchor="middle" font-family="Cinzel,serif" font-size="55" font-weight="600">
+         <text x="-1278" y="-705">N</text>
+         <use href="#north" x="-1396" y="-687" width="236" height="236"/>
+         <text x="946" y="730" font-size="56" letter-spacing="8">Cinnabar Sea</text>
+        </g>
+       </g>
+     </svg>
+     </div>
+     <button type="button" id="lens" title="Enlarge district map" aria-label="Enlarge district map" aria-pressed="false" aria-controls="mapport">+</button>
+     <div class="hint" id="mapHint" hidden></div>
+     </div>
+     <figcaption class="mapfoot"><label for="district" class="sr">Inspect a district</label><select id="district"></select><span id="holder"></span></figcaption>
+    </figure>
+    <article id="story" class="story"></article>
+   </div>
+   <div id="branchBack" class="space" hidden><strong id="branchName"></strong><button class="btn" id="compare">Try another outcome</button></div>
+   <section id="plan" hidden>
+    <div class="kicker">Live bell &nbsp; / &nbsp; The rescue fleet</div>
+    <h3 id="planTitle">Under whose flag?</h3>
+    <p class="brief" id="challenge" hidden>One winter left. Can you save Red Stair and give your ally Suy the crown? Try a second time to bring Hei back from exile. Play the trial from the title screen with <kbd>J</kbd>, then <kbd>2</kbd>.</p>
+    <p id="funds"></p>
+    <details id="reveal">
+      <summary>Compare the four choices <span class="fine"> · outcome spoilers</span></summary>
+      <div class="space"><label class="flex">Standing for <select id="flag"></select></label><p class="fine" id="votes"></p></div>
+      <div id="options" aria-live="polite"></div>
+      <p id="projection" class="fine"></p>
+    </details>
+   </section>
+   <div class="stats" id="stats">
+    <div><div class="space"><h4>Holding the line</h4><small id="floodCount"></small></div><div id="bars" class="charts"></div>
+     <div class="legend"><span style="--c:#0f6a65">Fleet support</span><span style="--c:#d58a28">Your force</span><span style="--c:#9ea8a5">Guard</span><span style="--c:#a93621">Flood line</span></div>
+    </div>
+    <div id="politics"></div>
+   </div>
+  </div>
+  <div class="footnotes">
+   <p id="caption" class="fine">The chart uses the game’s 57 district locations and schematic coastlines. Each point marks a district. Choose one to see its holder.</p>
+   <p class="fine"><kbd>←</kbd> <kbd>→</kbd> Step through bells</p>
+  </div>
+  <span role="status" aria-live="polite" id="announce" class="sr"></span>
+ </section>
+ <section class="leaf wrap" id="houses">
+  <div class="space headline">
+   <div><p class="kicker"><i class="stamp"></i> 02 &nbsp; Dispatches</p><h2>The fifteen houses</h2></div>
+   <span class="fine" id="rollYear"></span>
+  </div>
+  <p class="fine">Choose a seal to read its account. The district totals follow the selected map.</p>
+  <div class="split">
+   <div id="roster" class="roster" role="group" aria-label="Choose a house"></div>
+   <article id="portrait"></article>
+  </div>
+ </section>
+ <section class="manual" id="rules">
+  <div class="wrap leaf">
+   <div class="headline"><p class="kicker"><i class="stamp"></i> 03 &nbsp; Orders at sea</p><h2>A field guide to the bells</h2></div>
+   <p class="lead">Press <kbd>N</kbd> on the game’s title screen to delegate the opening six years for your chosen house. In a campaign, <kbd>N</kbd> opens the encounter desk. Each bell gives you two winters and one order, free of the ordinary seal cost.</p>
+   <div class="orders">
+    <article><div class="flex"><svg class="ico crest"><use href="#spear"/></svg><div><div class="kicker">1 &nbsp; Iron</div><h3>Harpoon</h3></div></div>
+     <p>Spend 14 silver. Your armies add force to the strike. Answer a <strong>breach</strong> with iron.</p></article>
+    <article><div class="flex"><svg class="ico crest"><use href="#lamp"/></svg><div><div class="kicker">2 &nbsp; Lanterns</div><h3>Evacuate</h3></div></div>
+     <p>Spend 12 rice. Peace strengthens the fleet and six extra guard protect the district. Answer an <strong>undertow</strong> with lanterns. Exiled courts can send an empty ferry for free.</p></article>
+    <article><div class="flex"><svg class="ico crest"><use href="#scale"/></svg><div><div class="kicker">3 &nbsp; Salt</div><h3>Ransom</h3></div></div>
+     <p>Spend 7 silver and 5 rice. Each alliance adds force. Gain extra standing when the bell resolves. Answer <strong>hunger</strong> with salt.</p></article>
+   </div>
+   <details>
+    <summary>Timing, counters and flood defense</summary>
+    <p>The three wakes begin in 690, 750 and 850. Each can last nine bells. A circuit starts in a trading port, moves inland, then strikes Red Stair, the imperial seat. The next circuit repeats that pattern.</p>
+    <p>Match the warning for four extra force. Follow your last order in the cycle Iron → Lanterns → Salt → Iron for two more. A skipped bell breaks the sequence. Before committing, choose a flag on the Fleet tab to direct your standing to another house. You keep your votes and any victory reward. Press <kbd>F</kbd> to find the district. Use <kbd>Tab</kbd> or the arrows to switch tabs, <kbd>Esc</kbd> or <kbd>Enter</kbd> to return to the map and <kbd>N</kbd> to reopen the desk before the deadline. Advance time normally with <kbd>Enter</kbd> or <kbd>Space</kbd>.</p>
+    <p>All pledged force goes into one shared strike. The exile flotilla adds two force in the second wake and three in the third. Force drains the creature’s life. Guard helps meet the flood line but deals no damage. A finishing blow stops the flood outright. Otherwise, a missed defense can cost the holder a district and put a rescuer on the throne.</p>
+   </details>
+   <details>
+    <summary>The four settlements <span class="fine"> · ending spoilers</span></summary>
+    <p>A victory goes to the order with the most votes. A player pledge carries five votes. Each other participating house contributes one vote per bell. Earned standing determines who can claim a flooded district.</p>
+    <p><b>Iron.</b> The leading rescuer claims Red Stair. A change of seat breaks the previous imperial bonds.</p>
+    <p><b>Lanterns.</b> The court releases its dependencies and can restore an eligible exiled household to its home district.</p>
+    <p><b>Salt.</b> Contributing landed houses at peace with the ruler enter tribute. The incumbent gains authority.</p>
+    <p><b>Broken.</b> If the creature survives nine bells, the old order comes apart. The seat can change hands, and every landed court loses peace and rice.</p>
+   </details>
+   <details>
+    <summary>Reading a campaign file</summary>
+    <p>Choose <b>Load save</b> or drop a local 57,344-byte <b>SEA684.G</b> campaign anywhere on this page. Your save stays in this tab. No file is written or uploaded. Reload to return to the included automated voyage.</p>
+    <p>Only the pack records bells and settlements. A standard campaign with an empty bell register can still show its current district map. The reader checks the file header, size, checksum and fields needed for display. The game remains the authority on whether a save can be resumed.</p>
+    <p>The map compares the opening of the bell with the close of its second winter. Wars and other events can also move borders between these snapshots. Only an encounter receipt identifies a direct transfer. The chart shows the route between targets, without claiming to reconstruct a ship’s course.</p>
+   </details>
+  </div>
+ </section>
+</main>
+<footer class="deep"><div class="wrap">
+ <div class="space"><p>The Ninth Mouth &nbsp; · &nbsp; A local campaign reader</p><a href="#top">Return to top ↑</a></div>
+ <details><summary>Colophon and type license</summary>
+  <p>Automated voyage SHA-256</p><code id="sourceName"></code>
+  <p>The whale plate and dispatches accompany The Ninth Mouth. Court names, district sites and the historical register come from The Cinnabar Sea.</p>
+  <pre>@@OFLCINZEL@@</pre>
+ </details>
+</div></footer>
+<script>
+'use strict';
+const D = @@BOSS_DATA@@;
+const $ = id => document.getElementById(id);
+const Y=[690,750,850], RN=['I','II','III'], H=D.courts, P=D.districts, S=D.sites;
+const OUT=['Open','Iron','Lanterns','Salt','Broken'], LAW=['Empire','Vassal','March','Tributary','Independent'];
+const TELL=['Calm','Breach','Undertow','Hunger'], ORDER=['Watch','Harpoon','Evacuate','Ransom'];
+const FILL=['#e66848','#a5bd78','#73b8ba','#e2b455','#c8845e','#e1c482','#af8ba2','#6ab1a0','#c98c97','#81a370','#939ebc','#b0c56c','#d896a1','#849ac6','#d5a360'];
+const dots = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+const f2=n=>String(n).padStart(2,'0');
+const fmt=n=>n>0?'+'+n:String(n);
+const icon=n=>'<svg class="ico" aria-hidden="true"><use href="#'+n+'"/></svg>';
+const pair=(a,b)=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>';
+const required=(ok,why='A campaign value is outside the supported range.')=>{if(!ok)throw new Error(why)};
+const select=(b,v)=>b.setAttribute('aria-pressed',String(v));
+const toText=(i)=>D.texts[i];
+const ward=k=>k===2?6:0;
+const frozen=bytes=>new Uint8Array(bytes);
+const stateAt=(world,season)=>world.subarray(4830+120*season,4950+120*season);
+const yearAt=n=>n===0?'Spring 684':'Winter '+(683+n);
+function readVoyage(arr){
+ const s=frozen(arr);
+ required(s.length===57344,'Choose a 57,344-byte Cinnabar campaign save.');
+ const h=new DataView(s.buffer,s.byteOffset,s.byteLength);
+ required(String.fromCharCode(...s.subarray(0,8))==='SEA684.G','This reader supports SEA684.G campaign files.');
+ let fold=721;
+ for(let j=16;j<s.length;j++)fold=(Math.imul(fold,31)+s[j])>>>0;
+ required(h.getUint32(8,true)===fold,'The campaign checksum does not match. Try another copy.');
+ const year=s[16],player=s[17],seed=h.getUint32(24,true);
+ required(year<=200 && player<=15 && s[19]<=100);
+ const b=s.subarray(47768,48668);
+ const activeHouses=s.subarray(3984,4041);
+ required(activeHouses.every(q=>q<15) && activeHouses.every(q=>s[2064+128*q+7]>0),'A district holder is missing from the register.');
+ for(let i=0;i<15;i++)required(s[2064+128*i+6]<5 && s[2064+128*i+7]===activeHouses.reduce((n,h)=>n+(h===i),0),'The district register and house totals disagree.');
+ required(b[11]<=3 && b.slice(31,46).every(x=>x<=3) && b.slice(46,61).every(x=>x<=20) && (b[6]>0)===(b[7]>0),'Invalid crew register.');
+ const turns=[], seals=[];
+ for(let n=0;n<=year;n++){
+  const row=stateAt(s,n);
+  required(row.subarray(0,57).every(v=>v<15) && row.subarray(57,72).every(v=>v<57) && row.subarray(72,87).every(v=>v<5) && row[117]<=100 && row[118]<15,'Invalid historical atlas. Try another save.');
+ }
+ required(b[0]<=3 && b[1]<=4 && b[2]<9 && b[4]<57 && b[6]<=3 && b[8]<=3 && b[61]<=15,'Unknown encounter register.');
+ for(let w=0;w<3;w++){
+  let first=turns.length;
+  for(let n=0;n<9;n++){
+   const t=w*9+n, a=b.subarray(100+t*24,124+t*24);
+   if(!a[0])continue;
+   required(a[0]===Y[w]-684+2*(n+1) && a[0]<=year && a[1]<57 && a[2]<15 && a[3]<=3 && a[6]>=1 && a[6]<=3 && a[7]<15 && a[8]<=a[4] && a[10]<=1 && a[11]<15 && a[13]<15 && a[14]<15 && a[15]<=15,'Invalid bell in the encounter register.');
+   required(a[12]===Math.max(0,a[9]-a[4]) && a[5] && a[9] && n===turns.length-first,'Inconsistent life or bell sequence.');
+   turns.push({w,n,t,due:a[0],d:a[1],from:a[2],order:a[3],force:a[4],line:a[5],tell:a[6],ruler:a[7],mine:a[8],start:a[9],lost:!!a[10],to:a[11],life:a[12],mid:a[13],end:a[14],flag:a[15]?a[15]-1:player,now:false});
+  }
+  const z=b.subarray(760+32*w,792+32*w);
+  if(z[0]){
+   required(z[0]<=4 && z[1]<=year && z[2] && z[2]===turns.length-first && z[3]<15 && z[4]<15 && z[5]<15 && z[8]<=15 && z[1]===turns.at(-1).due,'The wake settlement does not match its bells.');
+   seals[w]={result:z[0],season:z[1],count:z[2],old:z[3],new:z[4],rescuer:z[5],scars:z[6],shift:z[7],returned:z[8],life:z[9],votes:[...z.slice(10,13)],credit:[...z.slice(13,28)]};
+  }
+ }
+ if(b[0] && !b[1]){
+  const w=b[0]-1,n=b[2],d=b[4];
+  required(!seals[w] && b[3] && b[5]===Y[w]-684+2*(n+1) && b[5]>year && b[5]<=year+2 && b[8] && b[9] && b[10]<=55 && b[7]<=20 && turns.filter(x=>x.w===w).length===n,'Invalid current bell.');
+  turns.push({w,n,t:9*w+n,due:b[5],d,from:s[3984+d],order:b[6],force:b[7]+b[10],line:b[9],tell:b[8],ruler:s[3984],mine:b[7],start:b[3],life:b[3],flag:b[61]?b[61]-1:player,now:true});
+ }
+ return {s,year,player,seed,b,turns,seals};
+}
+let voyage,index=0,earlier=false,portrait=13,selected=0,playTimer=0,loadId=0;
+function forecast(v,k,flag){
+ const i=v.player,b=v.b,s=v.s,office=j=>s[2064+128*j+7]>0;
+ const a=2064+128*i;
+ const army=32768+4096+160*i;
+ const host=office(i)?s[a+2]+s[army+2]+s[army+82]:0;
+ const pacts=s.slice(4323+15*i,4338+15*i).reduce((n,q)=>n+(q>0),0);
+ const price=[[0,0],[14,0],[0,office(i)?12:0],[7,5]][k];
+ const base=[0,6+Math.min(4,Math.floor(host/20)),4+Math.min(3,Math.floor(s[a+3]/30)),6+pacts];
+ const power=k?base[k]+4*(b[8]===k)+2*(b[11]>0&&k===1+b[11]%3):0;
+ const force=b[10]+power, defense=force+ward(k), life=Math.max(0,b[3]-force);
+ const held=!life || defense>=b[9];
+ const current=s[3984+b[4]],ruler=s[3984];
+ const permitted=!k||(!s[a+20]&&s[a]>=price[0]&&s[a+1]>=price[1]);
+ const votes=[0,b[12],b[13],b[14]];
+ const rank=[];
+ for(let j=0;j<15;j++){
+  if(j!==i && b[31+j])votes[b[31+j]]+=1;
+  if(!office(j))continue;
+  const points=b[16+j]+(j===i?0:b[46+j])+(j===flag&&k?2+Math.floor(power/4)+2*(k===3):0);
+  const score=32*points+((v.seed+17*j+29*b[2])%32);
+  rank.push([score,j]);
+ }
+ if(k)votes[k]+=5;
+ let vote=1;
+ for(let c=2;c<=3;c++)if(votes[c]>votes[vote]||votes[c]===votes[vote]&&c===k)vote=c;
+ rank.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+ const leader=rank[0][1];
+ const rival=rank.find(x=>x[1]!==current)?.[1]??255;
+ const claim=held||rival===255?current:rival;
+ const result=!life?vote:b[2]===8?4:0;
+ let seat=ruler;
+ if(!b[4])seat=claim;
+ if(result===1)seat=leader;
+ if(result===4&&seat===ruler)seat=rank.find(x=>x[1]!==ruler)?.[1]??ruler;
+ let returned=0,shift=0;
+ if(result===2){
+  for(let m=0;m<15;m++){
+   const j=(i+m)%15;
+   if(!j||office(j))continue;
+   const owner=s[3984+4*j-3];
+   if(s[2064+128*owner+7]<2)continue;
+   returned=j+1;
+   if(s[32768+20480+48*j+1]===ruler)shift++;
+   break;
+  }
+  for(let j=0;j<15;j++){
+   const status=s[2064+128*j+6];
+   if(office(j)&&status>0&&status<4)shift++;
+  }
+ }else if(result===3){
+  for(let j=0;j<15;j++){
+   const active=b[62+j]||(j===i?k:b[46+j]);
+   const war=s[32768+8192+12*(15*Math.min(ruler,j)+Math.max(ruler,j))];
+   if(office(j)&&j!==ruler&&active&&!war&&s[2064+128*j+6]!==3)shift++;
+  }
+ }
+ return {power,price,force,defense,life,held,permitted,leader,rival,claim,seat,vote,votes,result,shift,returned};
+}
+const decode=raw=>Uint8Array.from(atob(raw),c=>c.charCodeAt(0));
+const original=D.opening?decode(D.opening):null;
+function continuation(k,j){
+ const id=k?k*16+j:13, runs=D.continuations[id];
+ if(!runs)return null;
+ const next=original.slice();
+ for(const [offset,raw] of runs)next.set(decode(raw),offset);
+ return readVoyage(next);
+}
+function trial(){
+ return Boolean(original&&D.continuations[13]&&voyage.s.every((b,i)=>b===original[i]));
+}
+let replayFlag=13;
+function predict(){
+ const v=voyage,e=current(),b=v.b,i=v.player;
+ $('plan').hidden=!e?.now || e.order!==0 || i>=15;
+ if($('plan').hidden)return;
+ const r=2064+128*i;
+ const special=trial();
+ $('challenge').hidden=!special;
+ $('planTitle').textContent=special?'A Crown for Two':'Under whose flag?';
+ $('reveal').open=false;
+ $('flag').innerHTML=H.map((name,j)=>j===i||v.s[2064+128*j+7]?'<option value="'+j+'">'+name+(j===i?' · your own':'')+'</option>':'').join('');
+ $('flag').value=e.flag===i||v.s[2064+128*e.flag+7]?e.flag:i;
+ $('funds').textContent=H[i]+' has '+v.s[r]+' silver and '+v.s[r+1]+' rice. '+(v.s[r+20]?'Resolve the open letter in the game before sending a crew.':'One crew may sail before winter '+(e.due+683)+' ends.');
+ drawPlan();
+}
+function drawPlan(){
+ const v=voyage,j=+$('flag').value,e=current();
+ if(!e?.now)return;
+ const skip=forecast(v,0,j),special=trial();
+ $('votes').textContent='Before your five votes   ·   Iron '+skip.votes[1]+'   /   Lanterns '+skip.votes[2]+'   /   Salt '+skip.votes[3];
+ $('options').innerHTML=dots(4,n=>{
+  const k=(n+1)%4,p=forecast(v,k,j);
+  const post=special?continuation(k,j):null;
+  if(post){
+   const state=post.seals[0],bell=post.turns.at(-1);
+   Object.assign(p,{seat:state.new,leader:state.rescuer,result:state.result,shift:state.shift,returned:state.returned,held:!bell.lost,claim:bell.to});
+  }
+  const cost=[p.price[0]?p.price[0]+' silver':'',p.price[1]?p.price[1]+' rice':''].filter(Boolean).join(' + ')||'Free';
+  const fate=p.held?'Holds':'Floods';
+  const outcome=p.result?OUT[p.result]:fate;
+  const costtip=!k?'Pass this bell':p.permitted?'Available':v.s[2064+128*v.player+20]?'Letter pending':'Short of stores';
+  let extra='';
+  if(p.result===2)extra=' '+p.shift+' bonds break.'+(p.returned?' '+H[p.returned-1]+' returns.':'');
+  if(p.result===3)extra=' '+p.shift+' new '+(p.shift===1?'tributary.':'tributaries.');
+  if(p.result===4)extra=' '+p.life+' whale life left.';
+  return '<article><div class="space"><h4>'+ORDER[k]+'</h4><span class="pill '+(!p.held||p.result===4?'bad':'')+'">'+outcome+'</span></div>'+
+    '<p class="fine">'+cost+' · '+costtip+'</p>'+
+    '<dl class="docket">'+pair('Fleet force',p.force)+pair('Defense',p.defense+' / '+e.line)+pair('Fleet lead',H[p.leader])+pair('Vote lead',OUT[p.vote])+'</dl>'+
+    '<p class="fine branchBody">'+(!p.held&&p.claim!==e.from&&e.d!==0?H[p.claim]+' takes '+P[e.d]+'. ':'')+(p.seat===e.ruler?H[p.seat]+' retains the crown.':H[p.seat]+' gains the crown.')+extra+'</p>'+
+    (post?'<button data-ending="'+k+'" aria-label="Read the '+ORDER[k]+' outcome">Read outcome →</button>':'')+'</article>';
+ });
+ $('projection').textContent=special?'Each outcome comes from playing this winter in The Ninth Mouth. The court sent the indicated crew with your chosen flag or watched the wave, then advanced one winter without further orders. Open an outcome to inspect the resulting map.':'This preview resolves the bell immediately on a copy of today’s map. Wars, letters and other events before winter can change the result. The selected flag gets your standing. Votes and victory rewards stay with '+H[v.player]+'. Nothing is written to your save.';
+}
+
+function current(){return voyage.turns[index]}
+function showThrough(e){
+ return voyage.turns.filter(x=>x.w===e.w&&(!$('hide').checked||x.n<=e.n))
+}
+function mapSeason(){
+ const e=current();
+ return e ? (earlier ? e.due-2 : e.now?voyage.year:e.due) : voyage.year;
+}
+function snapshot(){return stateAt(voyage.s,mapSeason())}
+function clearAlert(){ $('alert').hidden=true; $('alert').textContent='' }
+function pause(){
+ clearInterval(playTimer);playTimer=0;
+ $('auto').innerHTML=icon('play')+'Play';
+ $('auto').setAttribute('aria-label','Play record');
+}
+function install(book,sample,name){
+ pause();clearAlert();voyage=book;
+ $('branchBack').hidden=true;
+ portrait=book.player<15?book.player:book.s[3984];
+ $('restore').hidden=sample;
+ $('training').hidden=!D.opening||name==='Practice · Open bell';
+ $('training').textContent=D.continuations[13]?'Try A Crown for Two':'Try an open bell';
+ $('source').textContent=sample?'Included voyage · Automated pilot':name;
+ $('meta').textContent='Seed '+book.seed+'  /  '+(book.year===200?'Complete through winter 883':'Spring '+(684+book.year))+'  /  Local only';
+ $('journalName').textContent=(H[book.player]||'Observer')+' · '+(book.turns.length?'Bells of the basin':'The quiet basin');
+ $('voyage').hidden=$('stats').hidden=!book.turns.length;
+ $('hide').checked=true;
+ const row=stateAt(book.s,book.year);
+ index=sample?0:Math.max(0,book.turns.length-1);
+ selected=current()?.d??row[57+portrait];
+ earlier=false; render();
+}
+function demo(){
+ ++loadId;
+ install(readVoyage(Uint8Array.from(atob(D.sample),c=>c.charCodeAt(0))),true,'');
+}
+async function openFile(file){
+ if(!file)return;
+ pause();const ticket=++loadId;
+ try{
+  required(file.size===57344,'Choose a 57,344-byte Cinnabar campaign save.');
+  const buf=await file.arrayBuffer();
+  if(ticket!==loadId)return;
+  install(readVoyage(new Uint8Array(buf)),false,file.name);
+ }catch(e){
+  if(ticket!==loadId)return;
+  $('alert').textContent=e.message+' The previous chart is still open.';
+  $('alert').hidden=false;
+ }
+ $('log').scrollIntoView({block:'start'});
+}
+function go(n,pressed=false){
+ if(!voyage.turns.length)return;
+ if(!pressed)pause();
+ index=Math.max(0,Math.min(voyage.turns.length-1,n));
+ selected=current().d;earlier=false;
+ render();
+}
+function skip(delta,keep=false){
+ if(!voyage.turns.length)return;
+ if(index+delta>=voyage.turns.length||index+delta<0){pause();return}
+ go(index+delta,keep);
+ if(index===voyage.turns.length-1)pause();
+}
+function togglePlay(){
+ if(playTimer){pause();return}
+ if(index===voyage.turns.length-1)go(0);
+ $('auto').innerHTML=icon('pause')+'Pause';
+ $('auto').setAttribute('aria-label','Pause record');
+ playTimer=setInterval(()=>skip(1,true),5100);
+}
+const cover=$('printPlate').getAttribute('src');
+const printNames=['The drowned court','The price of a roof','The last invitation'];
+const options=[0,...Object.keys(D.plates).map(Number)];
+let displayed=0;
+function displayPlate(n){
+ if(options.length===1)return;
+ displayed=options.includes(n)?n:0;
+ $('printPlate').src=displayed?'data:image/png;base64,'+D.plates[displayed]:cover;
+ $('printPlate').alt=displayed?'An illustration of the leviathan from '+printNames[displayed]+'.':'A whale bearing an entire city, gold bells along its gills, bursts through a fleet beneath a vermilion sun.';
+ $('printName').textContent=RN[displayed]+'  /  '+printNames[displayed];
+}
+function flip(delta){
+ const i=(options.indexOf(displayed)+options.length+delta)%options.length;
+ displayPlate(options[i]);
+}
+function build(){
+ $('plates').hidden=options.length===1;
+ $('prevPrint').onclick=()=>flip(-1);$('nextPrint').onclick=()=>flip(1);
+ $('sourceName').textContent=D.digest;
+ $('territory').innerHTML=D.cells.map(([isle,d],i)=>'<path clip-path="url(#border'+isle+')" d="'+d+'" data-district="'+i+'"/>').join('');
+ $('dots').innerHTML=S.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="9" fill="#173e3b" stroke="#ffe5a1" stroke-width="4"/>').join('');
+ $('district').innerHTML=P.map((n,i)=>[n,i]).sort(([a],[b])=>a.localeCompare(b)).map(([n,i])=>'<option value="'+i+'">'+n+'</option>').join('');
+ $('waves').innerHTML=dots(3,w=>'<button data-wake="'+w+'"><b>'+RN[w]+'</b><span>Wake of '+Y[w]+'</span></button>');
+ $('bells').innerHTML=$('bars').innerHTML=dots(9,n=>'<button data-bell="'+n+'"></button>');
+ $('roster').innerHTML=H.map((h,i)=>'<button data-house="'+i+'" style="--color:'+FILL[i]+'">'+h+'<small></small></button>').join('');
+ $('waves').onclick=ev=>{
+  const b=ev.target.closest('button');if(!b||b.disabled)return;
+  go(voyage.turns.findIndex(e=>e.w===+b.dataset.wake));
+ };
+ $('bells').onclick=$('bars').onclick=ev=>{
+  const b=ev.target.closest('button');if(!b||b.disabled)return;
+  go(voyage.turns.findIndex(e=>e.w===current().w && e.n===+b.dataset.bell));
+ };
+ $('next').onclick=()=>skip(1);$('prev').onclick=()=>skip(-1);
+ $('auto').onclick=togglePlay;
+ $('hide').onchange=()=>{pause();render()};
+ $('before').onclick=()=>{pause();earlier=true;drawChart()};
+ $('after').onclick=()=>{pause();earlier=false;drawChart()};
+ $('lens').onclick=()=>{
+  pause();
+  const port=$('mapport'),wide=port.classList.toggle('enlarged');
+  const title=wide?'Fit district map':'Enlarge district map';
+  $('lens').textContent=wide?'−':'+';
+  $('lens').title=title;
+  $('lens').setAttribute('aria-label',title);
+  select($('lens'),wide);
+  if(wide){
+   port.setAttribute('tabindex','0');
+   centerMap();port.focus({preventScroll:true});
+  }else{
+   port.removeAttribute('tabindex');
+   port.scrollTop=port.scrollLeft=0;
+  }
+ };
+ $('district').onchange=ev=>{pause();selected=+ev.target.value;markChoice()};
+ $('territory').onclick=ev=>{
+  if(ev.target.dataset.district===undefined)return;
+  pause();selected=+ev.target.dataset.district;markChoice()
+ };
+ $('territory').onpointermove=ev=>{
+  if(ev.target.dataset.district===undefined)return;
+  const k=+ev.target.dataset.district;
+  $('mapHint').textContent=P[k]+'  /  '+H[snapshot()[k]];
+  $('mapHint').hidden=false;
+ };
+ for(const evt of ['pointerleave','pointercancel','pointerup'])$('territory').addEventListener(evt,()=>{$('mapHint').hidden=true});
+ $('roster').onclick=ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  pause();portrait=+b.dataset.house;drawRoster();
+ };
+ $('importBtn').onclick=$('fileBtn').onclick=()=>$('import').click();
+ $('import').onchange=ev=>{const file=ev.target.files[0];ev.target.value='';openFile(file)};
+ $('restore').onclick=demo;
+ $('training').onclick=()=>{++loadId; install(readVoyage(Uint8Array.from(atob(D.opening),c=>c.charCodeAt(0))),false,'Practice · Open bell');$('plan').scrollIntoView({block:'center'})};
+ $('flag').onchange=drawPlan;
+ $('options').onclick=ev=>{
+  const control=ev.target.closest('button[data-ending]');
+  if(!control||!trial())return;
+  replayFlag=+$('flag').value;
+  const k=+control.dataset.ending, dest=continuation(k,replayFlag);
+  if(!dest)return;
+  ++loadId;
+  const route=k?ORDER[k]+' for '+H[replayFlag]:'Watch the wave';
+  install(dest,false,'A Crown for Two · '+route);
+  $('branchName').textContent=route+'   /   '+H[dest.s[3984]]+' holds Red Stair with '+dest.s[19]+' authority.';
+  $('branchBack').hidden=false;
+  $('compare').focus({preventScroll:true});
+  $('reading').scrollIntoView({block:'start'});
+ };
+ $('compare').onclick=()=>{
+  ++loadId;
+  install(readVoyage(original),false,'Practice · Open bell');
+  $('reveal').open=true;
+  $('flag').value=replayFlag;
+  drawPlan();
+  $('flag').focus({preventScroll:true});
+  $('plan').scrollIntoView({block:'center'});
+ };
+ let level=0;
+ const files=ev=>ev.dataTransfer&&[...ev.dataTransfer.types].includes('Files');
+ window.addEventListener('dragenter',ev=>{if(!files(ev))return;ev.preventDefault();level++;$('drop').hidden=false});
+ window.addEventListener('dragover',ev=>{if(!files(ev))return;ev.preventDefault();ev.dataTransfer.dropEffect='copy'});
+ window.addEventListener('dragleave',ev=>{if(!files(ev))return;ev.preventDefault();level=Math.max(0,level-1);if(!level)$('drop').hidden=true});
+ window.addEventListener('drop',ev=>{
+  ev.preventDefault();$('drop').hidden=true;level=0;
+  openFile(ev.dataTransfer.files?.[0])
+ });
+ window.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'){pause();$('drop').hidden=true;level=0;return}
+  if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.shiftKey||!voyage?.turns.length)return;
+  if(ev.target.closest('select,input,textarea,summary,#mapport.enlarged'))return;
+  if(ev.target.closest('#plates')&&['ArrowLeft','ArrowRight'].includes(ev.key)){
+   ev.preventDefault();flip(ev.key==='ArrowLeft'?-1:1);return
+  }
+  if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){
+   ev.preventDefault();skip(ev.key==='ArrowLeft'?-1:1);
+  }
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+}
+function paintControls(e){
+ const view=showThrough(e);
+ const all=voyage.turns;
+ for(const [w,b] of [...$('waves').children].entries()){
+  b.disabled=!all.some(x=>x.w===w);
+  select(b,e.w===w);
+  b.title=b.disabled?'No recorded bell in this wake.':'Go to the opening of the wake';
+ }
+ for(let n=0;n<9;n++){
+  const x=all.find(t=>t.w===e.w&&t.n===n),open=view.includes(x);
+  const b=$('bells').children[n],bar=$('bars').children[n];
+  b.disabled=!x;bar.disabled=!open;
+  const state=open?(x.now?'Live':x.lost?'Flood':'Held'):'';
+  b.innerHTML='<b>'+f2(n+1)+'</b><small>'+ (open?state:x?String(Y[e.w]+1+n*2):'—') +'</small>';
+  b.dataset.res=state==='Held'?'held':state==='Flood'?'lost':'';
+  b.setAttribute('aria-current',String(n===e.n));bar.setAttribute('aria-current',String(n===e.n));
+  b.title=x?'Bell '+(n+1)+' · '+(open?P[x.d]+' · '+state:'Choose to reveal'):'Bell unrecorded';
+  b.setAttribute('aria-label',b.title);
+  if(!open){bar.replaceChildren();bar.title='';bar.setAttribute('aria-label','No visible bell');continue}
+  const total=x.force+ward(x.order), max=Math.max(40,...view.map(z=>z.force+ward(z.order)));
+  const units=v=>Math.round(v/max*116);
+  const guard=units(ward(x.order));
+  bar.innerHTML='<span class="stack" style="height:'+units(total)+'px"><span class="own" style="top:'+guard+'px;height:'+units(x.mine)+'px"></span><span class="guard" style="height:'+guard+'px"></span></span><span class="lev" style="bottom:'+units(x.line)+'px"></span>';
+  bar.title='Bell '+(n+1)+' · '+total+' defense against '+x.line+' flood';
+  bar.setAttribute('aria-label',bar.title);
+ }
+ const floods=view.filter(x=>x.lost).length;
+ $('floodCount').textContent=floods+(floods===1?' flood':' floods')+' shown';
+ $('prev').disabled=index===0;$('next').disabled=index===all.length-1;$('auto').disabled=all.length<2;
+ if(index===all.length-1&&all.length>1&&!playTimer){
+  $('auto').innerHTML=icon('loop')+'Replay';$('auto').setAttribute('aria-label','Replay record')
+ }else if(!playTimer)pause();
+}
+function redrawPin(e){
+ if(!e){$('mark').innerHTML='';return}
+ const [x,y]=S[e.d],circle=y< -490?1:-1;
+ const labelX=Math.max(-1120,Math.min(1120,x));
+ const labelY=y+circle*155;
+ const w=Math.max(275,P[e.d].length*31+68);
+ $('mark').innerHTML='<g stroke="#ffedb6" stroke-width="8"><line x1="'+x+'" y1="'+y+'" x2="'+labelX+'" y2="'+labelY+'" stroke="#9a2819" stroke-width="12"/><circle cx="'+x+'" cy="'+y+'" r="49" fill="#ad301a"/><circle cx="'+x+'" cy="'+y+'" r="26" fill="#ffe8ad" stroke="#6b2113" stroke-width="5"/><rect x="'+(labelX-w/2)+'" y="'+(labelY-44)+'" width="'+w+'" height="88" rx="9" fill="#922c1f" stroke-width="5"/></g><text text-anchor="middle" class="callout" x="'+labelX+'" y="'+(labelY+16)+'">'+P[e.d]+'</text>';
+}
+function centerMap(){
+ const port=$('mapport');
+ if(!port.classList.contains('enlarged'))return;
+ const [x,y]=S[selected];
+ port.scrollLeft=(x+1460)/2920*port.scrollWidth-port.clientWidth/2;
+ port.scrollTop=(y+852)/1702*port.scrollHeight-port.clientHeight/2;
+}
+function markChoice(){
+ const e=current(),row=snapshot();
+ const [x,y]=S[selected];
+ $('pin').innerHTML=selected===e?.d?'':'<g transform="translate('+x+' '+y+')"><path d="M0 -37L37 0L0 37L-37 0Z" fill="#ffdda4" stroke="#07292f" stroke-width="10"/><circle r="11" fill="#095755"/></g>';
+ $('district').value=selected;
+ $('holder').textContent=H[row[selected]]+' · '+LAW[row[72+row[selected]]];
+ centerMap();
+}
+function drawChart(){
+ const e=current(),num=mapSeason(),row=snapshot();
+ $('mapYear').textContent='Basin  /  '+yearAt(num);
+ $('snapshot').hidden=!e;
+ $('before').disabled=!e||e.now&&e.due-2===voyage.year;
+ $('after').textContent=e?.now?'Now':'After';
+ select($('before'),earlier);select($('after'),!earlier);
+ for(const [p,path] of [...$('territory').children].entries())path.setAttribute('fill',FILL[row[p]]);
+ const route=e?showThrough(e):[];
+ $('track').innerHTML=route.map((z,i)=>{
+  if(!i)return '';
+  const [x,y]=S[route[i-1].d],[a,b]=S[z.d],qx=(x+a)/2+(b-y)*.18,qy=(y+b)/2-(a-x)*.18;
+  const curve='M'+x+' '+y+' Q'+qx+' '+qy+' '+a+' '+b;
+  const opacity=z.n===e.n?1:z.n<e.n?.68:.36;
+  return '<g opacity="'+opacity+'" fill="none"><path d="'+curve+'" stroke="#fff7ce" stroke-width="18"/><path d="'+curve+'" stroke="#ad301b" stroke-dasharray="25 13" stroke-width="10" marker-end="url(#pointArrow)"/></g>';
+ }).join('');
+ const labels=[],used=[];
+ if(e){
+  const [x,y]=S[e.d],dx=Math.max(-1120,Math.min(1120,x)),dy=y+(y< -490?155:-155);
+  used.push([dx,dy,Math.max(275,P[e.d].length*31+68),88],[x,y,110,110]);
+ }
+ for(let i=0;i<15;i++){
+  if(row.subarray(0,57).indexOf(i)===-1)continue;
+  const p=row[57+i],[x,y]=S[p];
+  const opts=[[0,-66],[0,68],[94,-30],[-94,-30],[95,48],[-95,48],[0,-132],[0,135],[155,0],[-155,0]];
+  const txt=H[i],w=txt.length*32+26;
+  let lx=x,ly=y;
+  for(const [cx,cy] of opts){
+   const a=x+cx,b=y+cy;
+   if(Math.abs(a)>1420-w/2||Math.abs(b)>780)continue;
+   if(used.some(([u,v,g,h])=>Math.abs(a-u)<(g+w)/2+6&&Math.abs(b-v)<(h+57)/2+3))continue;
+   lx=a;ly=b;break;
+  }
+  if(lx===x&&ly===y)continue;
+  used.push([lx,ly,w,57]);
+  if(x!==lx||Math.abs(ly-y)>70)labels.push('<line x1="'+x+'" x2="'+lx+'" y1="'+y+'" y2="'+ly+'" stroke="#173a34" stroke-width="4"/>');
+  labels.push('<g transform="translate('+x+' '+y+')"><path d="M0 -22L22 0L0 22L-22 0Z" fill="#ffe9a2" stroke="#143a35" stroke-width="7"/></g><text class="regionName" x="'+lx+'" y="'+(ly+16)+'" text-anchor="middle">'+txt+'</text>');
+ }
+ $('labels').innerHTML=labels.join('');
+ redrawPin(e);markChoice();drawRoster();
+ $('world').setAttribute('aria-label','District chart, '+yearAt(num)+'. Red Stair belongs to '+H[row[0]]+'. '+(e?'Bell target '+P[e.d]+'. ':'')+'Use the district menu below to inspect all holders.');
+}
+
+function drawRoster(){
+ const row=snapshot(),e=current(),n=mapSeason(),i=portrait;
+ const owner=row.subarray(0,57);
+ const count=(sheet,k)=>sheet.subarray(0,57).reduce((s,x)=>s+(x===k),0);
+ $('rollYear').textContent=yearAt(n)+'  /  '+H[row[0]]+' holds Red Stair';
+ for(const [k,b] of [...$('roster').children].entries()){
+  const size=count(row,k);
+  b.querySelector('small').textContent=size===0?'Exile':size===1?'1 district':size+' districts';
+  select(b,i===k)
+ }
+ const base=stateAt(voyage.s,e?Y[e.w]-684:0);
+ const total=count(row,i),delta=total-count(base,i);
+ const settled=e&&voyage.seals[e.w];
+ const credits=settled && n>=settled.season ? settled.credit[i] : e?.now && !earlier ? voyage.b[16+i]:null;
+ const opening=e?'wake opening':'684';
+ const shift=delta?fmt(delta)+' since '+opening:'Unchanged since '+opening;
+ $('portrait').innerHTML='<p class="kicker">'+(i===voyage.player?'Your house':'House '+f2(i+1))+' &nbsp; / &nbsp; '+(total?LAW[row[72+i]]:'In exile')+'</p><h3>'+H[i]+'</h3><blockquote>'+toText(31+i)[1]+'</blockquote><dl class="docket">'+
+ pair('Capital',total?P[row[57+i]]:'No seat')+pair('Districts',total)+pair('Fame',row[102+i])+pair(credits===null?'In arms':'Wake standing',credits===null?row[87+i]:credits)+'</dl><p class="fine" style="margin-top:10px">'+shift+'.</p>';
+}
+function story(e){
+ const [title,body]=toText(e.t);
+ const force=e.force,guard=ward(e.order),def=force+guard,margin=def-e.line;
+ let result=e.now?'Open bell':e.lost?'Flooded':'Held';
+ let action=e.order?ORDER[e.order]:e.now?'Unsent':'Watched';
+ let explanation='';
+ if(e.now){
+  explanation=e.order?'Your fleet is committed. ':'Answer with '+OUT[e.tell]+' to match the warning. ';
+  if(force>=e.start)explanation+='The pledged fleet already has enough force to end this wake.';
+  else if(margin<0)explanation+='The district needs '+(-margin)+' more defense to hold. '+(e.start-force<-margin?'Just '+(e.start-force)+' more force would finish the whale and stop the flood.':'');
+  else explanation+='The pledged fleet meets the flood line.';
+ }else{
+  if(e.life===0)explanation='The finishing blow stopped the wave.';
+  else if(e.lost)explanation='The flood broke through by '+(-margin)+'.';
+  else if(force<e.line)explanation='Lanterns supplied six guard and saved the district.';
+  else explanation=margin?'The fleet cleared the flood line by '+margin+'.':'The fleet met the flood line exactly.';
+  if(e.from!==e.to)explanation+=' '+H[e.to]+' took '+P[e.d]+' from '+H[e.from]+'.';
+  else explanation+=' '+H[e.from]+' kept '+P[e.d]+' through the strike.';
+ }
+ if(e.flag!==voyage.player){
+  if(e.order)explanation+=' '+H[e.flag]+(e.now?' will receive':' received')+' your standing.';
+  else if(e.now)explanation+=' You have selected the flag of '+H[e.flag]+'.';
+ }
+ const start=voyage.turns.find(x=>x.w===e.w).start;
+ const date=(e.now?'Due in winter ':'Winter ')+(683+e.due);
+ $('story').innerHTML='<div class="space"><span class="kicker">'+date+' &nbsp; / &nbsp; Bell '+f2(e.n+1)+'</span><span class="pill '+(e.lost?'bad':'')+'">'+result+'</span></div>'+
+ '<h3>'+title+'</h3><blockquote>'+body+'</blockquote>'+
+ '<dl class="docket">'+pair('Warning',TELL[e.tell])+pair('District',P[e.d])+pair(H[voyage.player]||'Player',action+(e.mine?' · '+e.mine:''))+pair('Defense / flood',def+' / '+e.line)+'</dl>'+
+ '<p class="explain">'+explanation+'</p>'+
+ '<div class="meter"><div class="space"><span class="tag">Whale life</span><b>'+ (e.now?e.start+' remaining':e.start+' → '+e.life)+'</b></div><div class="gauge"><span style="width:'+Math.max(0,Math.min(100,100*e.life/start))+'%"></span></div><div class="fine">'+force+' force'+(guard?'  +  '+guard+' guard':'')+(e.now?' pledged':'')+' · '+start+' starting life</div></div>';
+ $('announce').textContent='Wake '+(e.w+1)+', bell '+(e.n+1)+'. '+P[e.d]+'. '+date+'. '+result;
+}
+function politics(e){
+ const seal=voyage.seals[e.w],finish=seal && (e.due>=seal.season || !$('hide').checked);
+ const base=stateAt(voyage.s,Y[e.w]-684),now=stateAt(voyage.s,e.now?voyage.year:e.due);
+ const branch=showThrough(e);
+ const lost=branch.filter(x=>x.from!==x.to&&!x.now).length;
+ if(finish){
+  const [title,body]=toText(26+seal.result);
+  const post=seal.result===1?H[seal.rescuer]+' led the rescue.':seal.result===2?seal.shift+' freed from service.'+(seal.returned?' '+H[seal.returned-1]+' restored.':''):seal.result===3?seal.shift+' changed to tribute.':seal.life+' life at the ninth bell.';
+  const crown=seal.old===seal.new?H[seal.new]+' held the seat at both ends of the wake.':H[seal.old]+' → '+H[seal.new]+' at Red Stair.';
+  $('politics').innerHTML='<div class="kicker">Verdict &nbsp; / &nbsp; '+OUT[seal.result]+'</div><h4>'+title+'</h4><p class="result">'+body+'</p><p>'+crown+' '+post+'</p><p class="fine">Votes &nbsp; Iron '+seal.votes[0]+' &nbsp; · &nbsp; Lanterns '+seal.votes[1]+' &nbsp; · &nbsp; Salt '+seal.votes[2]+'</p>';
+ }else{
+  const original=base[0],last=now[0];
+  const authority=now[117]-base[117];
+  const note=e.now?'The seat remains at risk until the bell resolves.':e.ruler!==e.mid?'The wave carried the lock from '+H[e.ruler]+' to '+H[e.mid]+'.':e.from!==e.to?P[e.d]+' now answers to '+H[e.to]+'.':'The strike moved no border.';
+  const count=lost?lost+' district transfer'+(lost===1?'':'s')+' by flood so far.':'No district has changed hands by flood in this wake.';
+  $('politics').innerHTML='<div class="kicker">Red Stair &nbsp; / &nbsp; The crown</div><h4>'+H[last]+' holds the seat</h4><p>'+note+' '+count+'</p><p class="fine">At the opening, '+H[original]+' held authority '+base[117]+'. '+H[last]+' now has '+now[117]+' ('+fmt(authority)+').</p>';
+ }
+}
+function render(){
+ const e=current();
+ displayPlate(e?.w??0);predict();
+ if(e){
+  paintControls(e);story(e);politics(e);
+  $('caption').textContent='Choose a bell or play the record. The red trail joins ' + ($('hide').checked?'known':'recorded')+' targets. Select any of the 57 districts to inspect its holder. Map borders are schematic.';
+ }else{
+  const n=Y.find(year=>year>684+voyage.year);
+  const h=voyage.player<15?voyage.player:voyage.s[3984];
+  $('story').innerHTML='<p class="kicker">No bells recorded</p><h3>'+H[h]+' watches the water</h3><blockquote>'+toText(31+h)[1]+'</blockquote><p class="explain">This save has no recorded encounter. '+(n?'The next scheduled wake begins in '+n+'.':'No scheduled wake remains.')+' The atlas still shows the latest district register.</p>';
+  $('caption').textContent='Choose any of the 57 districts to inspect its holder. This schematic chart follows locations from the game.';
+ }
+ drawChart();
+}
+build();demo();
+</script>
+<div hidden id="drop"><div>Open a campaign<small>Drop one local SEA684.G save</small></div></div>
+</body></html>

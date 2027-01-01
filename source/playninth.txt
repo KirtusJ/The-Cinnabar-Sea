@@ -1,0 +1,269 @@
+use folio
+# The Ninth Mouth. Integration trials and a paired policy tournament.
+# Uses the ordinary court, answering, orders and winter close entry points.
+# Input 2: =test, =cohort or =holdout. Inputs 3 and 4: first seed and count.
+# The paired controls use only legal orders. Synthetic fixtures are separate.
+
+fn ntFail(g,s) {
+    stop(s," / seed ",decimal(get4(g[0],YSEED))," / court ",decimal(us(g))," / year ",decimal(stamp(g)))
+}
+fn ntReload(book,g) {
+    buf=bind(g)
+    h=unbind(book,buf)
+    if kind(h)!=3 or bind(h)!=buf {ntFail(g,"Round trip changed ledger")}
+    return h
+}
+fn ntOpen(book,id,seed) {
+    g=court(book,id,seed)
+    openingMail(g)
+    return g
+}
+fn ntMail(g) {
+    if pending(g) {
+        if not answer(g,us(g),season(g)%2) or pending(g) {ntFail(g,"Letter unanswered")}
+    }
+}
+fn ntEconomy(g) {
+    i=us(g)
+    if i>=15 or not alive(g,i) {return 0}
+    r=g[1][i]
+    # Keep the same reserve, relief and defence priorities in all six runs.
+    # Unused seals follow the game's ordinary industry delegation.
+    for k in 0 .. g[0][SEALS] {
+        if r[PEACE]<54 and order(g,i,HOSPICE,0) {continue}
+        if threats(g,i) and not r[WARD] and order(g,i,DEFEND,0) {continue}
+        if r[RICE]<52 and order(g,i,BUY,0) {continue}
+        if r[VAULT]<65 and r[RICE]>=72 and order(g,i,SELL,0) {continue}
+        if r[VAULT]<24 and r[PEACE]>68 and order(g,i,LEVY,0) {continue}
+        if r[RICE]>=60 and order(g,i,CHART,0) {continue}
+        if r[HOST]<55 and r[VAULT]>78 and r[RICE]>54 and order(g,i,MUSTER,0) {continue}
+        break
+    }
+}
+fn ntOrder(g,m) {
+    if not nActive(g) or not m {return 0}
+    b=ninth(g) i=us(g)
+    if b[6] {return 0}
+    k=m
+    if m==4 {k=b[8]}
+    if m==5 {k=1+b[2]%3}
+    if not nSend(g,k) {return 0}
+    if b[6]!=k or not b[7] {ntFail(g,"Dispatch did not register")}
+    return k
+}
+fn ntEnd(g) {
+    if not years(g) {ntFail(g,"Winter stalled")}
+    if not intact(g) {ntFail(g,"Invalid campaign")}
+    idx=season(g)*120
+    if g[10][idx:idx+57]!=g[2] {ntFail(g,"Atlas omitted change of owner")}
+    if royal(g)[CITY]!=0 or not alive(g,crown(g)) {ntFail(g,"No valid crown")}
+    for j in 0 .. 15 {
+        if not alive(g,j) and status(g,j)!=4 {ntFail(g,"Dead court owes tribute")}
+        if g[10][idx+72+j]!=status(g,j) {ntFail(g,"Atlas omitted change of duty")}
+    }
+}
+fn ntClock(g,m) {
+    ntMail(g) ntOrder(g,m) ntEconomy(g) ntEnd(g)
+}
+fn ntBase(book) {
+    g=ntOpen(book,13,3255)
+    for y in 0 .. 6 {
+        if nActive(g) or nNext(g)!=690 {ntFail(g,"Spurious early threat")}
+        ntMail(g)
+        if nSend(g,1) {ntFail(g,"Sent early")}
+        ntEnd(g)
+    }
+    ntMail(g)
+    b=ninth(g)
+    if not nActive(g) or b[0]!=1 or b[2] or b[5]!=8 or stamp(g)!=690 {ntFail(g,"Opening warning missing")}
+    return g
+}
+fn ntSecond(book,t,k) {
+    p=ninth(t)[4] hp=ninth(t)[3]
+    u=ntReload(book,t)
+    ntClock(u,0)
+    a=ninth(u)
+    if a[2] or a[4]!=p or a[3]!=hp or a[6]!=k {ntFail(u,"Pledge or warning changed early")}
+    ntMail(u)
+    if nSend(u,k) {ntFail(u,"New year reset a locked pledge")}
+    ntEnd(u)
+    if a[2]!=1 or a[3]>=hp or a[6] or a[5]!=10 {ntFail(u,"Strike did not advance")}
+    ntReload(book,u)
+}
+fn ntOrders(book) {
+    g=ntBase(book)
+    for k in 1 .. 4 {
+        t=ntReload(book,g) r=t[1][13]
+        r[VAULT]=0 r[RICE]=0 before=bind(t)
+        if nSend(t,k) or bind(t)!=before {ntFail(t,"Unfunded dispatch")}
+        r[VAULT]=100 r[RICE]=100
+        b=ninth(t)
+        if not nSend(t,k) or b[6]!=k or not b[7] {ntFail(t,"Funded dispatch failed")}
+        if r[VAULT]>=100 and r[RICE]>=100 {ntFail(t,"Free dispatch")}
+        lock=bind(t)
+        for j in 1 .. 4 {
+            if nSend(t,j) or bind(t)!=lock {ntFail(t,"Double pledge")}
+        }
+        ntSecond(book,t,k)
+    }
+    put("PASS 690 warning, cost, duplicate, reload, second winter and delayed resolution for all three orders.\n")
+}
+fn ntReject(book) {
+    g=ntBase(book)
+    b=ninth(g)
+    for k in 0 .. 9 {
+        old=b[k] b[k]=255
+        if kind(unbind(book,bind(g)))==3 {ntFail(g,join("Invalid field ",decimal(k)," was accepted"))}
+        b[k]=old
+    }
+    ntReload(book,g)
+    put("PASS nine independent invalid field fixtures with recomputed save check.\n")
+}
+fn ntDisplaced(book) {
+    # Fixture: Suy controls every remaining Iro district. The dislodged
+    # court can send a free ferry, recover its home, then pay regular terms.
+    g=ntBase(book) i=us(g) r=g[1][i]
+    for p in 0 .. 57 {if g[2][p]==i {annex(g,12,p)}}
+    r[VAULT]=0 r[RICE]=0
+    if alive(g,i) or nSend(g,1) or nSend(g,3) or not nSend(g,2) {ntFail(g,"Exile price")}
+    if r[VAULT] or r[RICE] or nSend(g,2) or nLord(g,NONE)==i {ntFail(g,"Exile eligibility")}
+    u=ntReload(book,g)
+    if nReturn(u)!=i+1 or not alive(u,i) or u[2][home(i)]!=i {ntFail(u,"Return precedence")}
+    if nPrice(u,2)[1]!=12 or nSend(u,2) {ntFail(u,"Return lost pledge")}
+    ntReload(book,u)
+    put("PASS exile with empty stores, no second ferry, no land prize in exile, first call on a home district and no reset on return.\n")
+}
+fn ntLocks(book) {
+    g=ntBase(book) r=g[1][13] r[VAULT]=100 r[RICE]=100
+    a=bind(g)
+    if nSend(g,0) or nSend(g,4) or bind(g)!=a {ntFail(g,"Invalid order changed the record")}
+    r[INBOX]=1
+    a=bind(g)
+    if nSend(g,1) or years(g) or bind(g)!=a {ntFail(g,"Pending letter bypass")}
+    r[INBOX]=0
+    cache=g[0][SEALS]
+    if not nSend(g,3) or g[0][SEALS]!=cache {ntFail(g,"Unexpected seal cost")}
+    if r[VAULT]!=93 or r[RICE]!=95 {ntFail(g,"Salt price")}
+    put("PASS invalid commands, pending mail, separate pledge budget and Salt cost.\n")
+}
+fn ntObserver(book) {
+    g=ntOpen(book,15,403)
+    for y in 0 .. 200 {
+        if nSend(g,1) {ntFail(g,"Observer pledged")}
+        ntEnd(g)
+    }
+    ntReload(book,g)
+    if nActive(g) or nNext(g) or not nSeal(g,3)[0] {ntFail(g,"Observer horizon")}
+    put("PASS computer-only world, no player dispatch, all 200 closes and end of calendar.\n")
+}
+fn ntVerifyArchive(g) {
+    for w in 1 .. 4 {
+        a=nSeal(g,w)
+        if not a[0] or a[4]!=g[10][a[1]*120] {ntFail(g,"Crown missing from historic atlas")}
+        for j in 0 .. 9 {
+            t=nReceipt(g,9*(w-1)+j)
+            if j>=a[2] {
+                if t[0] {ntFail(g,"Receipt past settlement")}
+            } else {
+                if t[0]+684!=nDawn(w)+2*(j+1) or t[14]!=g[10][t[0]*120] {ntFail(g,"Receipt changed after settlement")}
+            }
+        }
+    }
+}
+fn ntRepeat(book) {
+    for i in 0 .. 15 {
+        g=ntOpen(book,i,684+i) h=ntReload(book,g)
+        for y in 0 .. 200 {
+            ntClock(g,4) ntClock(h,4)
+            if nActive(h) or y%17==0 {h=ntReload(book,h)}
+            if bind(g)!=bind(h) {ntFail(g,"Continuation diverged")}
+        }
+        if years(g) or nSend(g,1) or not validHistory(g) {ntFail(g,"Last year writable or history lost")}
+        ntReload(book,g)
+        ntVerifyArchive(g)
+        if ninth(g)[0]!=3 or not ninth(g)[1] {ntFail(g,"Last wake unfinished")}
+    }
+    put("PASS 15 courts, 200 close-by-close comparisons each, continuous versus reloaded while the wake is live and every 17 winters.\n")
+}
+fn ntBell(g,m,s) {
+    b=ninth(g)
+    if b[5]<=season(g) or b[5]>season(g)+2 or b[2]>8 {ntFail(g,"Bad tide clock")}
+    if b[2]%3==2 and b[4]!=0 {ntFail(g,"Missing threat at Red Stair")}
+    if season(g)+2==b[5] {
+        if not b[2] {
+            s[0]=stamp(g) s[1]=b[3] s[2]=crown(g)
+            if s[0]!=690+60*(b[0]>=2)+100*(b[0]==3) {ntFail(g,"Wake calendar")}
+        }
+        s[3]+=1
+        s[4]+=not alive(g,us(g))
+    }
+    k=ntOrder(g,m)
+    if k {
+        s[5]+=1 s[6]+=b[7]
+        s[7]+=k==b[8]
+    }
+}
+fn ntImpact(g,s,idx) {
+    a=nReceipt(g,idx)
+    if a[0]!=season(g) or a[12]!=hi(0,a[9]-a[4]) {ntFail(g,"Damage record")}
+    if a[10]!=(a[12]>0 and a[4]+6*(a[3]==2)<a[5]) {ntFail(g,"Block calculation")}
+    if a[14]!=crown(g) {ntFail(g,"Impact crown record")}
+    s[8]+=a[7]!=a[14]
+    s[9]+=a[10]
+    s[10]+=a[2]!=a[11]
+    s[11]+=a[7]!=a[13]
+    s[12]+=a[4]-a[8]
+}
+fn ntReport(g,m,s,w) {
+    i=us(g) b=ninth(g) a=nSeal(g,w)
+    if b[0]!=w or b[1]<1 or b[1]>4 {ntFail(g,"Settlement missing")}
+    if (b[3]>0)!=(b[1]==4) {ntFail(g,"Ending and HP disagree")}
+    if a[0]!=b[1] or a[1]!=season(g) or a[2]!=s[3] or a[6]!=s[9] or a[9]!=b[3] {ntFail(g,"Seal mismatched")}
+    put(decimal(get4(g[0],YSEED)),",",title(g,i),",",decimal(m),",",decimal(w),",",decimal(s[0]),",",decimal(stamp(g)-1),",")
+    put(decimal(s[3]),",",decimal(s[1]),",",decimal(b[3]),",",decimal(b[1]),",",decimal(s[5]),",",decimal(s[6]),",")
+    put(decimal(s[7]),",",decimal(s[4]),",",title(g,s[2]),",",title(g,crown(g)),",",decimal(s[8]),",",decimal(s[9]),",")
+    put(decimal(s[10]),",",decimal(s[11]),",",decimal(s[12]),",",decimal(a[7]),",",decimal(a[8]>0),",")
+    put(decimal(alive(g,i)),",",decimal(legacy(g,i)),"\n")
+}
+fn ntRun(book,seed,m) {
+    g=ntOpen(book,seed%15,seed) ends=0 s=arr(13,0)
+    for y in 0 .. 200 {
+        ntMail(g)
+        active=nActive(g) idx=-1
+        if active {
+            ntBell(g,m,s)
+            if ninth(g)[5]==season(g)+1 {idx=nScene(g)}
+        }
+        ntEconomy(g)
+        ntEnd(g)
+        if idx>=0 {ntImpact(g,s,idx)}
+        if active and not nActive(g) {
+            if idx<0 {ntFail(g,"Off-schedule settlement")}
+            ends+=1 ntReport(g,m,s,ends)
+            s=arr(13,0)
+        }
+    }
+    if ends!=3 or not validHistory(g) {ntFail(g,"Campaign unfinished")}
+    ntReload(book,g)
+    ntVerifyArchive(g)
+}
+fn main(buf,task,from_,many) {
+    book=books(buf)
+    if kind(task)==2 and (task=="cohort" or task=="holdout") {
+        start_=number(from_) count_=number(many)
+        if start_<1 or count_<1 {stop("Supply a first seed and a count")}
+        put("seed,court,policy,wake,opens,final_winter,strikes,initial_hp,final_hp,ending,orders,power,tell_matches,exiled_at_warnings,start_crown,end_crown,crown_transfers,breaches,breach_transfers,breach_crown_changes,other_power,feudal_changes,exiles_reinstated,landed_at_end,legacy_at_settlement\n")
+        for step in 0 .. count_ {
+            if task=="holdout" {ntRun(book,start_+step,0) ntRun(book,start_+step,4)}
+            else {for m in 0 .. 6 {ntRun(book,start_+step,m)}}
+        }
+        return 0
+    }
+    ntOrders(book)
+    ntReject(book)
+    ntLocks(book)
+    ntDisplaced(book)
+    ntObserver(book)
+    ntRepeat(book)
+    return 0
+}

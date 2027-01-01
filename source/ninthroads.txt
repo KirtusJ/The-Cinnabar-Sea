@@ -1,0 +1,67 @@
+use folio
+# Recreate the challenge in play. No scripted changes to a district, ledger or treasury.
+fn questEconomy(g) {
+    i=us(g)
+    if not alive(g,i) {return 0}
+    r=g[1][i]
+    for k in 0 .. g[0][SEALS] {
+        if r[PEACE]<54 and order(g,i,HOSPICE,0) {continue}
+        if threats(g,i) and not r[WARD] and order(g,i,DEFEND,0) {continue}
+        if r[RICE]<52 and order(g,i,BUY,0) {continue}
+        if r[VAULT]<65 and r[RICE]>=72 and order(g,i,SELL,0) {continue}
+        if r[VAULT]<24 and r[PEACE]>68 and order(g,i,LEVY,0) {continue}
+        if r[RICE]>=60 and order(g,i,CHART,0) {continue}
+        if r[HOST]<55 and r[VAULT]>78 and r[RICE]>54 and order(g,i,MUSTER,0) {continue}
+        break
+    }
+}
+fn qRead(g) {
+    if pending(g) {
+        if not answer(g,13,season(g)%2) or pending(g) {stop("Unanswered ruling")}
+    }
+}
+fn qCampaign(book) {
+    g=court(book,13,3276) openingMail(g)
+    for y in 0 .. 23 {
+        qRead(g)
+        # Renew the pact with Suy. Send gifts if relations have gone cold.
+        if not accord(g,13,12) and alive(g,13) and alive(g,12) {
+            district=g[1][12][CITY]
+            if not order(g,13,PACT,district) and regard(g,13,12)<52 and g[1][13][VAULT]>=25 {
+                order(g,13,GIFTS,district)
+            }
+        }
+        if nActive(g) and ninth(g)[2]<8 and not ninth(g)[6] {
+            j=ninth(g)[2]
+            flag=number(wordAt("12 13 12 13 12 13 13 13",j))
+            bid=number(wordAt("3 1 3 1 3 2 1 3",j))
+            if not nChoose(g,flag) or not nSend(g,bid) {stop("Earlier crew unavailable")}
+        }
+        questEconomy(g)
+        if not years(g) {stop("Clock stalled")}
+    }
+    qRead(g)
+    return g
+}
+fn nPassage(b,i,seed,winters) {
+    g=court(b,i,seed) openingMail(g)
+    for t in 0 .. winters {
+        if pending(g) {answer(g,i,0)}
+        if nActive(g) and not ninth(g)[6] and not nSend(g,ninth(g)[8]) {
+            for k in 1 .. 4 {if nSend(g,k) {break}}
+        }
+        if t>=6 and alive(g,i) {policyYear(g,i)}
+        if not years(g) {stop("Short crossing")}
+    }
+    if pending(g) {answer(g,i,0)}
+    return g
+}
+
+fn nTrialStart(b,k) {
+    if k==2 {return qCampaign(b)}
+    if k==3 {return nPassage(b,6,3237,66)}
+    if k==4 {return nPassage(b,9,3255,166)}
+    g=nPassage(b,13,3255,6)
+    if not nChoose(g,12) {stop("Missing patron")}
+    return g
+}

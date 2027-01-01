@@ -29,5 +29,11 @@ fn main(a,b,c,d) {
     writePart(chapter("tides"))
     writePart(chapter("leaves"))
     writePart(chapter("kilns"))
+    writePart(chapter("ninth"))
+    for k in 0 .. 3 {
+        art=read(wordAt("ninth.bgra ninth2.bgra ninth3.bgra",k))
+        if kind(art)!=2 or len(art)!=1137120 {stop("Ninth plate must be 690 by 412")}
+        writePart(art)
+    }
     return 0
 }

@@ -2,6 +2,14 @@
 
 Press **G** in the game. Rotate a miniature with the arrows, choose an age to see its uniform, or switch to the same house's city and ship. **Space** stops the turntable. The portraits, these plates and the miniatures on the world all use the same geometry.
 
+## The Ninth Mouth
+
+The three encounter plates appear at the hunting table. From the title of the source build press **J** to see all three. The [chapter catalogue](Ninth.md) follows four starting positions across three wakes.
+
+| 690 · The drowned court | 750 · The price of a roof | 850 · The last invitation |
+| --- | --- | --- |
+| [![The whale carries a tiled street](../art/ninth/ninth.png)](../art/ninth/ninth.png) | [![The judge boards in the snow](../art/ninth/ninth2.png)](../art/ninth/ninth2.png) | [![Another Red Stair under the eclipse](../art/ninth/ninth3.png)](../art/ninth/ninth3.png) |
+
 ## Twenty names on the road
 
 ![Twenty residents in the road register](plates/Companies.png)

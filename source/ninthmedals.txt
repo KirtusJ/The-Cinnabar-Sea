@@ -1,0 +1,82 @@
+use surface
+# Challenge awards live only in the current desktop session. Neither a
+# chapter replay nor a medal writes a ledger or changes ordinary campaigns.
+const NCHAPTER=145
+const NMEDALS=146
+fn nSealIndex(g) {
+    a=nSeal(g,1)
+    if a[0]==1 and a[4]==13 {return 1}
+    if a[0]==1 and a[4]==12 {return 2}
+    if a[0]==2 and a[8]==5 {return 3}
+    if a[0]==3 {return 4}
+    if a[0]==4 {return 5}
+    return 0
+}
+fn nEarn(ctx) {
+    g=ctx[G]
+    if ctx[NCHAPTER]!=2 or nSeal(g,1)[1]!=season(g) {return 0}
+    j=nSealIndex(g)
+    if j {ctx[NMEDALS]=ctx[NMEDALS]|(1<<j)}
+}
+fn nTrophies(ctx) {
+    k=0
+    for i in 1 .. 6 {k+=(ctx[NMEDALS]>>i)&1}
+    return k
+}
+fn nJust(ctx) {
+    g=ctx[G] t=ctx[NCHAPTER]
+    if not t or nActive(g) {return 0}
+    return ninth(g)[0]==hi(1,t-1) and ninth(g)[5]==season(g)
+}
+fn nEnding(g,k) {
+    if k==1 {
+        if crown(g)==12 {return "Suy ascendant"}
+        return "The flag came home"
+    }
+    if k==2 {
+        j=nSealIndex(g)
+        if j==1 {return "A crown for Iro"}
+        if j==2 {return "A crown for Suy"}
+        if j==3 {return "Hei lights the lamps"}
+        if j==4 {return "The debt of salt"}
+        if j==5 {return "One last breath"}
+        return "An unforeseen heir"
+    }
+    if k==3 {
+        if alive(g,6) {return "A key to the city"}
+        return "A boat without a pier"
+    }
+    if crown(g)==9 and ninth(g)[1]!=4 {return "The orchard throne"}
+    if crown(g)==9 {return "A throne of driftwood"}
+    return "The long way home"
+}
+fn nHonors(ctx) {
+    k=ctx[NCHAPTER] g=ctx[G] s=nEnding(g,k)
+    nFit(ctx,rect(753,645,431,4),s,LIGHT)
+    bannerLink(ctx,rect(1205,634,197,50),2221,"Replay    R")
+    if k==2 {
+        for i in 1 .. 6 {
+            c=EDGE ink=HAZE
+            if ctx[NMEDALS]&(1<<i) {c=WARM ink=BONE}
+            p=at(810+(i-1)*134,719)
+            circle(ctx,p,15,c) circle(ctx,p,12,INK) gem(ctx,p,8,c)
+            if i==nSealIndex(g) {ring(ctx,p,18,LIGHT)}
+            mid(ctx,pen(xp(p),747,1),wordAt("Seal Iro Suy Hei Salt Broken",i),ink)
+        }
+        s=join(decimal(nTrophies(ctx))," / 5 endings found this session. Replay to try another.")
+        if nTrophies(ctx)==5 {s="All five endings. The pilots call you Keeper of the Ninth Bell."}
+        mid(ctx,pen(1078,785,1),s,WARM)
+    } else {
+        text="The trial has ended. Return to the map to continue your campaign through winter 883."
+        if k==4 and crown(g)==9 and ninth(g)[1]==4 {
+            text="You took Red Stair, but the whale survived. A pact with Tao might tip the scales."
+        }
+        para(ctx,rect(754,715,640,2),text,BONE)
+    }
+}
+fn nAgainPage(ctx) {
+    label(ctx,pen(145,259,5),"Play this chapter again?",LIGHT)
+    para(ctx,rect(147,353,1014,2),"The clerk will restore the chapter to its opening winter. Any unsaved progress in the current campaign will be lost. Your ledgers on disk stay as they are. The five endings are remembered until you quit the game.",BONE)
+    button(ctx,rect(149,517,294,55),2222,"Keep this turn    Esc")
+    bannerLink(ctx,rect(481,516,339,57),2223,"Restart chapter    Y")
+}

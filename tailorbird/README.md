@@ -4,6 +4,8 @@
 
 This experimental, standalone VM build combines the [Courts of Smoke campaign at 482c91f](https://github.com/KirtusJ/The-Cinnabar-Sea/commit/482c91f8241b14f00df84e0e47447433b73112ae) with [Tailorbird OS 2.0.0 at 8af8269](https://github.com/KirtusJ/Tailorbird-OS/commit/8af82692479d54d6aa11be3a46fb4cc280439885). It boots straight into the normal Tailorbird desktop. The seal over two waves is the new launcher icon.
 
+The published VM predates [The Ninth Mouth](../docs/Ninth.md). The source build on main packs the three plates and the new hunt. It stores small label banks as read-only system files alongside the game pack. The game still writes its ledgers under the guest notes directory. Use a separate VM disk for the new build.
+
 ## Play
 
 From a writable folder containing **Play.ps1**, **Cinnabar-Tailorbird.iso** and **Cinnabar-Tailorbird.iso.sha256**, run the following in PowerShell.
@@ -21,7 +23,7 @@ Use QEMU x86-64 with UEFI. The launcher looks for QEMU on PATH or in Program Fil
 
 The launcher verifies the ISO on first use and creates **Cinnabar-World.img** next to it. This disk holds your campaigns. Back it up while the VM is off. Keep the same disk for the next session. To start a separate world, put the three launch files in a fresh folder. The three manual ledgers live under `/notes/Cinnabar-1.sav` through `/notes/Cinnabar-3.sav`. The decade ledger is `/notes/Cinnabar-0.sav`.
 
-**Use this image as a dedicated VM.** The 53,217,280-byte UEFI file fits the 64 MiB startup partition, but leaves insufficient space for the usual backup and staged update. Keep it separate from an installed system. Booting read-only as a CD or in snapshot mode can discard your saves. This build is meant for a private game disk. It has no bundled AI model or audio.
+**Use this image as a dedicated VM.** Both the published UEFI file (53,217,280 bytes) and the new source build (56,745,472 bytes) fit the 64 MiB startup partition. Neither leaves enough space for the usual backup and staged update. Keep it separate from an installed system. Booting read-only as a CD or in snapshot mode can discard your saves. This build is meant for a private game disk. It has no bundled AI model or audio.
 
 ## Build from source
 
@@ -34,9 +36,11 @@ Host prerequisites are PowerShell 7.2+, Git, tar, [Humboldt 32e42db](https://git
 
 The script exports the pinned OS into the output folder, builds the original art and book, weaves the game with the Tailorbird adapter in place of the SDL adapter, and checks the Emperor code. It compiles the OS kernel and the combined Canary hall, checks each module and verifies a complete termination report. The upstream kernel digest is unchanged. A separately pinned hall digest accounts for Heliograph. Only the exported OS build receives that pin and the application manifest. The kernel, gate and hardware drivers are upstream code.
 
-For repeat builds add `-Modules ../Bird-build/os` to reuse the checked pair of Canary modules. The checks and digest pins still apply. Omit that option after changing renderer sources. Use `-Trial` with a different fresh output folder for a separate diagnostic ISO. Boot a copy as a writable raw virtio disk, capture the serial output and launch Cinnabar from the desktop. The trial writes a disposable slot 9. Its last success line is `CINNABAR PASS 200 winters, completed ledger, letters and atlas`.
+For repeat builds add `-Modules ../Bird-build/os` to reuse the checked pair of Canary modules. The checks and digest pins still apply. Omit that option after changing renderer sources. Use `-Trial` with a different fresh output folder for a separate diagnostic ISO. Boot a copy as a writable raw virtio disk, capture the serial output and launch Cinnabar from the desktop. The trial writes a disposable slot 9. The campaign success line is `CINNABAR PASS 200 winters, completed ledger, letters and atlas`.
 
-## Verification
+The trial on main also plays the Iro succession challenge after comparing the 200-winter ledger. Look for **CINNABAR PASS Iro, Suy and the ninth bell**. For the [cross-platform check](../checks/NinthTrials.md#tailorbird-os), pass a comparison ledger from the Windows verifier built from the same source.
+
+## Verification of the published VM
 
 * The checks covered 209 kernel functions and 308 functions in the extended shared library. The native game is 255,963 bytes of Humboldt bytecode. The 29,310,304-byte pack rebuilt with the original game SHA-256 `C403B3740431A18CDB4668CF0E236DEBE4BC8F7EBC48EE1794CC0FE431B8AA7A`.
 * QEMU 11.2 TCG, 1280 × 800 desktop. The guest rendered the selectable globe, a close campaign view, a dispatch, a ledger and the atlas. The game draws internally at 1920 × 1080. The adapter fits the picture to the window with the native bilinear scaler and maps the pointer back through the same rectangle.

@@ -8,6 +8,26 @@ A field guide for one player. Change the world seed in Settings before choosing 
 | Linux x86-64 | After installing the Debian package, use the games menu or run `the-cinnabar-sea`. In the portable folder run `./Cinnabar` with SDL2 installed. |
 | Tailorbird OS | From the `Play` folder, run `.\Play.ps1` in PowerShell with QEMU x86-64 and UEFI available. Find **Cinnabar** in the bird menu. |
 
+## The Ninth Mouth
+
+**On main, after v1.3.0.** At the title, **Enter** starts the normal campaign. **N** delegates the first six years with your selected court. **J** opens [four challenges](docs/Ninth.md). Press **2** there to play a single winter at Red Stair.
+
+The whale approaches in 690, 750 and 850. You have two winters per bell. Each third bell strikes Red Stair. Ordinary petitions take priority. Answer the letter and open the hunt with **N**. A crew costs supplies and uses no seal. You can also let the other courts face the wave alone.
+
+| Order | Cost | Effect |
+| --- | --- | --- |
+| **1** Harpoon | 14 silver | Troops add damage. An Iron victory can put the fleet leader on the throne. |
+| **2** Evacuate | 12 rice, free in exile | Peace adds damage. Another 6 defense protects the district. Lanterns can bring an exiled court home. |
+| **3** Ransom | 7 silver and 5 rice | Pacts add damage. Gain 2 extra standing. Salt binds eligible contributors to tribute. |
+
+Match the signal for 4 more damage. Follow Harpoon with Evacuate, Evacuate with Ransom or Ransom with Harpoon for another 2. Meet the defense target or finish the whale to prevent a flood. If the whale survives the ninth bell, all landed courts lose rice and peace, and the crown can change hands. Play continues.
+
+Before dispatch, click a living court in **The fleet** to give it your standing. Your crew keeps its five votes. The flag persists until changed, lost or the wake ends. A chosen order is final for this bell. **F** finds the target. **Esc** returns to the map. **Enter** there closes a year.
+
+Inside the hunt, **B** compares borders. Choose a numbered bell for the winter of impact, or **Whole wake** for everything since the first warning. The map includes ordinary wars. The wake log names the districts lost to flooding.
+
+In the year a challenge finishes, **R**, then **Y** replays the chapter and discards unsaved progress. **Esc** cancels. Collect all five endings of *A crown for two* in one session. Closing the game clears the seals. A loaded save resumes the campaign without the chapter restart prompt.
+
 ## The first two winters
 
 Choose **Dais** on the west coast. Notice the household at the bottom of the desk. Oto has the keys to the salt store and pays the Small Heirs. In spring you have 53 under arms. Only 28 of them answer directly to Asho.
@@ -161,6 +181,8 @@ The private archive covers the campaign. The public chronicle retains 160 entrie
 | Action | Control |
 | --- | --- |
 | Start selected court or end one year | Enter |
+| Boss chapters or first wake from title, on main | J or N |
+| Hunt from map, then crew, target or borders | N, then 1–3, F or B |
 | Run or pause | Space, or the four chevron groups |
 | Pan and zoom | Drag, arrows, wheel, + or − |
 | Return to the basin | Home |
@@ -190,6 +212,8 @@ Press **S** to open the strongbox. You have three manual slots, `Cinnabar-1.sav`
 | Windows | Beside `The Cinnabar Sea.exe`. The MSI defaults to `%LOCALAPPDATA%\The Cinnabar Sea`. The ZIP uses its own extracted folder. |
 | Linux | Debian uses `~/.local/share/the-cinnabar-sea/` or `$XDG_DATA_HOME/the-cinnabar-sea/` with an absolute data path. The portable game uses the working directory where you ran `./Cinnabar`. |
 | Tailorbird OS | Under `/notes` in the guest. Shut down the VM before copying `Play/Cinnabar-World.img` to back up the entire world. |
+
+When opening a copy of a v1.3.0 ledger in The Ninth Mouth, only future wakes begin. A plain ledger already in 690 will next encounter the whale in 750. One already in 850 gets no retroactive hunt. Return to the original file when going back to the older game.
 
 Back up your saves before upgrading. Keep a separate folder for each player. There is no automatic transfer between platforms.
 

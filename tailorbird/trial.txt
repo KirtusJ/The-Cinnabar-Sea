@@ -27,6 +27,7 @@ fn main() {
     answer(z,0,0) loaded(ctx,z)
     for t in 1 .. 200 {
         if pending(ctx[G]) {action(ctx,600+t%2)}
+        if ctx[MODAL]==NDESK {action(ctx,4)}
         trialNeed(stepYear(ctx),"winter")
         ctx[QUICK]=0
         if (t+1)%50==0 {log("CINNABAR winter ") log(decimal(t+1)) log("\n")}
@@ -48,6 +49,12 @@ fn main() {
     trialNeed(ctx[CLOSED]==200,"atlas")
     repaint(ctx) trialNeed(flip(ctx),"last frame")
     log("CINNABAR PASS 200 winters, completed ledger, letters and atlas\n")
+    nEmbark(ctx,2)
+    trialNeed(ninth(ctx[G])[3]==10 and nChoose(ctx[G],12),"Iro 707")
+    commandKey(ctx,49) commandKey(ctx,27)
+    trialNeed(stepYear(ctx) and crown(ctx[G])==12 and nSeal(ctx[G],1)[0]==1,"Suy succession")
+    repaint(ctx) trialNeed(flip(ctx),"settlement")
+    log("CINNABAR PASS Iro, Suy and the ninth bell\n")
     delay(2000)
     birdScreen(5,ctx[82][0],nil,nil)
     return 0

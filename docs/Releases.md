@@ -1,5 +1,13 @@
 # The Cinnabar Sea · Release catalogue
 
+## On main · The Ninth Mouth
+
+**Source preview · World boss content pack for Courts of Smoke.** Three hunts in 690, 750 and 850 can shift borders and change the emperor. Four seeded chapters include a one-winter succession puzzle with five endings. Press **J** at the title, or start a campaign in 684.
+
+[Chapter catalogue and screenshots](Ninth.md) · [Field atlas](atlas/README.md) · [Build](../BUILD.md#the-ninth-mouth) · [Checks](../checks/NinthTrials.md)
+
+This entry tracks development on the main branch. The tagged releases and their checksums below are unchanged. Their installers and portable downloads do not contain this pack. Keep separate copies of your ledgers when switching editions.
+
 ## [v1.3.0 · Courts of Smoke](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.3.0)
 
 A court can lose its last district and still have a country to run. Set terms for occupied land, carry the seal into exile and use the atlas to trace every change of hands across two hundred winters. Fifteen playable courts share the same campaign on all three desktops.

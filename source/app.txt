@@ -43,6 +43,7 @@ fn selfTest(ctx,d) {
     put("PASS Linux SDL2 mouse and key queue, 3 x 1920x1080 frame readback, pending decision on disk, annual account\n")
     for year in 1 .. 200 {
         if pending(ctx[G]) {action(ctx,600+(year%2))}
+        if ctx[MODAL]==NDESK {action(ctx,4)}
         if not stepYear(ctx) {stop("Calendar stopped")}
     }
     ctx[QUICK]=0

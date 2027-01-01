@@ -1,0 +1,47 @@
+{
+  "workspace": {
+    "format": "lattice/v1",
+    "generation": 6,
+    "locks": [
+      {
+        "created": "2026-12-31T23:50:17.299Z",
+        "name": "Opening design",
+        "records": 17
+      }
+    ],
+    "name": "The Ninth Mouth",
+    "ok": true,
+    "records": 17,
+    "revisions": 33,
+    "snapshot": "5024901ac85e03912e99ab59a5c3bdad93d5187004d127a72c207c565fb38a49"
+  },
+  "packet": {
+    "bytes": 14472,
+    "checked": "source projection + internal consistency",
+    "generation": 6,
+    "id": "verdict",
+    "inputs": 16,
+    "links": 20,
+    "lock": null,
+    "maxDepth": 4,
+    "ok": true,
+    "protocols": 0,
+    "receiptMatched": false,
+    "sha256": "25e3c94892ef9b6c0a600f4588de27dfe8a565f48dee96c84866cfe7f19513c6",
+    "version": 6,
+    "warnings": 0,
+    "workspace": "The Ninth Mouth"
+  },
+  "diagnostics": {
+    "cycle": [],
+    "direct": [],
+    "indirect": [],
+    "orphan": [],
+    "unsettled": []
+  },
+  "reader": {
+    "sha256": "efcddaffe1a23c164367984b8b60699f0d6b3b60d8fb937a3a2dc9b80aeae96d",
+    "stylesheet": "Lattice frontend/report.css",
+    "renderer": "Windows Lattice, bundled Humboldt report.hb"
+  }
+}

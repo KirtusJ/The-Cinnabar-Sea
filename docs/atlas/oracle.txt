@@ -1,0 +1,39 @@
+use folio
+# Compare the companion with native resolution on a frozen board.
+# Run on a copy. No simulated wars or ordinary winter orders intervene.
+fn probe(book,save,j,k) {
+    z=unbind(book,save)
+    if k and (not nChoose(z,j) or not nSend(z,k)) {stop("Alternative rejected")}
+    last=ninth(z)
+    leader=nLord(z,NONE)
+    rival=nLord(z,z[2][last[4]])
+    slot=nScene(z)
+    nResolve(z)
+    a=nReceipt(z,slot)
+    put(" ",decimal(leader)," ",decimal(rival)," ",decimal(a[11])," ",decimal(a[14])," ",decimal(last[1]))
+    put(" ",decimal(nSeal(z,last[0])[7])," ",decimal(nSeal(z,last[0])[8]))
+}
+fn main(raw,save) {
+    book=books(raw)
+    g=unbind(book,save)
+    if kind(g)!=3 or bind(g)!=save {stop("Source save failed readback")}
+    if not nActive(g) or ninth(g)[6] or us(g)>=15 {return 0}
+    player=us(g)
+    for j in 0 .. 15 {
+        if j!=player and not alive(g,j) {continue}
+        for k in 0 .. 4 {
+            if not k and j!=player {continue}
+            b=ninth(g) p=nPrice(g,k) can=nCan(g,k)
+            force=nPower(g,k)
+            if not k {p=vec3(0,0,0) can=1 force=0}
+            win=b[10]+force>=b[3]
+            held=win or b[10]+force+nGuard(k)>=b[9]
+            vote=nCastVote(g,k)
+            put(decimal(j)," ",decimal(k)," ",decimal(p[0])," ",decimal(p[1])," ")
+            put(decimal(can)," ",decimal(force)," ",decimal(vote)," ",decimal(held))
+            if can {probe(book,save,j,k)}
+            put("\n")
+        }
+    }
+    return 0
+}

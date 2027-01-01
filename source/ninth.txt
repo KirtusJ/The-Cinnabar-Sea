@@ -1,0 +1,303 @@
+use marches,returning
+# THE NINTH MOUTH. An order belongs to a two-winter bell, not the seal
+# budget. All houses see the same target and hit the same life bar.
+# The unused gap after industrial sites and before shrines holds all state.
+# 0..15 wake / outcome / bell / life / district / due / your pledge /
+# power / resonance / flood / allies / last pledge / three votes / scars.
+# 16..60 standing, orders and power. 61 flag bearer + 1, zero for self.
+# 62..76 own work toward victory spoils. This cannot be given away.
+# 77..79 crown at dawn / rescuer / rescued house plus one.
+# 100..747 immutable 24-byte receipts. 760..855 three wake settlements.
+fn ninth(g) {return g[12][15000:15900]}
+fn nReceipt(g,t) {k=15100+24*t return g[12][k:k+24]}
+fn nSeal(g,w) {k=15760+(w-1)*32 return g[12][k:k+32]}
+fn nActive(g) {b=ninth(g) return b[0]>0 and not b[1]}
+fn nDawn(w) {if w==1 {return 690} if w==2 {return 750} return 850}
+fn nNext(g) {
+    for w in 1 .. 4 {if stamp(g)<nDawn(w) {return nDawn(w)}}
+    return 0
+}
+fn nScene(g) {b=ninth(g) return (b[0]-1)*9+b[2]}
+fn nLife(w) {return 199+w}
+fn nFleet(w) {if w>1 {return w} return 0}
+fn nName(k) {return wordAt("Wait Iron Lanterns Salt Broken",k)}
+fn nTell(k) {return wordAt("Calm Breach Undertow Hunger",k)}
+fn nOrder(k) {return wordAt("Watch Harpoon Evacuate Ransom",k)}
+fn nMerit(g,i) {
+    b=ninth(g)
+    if i==us(g) and b[6] {return 2+b[7]/4+2*(b[6]==3)}
+    return b[46+i]
+}
+fn nFlag(g) {
+    b=ninth(g)
+    if b[61] {return b[61]-1}
+    return us(g)
+}
+fn nChoose(g,i) {
+    b=ninth(g)
+    if not nActive(g) or b[6] or pending(g) or us(g)>=15 or i<0 or i>=15 {return 0}
+    if i!=us(g) and not alive(g,i) {return 0}
+    b[61]=(i+1)*(i!=us(g))
+    return 1
+}
+fn nCredit(g,i) {
+    v=nMerit(g,i)
+    if us(g)>=15 or nFlag(g)==us(g) {return v}
+    if i==us(g) {return 0}
+    if i==nFlag(g) {return v+nMerit(g,us(g))}
+    return v
+}
+fn nLord(g,except) {return nRank(g,except,1)}
+fn nRank(g,except,forecast) {
+    # Titles follow rescue work. The exiled can help but cannot collect
+    # territory until a landing, and no house can annex its own district.
+    b=ninth(g) best=NONE high=-1
+    for i in 0 .. 15 {
+        if i==except or not alive(g,i) {continue}
+        v=(b[16+i]+forecast*nCredit(g,i))*32+((get4(g[0],YSEED)+17*i+29*b[2])%32)
+        if v>high {high=v best=i}
+    }
+    return best
+}
+fn nPrice(g,k) {
+    # A displaced pilot can always offer an empty ferry.
+    if not alive(g,us(g)) and k==2 {return vec3(0,0,0)}
+    if k==1 {return vec3(14,0,0)}
+    if k==2 {return vec3(0,12,0)}
+    return vec3(7,5,0)
+}
+fn nPower(g,k) {
+    b=ninth(g) i=us(g) r=g[1][i]
+    x=6+lo(4,totalHost(g,i)/20)
+    if k==2 {x=4+lo(3,r[PEACE]/30)}
+    if k==3 {x=6+allyCount(g,i)}
+    return x+4*(b[8]==k)+2*(b[11]>0 and k==1+b[11]%3)
+}
+fn nGuard(k) {return 6*(k==2)}
+fn nCan(g,k) {
+    if us(g)>=15 or not nActive(g) or k<1 or k>3 or pending(g) {return 0}
+    b=ninth(g) i=us(g) r=g[1][i] p=nPrice(g,k)
+    return not b[6] and r[VAULT]>=p[0] and r[RICE]>=p[1]
+}
+fn nSend(g,k) {
+    if not nCan(g,k) {return 0}
+    b=ninth(g) i=us(g) r=g[1][i] p=nPrice(g,k)
+    r[VAULT]-=p[0] r[RICE]-=p[1]
+    if b[61] and not alive(g,nFlag(g)) {b[61]=0}
+    b[6]=k b[7]=nPower(g,k)
+    b[31+i]=k b[46+i]=b[7]
+    return 1
+}
+fn nPilot(g,i) {
+    # Other courts pay from their actual treasuries. They favor defense
+    # of their own ports or an ally, and crews at war volunteer less.
+    b=ninth(g) j=g[2][b[4]] r=g[1][i]
+    if roll(g,i,9251)%100>=48+30*(j==i)+16*(accord(g,i,j)>0)-12*(warCount(g,i)>0) {return 0}
+    k=1+roll(g,i,9252)%3
+    if j==i {k=2}
+    if r[VAULT]<7 {k=2}
+    if r[RICE]<7 {k=1}
+    if k==2 {if r[RICE]<7 {return 0} r[RICE]-=4}
+    else {if r[VAULT]<7 {return 0} r[VAULT]-=4}
+    v=1+(roll(g,i,9253)%2)+(k==b[8])
+    b[31+i]=k b[46+i]=v b[10]+=v
+    return 1
+}
+fn nCast(g) {
+    b=ninth(g) s=b[2] m=s%3
+    b[5]=season(g)+2 b[6]=0 b[7]=0 b[10]=nFleet(b[0])
+    paste(b,31,bytes(30))
+    if b[61] and not alive(g,nFlag(g)) {b[61]=0}
+    # Each circuit runs from a trading port through the interior to
+    # Red Stair. The target is a district. Its holder may change.
+    b[4]=0
+    if m==0 {
+        k=(roll(g,0,9254)%6+s/3)%6
+        b[4]=home(number(wordAt("4 7 11 12 13 14",k)))
+    } else if m==1 {
+        k=number(wordAt("1 2 3 5 6 8 9 10",roll(g,0,9255)%8))
+        b[4]=home(k)+roll(g,k,9256)%4
+    }
+    b[8]=1+roll(g,0,9257)%3
+    b[9]=17+m+roll(g,0,9258)%5+b[0]
+    for i in 0 .. 15 {if i!=us(g) and alive(g,i) {nPilot(g,i)}}
+    line(g,96,vec3(g[2][b[4]],b[8],b[4]))
+}
+fn nStart(g,w) {
+    b=ninth(g) paste(b,0,bytes(80))
+    b[0]=w b[3]=nLife(w) b[77]=crown(g)
+    nCast(g)
+}
+# Project the settlement vote without changing any register or order.
+# Five player votes include this bell exactly once, even on redraw.
+fn nBallot(g,k,order_) {
+    b=ninth(g) v=b[11+k]
+    if not nActive(g) {return v}
+    for i in 0 .. 15 {if i!=us(g) and b[31+i]==k {v+=1}}
+    return v+5*(order_==k)
+}
+fn nCastVote(g,order_) {
+    high=-1 best=1
+    for k in 1 .. 4 {
+        v=nBallot(g,k,order_)
+        if v>high or v==high and k==order_ {high=v best=k}
+    }
+    return best
+}
+fn nVote(g) {
+    b=ninth(g) best=1
+    for k in 2 .. 4 {if b[11+k]>b[11+best] {best=k}}
+    if b[6] and b[11+b[6]]==b[11+best] {best=b[6]}
+    return best
+}
+fn nAward(g,i,p) {
+    if i==NONE or not alive(g,i) or i==g[2][p] {return 0}
+    prev=g[2][p] annex(g,i,p) line(g,100,vec3(i,prev,p))
+    if p and status(g,i)>0 and status(g,i)<4 {releaseBond(g,i)}
+    return 1
+}
+fn nReturn(g) {
+    # Restore a single displaced house to a home district without
+    # displacing a last garrison. The player's household has first call.
+    for k in 0 .. 15 {
+        i=(us(g)+k)%15
+        if alive(g,i) {continue}
+        p=home(i) j=g[2][p]
+        if not p or g[1][j][SIZE]<2 {continue}
+        t=throne(g,i) t[ORDERED]=0 investExile(g,i,p)
+        return i+1
+    }
+    return 0
+}
+fn nEnd(g,out) {
+    b=ninth(g) b[1]=out h=nRank(g,NONE,0) b[78]=h
+    old=crown(g) shifts=0
+    # Transfer the actual lock, not just prestige. Investiture releases
+    # old dependencies, displaces the former court and updates the atlas.
+    if out==1 {
+        nAward(g,h,0)
+        sway(g,18)
+    } else if out==2 {
+        b[79]=nReturn(g)
+        for i in 0 .. 15 {
+            if alive(g,i) and status(g,i)>0 and status(g,i)<4 {
+                releaseBond(g,i) shifts+=1
+            }
+        }
+        g[0][AUTH]=18
+    } else if out==3 {
+        for i in 0 .. 15 {
+            if not alive(g,i) or i==old or not b[62+i] or atWar(g,old,i) {continue}
+            if status(g,i)!=3 {shifts+=1}
+            g[1][i][DUTY]=3 g[1][i][LOYAL]=74 warm(g,i,old,12)
+        }
+        g[0][AUTH]=85
+    } else {
+        # If the last wave already moved the throne there is no second
+        # abdication. A blocked surge alone does not save a lost campaign.
+        if nReceipt(g,nScene(g))[7]==old {nAward(g,nRank(g,old,0),0)}
+        g[0][AUTH]=12
+    }
+    for i in 0 .. 15 {
+        r=g[1][i]
+        if out==4 {
+            if alive(g,i) {calm(r,-8) moveBy(r,RICE,-12)}
+        } else if b[62+i] {
+            moveBy(r,FAME,lo(18,4+b[62+i]/2))
+            if out==1 {moveBy(r,VAULT,14)}
+            if out==2 {calm(r,12)}
+            if out==3 {moveBy(r,RICE,18)}
+        }
+    }
+    t=nSeal(g,b[0]) t[0]=out t[1]=season(g) t[2]=b[2]+1
+    t[3]=b[77] t[4]=crown(g) t[5]=h t[6]=b[15] t[7]=shifts
+    t[8]=b[79] t[9]=b[3] paste(t,10,b[12:15]) paste(t,13,b[16:31])
+    line(g,99,vec3(crown(g),out,b[0]))
+}
+fn nResolve(g) {
+    b=ninth(g) p=b[4] i=g[2][p] force=b[7]+b[10]
+    # Earned standing and the political vote are intentionally separate.
+    a=nReceipt(g,nScene(g))
+    a[0]=season(g) a[1]=p a[2]=i a[3]=b[6] a[4]=force
+    if b[6] {a[15]=b[61]}
+    a[5]=b[9] a[6]=b[8] a[7]=crown(g) a[8]=b[7] a[9]=b[3]
+    b[3]=hi(0,b[3]-force)
+    for j in 0 .. 15 {
+        k=b[31+j] b[16+j]+=nCredit(g,j)
+        if not k {continue}
+        if j==us(g) {moveBy(g[1][j],FAME,2)}
+        b[62+j]+=nMerit(g,j) b[11+k]+=1+4*(j==us(g))
+    }
+    if b[3] and force+nGuard(b[6])<b[9] {
+        j=nRank(g,i,0)
+        b[15]+=1 calm(g[1][i],-6) moveBy(g[1][i],RICE,-10)
+        g[12][SACKED+p]=season(g)+3
+        nAward(g,j,p)
+        line(g,98,vec3(i,g[2][p],p)) a[10]=1
+    } else {
+        calm(g[1][i],4)
+        line(g,97,vec3(i,b[6],p))
+    }
+    a[11]=g[2][p] a[12]=b[3] a[13]=crown(g)
+    if not b[3] {nEnd(g,nVote(g))}
+    else if b[2]==8 {nEnd(g,4)}
+    else {b[11]=b[6] b[2]+=1 nCast(g)}
+    a[14]=crown(g)
+}
+fn ninthYear(g) {
+    if nActive(g) {
+        if season(g)==ninth(g)[5] {nResolve(g)}
+        return 0
+    }
+    for w in 1 .. 4 {
+        if stamp(g)==nDawn(w) {nStart(g,w) return 1}
+    }
+    return 0
+}
+fn nNews(g,e) {
+    i=get2(e,2) j=get2(e,4) p=get2(e,6)
+    if e[1]==99 {return join("The Ninth Mouth / ",nName(j),". ",title(g,i)," holds Red Stair. Press N.")}
+    if e[1]==96 {return join("The Ninth Mouth / ",nTell(j)," at ",locale(g,p),". Press N to answer.")}
+    if e[1]==97 {return join(locale(g,p)," held against the wave. The bells fall silent.")}
+    if i==j {return join(locale(g,p)," flooded. No rival could claim the district.")}
+    return join(locale(g,p)," flooded. ",title(g,i)," yielded the quay to ",title(g,j),".")
+}
+fn nValid(g) {
+    b=ninth(g)
+    if b[0]>3 or b[1]>4 or b[2]>8 or b[3]>nLife(b[0]) or b[4]>=57 or b[5]>200 or b[6]>3 or b[7]>20 or b[8]>3 or b[11]>3 {return 0}
+    if b[61]>15 or b[77]>=15 or b[78]>=15 or b[79]>15 {return 0}
+    if nActive(g) {
+        if not b[3] or not b[8] or b[5]<=season(g) or b[5]>season(g)+2 {return 0}
+        if b[5]!=nDawn(b[0])-684+2+2*b[2] or b[9]<1 or b[9]>40 {return 0}
+        if us(g)<15 and (b[6]!=b[31+us(g)] or b[7]!=b[46+us(g)]) {return 0}
+    }
+    if (b[6]>0)!=(b[7]>0) or b[0] and (b[4]==0)!=(b[2]%3==2) {return 0}
+    if not b[0] and b[1] {return 0}
+    if b[1] and (b[1]==4)!=(b[3]>0) {return 0}
+    if b[1] and (b[5]>season(g) or b[1]==4 and b[2]!=8) {return 0}
+    power=0
+    for i in 0 .. 15 {
+        if b[62+i]>100 or b[16+i]>100 or b[31+i]>3 or b[46+i]>20 {return 0}
+        if (b[31+i]>0)!=(b[46+i]>0) {return 0}
+        if i!=us(g) {if b[46+i]>3 {return 0} power+=b[46+i]}
+    }
+    if power+nFleet(b[0])!=b[10] or power>45 {return 0}
+    for i in 0 .. 27 {
+        a=nReceipt(g,i)
+        w=1+i/9 t=nSeal(g,w) played=t[2]
+        if w==b[0] and not b[1] {played=b[2]}
+        if (a[0]>0)!=(i%9<played) or a[15]>15 {return 0}
+        if a[0] and a[0]!=nDawn(w)-684+2*(1+i%9) {return 0}
+        if a[0] and ((a[1]==0)!=(i%3==2) or a[12]!=hi(0,a[9]-a[4]) or not a[6] or not a[5]) {return 0}
+        if a[0]>season(g) or a[1]>=57 or a[2]>=15 or a[3]>3 or a[6]>3 or a[7]>=15 or a[10]>1 or a[11]>=15 or a[13]>=15 or a[14]>=15 {return 0}
+    }
+    for w in 1 .. 4 {
+        a=nSeal(g,w)
+        if not a[0] and (a[2] or a[1]) {return 0}
+        if a[0] and (w>b[0] or not a[2] or a[1]!=nDawn(w)-684+2*a[2] or (a[0]==4)!=(a[9]>0)) {return 0}
+        if b[0]==w and a[0]!=b[1] {return 0}
+        if b[0]==w and b[1] and (a[1]!=b[5] or a[2]!=b[2]+1 or a[9]!=b[3]) {return 0}
+        if a[0]>4 or a[1]>season(g) or a[2]>9 or a[3]>=15 or a[4]>=15 or a[5]>=15 or a[8]>15 {return 0}
+    }
+    return 1
+}

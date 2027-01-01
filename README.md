@@ -2,13 +2,21 @@
 
 # The Cinnabar Sea · Courts of Smoke
 
-[Download v1.3.0](#play-courts-of-smoke) · [Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Release history](docs/Releases.md)
+[The Ninth Mouth](docs/Ninth.md) · [Download v1.3.0](#play-courts-of-smoke) · [Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Release history](docs/Releases.md)
 
 Two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
 Yun owns a single district, the great lock at Red Stair. Seven vassals, three marches and two tribute ports owe the throne grain, soldiers or silver. The two remaining courts have learned to write very affectionate letters.
 
 Choose a court and carry its seal from spring 684 through winter 883. Exactly two hundred years. One player and fourteen computer rivals. Even if your last garrison falls you can carry on from a borrowed roof.
+
+## The Ninth Mouth · world boss on main
+
+Fifteen courts hold the basin. A sixteenth has arrived on the back of a whale. At Red Stair in winter 707, the fleet has nine damage to offer against ten life. One crew from Iro can decide who keeps the throne.
+
+[![The Ninth Mouth at Red Stair in winter 707](docs/plates/NinthBell.png)](docs/Ninth.md)
+
+**Press J, then 2** in a [new source build](BUILD.md#the-ninth-mouth) to play that winter. The [chapter catalogue](docs/Ninth.md) includes all four starting positions. The [offline atlas](docs/atlas/README.md) lets you try the decision without installing the game. The v1.3.0 downloads below predate this pack.
 
 ## Play Courts of Smoke
 

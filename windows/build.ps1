@@ -3,7 +3,9 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Humboldt,
-    [Parameter(Mandatory)][string]$Out
+    [Parameter(Mandatory)][string]$Out,
+    [ValidatePattern('^[0-9a-fA-F]{64}$')]
+    [string]$GamePackHash='99461FA9955436A0475637F3D35ACAC240DA2B90648E4D5076B2D5A79D4875FA'
 )
 $ErrorActionPreference='Stop'
 $homeHB=(Resolve-Path -LiteralPath $Humboldt).Path
@@ -20,7 +22,8 @@ function Invoke-Cinnabar {
     if($LASTEXITCODE){throw "Humboldt failed at $($args[1])"}
 }
 function Test-SeaInput([string]$file,[string]$expected) {
-    if((Get-FileHash -LiteralPath $file).Hash -ne $expected){throw "Unexpected input $file"}
+    $actual=(Get-FileHash -LiteralPath $file).Hash
+    if($actual -ne $expected){throw "Unexpected input $file, SHA256 $actual (expected $expected)"}
 }
 $before=@($env:TEMP,$env:TMP,$env:TMPDIR)
 Push-Location $game
@@ -36,15 +39,19 @@ try{
     Invoke-Cinnabar run source/atlas.txt art/earth.hg art/cities.hg art/pandas.hg "$dest/dyes" --read art --output "$dest/models" @limits
     Invoke-Cinnabar run source/library.txt catalog/basin.txt catalog/spine.txt catalog/tide.txt catalog/accounts.txt --read catalog --output "$dest/book"
     Invoke-Cinnabar run source/bundle.txt "$dest/models" art/compass.bin art/letters.pack "$dest/book" --output "$dest/game.pack" @limits
-    Test-SeaInput "$dest/game.pack" 'C403B3740431A18CDB4668CF0E236DEBE4BC8F7EBC48EE1794CC0FE431B8AA7A'
+    Test-SeaInput "$dest/game.pack" $GamePackHash
     Copy-Item source/*.txt $set
     Copy-Item windows/native.txt,windows/checkwin.txt,windows/window.txt,windows/deskwords.txt $set -Force
-    Invoke-Cinnabar run source/weave.txt =native --read $set --output "$dest/app.txt"
+    # Keep the checked HB03 program below 256 KiB. The same woven source
+    # supplies both the text lookup indices and the read-only bank payload.
+    Invoke-Cinnabar run source/weave.txt =native --read $set --output "$dest/woven.txt" @limits
+    Invoke-Cinnabar run source/pressbanks.txt "$dest/woven.txt" =source --output "$dest/app.txt" @limits
     Invoke-Cinnabar make "$dest/app.txt" --output "$dest/app.hb"
     Invoke-Cinnabar code "$dest/app.hb" "$dest/app.eh"
     $ok=Invoke-Cinnabar run "$src/eh02.hb" "$dest/app.eh"
     if($ok -ne '1'){throw 'Emperor refused the application'}
-    Invoke-Cinnabar run engine/archive.txt "$dest/app.eh" "$dest/app.hb" "$dest/game.pack" --read art --allow programs --output "$dest/app.arc" @limits
+    Invoke-Cinnabar run engine/archive.txt "$dest/app.eh" "$dest/app.hb" "$dest/game.pack" --read art --allow programs --output "$dest/base.arc" @limits
+    Invoke-Cinnabar run source/pressbanks.txt "$dest/woven.txt" "$dest/base.arc" --output "$dest/app.arc" @limits
     Invoke-Cinnabar run windows/icons.txt art/signet.bgra --output "$dest/icons"
     Invoke-Cinnabar run windows/prep.txt "$src/gate.s" =gate --output "$dest/gate.s"
     Invoke-Cinnabar run windows/prep.txt "$src/windows.s" =windows --output "$dest/windows.s"

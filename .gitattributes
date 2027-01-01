@@ -11,3 +11,7 @@ engine/* linguist-vendored
 catalog/*.txt linguist-generated
 packaging/debian/* text eol=lf
 packaging/debian/*.png binary
+catalog/*.bgra binary
+checks/ninth/*.csv text eol=lf
+docs/atlas/The-Ninth-Mouth.html linguist-generated
+checks/ninth/lattice/*.html linguist-generated

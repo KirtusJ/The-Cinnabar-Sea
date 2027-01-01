@@ -1,0 +1,23 @@
+use folio
+# Reopen the trial independently for every legal flag and decision.
+# Save complete native continuations, including the intervening winter.
+fn branch(book,source,j,k) {
+    g=unbind(book,source)
+    if kind(g)!=3 or not nActive(g) or bind(g)!=source {stop("Unrecognized opening")}
+    if k and (not nChoose(g,j) or not nSend(g,k)) {stop("Unplayable branch")}
+    if not years(g) or stamp(g)!=708 or not intact(g) or not validHistory(g) {stop("Invalid result")}
+    result=bind(g)
+    if bind(unbind(book,result))!=result {stop("Unstable continuation")}
+    put(result)
+}
+fn main(raw,source) {
+    book=books(raw)
+    base=unbind(book,source)
+    if kind(base)!=3 or stamp(base)!=707 or us(base)!=13 or ninth(base)[2]!=8 {stop("Expected A Crown for Two")}
+    branch(book,source,13,0)
+    for i in 0 .. 15 {
+        if not alive(base,i) {continue}
+        for k in 1 .. 4 {branch(book,source,i,k)}
+    }
+    return 0
+}

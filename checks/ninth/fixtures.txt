@@ -1,0 +1,6 @@
+PASS 690 warning, cost, duplicate, reload, second winter and delayed resolution for all three orders.
+PASS nine independent invalid field fixtures with recomputed save check.
+PASS invalid commands, pending mail, separate pledge budget and Salt cost.
+PASS exile with empty stores, no second ferry, no land prize in exile, first call on a home district and no reset on return.
+PASS computer-only world, no player dispatch, all 200 closes and end of calendar.
+PASS 15 courts, 200 close-by-close comparisons each, continuous versus reloaded while the wake is live and every 17 winters.

@@ -25,7 +25,7 @@ Use `sudo apt remove the-cinnabar-sea` to uninstall. User saves remain in the ac
 
 ## Build the package
 
-From the repository root on Debian 12 amd64, first [build the Linux executable](../../BUILD.md#native-assembly-and-check) or extract the [v1.3.0 Linux tarball](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-linux-x86_64.tar.gz). Use the packaging files on `main`. They were added after the v1.3.0 source tag.
+From the repository root on Debian 12 amd64, first [build the released source at 04b76ca](https://github.com/KirtusJ/The-Cinnabar-Sea/blob/04b76ca5a2e0fc931be5a5f9c7bfb00b4f146fa5/BUILD.md#native-assembly-and-check) or extract the [v1.3.0 Linux tarball](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-linux-x86_64.tar.gz). Use the packaging files from the same revision. The new world boss on main belongs to a later source build.
 
 Use a normal account with Debian's standard shell tools, binutils and dpkg. Install `desktop-file-utils` to enable desktop entry validation at build time. Pick the command that matches the executable you have.
 

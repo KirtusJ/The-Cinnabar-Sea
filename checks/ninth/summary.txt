@@ -1,0 +1,17 @@
+Tuning cohort, 30 campaigns per policy
+Policy      W1 wins  W2 wins  W3 wins    Iron  Lamps   Salt  Broken    Falls  Crowns  Returns
+Watch            0       0       0        0      0      0     90       799     268       0
+Iron            18       8       4       30      0      0     60       411     193       0
+Lanterns         3       0       0        0      3      0     87       189     140       0
+Salt             1       2       0        0      0      3     87       578     224       0
+Tell            27      24      18       25     32     12     21       164      92      18
+Cycle           20      12       5       16     19      2     53       273     171       5
+180 campaigns, 540 wake settlements, 4828 bell resolutions, 3788 pledges
+
+Fresh seeds, 90 campaigns per policy
+Policy      W1 wins  W2 wins  W3 wins    Iron  Lamps   Salt  Broken    Falls  Crowns  Returns
+Watch            0       0       0        0      0      0    270      2386     807       0
+Tell            74      84      60       58    111     49     52       424     242      62
+180 campaigns, 540 wake settlements, 4779 bell resolutions, 2331 pledges
+
+PASS complete paired seeds, court cycle, years, damage, endings and count bounds.

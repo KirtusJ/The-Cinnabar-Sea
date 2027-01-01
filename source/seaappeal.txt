@@ -1,0 +1,108 @@
+use folio
+# The Ninth Mouth / adversarial acceptance cases
+#
+# Execute via weave as =seaappeal and pass the packed scenario book.
+# The observer and ordinary warning fixture use the production winter loop.
+# The isolated sole-ruler and restoration fixtures set up extreme boards
+# deliberately. They test resolution and serialization, not reachability.
+# No file service. All saves and state variations live only in memory.
+fn appealRound(book,g) {
+    if not intact(g) {stop("Appeal: invariant violation")}
+    data_=bind(g) z=unbind(book,data_)
+    if kind(z)!=3 or bind(z)!=data_ {stop("Appeal: round trip differs")}
+    return z
+}
+fn appealReject(book,s,t) {
+    # Start each variation from a separate, valid in-memory game.
+    z=unbind(book,s)
+    if kind(z)!=3 {stop("Appeal: positive fixture failed")}
+    b=ninth(z)
+    if t==1 {b[6]=4}
+    if t==2 {b[2]=9}
+    if t==3 {b[5]=season(z)}
+    if t==4 {b[3]=0}
+    if t==5 {b[3]=nLife(1)+1}
+    if t==6 {b[4]=0}
+    if t==7 {b[6]=1 b[31+13]=1}
+    if t==8 {b[7]=16 b[46+13]=16}
+    if t==9 {a=nSeal(z,3) a[0]=4 a[2]=0}
+    if t==10 {b[1]=1 b[3]=132}
+    if t==11 {a=nSeal(z,b[0]) a[0]=0}
+    if t==12 {a=nSeal(z,b[0]) a[1]=0}
+    if t==13 {a=nReceipt(z,0) a[0]=season(z)}
+    if t==14 {a=nReceipt(z,0) a[0]=0}
+    if t==15 {b[61]=16}
+    if t==16 {a=nReceipt(z,0) a[15]=16}
+    if kind(unbind(book,bind(z)))==3 {stop("Appeal: inconsistent ledger accepted ",decimal(t))}
+}
+fn appealWarning(book) {
+    g=court(book,13,3255) openingMail(g)
+    for y in 0 .. 6 {
+        if pending(g) {answer(g,13,y%2)}
+        if not years(g) {stop("Appeal: short crossing")}
+    }
+    if pending(g) {answer(g,13,0)}
+    if not nActive(g) or stamp(g)!=690 {stop("Appeal: no warning")}
+    appealRound(book,g)
+    cp=bind(g)
+    for t in 1 .. 10 {appealReject(book,cp,t)}
+    for y in 0 .. 18 {
+        if pending(g) {answer(g,13,y%2)}
+        if not years(g) {stop("Appeal: campaign stopped")}
+    }
+    if nActive(g) or not ninth(g)[1] {stop("Appeal: wake not settled")}
+    appealRound(book,g)
+    cp=bind(g)
+    for t in 10 .. 17 {appealReject(book,cp,t)}
+    put("PASS 16 inconsistent records rejected, live and settled states accepted\n")
+}
+fn appealSole(book) {
+    i=13 g=court(book,i,3255)
+    for p in 0 .. 57 {if g[2][p]!=i {annex(g,i,p)}}
+    imprint(g)
+    if not intact(g) {stop("Appeal: bad sole-ruler fixture")}
+    g[0][YEAR]=6 nStart(g,1) b=ninth(g)
+    if nLord(g,i)!=NONE {stop("Appeal: ghost rival")}
+    for k in 0 .. 9 {
+        g[0][YEAR]=b[5] nResolve(g)
+        if not intact(g) {stop("Appeal: broken resolution")}
+        if b[1] {break}
+    }
+    if b[1]!=4 or crown(g)!=i or g[1][i][SIZE]!=57 {stop("Appeal: transfer without a rival")}
+    appealRound(book,g)
+    put("PASS sole ruler kept 57 districts through an unopposed Broken ending\n")
+}
+fn appealRestore(book,i) {
+    g=court(book,i,3255)
+    for p in 0 .. 57 {if g[2][p]==i {annex(g,1,p)}}
+    if alive(g,i) or not intact(g) {stop("Appeal: bad exile fixture")}
+    g[0][YEAR]=6 nStart(g,1) b=ninth(g)
+    # Deliberately isolate a final point of life and an empty treasury.
+    b[3]=1 r=g[1][i] r[VAULT]=0 r[RICE]=0
+    if not nSend(g,2) or r[VAULT] or r[RICE] {stop("Appeal: stranded ferry")}
+    g[0][YEAR]=b[5] nResolve(g) imprint(g)
+    if b[1]!=2 or alive(g,i)!=(i!=0) {stop("Appeal: restoration boundary")}
+    if i and g[2][home(i)]!=i {stop("Appeal: no home district")}
+    appealRound(book,g)
+    put("PASS Lanterns, ",title(g,i),", restored ",decimal(alive(g,i)),"\n")
+}
+fn appealObserver(book) {
+    g=court(book,15,463) openingMail(g)
+    for y in 0 .. 200 {
+        if nSend(g,1) {stop("Appeal: observer intervention")}
+        if not years(g) or not intact(g) {stop("Appeal: observer winter ",decimal(y))}
+        if nActive(g) and ninth(g)[5]==season(g)+2 {appealRound(book,g)}
+    }
+    for w in 1 .. 4 {if not nSeal(g,w)[0] {stop("Appeal: missing verdict")}}
+    appealRound(book,g)
+    put("PASS 200 observer winters, three verdicts, replayable bell ledgers\n")
+}
+fn main(src) {
+    book=books(src)
+    appealWarning(book)
+    appealSole(book)
+    appealRestore(book,0)
+    appealRestore(book,13)
+    appealObserver(book)
+    return 0
+}

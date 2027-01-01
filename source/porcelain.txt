@@ -5,6 +5,7 @@ fn letterhead(ctx) {
     stampArt(ctx,at(51,43),30,LIGHT)
     label(ctx,pen(100,12,5),"The Cinnabar Sea",BONE)
     label(ctx,pen(102,58,0),"THE SWEETWATER BASIN      /      FIFTEEN COURTS      /      684 - 883",WARM)
+    bannerLink(ctx,rect(781,19,268,48),2255,"Boss challenges     J")
     button(ctx,rect(1071,25,96,36),18,"Gallery")
     button(ctx,rect(1176,25,91,36),6,"Almanac")
     button(ctx,rect(1275,25,110,36),5,"Load game")
@@ -126,7 +127,7 @@ fn newGame(ctx) {
     shift(ctx,0,180)
     tone(ctx,rect(0,815,1506,85),0x0d232a,0x09171c)
     slab(ctx,rect(0,815,1506,2),COPPER)
-    mid(ctx,pen(753,832,3),"The spring register bears two sovereign seals.",LIGHT)
+    mid(ctx,pen(753,832,3),"Enter   /   Spring 684          N   /   Delegate six years to the first bell",LIGHT)
     mid(ctx,pen(753,862,1),"Select a banner or district.  Drag to pan.  Scroll to zoom.",HAZE)
     shift(ctx,480,0) printHero(ctx) residentPanel(ctx) shift(ctx,0,0) holdChrome(ctx,start_)
 }

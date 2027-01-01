@@ -1,4 +1,4 @@
-use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper,trucepage,workshops,inscription
+use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper,trucepage,workshops,inscription,ninthtrials
 # Dispatch user input against the same rectangular targets we draw.
 # 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
 # 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
@@ -13,6 +13,7 @@ fn overview(ctx) {
     ctx[READY]=1
 }
 fn begin(ctx) {
+    ctx[NCHAPTER]=0
     i=chosen(ctx)
     ctx[G]=court(ctx[10],i,ctx[PILL])
     ctx[MARK]=0 ctx[NOTICE]=0 ctx[COMMAND]=0 ctx[STAGE]=1 ctx[PICK]=home(i) ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
@@ -22,6 +23,7 @@ fn begin(ctx) {
     if pending(ctx[G]) {popup(ctx,60)}
 }
 fn loaded(ctx,z) {
+    ctx[NCHAPTER]=0
     ctx[G]=z ctx[MARK]=0 ctx[NOTICE]=0 ctx[COMMAND]=0 ctx[STAGE]=1 ctx[PILL]=get4(z[0],YSEED)
     ctx[PICK]=z[1][us(z)][CITY] ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
     ctx[VISIBLE_ROUTE]=0 ctx[TOAST]="The ledger is open."
@@ -30,7 +32,9 @@ fn loaded(ctx,z) {
     if season(z)==200 {popup(ctx,61)}
 }
 fn views(ctx,which) {
-    if which==74 {trucePage(ctx)}
+    if which==NDESK {nDesk(ctx)}
+    else if which==NTRIALS {nTrials(ctx)}
+    else if which==74 {trucePage(ctx)}
     else if which==75 {crownPage(ctx)}
     else if which==76 {waterPage(ctx)}
     else if which==70 {supperPage(ctx)}
@@ -94,6 +98,7 @@ fn stepYear(ctx) {
     benches=flotilla(g,i)[3]
     standing=alive(g,i) before=crown(g) rival=blocAge(g)
     if not years(g) {return 0}
+    nEarn(ctx)
     ctx[NOTICE]=0 ctx[MARK]=0
     if company(g,i)[CO_BOOK]==season(g) and season(g)<200 {ctx[NOTICE]=1 ctx[SPEED]=0}
     ctx[TOAST]="" ctx[READY]=1
@@ -121,6 +126,7 @@ fn stepYear(ctx) {
     if not rival and blocAge(g) {ctx[SPEED]=0 ctx[TOAST]="Three petitions challenge the court. Open Mandate and choose Claimants."}
     if pending(g) {popup(ctx,60)}
     if season(g)==200 {popup(ctx,61)}
+    else {nArrive(ctx)}
     ctx[139]=0 ctx[138]=0
     if not ctx[MODAL] and not ctx[STAR] {
         for k in 0 .. 45 {
@@ -258,13 +264,22 @@ fn bindChoice(ctx,id) {
 }
 fn action(ctx,id) {
     ctx[111]=0 ctx[DRIFT]=0 g=ctx[G] ctx[READY]=1
+    if ctx[MODAL]==NDESK {return nControl(ctx,id)}
+    if ctx[MODAL]==NTRIALS {
+        if id==4 {popup(ctx,0)}
+        if id>=2256 and id<=2259 {nEmbark(ctx,id-2255)}
+        return 1
+    }
+    if id==2255 and not ctx[STAGE] and not ctx[MODAL] {popup(ctx,NTRIALS) return 1}
+    if id==2220 and not ctx[STAGE] and not ctx[MODAL] {nJoin(ctx) return 1}
+    if id==2200 and ctx[STAGE] and not ctx[MODAL] {popup(ctx,NDESK) return 1}
     if ctx[MODAL]==70 and id>=1200 and id<=1202 {return feastAction(ctx,id)}
     if ctx[MODAL]==ATLAS {return dateAction(ctx,id)}
     if id==740 {archiveView(ctx) return 0}
     if id==1161 and ctx[STAGE] and season(g)==200 {popup(ctx,61) return 1}
     if ctx[MODAL]==60 {
         if id==600 or id==601 {
-            answer(g,us(g),id-600) ctx[TOAST]=passage(g,entry(g,0)) popup(ctx,0)
+            answer(g,us(g),id-600) ctx[TOAST]=passage(g,entry(g,0)) popup(ctx,0) nArrive(ctx)
         }
         return 0
     }
@@ -349,6 +364,14 @@ fn track(ctx,x,y) {
 }
 fn commandKey(ctx,k) {
     if k==1073741892 {ctx[QUICK]=37 return 0}
+    if ctx[MODAL]==NDESK {nKey(ctx,k) return 0}
+    if ctx[MODAL]==NTRIALS {
+        if k>=49 and k<=52 {action(ctx,2256+k-49)}
+        if k==27 or k=='j' {action(ctx,4)}
+        return 0
+    }
+    if not ctx[MODAL] and not ctx[STAGE] and k=='j' {action(ctx,2255) return 0}
+    if not ctx[MODAL] and k=='n' {action(ctx,2220-20*(ctx[STAGE]>0)) return 0}
     if ctx[MODAL]==70 and k>=49 and k<=51 {action(ctx,1200+k-49) return 0}
     if ctx[MODAL]==60 {
         if k==49 or k==50 {action(ctx,600+k-49)}

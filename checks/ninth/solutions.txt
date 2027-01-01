@@ -1,0 +1,18 @@
+J1  Iro in 690, 4 districts, 58 silver, 102 rice.
+Orders 131111111 / Iron / winter 707 / life 0 / crown Suy / homecoming 0
+J1  Iro in 690, 4 districts, 58 silver, 102 rice.
+Orders 131111111 / Iron / winter 707 / life 0 / crown Iro / homecoming 0
+J2  Iro in 707, 4 districts, 250 silver, 60 rice.
+Orders 1 / Iron / winter 707 / life 0 / crown Iro / homecoming 0
+J3  Kha in 750, 0 districts, 26 silver, 37 rice.
+Orders 133233212 / Lanterns / winter 767 / life 0 / crown Suy / homecoming 7
+J4  Pel in 850, 3 districts, 201 silver, 115 rice.
+Orders 231313213 / Broken / winter 867 / life 4 / crown Pel / homecoming 0
+J4  Pel in 850, 3 districts, 201 silver, 115 rice.
+850  Gifts to Tao at Peach Ford
+851  Gifts to Tao at Peach Ford
+852  Pact to Tao at Peach Ford
+853  Gifts to Tao at Peach Ford
+867  Pact to Tao at Peach Ford
+Orders 231313213 / Iron / winter 867 / life 0 / crown Pel / homecoming 0
+PASS all four starts, both Iro flags, Kha restored and Pel's two paths to the crown.

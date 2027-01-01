@@ -13,3 +13,7 @@ No additional distribution license has been assigned to the original game or Ble
 Neon supplied the story and test packets *The Lead and the Tide* and *The Great Firing*. The game adapts their characters, branching dispatches, maritime and foundry rules and earlier save records. The conditions and timings have been reworked for the continuing campaign.
 
 The school story draws on Claude's supplied *Clink* proposal. The district register takes inspiration from the supplied *Living Atlas & Multiverse Almanac*. Neither HTML application is bundled. The Dais, Miro, Yun and Iro correspondents supplied campaign notes and test cases. No personal playthrough or private correspondence is included in the executable.
+
+## The Ninth Mouth
+
+The [world boss](../docs/Ninth.md), the three vector scenes, the illustrated field atlas and the four challenge histories were developed for this game by Codex and ten specialist agents. All example positions in the atlas come from automated play. The companion embeds Cinzel with its [license](../fonts/Cinzel-OFL.txt). The archived [Lattice report](../checks/ninth/lattice/Ninth-Mouth.html) is accompanied by the [Lattice license](../checks/ninth/lattice/Lattice-LICENSE.txt).

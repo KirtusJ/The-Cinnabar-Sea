@@ -1,0 +1,16 @@
+use folio
+fn main(src,bundle) {
+    b=books(src)
+    for j in 0 .. 9 {
+        data_=bundle[j*SHEET:(j+1)*SHEET] g=unbind(b,data_)
+        if kind(g)!=3 or bind(g)!=data_ {stop("Import mismatch ",decimal(j))}
+        put("original ",decimal(stamp(g))," next ",decimal(nNext(g))," active ",decimal(nActive(g)))
+        while season(g)<200 {
+            if pending(g) {answer(g,us(g),season(g)%2)}
+            if not years(g) or not intact(g) {stop("Bad readback at ",decimal(stamp(g)))}
+            if nActive(g) {break}
+        }
+        put(" first play ",decimal(stamp(g))," wake ",decimal(ninth(g)[0]),"\n")
+    }
+    return 0
+}

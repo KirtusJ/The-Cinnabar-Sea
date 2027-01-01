@@ -60,6 +60,7 @@ fn busyCourt(ctx,d,rush_) {
             a[5]+=budget
         }
         if pending(g) {action(ctx,600+roll(g,i,7503)%2)}
+        if ctx[MODAL]==NDESK {action(ctx,4)}
         conduct(g,6,s)
         ctx[READY]=1
         testTick(ctx,d,speed,y)

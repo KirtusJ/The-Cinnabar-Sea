@@ -25,6 +25,8 @@ function Invoke-SeaTrial([string]$Mode,[string]$Tag,[int]$Status=0){
     if($proc.ExitCode -ne $Status){throw "$Tag expected $Status, received $($proc.ExitCode), see $err"}
     Write-Host "$Tag passed with exit $Status"
 }
+Invoke-SeaTrial '--ninth-test' 'ninth'
+Invoke-SeaTrial '--ninth-branches' 'branches'
 Invoke-SeaTrial '--self-test' 'campaign'
 $done=Join-Path $box 'Cinnabar-check.sav'
 $ledger=Join-Path $box 'Cinnabar-1.sav'
@@ -48,7 +50,7 @@ try{Invoke-SeaTrial '--self-test' 'lock' 13}finally{$guard.Dispose()}
 if((Get-FileHash -LiteralPath $done).Hash -ne $first -or (Test-Path "$done.tmp")){throw 'Failure damaged the previous ledger or left an incomplete write'}
 Invoke-SeaTrial '--preview' 'preview'
 $frame=(Get-FileHash -LiteralPath "$dir/preview.log").Hash
-if($frame -ne '72CF70BC1AF23488B75401260AB9FC79104374561FBAEA02B31065DCCF935248'){throw 'Opening frame differs from the reference rendering'}
+if($frame -ne 'CD084FC33428E3FB3AB13C807248D9D226E7EACCA6F4C41BA0FCF86909E1DFB4'){throw 'Opening frame differs from the reference rendering'}
 [IO.File]::Move("$dir/preview.log","$dir/preview.bmp")
 Write-Host "Verified EXE $expected"
 Write-Host "Final ledger $first"

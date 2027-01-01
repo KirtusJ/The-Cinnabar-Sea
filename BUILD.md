@@ -8,6 +8,35 @@ Choose a target for **Courts of Smoke**. The ports share the simulation, art and
 | Windows x64 | [Build and verify the native executable](DesktopPorts.md#reproduce) · [Package the MSI](packaging/windows/README.md) |
 | Tailorbird OS | [Build and boot the dedicated VM](tailorbird/README.md#build-from-source) |
 
+## The Ninth Mouth
+
+The pack is integrated on main. The [chapter catalogue](docs/Ninth.md) and [rules](design/Ninth.md) describe what changed since v1.3.0. Use a fresh build directory. With PowerShell 7.2+ and [Humboldt 32e42db](https://github.com/KirtusJ/Humboldt/tree/32e42db79d6a222f8ee434e8cf417022855d6b6c) in a sibling directory, build and verify the Windows x64 game from this checkout.
+
+~~~powershell
+./windows/build.ps1 -Humboldt ../Humboldt -Out ../Ninth-Windows
+./windows/verify.ps1 -Folder ../Ninth-Windows/Play -Scratch ../Ninth-proof
+~~~
+
+Open **The Cinnabar Sea.exe** in the new Play folder. Press **J**, then **2**. [Windows checks and simulation trials](checks/NinthTrials.md) cover the succession puzzle, campaign saves and replay. The Linux recipe below embeds the same label banks. The [Tailorbird adapter](tailorbird/README.md#build-from-source) uses the guest's own system files. The MSI and Debian packaging instructions refer to the previously released v1.3.0 binaries.
+
+### Older tools
+
+Some of the original standalone development tools, including the ones importing the full interface, exceed the bytecode limit if run directly after weaving. Once you have built the book, add the following step between weaving and running the tool. Replace the example name and use the tool's regular arguments after the program. Give each tool its own matching directory of strings.
+
+~~~sh
+HB=../Humboldt/humboldt
+B=build
+LIMITS="--memory 1000000000 --steps 15000000000"
+t=playkilns
+mkdir -p "$B/$t.data"
+"$HB" run source/weave.txt "=$t" --read source --output "$B/$t.woven" $LIMITS
+"$HB" run source/pressbanks.txt "$B/$t.woven" =bench --output "$B/$t.txt" $LIMITS
+"$HB" run source/pressbanks.txt "$B/$t.woven" =words --output "$B/$t.data/Ninth.words" $LIMITS
+"$HB" run "$B/$t.txt" "$B/book" --read "$B/$t.data" --allow functions $LIMITS
+~~~
+
+Use the original Heliograph command for tools that draw a screen, adding the same read directory. The four new simulation test programs work directly after weaving. The game embeds all strings.
+
 ## Linux prerequisites
 
 Use 64-bit x86 Linux with GNU binutils and SDL2. The Debian 12 packages are `binutils` and `libsdl2-2.0-0`. Start beside your game checkout. The normal build uses the checked renderer table and the Humboldt receiver. The optional steps later on rebuild that table and enable the studio tools. No editor or network access is needed at runtime.
@@ -36,11 +65,13 @@ LIMITS="--memory 1000000000 --steps 15000000000"
 "$HB" run source/library.txt catalog/basin.txt catalog/spine.txt catalog/tide.txt catalog/accounts.txt --read catalog --output "$B/book"
 "$HB" run source/bundle.txt "$B/models" art/compass.bin art/letters.pack "$B/book" --output "$B/game.pack" $LIMITS
 
-"$HB" run source/weave.txt =app --read source --output "$B/app.txt"
+"$HB" run source/weave.txt =app --read source --output "$B/woven.txt"
+"$HB" run source/pressbanks.txt "$B/woven.txt" =source --output "$B/app.txt" $LIMITS
 "$HB" make "$B/app.txt" --output "$B/app.hb"
 "$HB" code "$B/app.hb" "$B/app.eh"
 test "$("$HB" run "$H/src/eh02.hb" "$B/app.eh")" = 1
-"$HB" run engine/archive.txt "$B/app.eh" "$B/app.hb" "$B/game.pack" --read art --allow programs --output "$B/app.arc" $LIMITS
+"$HB" run engine/archive.txt "$B/app.eh" "$B/app.hb" "$B/game.pack" --read art --allow programs --output "$B/base.arc" $LIMITS
+"$HB" run source/pressbanks.txt "$B/woven.txt" "$B/base.arc" --output "$B/app.arc" $LIMITS
 "$HB" run engine/prep.txt "$H/src/gate.s" =gate --output "$B/gate.s"
 "$HB" run engine/bindings.txt engine/calls.map =linux --output "$B/bindings.s"
 cp "$H/src/linux.s" "$B/"

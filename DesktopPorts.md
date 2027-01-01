@@ -2,6 +2,8 @@
 
 31 December 2026 · Courts of Smoke · 684–883
 
+> This review describes the published v1.3.0 builds. For the world boss now on main, see the [source build](BUILD.md#the-ninth-mouth) and [new checks](checks/NinthTrials.md). The hashes and measurements below remain historical.
+
 **Verdict** — The native Windows x64 build is playable on the tested machine. The existing Tailorbird image runs under QEMU, and its game accepts the same campaign bytes. I would keep the only copy of a long campaign on a reliable drive with a separate backup. The USB drive briefly disappeared several times during this review.
 
 ## What happened at the capital
@@ -30,7 +32,7 @@ Windows restored that ledger from a test folder with spaces and two non-ASCII ch
 
 ## Reproduce
 
-The Windows build uses [Humboldt 32e42db](https://github.com/KirtusJ/Humboldt/tree/32e42db79d6a222f8ee434e8cf417022855d6b6c), the game's pinned Heliograph table and its original assets. The Windows boundary derives from [Heliograph's desktop adapter](https://github.com/KirtusJ/Heliograph/tree/9f23e957115ab62ccad3d6a9b1d0d10e38eb2e33/desktop). The image builder and gate assembler run in Humboldt. PowerShell orchestrates build and QA only. From this branch on Windows with PowerShell 7.2 or newer, use fresh output paths.
+The Windows build uses [Humboldt 32e42db](https://github.com/KirtusJ/Humboldt/tree/32e42db79d6a222f8ee434e8cf417022855d6b6c), the game's pinned Heliograph table and its original assets. The Windows boundary derives from [Heliograph's desktop adapter](https://github.com/KirtusJ/Heliograph/tree/9f23e957115ab62ccad3d6a9b1d0d10e38eb2e33/desktop). The image builder and gate assembler run in Humboldt. PowerShell orchestrates build and QA only. To reproduce the original binaries, check out [04b76ca](https://github.com/KirtusJ/The-Cinnabar-Sea/tree/04b76ca5a2e0fc931be5a5f9c7bfb00b4f146fa5). On Windows with PowerShell 7.2 or newer, use fresh output paths.
 
 ~~~powershell
 ./windows/build.ps1 -Humboldt ../Humboldt -Out ../Native

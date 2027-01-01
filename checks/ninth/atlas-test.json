@@ -1,0 +1,19 @@
+{
+  "complete": true,
+  "errors": [],
+  "fixtures": 34,
+  "rendered": 315,
+  "projections": 1114,
+  "legal": 1061,
+  "rounds": 25,
+  "examples": 27,
+  "endings": [
+    4,
+    1,
+    2,
+    3
+  ],
+  "districts": 57,
+  "dispatches": 15,
+  "continuations": 43
+}

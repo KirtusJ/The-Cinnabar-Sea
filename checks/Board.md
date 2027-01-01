@@ -1,6 +1,6 @@
 # Lattice working board
 
-This project runs the Lattice backend directly on Canary 0.1.2. The board is carried as flat text so the only executable languages in the project are Emperor family languages. Each baseline pins old and current revision numbers using the checked **lattice_pins** kernel. A zero means current. One marks a changed reference. Two marks an essential change. The checked **canary_reach** kernel from Lattice follows the links to determine which other parts need review. A distance of 4294967295 means outside that change. Revision changes and clearance of their consequences are distinct. Read the notes beside the arrays.
+This project runs the Lattice backend directly on Canary 0.1.2. The original board uses flat text so its checks can run within the Emperor family of languages. The game uses the same toolchain. The Ninth Mouth also includes optional art, analysis and browser tools. Each baseline pins old and current revision numbers using the checked **lattice_pins** kernel. A zero means current. One marks a changed reference. Two marks an essential change. The checked **canary_reach** kernel from Lattice follows the links to determine which other parts need review. A distance of 4294967295 means outside that change. Revision changes and clearance of their consequences are distinct. Read the notes beside the arrays.
 
 | Index | Record | Feeds |
 |---|---|---|
@@ -49,3 +49,7 @@ An edge records a possible dependency. The graph assigns no probability to that 
 * [29. Statutes](29-Statutes.txt) caught an overcorrection in the defense of Red Stair. [30. The bell](30-Bell.txt) and [31. Heat](31-Heat.txt) followed both sets of rulings into their old boundary years. See [the four graph controls](../design/Tides.md#testing-the-alternatives) and [the school returns](StoryPaths.md).
 * [32. Markets](32-Market.txt) traced charter access, civilian passes and public spending. [33. Reports](33-Reports.txt) followed the Iro findings across politics, battle order, the atlas, color and treaty thresholds. [34. Deeds](34-Deeds.txt) links the 201 observations and the replay pages to tests of interaction and storage.
 * [35. Linux](35-Linux.txt) closes the integration review. See [the campaign evidence](SmokeReview.md) for what has been measured. A clean graph edge makes no claim about the player's experience.
+
+## The Ninth Mouth
+
+The [world boss review](ninth/lattice/Ninth-Mouth.html) follows five questions from the opening design to the portable build. The [Lattice workspace](ninth/lattice/Ninth-Mouth.lattice.json) records 17 claims and supporting records with 20 links. The [integrity check](ninth/lattice/Checks.json) covers the graph and the [verdict packet](ninth/lattice/Ninth-Mouth.packet.json). The [actual trials](NinthTrials.md) cover warnings, succession, chapter play, rendering and clean builds. The board records the original hackathon handoff before integration on main.

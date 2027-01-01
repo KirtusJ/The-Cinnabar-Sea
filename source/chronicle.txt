@@ -4,6 +4,8 @@ fn describe(g,i,id) {return note(g,i,id,0)}
 fn passage(g,e) {
     c=e[1] i=get2(e,2) j=get2(e,4) p=get2(e,6)
     a=title(g,i)
+    if c==100 {return join(a," took custody of ",locale(g,p)," from ",title(g,j),".")}
+    if c>=96 and c<=99 {return nNews(g,e)}
     if c>=31 and c<=38 {return warLine(g,e)}
     if c>=52 and c<=59 {return contenderLine(g,e)}
     if c>=60 and c<=64 {return tideChronicle(g,e)}
@@ -60,6 +62,7 @@ fn passage(g,e) {
 }
 fn significant(g,e) {
     i=us(g) c=e[1]
+    if c>=96 and c<=99 {return 1}
     if c==15 and get2(e,2)!=i and e[9] {return 0}
     if c>=52 and c<=59 {return c==52 or c==54 or c==55 or get2(e,2)==i or get2(e,4)==i}
     if c>=31 and c<=49 {return i==get2(e,2) or i==get2(e,4) or c==40 or c==41 or c==45}

@@ -1,0 +1,1265 @@
+{
+  "format": "lattice/v1",
+  "generation": 6,
+  "heads": {
+    "art": 3,
+    "art-plan": 1,
+    "art-test": 1,
+    "boss": 3,
+    "boss-plan": 1,
+    "boss-test": 1,
+    "brief": 1,
+    "journey": 3,
+    "journey-plan": 1,
+    "journey-test": 1,
+    "release": 3,
+    "release-plan": 1,
+    "release-test": 1,
+    "verdict": 6,
+    "world": 4,
+    "world-plan": 1,
+    "world-test": 1
+  },
+  "locks": [
+    {
+      "created": "2026-12-31T23:50:17.299Z",
+      "heads": {
+        "art": 1,
+        "art-plan": 1,
+        "art-test": 1,
+        "boss": 1,
+        "boss-plan": 1,
+        "boss-test": 1,
+        "brief": 1,
+        "journey": 1,
+        "journey-plan": 1,
+        "journey-test": 1,
+        "release": 1,
+        "release-plan": 1,
+        "release-test": 1,
+        "verdict": 1,
+        "world": 1,
+        "world-plan": 1,
+        "world-test": 1
+      },
+      "name": "Opening design",
+      "unsettled": []
+    }
+  ],
+  "name": "The Ninth Mouth",
+  "revisions": [
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Build an original world boss content pack in 45 minutes. Use Lattice and ten subagents. The Cinnabar Sea setting is a design choice based on the ongoing session.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.298Z",
+      "facts": {},
+      "id": "brief",
+      "kind": "Brief",
+      "links": [],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "ACR Hackathon",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Bring the fifteen courts of The Cinnabar Sea into the same crisis. Give the player reasons to care about allies, rivals and ports outside home waters.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.298Z",
+      "facts": {},
+      "id": "world-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Fifteen courts, one shared threat | Design",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Check all fifteen names and roles. Can an outlying court matter to a victory? Does any choice silently bypass the world boss?",
+      "components": [],
+      "created": "2026-12-31T23:50:17.298Z",
+      "facts": {},
+      "id": "world-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Fifteen courts, one shared threat | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Open. No verification recorded yet.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "world",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "observations": [],
+        "status": "open"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Fifteen courts, one shared threat",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Build an original world boss with readable attack warnings, meaningful counterplay and consequences the player can understand.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "boss-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth | Design",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Check warning, delay, response and resolution in sequence. Try ignoring the warning. Compare active counterplay and check end conditions.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "boss-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "boss-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Open. No verification recorded yet.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "boss",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "boss-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "observations": [],
+        "status": "open"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Make the route across the sea, the costs of moving and the fate of the boss part of a connected story. Allow contrasting resolutions.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "journey-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Travel and alternate endings | Design",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Reach distinct endings through legal moves. Check an edge of the travel map, depleted resources, defeat and a fresh run.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "journey-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "journey-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Travel and alternate endings | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Open. No verification recorded yet.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "journey",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "journey-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "observations": [],
+        "status": "open"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Travel and alternate endings",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Use original creature and encounter art. Keep the current threat, the player's resources and possible responses legible together.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "art-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A creature the whole sea can see | Design",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Inspect actual frames at play size. Look for obscured prompts, unreadable small text, broken assets and missing feedback.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "art-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "art-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A creature the whole sea can see | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Open. No verification recorded yet.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "art",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "art-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "observations": [],
+        "status": "open"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A creature the whole sea can see",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Package the pack, launch instructions, test notes and limitations separately from existing saves. State the host requirements and whether the game needs a separate build.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "release-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A playable handoff | Design",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Exercise the launch path from a clean copy. Record the host, exact result, any remaining dependencies and untested claims.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "release-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "release-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A playable handoff | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Open. No verification recorded yet.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "release",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "release-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "observations": [],
+        "status": "open"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A playable handoff",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Review status — 5 open. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2026-12-31T23:50:17.299Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "boss",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "journey",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "art",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "release",
+          "type": "assesses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "open": [
+          "world",
+          "boss",
+          "journey",
+          "art",
+          "release"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth | World boss content pack",
+      "version": 1
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Partial. The opening Lattice workspace passed validation. The installed Windows build checked its 16-input packet against this workspace with no warnings. A separate copy passed revision and re-export checks. The offline reader uses the installed renderer and a stylesheet from the local Lattice source. Gameplay and launch remain open.",
+      "components": [],
+      "created": "2026-12-31T23:50:38.162Z",
+      "facts": {},
+      "id": "release",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "release-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "observations": [
+          {
+            "status": "partial",
+            "text": "The opening Lattice workspace passed validation. The installed Windows build checked its 16-input packet against this workspace with no warnings. A separate copy passed revision and re-export checks. The offline reader uses the installed renderer and a stylesheet from the local Lattice source. Gameplay and launch remain open."
+          }
+        ],
+        "status": "partial"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A playable handoff",
+      "version": 2
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Review status — 4 open · 1 partial. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2026-12-31T23:50:38.162Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "boss",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "journey",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "art",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "release",
+          "type": "assesses",
+          "version": 2
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "open": [
+          "world",
+          "boss",
+          "journey",
+          "art"
+        ],
+        "partial": [
+          "release"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth | World boss content pack",
+      "version": 2
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Partial. Three wakes of up to nine two-winter strikes run in the native simulation. A 180-campaign comparison found only 2 of 30 final victories for matching the tell. Compare rescue reserves before release.",
+      "components": [],
+      "created": "2026-12-31T23:57:31.278Z",
+      "facts": {},
+      "id": "boss",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "boss-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "observations": [
+          {
+            "file": "summary.txt",
+            "sha256": "bf8f50e7d321a56d3a0e096c008f8bb21abcbada9664fcc09d4b2d4e5239bc48",
+            "status": "partial",
+            "text": "Three wakes of up to nine two-winter strikes run in the native simulation. A 180-campaign comparison found only 2 of 30 final victories for matching the tell. Compare rescue reserves before release."
+          }
+        ],
+        "status": "partial"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth",
+      "version": 2
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Partial. New brief priority is geopolitical upheaval. Failed defenses can transfer territory through annex, Red Stair can be claimed, and wakes can free dependencies or bind contributors to tribute. Checking whether the final blow counted twice led to separating projected from earned standing.",
+      "components": [],
+      "created": "2026-12-31T23:57:31.278Z",
+      "facts": {},
+      "id": "world",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "observations": [
+          {
+            "file": "ninth.txt",
+            "sha256": "cb9e5be85dd9df49fb2c69352cc44d2e7a4ece9b52d1eacc0d1f98b2944e647a",
+            "status": "partial",
+            "text": "New brief priority is geopolitical upheaval. Failed defenses can transfer territory through annex, Red Stair can be claimed, and wakes can free dependencies or bind contributors to tribute. Checking whether the final blow counted twice led to separating projected from earned standing."
+          }
+        ],
+        "status": "partial"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Fifteen courts, one shared threat",
+      "version": 2
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Partial. Original engraved leviathan plate entered the catalog. Next check is native Win32 rendering at 1920 x 1080 and smaller window sizes.",
+      "components": [],
+      "created": "2026-12-31T23:57:31.278Z",
+      "facts": {},
+      "id": "art",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "art-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "observations": [
+          {
+            "file": "ninth.bgra",
+            "sha256": "0a3bc04e8cfe5f0ad17774f1fc98e97c929afe5258032c68b5a6b25f4b4bd1a5",
+            "status": "partial",
+            "text": "Original engraved leviathan plate entered the catalog. Next check is native Win32 rendering at 1920 x 1080 and smaller window sizes."
+          }
+        ],
+        "status": "partial"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A creature the whole sea can see",
+      "version": 2
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Review status — 1 open · 4 partial. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2026-12-31T23:57:31.278Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "boss",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "journey",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "art",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "release",
+          "type": "assesses",
+          "version": 2
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "open": [
+          "journey"
+        ],
+        "partial": [
+          "world",
+          "boss",
+          "art",
+          "release"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth | World boss content pack",
+      "version": 3
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Partial. Four challenge entries replay actual years before handing the court to the player. The same nine pledges for Pel at the last wake gave Broken, four life remaining, or Iron after letters and a pact with Tao. Checking the native menus next.",
+      "components": [],
+      "created": "2027-01-01T00:14:10.267Z",
+      "facts": {},
+      "id": "journey",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "journey-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "observations": [
+          {
+            "file": "playtrials.txt",
+            "sha256": "d1eb00c54d4ac4114e54d8359579adf63e3f577f634cd7ccf6f2bf4131976986",
+            "status": "partial",
+            "text": "Four challenge entries replay actual years before handing the court to the player. The same nine pledges for Pel at the last wake gave Broken, four life remaining, or Iron after letters and a pact with Tao. Checking the native menus next."
+          }
+        ],
+        "status": "partial"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Travel and alternate endings",
+      "version": 2
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Partial. Iro 707, seed 3276, is a real five-way succession puzzle. An idle fleet leaves one life. Switching the beneficiary of the same harpoon crowns Iro or Suy. Evacuation revives Hei and frees six dependencies. Salt changes eleven charters. Replay is independent of any player's saves.",
+      "components": [],
+      "created": "2027-01-01T00:14:10.268Z",
+      "facts": {},
+      "id": "world",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "ninth.txt",
+            "sha256": "cb9e5be85dd9df49fb2c69352cc44d2e7a4ece9b52d1eacc0d1f98b2944e647a",
+            "status": "partial",
+            "text": "New brief priority is geopolitical upheaval. Failed defenses can transfer territory through annex, Red Stair can be claimed, and wakes can free dependencies or bind contributors to tribute. Checking whether the final blow counted twice led to separating projected from earned standing."
+          },
+          {
+            "file": "SPOILERS.txt",
+            "sha256": "d9832efaa8650f7092f366944491e115c244fd3828e16ee13efa20acb786830c",
+            "status": "partial",
+            "text": "Iro 707, seed 3276, is a real five-way succession puzzle. An idle fleet leaves one life. Switching the beneficiary of the same harpoon crowns Iro or Suy. Evacuation revives Hei and frees six dependencies. Salt changes eleven charters. Replay is independent of any player's saves."
+          }
+        ],
+        "status": "partial"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Fifteen courts, one shared threat",
+      "version": 3
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Review status — 5 partial. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2027-01-01T00:14:10.268Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world",
+          "type": "assesses",
+          "version": 3
+        },
+        {
+          "propagate": false,
+          "to": "boss",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "journey",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "art",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "release",
+          "type": "assesses",
+          "version": 2
+        }
+      ],
+      "parent": 3,
+      "payload": {
+        "partial": [
+          "world",
+          "boss",
+          "journey",
+          "art",
+          "release"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth | World boss content pack",
+      "version": 4
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Checked. Win32 actually played the five outcomes from the same Iro winter. It verified Suy vs Iro on a flag switch, Hei restored and six oaths freed, eleven tribute changes, and one life left in defeat. The new border chart links 57 districts to historical winters. The atlas visit preserved every campaign byte.",
+      "components": [],
+      "created": "2027-01-01T00:25:26.970Z",
+      "facts": {},
+      "id": "world",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 3,
+      "payload": {
+        "observations": [
+          {
+            "file": "ninth.txt",
+            "sha256": "cb9e5be85dd9df49fb2c69352cc44d2e7a4ece9b52d1eacc0d1f98b2944e647a",
+            "status": "partial",
+            "text": "New brief priority is geopolitical upheaval. Failed defenses can transfer territory through annex, Red Stair can be claimed, and wakes can free dependencies or bind contributors to tribute. Checking whether the final blow counted twice led to separating projected from earned standing."
+          },
+          {
+            "file": "SPOILERS.txt",
+            "sha256": "d9832efaa8650f7092f366944491e115c244fd3828e16ee13efa20acb786830c",
+            "status": "partial",
+            "text": "Iro 707, seed 3276, is a real five-way succession puzzle. An idle fleet leaves one life. Switching the beneficiary of the same harpoon crowns Iro or Suy. Evacuation revives Hei and frees six dependencies. Salt changes eleven charters. Replay is independent of any player's saves."
+          },
+          {
+            "file": "branches.log",
+            "sha256": "f3590568e526921ed839fe76986fa614c0db39b22641dc06521c86524f842be9",
+            "status": "checked",
+            "text": "Win32 actually played the five outcomes from the same Iro winter. It verified Suy vs Iro on a flag switch, Hei restored and six oaths freed, eleven tribute changes, and one life left in defeat. The new border chart links 57 districts to historical winters. The atlas visit preserved every campaign byte."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Fifteen courts, one shared threat",
+      "version": 4
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Checked. 360 full campaigns across 120 distinct seeds resolved 9,607 bells. The final production tables exactly match the two previous tables. On 90 held-out seeds, matching the warning stopped 218 of 270 wakes. Watching stopped none. The 15 continuous versus reloaded campaign pairs matched for 3,000 closes. This does not predict a human win rate or a Legacy win.",
+      "components": [],
+      "created": "2027-01-01T00:25:26.973Z",
+      "facts": {},
+      "id": "boss",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "boss-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "summary.txt",
+            "sha256": "bf8f50e7d321a56d3a0e096c008f8bb21abcbada9664fcc09d4b2d4e5239bc48",
+            "status": "partial",
+            "text": "Three wakes of up to nine two-winter strikes run in the native simulation. A 180-campaign comparison found only 2 of 30 final victories for matching the tell. Compare rescue reserves before release."
+          },
+          {
+            "file": "summary.txt",
+            "sha256": "d0b97bf0246aca0e8c4dfb4da2eedaeeb59c6631e75921899ab452b0b5c9a654",
+            "status": "checked",
+            "text": "360 full campaigns across 120 distinct seeds resolved 9,607 bells. The final production tables exactly match the two previous tables. On 90 held-out seeds, matching the warning stopped 218 of 270 wakes. Watching stopped none. The 15 continuous versus reloaded campaign pairs matched for 3,000 closes. This does not predict a human win rate or a Legacy win."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth",
+      "version": 3
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Checked. Replayed all four starting histories and verified six routes, including Kha in exile and a Pel near miss. Five session seals were earned through the Win32 confirmation flow. The offline atlas contains 43 actual one-winter continuations for the included Iro puzzle. Its other active projections assume the current board stays fixed.",
+      "components": [],
+      "created": "2027-01-01T00:25:26.973Z",
+      "facts": {},
+      "id": "journey",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "journey-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "playtrials.txt",
+            "sha256": "d1eb00c54d4ac4114e54d8359579adf63e3f577f634cd7ccf6f2bf4131976986",
+            "status": "partial",
+            "text": "Four challenge entries replay actual years before handing the court to the player. The same nine pledges for Pel at the last wake gave Broken, four life remaining, or Iron after letters and a pact with Tao. Checking the native menus next."
+          },
+          {
+            "file": "solutions.txt",
+            "sha256": "3a91a7ce72dfb8c352fe7fe12db9d6ea451050a970ad19eee38fc0e022311f3e",
+            "status": "checked",
+            "text": "Replayed all four starting histories and verified six routes, including Kha in exile and a Pel near miss. Five session seals were earned through the Win32 confirmation flow. The offline atlas contains 43 actual one-winter continuations for the included Iro puzzle. Its other active projections assume the current board stays fixed."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Travel and alternate endings",
+      "version": 3
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Checked. Three engraved scenes and 46 written entries are embedded. Inspected 1920 x 1080 chapter, warning, verdict and district comparison frames. Moved the original title plaque clear of a court banner. Resize, letterbox and full screen transitions passed. Physical displays and other operating systems were not tested.",
+      "components": [],
+      "created": "2027-01-01T00:25:26.973Z",
+      "facts": {},
+      "id": "art",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "art-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "ninth.bgra",
+            "sha256": "0a3bc04e8cfe5f0ad17774f1fc98e97c929afe5258032c68b5a6b25f4b4bd1a5",
+            "status": "partial",
+            "text": "Original engraved leviathan plate entered the catalog. Next check is native Win32 rendering at 1920 x 1080 and smaller window sizes."
+          },
+          {
+            "file": "trials.bmp.png",
+            "sha256": "610d4ad7d20a2d7cacc9ef17abefd753a2133520458626a06f748105646ac1d8",
+            "status": "checked",
+            "text": "Three engraved scenes and 46 written entries are embedded. Inspected 1920 x 1080 chapter, warning, verdict and district comparison frames. Moved the original title plaque clear of a court banner. Resize, letterbox and full screen transitions passed. Physical displays and other operating systems were not tested."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A creature the whole sea can see",
+      "version": 3
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Review status — 1 partial · 4 checked. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2027-01-01T00:25:26.973Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world",
+          "type": "assesses",
+          "version": 4
+        },
+        {
+          "propagate": false,
+          "to": "boss",
+          "type": "assesses",
+          "version": 3
+        },
+        {
+          "propagate": false,
+          "to": "journey",
+          "type": "assesses",
+          "version": 3
+        },
+        {
+          "propagate": false,
+          "to": "art",
+          "type": "assesses",
+          "version": 3
+        },
+        {
+          "propagate": false,
+          "to": "release",
+          "type": "assesses",
+          "version": 2
+        }
+      ],
+      "parent": 4,
+      "payload": {
+        "checked": [
+          "world",
+          "boss",
+          "journey",
+          "art"
+        ],
+        "partial": [
+          "release"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth | World boss content pack",
+      "version": 5
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Checked. Applied the source packet to a separate clean 04b76ca checkout. Rebuilt the Windows x64 executable byte for byte with Humboldt 32e42db. Both native checks and the original campaign suite passed in a fresh Unicode folder, including the guest Iro ledger and rejected truncated, damaged and locked writes. Linux was checked only through archive construction. Tailorbird OS is outside the release.",
+      "components": [],
+      "created": "2027-01-01T00:26:00.140Z",
+      "facts": {},
+      "id": "release",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "release-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "status": "partial",
+            "text": "The opening Lattice workspace passed validation. The installed Windows build checked its 16-input packet against this workspace with no warnings. A separate copy passed revision and re-export checks. The offline reader uses the installed renderer and a stylesheet from the local Lattice source. Gameplay and launch remain open."
+          },
+          {
+            "file": "REBUILD.txt",
+            "sha256": "8d7f7b705ebac37a79b7fea08241bf16a262dea49036f60e7f2e7502a5b96d93",
+            "status": "checked",
+            "text": "Applied the source packet to a separate clean 04b76ca checkout. Rebuilt the Windows x64 executable byte for byte with Humboldt 32e42db. Both native checks and the original campaign suite passed in a fresh Unicode folder, including the guest Iro ledger and rejected truncated, damaged and locked writes. Linux was checked only through archive construction. Tailorbird OS is outside the release."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A playable handoff",
+      "version": 3
+    },
+    {
+      "author": "The Ninth Mouth team",
+      "body": "Review status — 5 checked. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2027-01-01T00:26:00.142Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "world",
+          "type": "assesses",
+          "version": 4
+        },
+        {
+          "propagate": false,
+          "to": "boss",
+          "type": "assesses",
+          "version": 3
+        },
+        {
+          "propagate": false,
+          "to": "journey",
+          "type": "assesses",
+          "version": 3
+        },
+        {
+          "propagate": false,
+          "to": "art",
+          "type": "assesses",
+          "version": 3
+        },
+        {
+          "propagate": false,
+          "to": "release",
+          "type": "assesses",
+          "version": 3
+        }
+      ],
+      "parent": 5,
+      "payload": {
+        "checked": [
+          "world",
+          "boss",
+          "journey",
+          "art",
+          "release"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ninth Mouth | World boss content pack",
+      "version": 6
+    }
+  ],
+  "unsettled": []
+}

@@ -5,10 +5,12 @@ fn main() {
     test=winArg("--self-test")
     check=winArg("--check-save")
     preview=winArg("--preview")
-    if not winOpen(ctx,test or check or preview) {log("The Cinnabar Sea needs a Win32 desktop.\n") return 10}
+    mouth=nPreviewMode()
+    if not winOpen(ctx,test or check or preview or mouth) {log("The Cinnabar Sea needs a Win32 desktop.\n") return 10}
     d=inputRecord()
     result=0
-    if preview {result=previewWin(ctx)}
+    if mouth {result=nProof(ctx,d,mouth)}
+    else if preview {result=previewWin(ctx)}
     else if check {result=checkLedger(ctx,d)}
     else if test {result=winTest(ctx,d)}
     else {

@@ -76,7 +76,7 @@ fn replay(g,old,owner,events) {
         } else if c==55 {
             if e[8]>37 or e[9]>3 or get2(e,10) {fail(g,"Bad bloc settlement")}
         } else if get4(e,8) {fail(g,"Stale combat data after log rollover")}
-        if c==9 or c==40 {
+        if c==9 or c==40 or c==100 {
             if owner[p]!=j {fail(g,"Conquest")}
             owner[p]=i
         }

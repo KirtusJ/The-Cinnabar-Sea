@@ -1,0 +1,9 @@
+original 684 next 690 active 0 first play 690 wake 1
+original 689 next 690 active 0 first play 690 wake 1
+original 690 next 750 active 0 first play 750 wake 2
+original 691 next 750 active 0 first play 750 wake 2
+original 749 next 750 active 0 first play 750 wake 2
+original 750 next 850 active 0 first play 850 wake 3
+original 849 next 850 active 0 first play 850 wake 3
+original 850 next 0 active 0 first play 884 wake 0
+original 884 next 0 active 0 first play 884 wake 0

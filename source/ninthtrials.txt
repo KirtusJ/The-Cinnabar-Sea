@@ -1,0 +1,44 @@
+use ninthdesk
+const NTRIALS=78
+fn nEmbark(ctx,k) {
+    g=nTrialStart(ctx[10],k)
+    loaded(ctx,g) ctx[NCHAPTER]=k popup(ctx,NDESK)
+    ctx[TOAST]="Challenge in play. End a winter with Enter."
+}
+fn nPlate(ctx,k,x) {
+    u=x+ctx[72] v=125+ctx[73]
+    lensPart(ctx,ctx[G][22+k],rect(u,v,0,0),vec3(690,104194,rect(u,v,434,259)))
+    edgeBox(ctx,rect(x-1,124,436,261),WARM)
+    for i in 0 .. 4 {gem(ctx,at(x-1+i%2*435,124+i/2*260),4,LIGHT)}
+}
+fn nTicket(ctx,z,k,a) {
+    x=xp(z) y=yp(z) h=tall(z) ink=nInk(k)
+    if k==4 {ink=0xffb269}
+    id=2255+k border=0x375456 bg=0x112a30
+    if ctx[HOVER]==id {bg=0x204147 border=LIGHT}
+    tone(ctx,z,bg,tint(bg,INK,80)) edgeBox(ctx,z,border)
+    register(ctx,z,id)
+    label(ctx,pen(x+17,y+16,0),a[0],ink)
+    nFit(ctx,rect(x+17,y+43,405,4),a[1],LIGHT)
+    para(ctx,rect(x+17,y+88,400,1),a[2],BONE)
+    if h>250 {
+        rail(ctx,x+18,y+204,398)
+        label(ctx,pen(x+17,y+232,0),"THE WAGER",ink)
+        para(ctx,rect(x+17,y+258,398,1),a[3],BONE)
+    }
+    bannerLink(ctx,rect(x+17,y+h-54,400,40),id,join(decimal(k),"     /     ",a[4]))
+}
+fn nTrials(ctx) {
+    layer(ctx,rect(0,0,1440,900))
+    label(ctx,pen(34,27,5),"The Ninth Mouth",LIGHT)
+    label(ctx,pen(538,42,1),"FOUR CHALLENGES      /      EACH OPENS A PLAYABLE CAMPAIGN",WARM)
+    button(ctx,rect(1276,27,132,42),4,"Close   Esc")
+    rail(ctx,34,88,1372)
+    for i in 0 .. 3 {nPlate(ctx,i+1,35+i*468)}
+    nTicket(ctx,rect(35,404,434,202),1,split("IRO   /   690      +      NINE BELLS|Under Suy's flag|Your crews carry a rival's colors. Put Suy on the throne before the ninth bell ends.||Sail for Suy",124))
+    nTicket(ctx,rect(35,616,434,202),2,split("IRO   /   707      +      ONE WINTER|A crown for two|The whale has 10 life. The fleet hits for 9. Find five endings in one winter.||Decide the succession",124))
+    nTicket(ctx,rect(503,404,434,414),3,split("KHA   /   750      +      EXILE|The empty ferry|Lin sits on the throne. The last district of Kha is gone. You have 26 silver, two good oars and a ferry nobody bothered to confiscate.|Bring your court home. Send free ferries while in exile. If Lanterns wins the vote, a displaced court has first claim on a landing.|Reclaim a home",124))
+    nTicket(ctx,rect(971,404,434,414),4,split("PEL   /   850      +      FINAL WAKE|The last orchard|Yun holds Red Stair. Your three districts have raised 201 silver. A child at Adze Haven can see another Red Stair in the whale's throat.|Unseat Yun and stop the whale. A broken realm can put you on the throne, but the rice to repair it will come out of your orchards.|Take Red Stair",124))
+    rail(ctx,35,835,1370)
+    mid(ctx,pen(720,853,1),"Click a chapter or press 1 to 4. The clerk replays the years from 684. Each court can continue through 883.",HAZE)
+}

@@ -75,11 +75,26 @@ try {
     Invoke-BirdTool $hb run source/atlas.txt art/earth.hg art/cities.hg art/pandas.hg "$dest/dyes" --read art --output "$dest/models" @limits
     Invoke-BirdTool $hb run source/library.txt catalog/basin.txt catalog/spine.txt catalog/tide.txt catalog/accounts.txt --read catalog --output "$dest/book"
     Invoke-BirdTool $hb run source/bundle.txt "$dest/models" art/compass.bin art/letters.pack "$dest/book" --output "$tree/sea.pack" @limits
-    if((Get-FileHash "$tree/sea.pack").Hash -ne 'C403B3740431A18CDB4668CF0E236DEBE4BC8F7EBC48EE1794CC0FE431B8AA7A'){throw 'Unexpected main asset pack'}
+    if((Get-FileHash "$tree/sea.pack").Hash -ne '99461FA9955436A0475637F3D35ACAC240DA2B90648E4D5076B2D5A79D4875FA'){throw 'Unexpected main asset pack'}
     Copy-Item source/*.txt $src
     Copy-Item "$PSScriptRoot/*.txt" $src -Force
     $entry=if($Trial){'=trial'}else{'=bird'}
-    Invoke-BirdTool $hb run source/weave.txt $entry --read $src --output "$tree/programs/cinnabar.txt"
+    Invoke-BirdTool $hb run source/weave.txt $entry --read $src --output "$dest/woven.txt" @limits
+    Invoke-BirdTool $hb run source/pressbanks.txt "$dest/woven.txt" =bird --output "$tree/programs/cinnabar.txt" @limits
+    Invoke-BirdTool $hb run source/pressbanks.txt "$dest/woven.txt" =birdwords --output "$dest/labels.bin" @limits
+    $reader=[IO.BinaryReader]::new([IO.File]::OpenRead("$dest/labels.bin"))
+    try {
+        $count=$reader.ReadUInt32()
+        $labels=for($i=0;$i -lt $count;$i++){
+            $length=$reader.ReadUInt32()
+            $block=$reader.ReadBytes($length)
+            if($block.Length -ne $length){throw 'Incomplete label bank'}
+            [IO.File]::WriteAllBytes("$tree/sea.$i",$block)
+            "file sea.$i sea.$i"
+        }
+        if($reader.BaseStream.Position -ne $reader.BaseStream.Length){throw 'Unexpected label data'}
+        Add-BirdLines 'system.txt' ($labels -join "`n")
+    }finally{$reader.Dispose()}
     Invoke-BirdTool $hb make "$tree/programs/cinnabar.txt" --output "$dest/cinnabar.hb"
     Invoke-BirdTool $hb code "$dest/cinnabar.hb" "$dest/cinnabar.eh"
     $ok=Invoke-BirdTool $hb run "$homeHB/src/eh02.hb" "$dest/cinnabar.eh"
