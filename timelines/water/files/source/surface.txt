@@ -1,0 +1,417 @@
+use paper,columns,beacon,veinglobe
+# Hereditary colors are different from the legal register.
+fn chosen(ctx) {return ctx[G][2][ctx[PICK]]}
+fn seat(p) {return p==home(house(p))}
+fn flagInk(i,s) {
+    if s==0 {return 0xc14131}
+    if s==1 {return 0xdd7a54}
+    if s==2 {return 0xe9b74f}
+    if s==3 {return 0x51b7ae}
+    if i==0 {return 0x8977bf}
+    return crownink(i)
+}
+fn districtInk(ctx,p) {
+    g=ctx[G] i=g[2][p] duty=status(g,i)
+    if ctx[MODE]==5 {return 70+vDepot(p)}
+    if ctx[MODE]==4 {return ctx[97][house(p)]}
+    if ctx[MODE]==1 {return 70+i}
+    if ctx[MODE]==2 {return 94+biome(house(p))}
+    if ctx[MODE]==3 {
+        if i==us(g) {return 71}
+        if accord(g,i,us(g)) {return 77}
+        if truce(g,i,us(g)) {return 92}
+        if foe(g,us(g))==i {return 85}
+        return 96
+    }
+    k=g[12][11568+p]
+    if k&2 {return 49}
+    if k&1 or fallHis(g,i) {return 40}
+    if duty==0 and not i {return 85}
+    if duty==1 {return 86+(i*7)%6}
+    if duty==2 {return 92}
+    if i==0 {return 93}
+    return 70+i
+}
+fn indexMark(ctx,x,y) {
+    if x<0 or x>=1506 or y<0 or y>=1080 or kind(ctx[RELIEF])!=2 {return -1}
+    v=ctx[8] z=GLASS*65536/v[0]
+    u=1536+sar((x-753+v[1]*v[0]/GLASS)*z+z/2,16)
+    b=1536+sar((y-560+v[2]*v[0]/GLASS)*z+z/2,16)
+    if u<0 or b<0 or u>=PAPERW or b>=PAPERW {return -1}
+    value=get4(ctx[102],(b*PAPERW+u)*4)
+    if value<16777216 {return -1}
+    return (value-16777216)>>14
+}
+fn mapPick(ctx,x,y) {
+    p=indexMark(ctx,x,y)
+    if p>=0 {return p}
+    for j in 1 .. 10 {
+        p=indexMark(ctx,x+j,y)
+        if p<0 {p=indexMark(ctx,x-j,y)}
+        if p<0 {p=indexMark(ctx,x,y+j)}
+        if p<0 {p=indexMark(ctx,x,y-j)}
+        if p>=0 {return p}
+    }
+    return -1
+}
+fn projection(ctx,p) {
+    a=ctx[7][p]
+    return at(a[0],a[1])
+}
+fn visible(ctx,p) {
+    a=ctx[7][p]
+    return a[2]<32600 and a[0]>1 and a[0]<1500 and a[1]>67 and a[1]<1050
+}
+fn shadow(ctx,p,w) {
+    x=xp(p) y=yp(p)
+    h=hi(2,w/4)
+    for j in 0 .. h*2+1 {
+        v=j+y-h
+        if v<126 or v>=994 {continue}
+        u=root(h*h-(j-h)*(j-h))*w/h
+        left=hi(0,x-u) right_=lo(1506,x+u)
+        if right_<=left {continue}
+        n=(v*W+(left+right_)/2)*4
+        n=tint(get4(ctx[0],n)&0xffffff,0x141c2d,97)
+        runInk(ctx[0],(v*W+left)*4,right_-left,n)
+    }
+}
+fn landscape(ctx) {
+    g=ctx[G] v=ctx[8][0]
+    for p in 1 .. 57 {
+        if not visible(ctx,p) {continue}
+        a=ctx[6][p] d=biome(house(p))
+        if v>2740 {hinterland(ctx,p,d,a)}
+        if g[1][g[2][p]][CITY]==p {continue}
+        b=76
+        if d==1 {b=79}
+        if d==2 or d==4 {b=81}
+        if d==3 {b=77}
+        if d==5 {b=78}
+        if ctx[135][p] {
+            if g[3][p]&IRRIGATE {b=80}
+            if g[3][p]&TOWER {b=60+house(p)}
+            if g[3][p]&BAZAAR {b=82}
+        }
+        n=1
+        if b>=76 and b<=81 and (ctx[MODE]==2 or p%2==0 and (d==2 or d==4 or d==1)) {n=3}
+        for j in 0 .. n {
+            q=vec3(a[0]+j*29,a[1]+(j%2)*24,0)
+            if j and b>=76 and b<=79 {b=76+(p+j)%4}
+            s=201+noise(p,j,10)%123
+            if b==81 {s+=145}
+            plant(ctx,q,b+g[2][p]*100,s)
+        }
+        if v>2050 and p%2 and d==0 {plant(ctx,vec3(a[0]-36,a[1]-17,0),80,312)}
+    }
+}
+fn hinterland(ctx,p,d,a) {
+    g=ctx[G] i=g[2][p] v=ctx[8][0]
+    if v>=3610 {
+        # The natural cover stays visible beyond the scouts' reach.
+        for j in 0 .. 3 {
+            k=noise(p,j,187)
+            q=vec3(a[0]-52+j*29,a[1]+49+k%15,0)
+            t=76+(k/17)%2
+            if d==4 or d==2 {t=79}
+            if d==1 and j==1 or d==5 {t=78}
+            if d==3 {t=77}
+            plant(ctx,q,t,118+k%79)
+        }
+    }
+    if not ctx[135][p] or ctx[16]==64 {return 0}
+    if sacked(g,p) or not worksOpen(g,p) {return 0}
+    n=schoolSite(g,p)
+    if n {
+        plant(ctx,vec3(a[0]+42,a[1]+29,0),60+12+100*i,147+n*45)
+        if n>1 {plant(ctx,vec3(a[0]+62,a[1]+33,0),78,140)}
+    }
+    if v<3480 {return 0}
+    t=localWorks(g,p)
+    if t==1 or g[3][p]&IRRIGATE {plant(ctx,vec3(a[0]-45,a[1]-45,0),80,187+84*(t==1))}
+    if t==2 or g[3][p]&BAZAAR {plant(ctx,vec3(a[0]+37,a[1]-39,0),82,190+88*(t==2))}
+    if t==3 {plant(ctx,vec3(a[0]-39,a[1]+6,0),66+i*100,231)}
+}
+fn overlaps(ctx,b) {
+    if xp(b)<67 and yp(b)+tall(b)>859 {return 1}
+    for i in 0 .. ctx[NHITS] {
+        q=get8(ctx[HITS],i*12)
+        if tall(q)!=26 and tall(q)!=20 {continue}
+        if xp(b)+wide(b)+3<=xp(q) or xp(q)+wide(q)+3<=xp(b) {continue}
+        if yp(b)+tall(b)+3<=yp(q) or yp(q)+tall(q)+3<=yp(b) {continue}
+        return 1
+    }
+    return 0
+}
+fn relocate(ctx,x,y,w) {
+    if x-w/2<66 and y>840 {x=68+w/2}
+    for j in 0 .. 7 {
+        h=y+((j+1)/2)*(1-j%2*2)*30
+        if h<142 or h>975 or overlaps(ctx,rect(x-w/2,h-13,w,26)) {continue}
+        return at(x,h)
+    }
+    return 0
+}
+fn banner(ctx,p,id,t) {
+    x=xp(p) y=yp(p)
+    width=extent(ctx,t,3)+31
+    x=lim(x,width/2+8,1497-width/2)
+    if y<140 or y>980 {return 0}
+    p=relocate(ctx,x,y,width)
+    if not p {return 0}
+    x=xp(p) y=yp(p)
+    g=ctx[G]
+    pick=id==chosen(ctx)
+    active=pick or ctx[HOVER]==201+id
+    bg=0x12282b fg=BONE rim=0x977b45
+    if active {bg=0x882d21 rim=LIGHT}
+    if ctx[STAGE] and id==us(g) and not active {bg=0x15504b rim=JADE}
+    b=rect(x-width/2,y-13,width,26)
+    slab(ctx,rect(x-width/2+2,y-11,width,27),0x22211a)
+    pane(ctx,b,bg,rim)
+    hue=flagInk(id,status(g,id))
+    if status(g,id)==3 {hue=crownink(id)}
+    gem(ctx,at(x-width/2+12,y),6,hue)
+    if status(g,id)==0 {gem(ctx,at(x-width/2+12,y),3,WARM)}
+    if status(g,id)==3 {ring(ctx,at(x-width/2+12,y),7,BONE)}
+    if status(g,id)==4 {gem(ctx,at(x-width/2+12,y),3,bg)}
+    mid(ctx,pen(x+7,y-10,3),t,fg)
+    register(ctx,b,201+id)
+    return 0
+}
+fn village(ctx,i) {
+    g=ctx[G] r=g[1][i] k=r[CITY]
+    p=ctx[6][k] base=projection(ctx,k) s=368
+    if k==0 {s=485}
+    if visible(ctx,k) {shadow(ctx,base,ctx[8][0]*s/30000)}
+    plant(ctx,p,60+house(k)+i*100,s)
+}
+fn sea(ctx) {
+    # A pair of actual trading junks ride the old sounding lines.
+    g=ctx[G]
+    p=vec3(-829+(season(g)*3)%140,-688,0)
+    plant(ctx,p,775,393)
+    plant(ctx,vec3(1030,356+(season(g)%67),0),1175,425)
+    if ctx[STAGE] and g[1][us(g)][VOYAGE] {
+        plant(ctx,vec3(1120-(3-g[1][us(g)][VOYAGE])*172,-690,0),75+us(g)*100,720)
+    }
+}
+fn localFlag(ctx,k) {
+    if not visible(ctx,k) {return 0}
+    g=ctx[G] p=projection(ctx,k)
+    x=xp(p) y=yp(p)
+    if ctx[STAGE] and ctx[16]!=64 and y>168 and y<958 and x>75 and x<1432 {
+        v=occupiedBy(g,k)
+        if v!=NONE or sacked(g,k) and ctx[135][k] {
+            s="SACKED"
+            if v!=NONE {s=join("HELD FROM ",upper(title(g,v)))}
+            w=extent(ctx,s,0)+16
+            b=rect(x-w/2,y-46,w,20)
+            pane(ctx,b,0x75251f,WARM)
+            mid(ctx,pen(x,y-43,0),s,BONE) register(ctx,b,101+k)
+        }
+    }
+    if ctx[PICK]==k {ring(ctx,p,14,LIGHT) ring(ctx,p,15,0x703f20)}
+    if g[1][g[2][k]][CITY]==k {return 0}
+    gem(ctx,p,5,0x2c2520) gem(ctx,p,3,BONE)
+    register(ctx,rect(x-6,y-6,13,13),101+k)
+    if ctx[8][0]>=2780 {
+        text=locale(g,k) w=extent(ctx,text,0)+12
+        if y>=129 and y<=964 and x-w/2>=4 and x+w/2<1498 {
+            b=rect(x-w/2,y+8,w,20)
+            if overlaps(ctx,b) {return 0}
+            pane(ctx,b,INK,EDGE)
+            mid(ctx,pen(x,y+11,0),text,PAPER)
+            register(ctx,b,101+k)
+        }
+    }
+    return 0
+}
+fn advanceLine(ctx,a,b) {
+    if not visible(ctx,a) and not visible(ctx,b) {return 0}
+    p=projection(ctx,a) q=projection(ctx,b)
+    x=xp(p) y=yp(p) dx=xp(q)-x dy=yp(q)-y
+    n=hi(1,root(d2(dx,dy))/9)
+    for j in 1 .. n {
+        v=at(x+j*dx/n,y+j*dy/n)
+        circle(ctx,v,3,0x4e2118) circle(ctx,v,2,0xffcc55)
+    }
+    ring(ctx,q,15,0xab2916) ring(ctx,q,14,0xf6d78e)
+    return 0
+}
+fn realmTag(ctx,i) {
+    g=ctx[G] k=g[1][i][CITY]
+    if not alive(g,i) or not visible(ctx,k) {return 0}
+    p=projection(ctx,k) y=yp(p)+21
+    if y>=970 {y=yp(p)-58}
+    if ctx[MODE]==4 and ctx[8][0]<2300 {y=yp(p)+25}
+    if i==10 and ctx[8][0]<1980 {y=yp(p)+24}
+    s=title(g,i)
+    if ctx[8][0]>=2680 {s=styleName(g,i)}
+    banner(ctx,at(xp(p)-7,y),i,upper(s))
+    return 0
+}
+# Dates belong to the winter being closed. Draw only known marches,
+# at most one tag per district. Two simultaneous fronts can converge.
+fn arrivalDates(ctx) {
+    g=ctx[G] marks=bytes(57)
+    if ctx[TAB]!=4 or not ctx[STAGE] or ctx[16]==64 or ctx[MODE]==4 {return marks}
+    for q in 0 .. 45 {
+        if not ctx[136][q] {continue}
+        i=q%15 a=army(g,i,q/15) p=a[TARGET]
+        if p==NONE or (i!=us(g) and g[2][p]!=us(g) and ctx[PICK]!=p) {continue}
+        if not marks[p] or a[DUE]<marks[p] {marks[p]=a[DUE]}
+    }
+    return marks
+}
+fn outerTick(n) {
+    n=n%8
+    a=1-2*(n>4)
+    if n%2 {return 16*a}
+    if n%4 {return 22*a}
+    return 0
+}
+fn winterInk(ctx) {
+    if ctx[TAB]!=4 or not ctx[STAGE] or ctx[16]==64 or ctx[MODE]==4 {return 0}
+    m=arrivalDates(ctx)
+    for p in 0 .. 57 {
+        if not m[p] or not visible(ctx,p) {continue}
+        q=projection(ctx,p) x=xp(q) y=yp(q)
+        if x<27 or x>1479 or y<154 or y>966 {continue}
+        soon=m[p]<=season(ctx[G])+1
+        c=0x743106 d=0xffdf74
+        if soon {
+            c=0x922817 d=0xfff2c9
+            ring(ctx,q,21,c) ring(ctx,q,22,d) ring(ctx,q,23,c)
+        } else {
+            for n in 0 .. 8 {
+                v=at(x+outerTick(n),y+outerTick(n+2))
+                circle(ctx,v,3,c) circle(ctx,v,2,d)
+            }
+        }
+        if ctx[8][0]>=2100 {winterTag(ctx,p,m[p],vec3(c,d,0))}
+    }
+}
+fn stampFree(ctx,b) {
+    if xp(b)<5 or xp(b)+wide(b)>1498 or yp(b)<128 or yp(b)>969 or overlaps(ctx,b) {return 0}
+    for i in 0 .. ctx[NHITS] {
+        n=12*i id=get4(ctx[HITS],n+8)
+        if (id<1000 or id>=1015) and (id<1120 or id>=1150) {continue}
+        t=get8(ctx[HITS],n)
+        if xp(b)>xp(t)+wide(t) or xp(b)+wide(b)<xp(t) {continue}
+        if yp(b)<yp(t)+tall(t) and yp(b)+tall(b)>yp(t) {return 0}
+    }
+    return 1
+}
+fn winterTag(ctx,p,date,dye) {
+    q=projection(ctx,p)
+    s=join("Winter ",decimal(683+date))
+    w=extent(ctx,s,0)+18
+    for k in 0 .. 8 {
+        b=marginTag(ctx,q,vec3(k,w,0),dye)
+        if not b {continue}
+        pane(ctx,b,dye[0],dye[1]) mid(ctx,pen(xp(b)+w/2,yp(b)+3,0),s,dye[1])
+        register(ctx,b,101+p)
+        break
+    }
+}
+fn marginTag(ctx,q,a,dye) {
+    x=xp(q) y=yp(q) k=a[0] w=a[1]
+    d=(1-2*(k%2))*(1-2*(x>748))
+    h=1-2*((k/2)%2)
+    dist=26+22*(k/4)
+    b=rect(x+d*dist-w*(d<0),y-h*dist-10,w,20)
+    if not stampFree(ctx,b) {return 0}
+    for z in 17 .. dist {
+        dot(ctx,x+d*z,y-h*z,dye[0]) dot(ctx,x+d*z,y+1-h*z,dye[1])
+    }
+    return b
+}
+fn islands(ctx) {
+    if not ctx[STAGE] {return 0}
+    g=ctx[G] r=g[1][us(g)]
+    for j in 0 .. 8 {
+        p=anchorage(j)
+        q=rise(ctx,p,555)
+        if q[2]>32600 {continue}
+        if j<r[SIGHT] {
+            plant(ctx,vec3(p[0]-125,p[1]-90,0),75+us(g)*100,579)
+            plant(ctx,p,60+(j*7+4)%15+us(g)*100,460)
+        }
+    }
+}
+fn topography(ctx) {
+    g=ctx[G]
+    earth(ctx)
+    landscape(ctx) sea(ctx) islands(ctx)
+    if ctx[16]!=64 and (ctx[MODE]==4 or ctx[95]) {roadLine(ctx)}
+    for i in 0 .. 15 {
+        if not alive(g,i) {continue}
+        for k in 0 .. 1+2*(ctx[16]!=64) {
+            u=army(g,i,k)
+            if u[TARGET]!=NONE and ctx[136][i+15*k] {advanceLine(ctx,u[FROM],u[TARGET])}
+        }
+    }
+    for i in 0 .. 15 {if alive(g,i) {village(ctx,i)}}
+    ctx[144]=arr(45,0)
+    for i in 0 .. 15 {if alive(g,i) {deployed(ctx,i)}}
+    nBeacon(ctx)
+    if ctx[STAGE] {ddBeacon(ctx)}
+    onRoad(ctx) winterInk(ctx) unitTags(ctx)
+}
+fn mapReports(ctx) {
+    g=ctx[G] ctx[135]=bytes(57) ctx[136]=bytes(45)
+    live=ctx[STAGE] and ctx[16]!=64
+    for p in 0 .. 57 {
+        t=2
+        if live {t=intel(g,us(g),p)}
+        ctx[135][p]=t
+        k=districtInk(ctx,p)
+        if k>69 and not t and len(ctx[4])>=132*65536 {k+=31}
+        ctx[9][p]=k
+    }
+    for i in 0 .. 15 {
+        for k in 0 .. 3 {
+            t=2
+            if live {t=commandIntel(g,i,k)}
+            ctx[136][i+15*k]=t
+        }
+    }
+}
+fn printWorld(ctx) {
+    g=ctx[G]
+    if not ctx[99] {
+        if ctx[MODE]==4 {
+            if kind(ctx[97])!=2 {ctx[97]=bytes(15)}
+            for i in 0 .. 15 {ctx[97][i]=71 if cargoState(g,i) {ctx[97][i]=87}}
+        }
+        mapReports(ctx)
+    }
+    if ctx[16]!=64 {ctx[91]=1}
+    topography(ctx)
+    if ctx[MODE]==5 and ctx[16]!=64 {
+        if not ctx[99] {veil(ctx)}
+        vDark(ctx) ctx[91]=0
+        return 0
+    }
+    for p in 0 .. 57 {localFlag(ctx,p)}
+    for i in 0 .. 15 {if i!=chosen(ctx) {realmTag(ctx,i)}}
+    realmTag(ctx,chosen(ctx)) ctx[91]=0
+    if ctx[STAGE] {nPlaque(ctx) ddPlaque(ctx) if ctx[G][12][11264] or ctx[G][12][11267] or ctx[G][12][12279] {fallShow(ctx,4,ddBerth(ctx))}} else {vTile(ctx) nFront(ctx)}
+}
+fn portrait(ctx,i,p,size) {
+    # Dedicated depth target, held while the identity and lens are unchanged.
+    c=ctx[3] g=ctx[G] id=i+tradition(g,i)*15
+    if activeArmy(g,i)==1 {id=86+i}
+    key=ctx[OFFSET]*1000000+size*128+id+1
+    if ctx[84]!=key {
+        ctx[84]=key
+        saved=ctx[0] ctx[0]=bytes(272*272*8)
+        set4(c,0,272) set4(c,4,272) set4(c,8,3210)
+        position(c,vec3(0,-1000*size/1024,9630),size)
+        turn(ctx,200+ctx[OFFSET],84) glaze(ctx,id,i)
+        ctx[85]=ctx[0][0:272*272*4]
+        ctx[0]=saved set4(c,0,W) set4(c,4,H)
+    }
+    lensPart(ctx,ctx[85],rect(xp(p)+ctx[72],yp(p)+ctx[73],136,136),vec3(272,65536,rect(0,0,W,H)))
+}

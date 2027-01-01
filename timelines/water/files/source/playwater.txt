@@ -1,0 +1,601 @@
+use ninthroads,fallrules
+# The Water Sits Down. Trials of the second program's rules, without a screen.
+# Inputs: book, =all. Or book, =save, an older ledger and its name.
+# Or book, =storm, first seed, how many: random orders in and under the water.
+const WF=11264
+fn wb(g) {return g[12][11264:12288]}
+fn wc(g,i) {return g[12][11328+16*i:11344+16*i]}
+fn wd(g,p) {return g[12][WF+304+p]}
+fn wSay(c,ok,s) {
+    c[0]+=1
+    if ok {put("PASS ",s,"\n") return 1}
+    c[1]+=1 put("FAIL ",s,"\n") return 0
+}
+fn wNum(s,v) {put("     ",s," ",decimal(v),"\n") return 0}
+fn wHold(g,s) {
+    if not intact(g) {stop("Ledger broken: ",s," in ",decimal(stamp(g)))}
+    if not fallValid(g) {stop("Register broken: ",s," in ",decimal(stamp(g)))}
+    return 1
+}
+fn wYear(g) {
+    if pending(g) {if not answer(g,us(g),season(g)%2) {answer(g,us(g),1-season(g)%2)}}
+    if not years(g) {stop("Winter stalled ",decimal(stamp(g)))}
+    fallYear(g)
+    return wHold(g,"winter")
+}
+fn wSame(book,g) {
+    b=bind(g) h=unbind(book,b)
+    return kind(h)==3 and bind(h)==b and h[12][WF:WF+1024]==g[12][WF:WF+1024]
+}
+fn wPoor(g) {for i in 0 .. 15 {r=g[1][i] r[VAULT]=lo(r[VAULT],60)}}
+# A real campaign up to 737, then five offices dark and nobody rich.
+# Seeds in which our court is already gone are passed over.
+fn wBack(g) {
+    # Yun seldom lives this long. Give it one district of a large house.
+    for p in 1 .. 57 {
+        if g[1][g[2][p]][SIZE]>3 and g[1][g[2][p]][CITY]!=p and not wOut(g,p) {
+            r=g[1][0] r[CITY]=p r[PEACE]=70 r[RICE]=70 annex(g,0,p) warReturn(g,0)
+            return 1
+        }
+    }
+}
+fn wEve(book,i,seed) {
+    for n in 0 .. 20 {g=wEra(book,i,seed+n) if not i and not alive(g,0) {wBack(g)} if alive(g,i) {return g}}
+    stop("No living court")
+}
+fn wGuard(g,i) {
+    if not alive(g,i) {return 0}
+    r=g[1][i] r[PEACE]=hi(r[PEACE],60) r[RICE]=hi(r[RICE],60) r[HOST]=hi(r[HOST],60)
+    for j in 0 .. 15 {if j!=i {if atWar(g,i,j) {clearWar(g,i,j)} breakCamp(g,i,j) breakCamp(g,j,i) doubleEntry(g,i,j,(450<<8)+season(g)+3)}}
+}
+fn wEra(book,i,seed) {
+    g=court(book,i,seed) openingMail(g)
+    for y in 0 .. 53 {
+        wYear(g)
+        # The trial needs its player at court.
+        wGuard(g,i)
+    }
+    b=wb(g) b[3]=0 b[0]=31 b[1]=0 b[2]=season(g)-3
+    for k in 0 .. 5 {b[40+k]=season(g)-8+k b[48+k]=1+(i+3+k)%15}
+    b[45]=0 b[53]=0
+    return g
+}
+# One winter in which the throne has nothing and nobody has the price.
+fn wForce(g) {
+    wPoor(g)
+    if pending(g) {if not answer(g,us(g),0) {answer(g,us(g),1)}}
+    if not years(g) {stop("Winter stalled")}
+    g[0][AUTH]=0 wPoor(g) fallYear(g) wHold(g,"forced winter")
+    if wb(g)[3]==1 {fallDo(g,3,2) wHold(g,"refused the chair")}
+}
+fn wFall(book,i,seed) {
+    g=wEve(book,i,seed)
+    for n in 0 .. 6 {
+        if wb(g)[3]==2 {break}
+        wForce(g)
+    }
+    return g
+}
+fn wDoor(g) {
+    b=wb(g) a=wc(g,us(g)) b[15]=4 a[0]=1 a[1]=season(g)+1
+    p=g[1][us(g)][CITY] g[12][WF+304+p]=wd(g,p)|1
+    return a
+}
+fn wKneel(g) {wDoor(g) return fallDo(g,4,1)}
+fn wAsk(g,q,v) {
+    b=wb(g) b[11]=q b[12]=v&255 b[13]=v>>8 b[15]=5
+    return b
+}
+fn wHealthy(g,i) {r=g[1][i] r[RICE]=90 r[VAULT]=90 r[HOST]=80 r[PEACE]=70 return r}
+
+fn tQuiet(book,c) {
+    g=court(book,3,77) openingMail(g) n=0
+    for y in 0 .. 200 {
+        g[0][AUTH]=hi(g[0][AUTH],40) wYear(g) n+=wb(g)[0]+wb(g)[3]
+    }
+    wSay(c,not n,"An Empire kept above forty never loses an office")
+    for i in 0 .. 15 {n+=fallLegacy(g,i)*fallLegacy(g,i)}
+    wSay(c,not n,"and nobody's account is touched by the water")
+}
+fn tOffices(book,c) {
+    g=court(book,4,91) openingMail(g) b=wb(g) n=0 m=0
+    for y in 0 .. 12 {
+        g[0][AUTH]=0 wPoor(g) last=b[0] wYear(g)
+        k=0 for j in 0 .. 6 {k+=(b[0]>>j)&1} 
+        for j in 0 .. 6 {k-=(last>>j)&1}
+        n=hi(n,k) m+=k
+    }
+    wNum("offices shut in twelve winters",m)
+    wSay(c,n==1 and m>=4 and m<=6,"Offices shut one at a time, never two winters running")
+    ok=1 for j in 0 .. 6 {if (b[0]>>j)&1 and (not b[40+j] or not b[48+j] or b[48+j]>15) {ok=0}}
+    wSay(c,ok,"Each shut office has its winter and the court that took it home")
+    return tLamp(g,c)
+}
+fn tLamp(g,c) {
+    b=wb(g) k=0 while k<5 and not ((b[0]>>k)&1) {k+=1}
+    r=g[1][us(g)] r[VAULT]=90 r[RICE]=90 g[0][AUTH]=5 b[22]=0
+    ok=fallDo(g,1,k)
+    wSay(c,ok and not ((b[0]>>k)&1) and r[VAULT]==70 and r[RICE]==78 and g[0][AUTH]==9,"Relight: 20 silver, 12 rice, authority +4, the office opens")
+    wSay(c,not fallDo(g,1,(k+1)%6) and not fallDo(g,2,k),"One such errand a winter")
+    b[22]=0 g[0][AUTH]=9 v=r[VAULT]
+    ok=fallDo(g,2,k)
+    wSay(c,ok and (b[0]>>k)&1 and b[48+k]==us(g)+1 and r[VAULT]==v+25 and g[0][AUTH]==3,"Carry home: 25 silver, authority -6, the ledger knows who")
+    return wHold(g,"errands")
+}
+fn tChair(book,c) {
+    g=wEve(book,2,120) g[0][AUTH]=0 wPoor(g) r=g[1][2] r[VAULT]=200 r[FAME]=90 r[PEACE]=90
+    for n in 0 .. 4 {
+        if wb(g)[3] {break}
+        g[0][AUTH]=0 wYear(g) r[VAULT]=200 r[PEACE]=90
+    }
+    if not wSay(c,wb(g)[3]==1,"A player who could pay is asked first") {return 0}
+    wSay(c,wSame(book,g),"and the offer survives a save")
+    h=unbind(book,bind(g))
+    v=r[VAULT] ok=fallDo(g,3,1) n=0 for j in 0 .. 6 {n+=(wb(g)[0]>>j)&1}
+    wSay(c,ok and crown(g)==2 and g[0][AUTH]==40 and n==3 and r[VAULT]==v-120 and wb(g)[3]==0,"I am: 120 silver, three offices, authority 40, Red Stair")
+    wHold(g,"I am") for y in 0 .. 10 {wYear(g)}
+    fallDo(h,3,2) for y in 0 .. 2 {if wb(h)[3]!=2 {wPoor(h) wYear(h)}}
+    wSay(c,wb(h)[3]==2,"No: he sits down")
+}
+fn tReign(book,c) {
+    g=wFall(book,3,201) b=wb(g)
+    if not wSay(c,b[3]==2 and b[4] and crown(g)==b[4]-1,"Nobody pays. He holds Red Stair") {return g}
+    wNum("he sat in",stamp(g)) wNum("in the seat of court",b[4]-1)
+    wSay(c,wSame(book,g),"His first winter survives a save")
+    n=0 for i in 0 .. 15 {n+=alive(g,i) and g[1][i][DUTY]<4 and i!=crown(g)}
+    wSay(c,not n,"All bonds to the throne are over")
+    return tReignOn(book,g,c)
+}
+fn tReignOn(book,g,c) {
+    n=0 m=0 one=0
+    for y in 0 .. 60 {
+        was=wb(g)[6] wYear(g)
+        if wb(g)[3]!=2 {break}
+        n+=g[0][AUTH] one=hi(one,wb(g)[6]-was)
+        for i in 0 .. 15 {for j in 0 .. i {m+=wc(g,i)[0]==3 and wc(g,j)[0]==3 and atWar(g,i,j)}}
+        if y%10==9 and not wSame(book,g) {stop("Save under water ",decimal(stamp(g)))}
+    }
+    wNum("kneeling after sixty winters",wb(g)[6]) wNum("stage",wb(g)[7])
+    wSay(c,not n,"Authority stays at nothing") wSay(c,not m,"No court on its knees fights another")
+    wSay(c,one<=1,"He takes at most one court a winter")
+    i=crown(g) wSay(c,not fallLegacy(g,i) or i==wb(g)[4]-1 and legacy(g,i)<=0,"He has no account of his own")
+    return tThings(g,c)
+}
+fn tThings(g,c) {
+    ok=1
+    for i in 0 .. 15 {
+        a=wc(g,i) n=0 for k in 0 .. 8 {n+=(a[2]>>k)&1}
+        if a[4]<12*n {ok=0}
+        if alive(g,i) and i!=wb(g)[4]-1 and fallLegacy(g,i)!=a[3]-a[4] {ok=0}
+    }
+    wSay(c,ok,"Each Thing given is twelve from the last account")
+    return g
+}
+fn tDoors(book,c) {
+    g=wFall(book,3,201) if wb(g)[3]!=2 {return wSay(c,0,"Doors need a reign")}
+    s=bind(g)
+    for k in 1 .. 5 {
+        h=unbind(book,s) r=wHealthy(h,3) a=wDoor(h) at=r[CITY] n=r[SIZE]
+        ok=fallDo(h,4,k)
+        if k==1 {ok=ok and a[0]==3 and wb(h)[6]}
+        if k==2 {ok=ok and a[0]==2 and r[RICE]==70 and a[8]==1}
+        if k==3 {ok=not ok or a[0]==5 and r[CITY]!=at and not (wd(h,r[CITY])&1) and r[PEACE]==55}
+        if k==4 {ok=ok and a[0]==4 and a[9]==1 and r[HOST]>=50 and r[HOST]<=56 and r[SIZE]==n}
+        wHold(h,"door")
+        wSay(c,ok and wSame(book,h),wordAt("- Kneel Stall Inland Refuse",k))
+        for y in 0 .. 15 {wYear(h)}
+    }
+    h=unbind(book,s) a=wDoor(h) fallDo(h,4,4) a[0]=1 a[1]=season(h)+1 f=wb(h) f[15]=4 fallDo(h,4,4)
+    for y in 0 .. 16 {wYear(h)}
+    wSay(c,a[0]==6 and a[9]==2,"A court that refused twice is left alone")
+}
+fn tAudience(book,c) {
+    g=wFall(book,3,201) if wb(g)[3]!=2 {return wSay(c,0,"Audiences need a reign")}
+    s=bind(g)
+    for k in 1 .. 4 {
+        h=unbind(book,s) wKneel(h) r=wHealthy(h,3) wAsk(h,1,90) ok=fallDo(h,5,k) b=wb(h)
+        wNum("rice of 90 told then held",r[RICE])
+        if k==1 {ok=ok and r[RICE]==90 and b[17]==1 and not b[16]}
+        if k==2 {ok=ok and r[RICE]==45 and b[16]==1}
+        if k==3 {ok=ok and r[RICE]==135 and b[26] and b[27]==67 and b[16]==1}
+        wSay(c,ok and not b[11] and b[14]==1,wordAt("- True Less More",k))
+        wHold(h,"answer") wSay(c,wSame(book,h),"and it is the same after a save")
+        if k==3 {tLoan(h,c)}
+    }
+    tDry(book,s,c)
+    return tAsks(book,s,c)
+}
+# Ten winters are played on a copy. Only his seven notes may be new.
+fn tDry(book,s,c) {
+    h=unbind(book,s) wKneel(h) was=bind(h)
+    ok=fallDry(h) b=wb(h)
+    wNum("dry road: 1 lived, 2 did not",b[30]) wNum("districts then",b[31])
+    ok=ok and b[36]==season(h)+1 and b[30] for k in 30 .. 37 {b[k]=was[32768+WF+k]}
+    return wSay(c,ok and bind(h)==was,"The ten winters without him leave the real ledger alone")
+}
+fn tLoan(h,c) {
+    b=wb(h) n=0 before=0 r=g3(h)
+    while b[26] and n<9 {r[RICE]=200 before=r[RICE] wYear(h) n+=1}
+    wNum("loan called after winters",n) wNum("rice after it was called from 200",r[RICE])
+    wSay(c,n>=5 and n<=6 and r[RICE]<=170,"The loan comes due in the fifth winter, with half again")
+}
+fn g3(g) {return g[1][us(g)]}
+fn tAsks(book,s,c) {
+    h=unbind(book,s) wKneel(h) seen=0 n=0 b=wb(h)
+    for y in 0 .. 60 {
+        if b[3]!=2 {break}
+        r=g3(h) r[RICE]=hi(r[RICE],50) r[PEACE]=hi(r[PEACE],60)
+        if b[11] {
+            n+=1 seen=seen|(1<<b[11])
+            if b[11]==1 and b[12]+256*b[13]>250 {stop("Rice he cannot have seen")}
+            if not fallDo(h,5,1+n%3) {stop("He will not hear answer ",decimal(1+n%3)," to ",decimal(b[11]))}
+            wHold(h,"asked")
+        }
+        wYear(h)
+    }
+    wNum("audiences in sixty winters",n) wNum("questions seen, as bits",seen)
+    wSay(c,n>=10 and n<=21,"An audience about every third winter")
+    k=0 for q in 1 .. 9 {k+=(seen>>q)&1}
+    wSay(c,k>=4,"He does not keep asking the same thing")
+}
+fn wTrue(g,n) {
+    b=wb(g) v=0
+    for t in 0 .. n {
+        r=g3(g) r[RICE]=70 r[PEACE]=hi(r[PEACE],60)
+        wAsk(g,1,r[RICE]) v+=fallDo(g,5,1) b[15]=0
+        for y in 0 .. 3 {if b[3]==2 {wYear(g)} if b[11] {fallDo(g,5,1)}}
+    }
+    return v
+}
+fn tSupper(book,s,c) {
+    g=unbind(book,s) wKneel(g) b=wb(g)
+    wSay(c,not fallCan(g,7,0),"Nobody can tell him about Qiu who has not heard it")
+    q=dRec(g,4) q[5]=3
+    wTrue(g,4) if b[3]!=2 {return wSay(c,0,"Reign lost before supper")}
+    if not b[11] {wAsk(g,1,g3(g)[RICE])}
+    ok=fallCan(g,7,0) and fallDo(g,7,0) wHold(g,"supper")
+    for y in 0 .. 2 {if b[3]==2 {wYear(g)}}
+    wSay(c,ok and b[3]==3 and b[8]==1 and b[21],"Supper: he gets up and goes north on foot")
+    wSay(c,fiHas(g,18),"and the sixth bowl is ours")
+    return tAfter(book,g,c,90)
+}
+fn tAfter(book,g,c,n) {
+    i=us(g) a=wc(g,i)
+    wSay(c,a[3]>=n and wb(g)[7]==6 and g[0][AUTH]==0,"The plain is salt and the account has the plus")
+    wSay(c,wSame(book,g),"His leaving survives a save")
+    v=a[2] for y in 0 .. 12 {if season(g)<200 {wYear(g)}}
+    wSay(c,not g[0][AUTH] and wb(g)[3]==3 and a[2]==v,"Twelve winters on: no Empire, no new Things, none come back")
+}
+fn wMute(g) {for j in 0 .. 15 {w=wc(g,j) if j!=us(g) and w[0]>3 {w[0]=3}} return 1}
+fn tDig(book,s,c) {
+    g=unbind(book,s) b=wb(g) a=wc(g,3) wKneel(g) n=0
+    # Four cuts are already there, as many as the computer's courts make.
+    for p in 1 .. 57 {
+        j=g[2][p]
+        if j!=3 and j!=b[4]-1 and b[18]<4 {g[12][WF+304+p]=wd(g,p)|1 fCut(g,j)}
+        if g[1][3][SIZE]<7 and not (wd(g,p)&4) and not wOut(g,p) and g[1][j][SIZE]>2 and g[1][j][CITY]!=p {annex(g,3,p)}
+    }
+    for y in 0 .. 60 {
+        if b[3]!=2 or b[18]>=9 {break}
+        # Eight refusals would end it first. Here nobody else says a word.
+        wMute(g)
+        r=wHealthy(g,3) p=home(3)
+        for q in 0 .. 57 {if g[2][q]==3 {g[12][WF+304+q]=wd(g,q)|1}}
+        k=fallDo(g,6,0) n+=k
+        if k {if fallDo(g,6,0) {stop("Two channels in one winter")} if r[VAULT]!=82 and r[VAULT]!=70 and r[VAULT]!=62 {wNum("dig left silver",r[VAULT])}}
+        wHold(g,"dig") wYear(g)
+        if a[0]==1 {fallDo(g,4,4)}
+    }
+    for y in 0 .. 2 {if b[3]==2 {wYear(g)}}
+    wNum("our cuts",n) wNum("cuts",b[18]) wNum("ending",b[8])
+    wSay(c,b[3]==3 and b[8]==2,"Channels: nine cuts lead him to the sea")
+    wSay(c,fiHas(g,19) and not fiHas(g,18),"and leaves something in the cuts")
+    return tAfter(book,g,c,60)
+}
+fn tNo(book,s,c,lie) {
+    g=unbind(book,s) b=wb(g) n=0 wKneel(g) b[16]=lie
+    for i in 0 .. 15 {
+        if i==3 or not alive(g,i) or i==b[4]-1 or n>=7 {continue}
+        a=wc(g,i) a[0]=4 a[1]=season(g)+1 a[6]=1 n+=1
+    }
+    b[19]=n ok=fallDo(g,8,0) wHold(g,"no")
+    if b[3]==2 {wYear(g)}
+    wNum("voices",n+1)
+    if lie {return wSay(c,ok and b[3]==3 and b[8]==3,"No, from a liar: he goes all the same") and wNum("second pillar",b[20])}
+    wSay(c,ok and b[3]==3 and b[8]==3 and not b[20],"No, eight times: he honours it if nobody lied")
+    return tAfter(book,g,c,40)
+}
+fn tAgreed(book,s,c) {
+    g=unbind(book,s) b=wb(g) n=0 wKneel(g)
+    for i in 0 .. 15 {
+        a=wc(g,i)
+        if alive(g,i) and i!=b[4]-1 {a[0]=3 a[1]=season(g)+1 a[10]=1 n+=1}
+    }
+    b[6]=n b[28]=2 wNum("kneeling",n)
+    wAsk(g,8,1) ok=fallDo(g,5,3)
+    for y in 0 .. 3 {if b[3]==2 {wYear(g)}}
+    if n<12 {return wSay(c,b[3]==2,"Fewer than twelve cannot satisfy him")}
+    wSay(c,ok and b[3]==3 and b[8]==4,"Agreed: he is satisfied, and leaves") 
+    return wHold(g,"agreed")
+}
+fn tLast(book,s,c,wake) {
+    g=unbind(book,s) b=wb(g) wKneel(g)
+    while season(g)<200 {
+        if b[3]!=2 {return wSay(c,0,"He left before the last account")}
+        b[18]=0 b[28]=0 for i in 0 .. 15 {w=wc(g,i) w[6]=0 g[1][i][PEACE]=hi(g[1][i][PEACE],45)}
+        z=dRec(g,5)
+        if not wake and z[0]==1 {dFinish(g,2)}
+        if b[11] {fallDo(g,5,1)}
+        wYear(g)
+    }
+    wNum("Zhu's ending",dEnd(g)) wNum("his",b[8])
+    want=6 if dEnd(g)==4 {want=5}
+    wSay(c,b[8]==want and wSame(book,g),wordAt("He_reigns_to_the_last_account Zhu_opens_her_eyes_in_883",wake))
+    return wSay(c,not fallDo(g,8,0) and not fallDo(g,6,0) and not fallDo(g,7,0),"A closed account takes no orders")
+}
+fn tExile(book,c) {
+    g=wFall(book,3,201) b=wb(g) wKneel(g)
+    for p in 0 .. 57 {if g[2][p]==3 {annex(g,5,p)}}
+    ok=not alive(g,3)
+    for y in 0 .. 25 {wYear(g) for a in 1 .. 10 {for k in 0 .. 7 {if a!=5 and fallCan(g,a,k) {fallDo(g,a,k)}}} wHold(g,"exile")}
+    wSay(c,ok and wSame(book,g),"A player without land lives on under him")
+    wSay(c,fallLegacy(g,3)<=0 or alive(g,3),"and an empty house is owed nothing")
+}
+fn tKeeper(book,c) {
+    g=wEve(book,6,310)
+    if g[2][0]!=6 {annex(g,6,0)}
+    wPoor(g) n=g[1][6][SIZE]
+    for y in 0 .. 5 {if wb(g)[3]!=2 {wForce(g)}}
+    wSay(c,wb(g)[3]==2 and crown(g)!=6 and alive(g,6) and g[2][g[1][6][CITY]]==6,"The player who held Red Stair keeps its other lands and a seat")
+    wNum("lands before and after",n*100+g[1][6][SIZE])
+    for y in 0 .. 20 {wYear(g)}
+    return 1
+}
+fn tYun(book,c) {
+    g=wFall(book,0,402) b=wb(g)
+    wSay(c,b[3]==2 and b[4] and b[4]!=1 and us(g)==0,"He does not sit in the player's own name when the player is Yun")
+    wNum("seat",b[4]-1) for y in 0 .. 30 {wYear(g)}
+    return wSay(c,us(g)==0 and wSame(book,g),"Yun goes on as Yun")
+}
+# An army may not be out from a district that changes hands under it.
+fn wOut(g,q) {
+    for i in 0 .. 15 {for k in 0 .. 3 {u=army(g,i,k) if u[TARGET]!=NONE and u[FROM]==q {return 1}}}
+    return 0
+}
+fn wMarch(g) {
+    # A district beside Red Stair, and our army on the road to it.
+    for q in 1 .. 57 {if bridge(g,q,0) and g[2][q]!=crown(g) and not wOut(g,q) {if g[2][q]!=3 {annex(g,3,q)} break}}
+    for j in 0 .. 15 {if j!=3 {doubleEntry(g,3,j,450<<8)}}
+    r=g[1][3] r[HOST]=120 r[RICE]=120 r[VAULT]=200 r[INBOX]=0 g[0][SEALS]=4
+    if order(g,3,INVASION,0) {return 1}
+    for p in 1 .. 57 {if order(g,3,INVASION,p) {return 2}}
+    return 0
+}
+fn tMarch(book,c) {
+    g=wEve(book,3,201) k=0 w=0 b=wb(g)
+    for y in 0 .. 5 {
+        if b[3]==2 {break}
+        n=wMarch(g) if n {k=n}
+        w=warCount(g,3) wForce(g)
+    }
+    wNum("march: 1 on Red Stair, 2 elsewhere",k) wNum("wars that winter",w)
+    wSay(c,b[3]==2 and k,"He sits down in the middle of a war and a march")
+    for y in 0 .. 12 {wYear(g) r=g[1][3] r[PEACE]=hi(r[PEACE],50)}
+    return wSay(c,b[3]!=2 or crown(g)==b[4]-1,"and nobody marches him out of it")
+}
+fn tSeat(book,c) {
+    for k in 1 .. 5 {
+        g=court(book,4,500+k) openingMail(g) for y in 0 .. 6 {wYear(g)}
+        if crown(g)==4 {wNum("already ours",k)} else {annex(g,4,0)}
+        wYear(g) if crown(g)!=4 {continue}
+        b=wb(g) a=g[0][AUTH] r=g[1][4] v=r[VAULT] f=r[FAME]
+        ok=b[15]==7 and fallDo(g,9,k) and b[24]==k and b[25]==5
+        if k==3 {ok=ok and g[0][AUTH]==lo(100,a+12) and r[FAME]==lo(250,f+10)}
+        if k==4 {ok=ok and g[0][AUTH]==lo(100,a+12) and r[VAULT]==lo(250,v+20)}
+        if k==1 {ok=ok and r[CITY]==0}
+        if k==2 {ok=ok and r[CITY]!=0}
+        wSay(c,ok and not fallDo(g,9,1+k%4),wordAt("- Move Keep Guard Coat",k))
+        wHold(g,"seat") for y in 0 .. 12 {wYear(g)}
+    }
+}
+fn wThrow(g,x,c) {
+    a=1+(x>>6)%10 k=(x>>11)%8
+    can=fallCan(g,a,k)!=0 was=bind(g) did=fallDo(g,a,k)!=0
+    if can!=did {
+        c[2]+=1
+        if c[2]<9 {put("     order ",decimal(a)," choice ",decimal(k)," can ",decimal(can)," did ",decimal(did),"\n")}
+    }
+    if not did and bind(g)!=was {stop("A refused order changed the ledger: ",decimal(a)," ",decimal(k))}
+    c[4]+=1 c[5]+=did
+    return wHold(g,join("order ",decimal(a)))
+}
+fn wStorm(book,z,c) {
+    g=wFall(book,z%15,z) if wb(g)[3]!=2 {c[3]+=1 return 0}
+    for y in 0 .. 140 {
+        if season(g)>=200 {break}
+        for n in 0 .. 16 {wThrow(g,noise(season(g)*40+n,z*7919+n,77),c)}
+        wYear(g)
+        if y%10==0 and not wSame(book,g) {stop("Storm save")}
+    }
+    c[6+wb(g)[8]]+=1
+    return 1
+}
+fn tStorm(book,s,n) {
+    c=arr(14,0)
+    for t in 0 .. n {wStorm(book,s+t,c)}
+    wNum("orders tried",c[4]) wNum("accepted",c[5]) wNum("campaigns without a reign",c[3])
+    for k in 0 .. 7 {wNum(join("ending ",decimal(k)),c[6+k])}
+    if c[2] {put("FAIL fallCan and fallDo disagree ",decimal(c[2])," times\n")}
+    else {put("PASS random orders never broke the ledger\n")}
+    return 0
+}
+fn wBare(g) {
+    a=bytes(1024) paste(a,0,wb(g)) paste(g[12],WF,bytes(1024))
+    b=bind(g) paste(g[12],WF,a)
+    return b
+}
+fn tOld(book,save,name) {
+    g=unbind(book,save)
+    if kind(g)!=3 {put("SKIP ",name," is not read by the game either\n") return 0}
+    h=unbind(book,save) n=0 y=stamp(g) k=crown(g)
+    for j in 0 .. 1024 {n+=g[12][WF+j]}
+    while season(g)<200 {
+        if pending(g) {answer(g,us(g),0)}
+        if pending(h) {answer(h,us(h),0)}
+        if not years(g) or not years(h) {stop("Stalled")}
+        # Only its own register may differ until an office shuts or Red Stair
+        # has a new holder.
+        fallYear(g) wHold(g,name)
+        if wb(g)[0] or wb(g)[3] or wb(g)[24]>2 or crown(g)!=k or wb(g)[1014]>15 or wb(g)[15]==8 {break}
+        if wBare(g)!=bind(h) {put("FAIL ",name," changed without a word in ",decimal(stamp(g)),"\n") return 1}
+    }
+    z=stamp(g)
+    while season(g)<200 {wYear(g) if wb(g)[3]==1 {fallDo(g,3,2)}}
+    if n {put("FAIL ")} else {put("PASS ")}
+    put(name," of ",decimal(y),", the same until ",decimal(z),", played to the end\n")
+    return n
+}
+# WHAT CAME LOOSE. The table of design/Finds.md, written out a second time
+# on purpose: silver, rice, soldiers, peace, fame, authority, warmth.
+data FINDWANT="0,30,0,0,0,0,0 0,60,0,0,0,0,0 0,80,0,15,0,0,0 0,0,0,12,0,0,0 45,0,0,0,0,0,0 0,0,0,30,15,0,0 0,0,8,0,0,0,0 0,0,16,0,0,0,0 0,0,30,0,10,0,0 30,0,0,0,0,0,0 0,0,0,0,0,0,6 90,0,0,0,0,0,0 0,0,8,0,0,0,0 45,0,0,0,0,0,0 50,0,20,0,0,0,0 0,0,0,0,10,10,0 0,60,0,10,0,0,0 0,0,0,40,0,0,0"
+fn wWant(k,n) {return number(split(wordAt(FINDWANT,k),44)[n])}
+fn wWorth(k) {
+    if k==18 {return 100}
+    if k>18 {return 40}
+    if k>14 {return 15}
+    return number(wordAt("3 8 20",k%3))
+}
+fn wTake(k) {if k>14 {return 30} return number(wordAt("10 25 60",k%3))}
+fn wSeven(g) {
+    i=us(g) r=g[1][i] a=list(7) n=0
+    for j in 0 .. 15 {if j!=i {n+=regard(g,i,j)}}
+    a[0]=r[VAULT] a[1]=r[RICE] a[2]=totalHost(g,i) a[3]=r[PEACE] a[4]=r[FAME] a[5]=g[0][AUTH] a[6]=n/14
+    return a
+}
+fn wPlain(g) {
+    i=us(g) r=g[1][i] b=wb(g)
+    r[VAULT]=100 r[RICE]=100 r[PEACE]=40 r[FAME]=50 r[INBOX]=0 g[0][AUTH]=30 b[15]=0 b[1014]=0
+    for j in 0 .. 15 {if j!=i {doubleEntry(g,i,j,50)}}
+    return r
+}
+fn wSum(a,b,k) {
+    for n in 0 .. 7 {if b[n]-a[n]!=wWant(k,n) {
+        put("     find ",decimal(k)," measure ",decimal(n)," was ",decimal(a[n])," is ",decimal(b[n])," wanted +",decimal(wWant(k,n)),"\n") return 0}}
+    return 1
+}
+fn wUse(book,s,k,c) {
+    g=unbind(book,s) wPlain(g) w=wc(g,us(g)) was=w[3]
+    if fallCan(g,13,k) {return wSay(c,0,"A find we do not have cannot be used")}
+    fiSet(g,1016,k) fiSet(g,1016,(k+1)%18) fiGive(g,k) a=wSeven(g)
+    got=fiHas(g,k)!=0 and w[3]-was==wWorth(k) and not fiUsed(g,k)
+    if not got {wNum("worth",w[3]-was)}
+    ok=fallDo(g,13,k) and wSum(a,wSeven(g),k) and fiUsed(g,k)
+    again=fallCan(g,13,k) fiGive(g,(k+1)%18) next=fallCan(g,13,(k+1)%18)
+    wHold(g,"find") wYear(g) later=fallCan(g,13,(k+1)%18) and not fallCan(g,13,k)
+    if not (got and ok and not again and not next and later and wSame(book,g)) {
+        put("     find ",decimal(k)," got ",decimal(got)," used ",decimal(ok)," again ",decimal(again)," same winter ",decimal(next)," next winter ",decimal(later),"\n")
+        return 0
+    }
+    return 1
+}
+fn tUses(book,c) {
+    g=court(book,7,640) openingMail(g) for y in 0 .. 12 {wYear(g) wGuard(g,7)}
+    wPlain(g) s=bind(g) n=0
+    for k in 0 .. 18 {n+=wUse(book,s,k,c)}
+    wSay(c,n==18,"All eighteen finds do what the table says, once, one a winter")
+    return tOffers(book,s,c)
+}
+fn wOffer(h,k) {b=wb(h) fiSet(h,1016,k) b[1014]=k+1 b[1015]=season(h)+1 b[15]=8 return wPlainEvent(h)}
+fn wPlainEvent(h) {r=g3(h) r[VAULT]=100 r[PEACE]=40 r[FAME]=50 return r}
+fn tOffers(book,s,c) {
+    n=0
+    for k in 0 .. 18 {
+        h=unbind(book,s) r=wOffer(h,k) ok=wSame(book,h)
+        ok=ok and fallDo(h,12,1) and r[VAULT]==100-wTake(k) and fiHas(h,k) and not wb(h)[1014] and wb(h)[15]!=8
+        h=unbind(book,s) r=wOffer(h,k) a=4*(k<15 and k%3==0) f=10
+        if k<15 {f=6*(k%3)}
+        ok=ok and fallDo(h,12,2) and r[VAULT]==100 and r[PEACE]==40+a and r[FAME]==50+f and not fiHas(h,k)
+        h=unbind(book,s) r=wOffer(h,k) r[VAULT]=wTake(k)-1
+        ok=ok and not fallCan(h,12,1) and fallCan(h,12,2)
+        if ok {n+=1} else {wNum("offer not as the table",k)}
+    }
+    return wSay(c,n==18,"Taking costs 10, 25, 60 or 30. Leaving it pays peace or fame")
+}
+# Campaigns of two hundred winters. Every event must come, one at a time.
+fn tEvents(book,c) {
+    seen=bytes(18) got=arr(4,0) got[2]=99
+    for t in 0 .. 15 {wRoam(book,t,seen,got)}
+    n=0 for k in 0 .. 18 {if seen[k] {n+=1} else {wNum("never came",k)}}
+    wNum("events in fifteen campaigns",got[0]) wNum("most in one",got[1]) wNum("fewest in one",got[2])
+    wSay(c,n==18,"Every event can come") 
+    return wSay(c,not got[3],"Never two questions at once, never within five winters")
+}
+fn wRoam(book,t,seen,got) {
+    g=court(book,t,7000+t) openingMail(g) b=wb(g) last=0 n=0
+    for y in 0 .. 200 {
+        wGuard(g,t) hold=b[15] before=b[1014]
+        wYear(g)
+        if b[1014] and b[1014]!=before {
+            n+=1 seen[b[1014]-1]+=1
+            if b[15]!=8 or hold and hold!=8 or last and season(g)+1-last<5 {got[3]+=1 wNum("bad event",b[1014]-1)}
+            last=season(g)+1
+            r=g3(g) r[VAULT]=hi(r[VAULT],90)
+            if not fallDo(g,12,1+(y%4==3)) {got[3]+=1 wNum("no answer to",b[1014]-1)}
+        } else if b[15] {wReply(g)}
+        for k in 0 .. 18 {if fiHas(g,k) and not fiUsed(g,k) and fallDo(g,13,k) {break}}
+    }
+    got[0]+=n got[1]=hi(got[1],n) got[2]=lo(got[2],n)
+    if not wSame(book,g) {stop("Finds save")}
+}
+fn wReply(g) {
+    b=wb(g)
+    if b[15]==2 {fallDo(g,3,2)} if b[15]==4 {fallDo(g,4,1)} if b[15]==5 {fallDo(g,5,1)}
+    if b[15]==7 {fallDo(g,9,2)}
+    fallDo(g,10,0)
+}
+# What he leaves behind works by itself. The twin has the same ending and
+# the same winter, without the thing.
+fn tGifts(book,c) {
+    s=bind(wFall(book,3,201))
+    for k in 18 .. 22 {
+        h=unbind(book,s) wKneel(h) fEnd(h,k-17) fiGive(h,k)
+        e=unbind(book,bind(h)) z=wb(e) z[1010]=0 r=g3(h) q=g3(e)
+        wThin(r) wThin(q) ok=fiHas(h,k) and not fiHas(e,k) and not fallCan(h,13,k)
+        wYear(h) wYear(e)
+        if k==18 {ok=ok and r[RICE]>=60 and r[PEACE]==lo(100,q[PEACE]+3)}
+        if k==19 {ok=ok and r[RICE]==lo(250,q[RICE]+8)}
+        if k==20 {ok=ok and r[FAME]==lo(250,q[FAME]+2) and r[HOST]==q[HOST]+2*(q[HOST]<60)}
+        if k==21 {ok=ok and r[VAULT]==lo(250,q[VAULT]+8)}
+        wSay(c,ok,wordAt("Supper,_the_sixth_bowl Nine_Channels_keepsake No_keepsake Agreed_keepsake",k-18))
+    }
+    return 1
+}
+fn wThin(r) {r[RICE]=30 r[VAULT]=40 r[PEACE]=50 r[FAME]=40 r[HOST]=40 return 1}
+# A stop throws away what was said before it, so each part can run alone.
+fn tPart(book,k,c) {
+    if k==1 {return tQuiet(book,c)} if k==2 {return tOffices(book,c)}
+    if k==3 {return tChair(book,c)} if k==4 {return tReign(book,c)}
+    if k==5 {return tDoors(book,c)} if k==6 {return tAudience(book,c)}
+    if k==7 {return tExile(book,c)} if k==8 {return tKeeper(book,c)}
+    if k==9 {return tYun(book,c)} if k==10 {return tMarch(book,c)}
+    if k==11 {return tSeat(book,c)}
+    if k==19 {return tUses(book,c)} if k==20 {return tEvents(book,c)}
+    if k==21 {return tGifts(book,c)}
+    return tEnd(book,bind(wFall(book,3,201)),k,c)
+}
+fn tEnd(book,s,k,c) {
+    if k==12 {return tSupper(book,s,c)} if k==13 {return tDig(book,s,c)}
+    if k==14 {return tNo(book,s,c,0)} if k==15 {return tNo(book,s,c,2)}
+    if k==16 {return tAgreed(book,s,c)}
+    return tLast(book,s,c,k-17)
+}
+# Input 2: save, storm, all, or part with its number 1 to 21.
+fn main(raw,mode,a,b) {
+    book=books(raw) c=arr(2,0)
+    if mode=="save" {return tOld(book,a,b)}
+    if mode=="storm" {return tStorm(book,number(a),number(b))}
+    if mode=="part" {tPart(book,number(a),c)}
+    else {for k in 1 .. 22 {tPart(book,k,c)}}
+    put(decimal(c[0]-c[1])," of ",decimal(c[0])," held.\n")
+    return 0
+}

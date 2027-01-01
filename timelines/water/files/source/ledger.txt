@@ -1,0 +1,346 @@
+use land,banners,customs,industry,armistice,thrones
+# Permanent state is a transparent register. The pack contains immutable
+# tables and studio assets. Nothing in a save can patch those tables.
+const YEAR=0
+const PERSON=1
+const SEALS=2
+const AUTH=3
+const HEAD=4
+const ROWS=5
+const YSEED=8
+const WINTER=12
+const VAULT=0
+const RICE=1
+const HOST=2
+const PEACE=3
+const FAME=4
+const LOYAL=5
+const DUTY=6
+const SIZE=7
+const CITY=8
+const WON=9
+const SAIL=10
+const BUILT=11
+const SWORN=12
+const QDONE=13
+const TARGET=14
+const FROM=15
+const DUE=16
+const INTENT=17
+const CLAIM=18
+const WARD=19
+const INBOX=20
+const PATH=21
+const RETURN=22
+const WITNESS=23
+const REIGN=24
+const NAME=25
+const TRAIT=26
+const HEALTH=27
+const WEATHER=28
+const VOYAGE=29
+const SIGHT=30
+const REBEL=31
+const BOON=32
+const W_PICK=40
+const W_KEEP=41
+const W_WHEN=42
+const W_ROAD=43
+const W_LOST=44
+const TAGS=48
+const WARLAST=105
+const LOST=106
+const INCOME=107
+const STORES=108
+const CREST=109
+const OFFER=110
+const LASTSAIL=111
+const FEAST=112
+const FRONT=113
+const ROADWORK=114
+const TOWER=1
+const BAZAAR=2
+const IRRIGATE=4
+const NONE=255
+data TALENTS="TFSDRNWC"
+data THRONES="Mei Tuolu Bao Ening Shan Jun Liri Ku Wen Oma Qian Lai Han Sola Yao Jin Aran Beixi Peng Hu An Bo Sheu Teren Ahu Nuo Zhi Chao Liun Zu Song Yue Ruan Senchi Tun Senan Muru"
+fn season(g) {return g[0][YEAR]}
+fn stamp(g) {return season(g)+684}
+fn age(g) {return lo(3,season(g)/50)}
+fn epoch(a) {if a==3 {return "High Seals"} return wordAt("Sluices Soundings Kilns",a)}
+fn us(g) {return g[0][PERSON]}
+fn crown(g) {return g[2][0]}
+fn royal(g) {return g[1][crown(g)]}
+# The water sits in a court that had nobody left. See design/Water.md.
+fn fallHis(g,i) {return g[12][11267]==2 and g[12][11268]==i+1}
+fn title(g,i) {
+    if i>14 {return "The sea"}
+    if fallHis(g,i) {return "Gonggong"}
+    # Somebody has this name now. See mountainLegacy and dFinish.
+    if i==us(g) and g[12][14498]==3 {return "- - -"}
+    return g[6][i][1]
+}
+fn locale(g,p) {return g[6][house(p)][29+p-home(house(p))]}
+fn prince(g,i) {
+    r=g[1][i]
+    if fallHis(g,i) {return title(g,i)}
+    if r[NAME]==NONE {return g[6][i][3]}
+    return wordAt(THRONES,r[NAME])
+}
+fn gift(r,c) {return r[BOON+find(TALENTS,c,0)]}
+fn grant(r,c) {r[BOON+find(TALENTS,c,0)]+=1}
+fn status(g,i) {return g[1][i][DUTY]}
+fn foe(g,i) {return number(g[6][i][34])}
+fn moveBy(r,k,d) {r[k]=lim(r[k]+d,0,250)}
+fn settle(r,k,d) {
+    if r[k]+d<0 {moveBy(r,PEACE,-hi(1,(-r[k]-d+1)/2))}
+    moveBy(r,k,d)
+}
+fn calm(r,d) {r[PEACE]=lim(r[PEACE]+d,0,100)}
+fn esteem(r,d) {r[LOYAL]=lim(r[LOYAL]+d,0,100)}
+fn sway(g,d) {g[0][AUTH]=lim(g[0][AUTH]+d,0,100)}
+fn accord(g,i,j) {return g[4][225+i*15+j]}
+fn truce(g,i,j) {return hi(0,g[4][450+i*15+j]-season(g))}
+fn regard(g,i,j) {return g[4][i*15+j]}
+fn doubleEntry(g,i,j,q) {
+    a=q>>8 v=q&255
+    g[4][a+i*15+j]=v g[4][a+j*15+i]=v
+}
+fn warm(g,i,j,d) {doubleEntry(g,i,j,lim(regard(g,i,j)+d,0,100))}
+fn allyCount(g,i) {
+    n=0
+    for j in 0 .. 15 {if accord(g,i,j) {n+=1}}
+    return n
+}
+fn roll(g,i,s) {return noise(i+get4(g[0],YSEED)%100003,season(g),s)}
+fn alive(g,i) {return g[1][i][SIZE]>0}
+fn line(g,code,args) {
+    b=g[0] p=64+12*b[HEAD]
+    b[p]=season(g)-b[WINTER] b[p+1]=code set4(b,p+8,0)
+    for j in 0 .. 3 {set2(b,p+2+j*2,args[j])}
+    b[HEAD]=(b[HEAD]+1)%160 b[ROWS]=lo(160,b[ROWS]+1)
+}
+fn entry(g,j) {
+    p=64+((g[0][HEAD]+159-j)%160)*12
+    return g[0][p:p+12]
+}
+fn bridge(g,i,j) {
+    if i==j {return 0}
+    if road(g[9][i],g[9][j]) {return 1}
+    if i==home(house(i)) and j==home(house(j)) and waterHouse(house(i)) and waterHouse(house(j)) {return 2}
+    return 0
+}
+fn roads(g) {
+    for p in 0 .. 57 {
+        buf=bytes(57) n=0
+        for q in 0 .. 57 {if bridge(g,p,q)==1 {buf[n]=q n+=1}}
+        g[5][p]=buf[0:n]
+    }
+}
+fn opening(g,i) {
+    r=bytes(128) g[1][i]=r
+    r[VAULT]=47+roll(g,i,8)%13
+    r[RICE]=53+roll(g,i,9)%15
+    r[HOST]=25+roll(g,i,10)%9
+    r[PEACE]=63+roll(g,i,11)%12
+    r[FAME]=12
+    r[DUTY]=landrole(i)
+    r[LOYAL]=73+roll(g,i,12)%14
+    r[CITY]=home(i) r[SIZE]=4
+    r[TARGET]=NONE r[NAME]=NONE
+    r[TRAIT]=roll(g,i,15)%8
+    r[HEALTH]=12+roll(g,i,16)%22
+    r[INTENT]=roll(g,i,17)%6
+    grant(r,g[6][i][6][0])
+    if i==0 {
+        r[VAULT]=94 r[RICE]=72 r[FAME]=33 r[HOST]=49 r[PEACE]=58 r[SIZE]=1 r[LOYAL]=100
+        g[3][0]=TOWER
+    }
+    if r[DUTY]==2 {r[HOST]+=7}
+    if r[DUTY]>=3 {r[LOYAL]=46+roll(g,i,21)%18}
+    for j in 0 .. i {
+        d=30+roll(g,i,j+500)%27
+        if foe(g,i)==j or foe(g,j)==i {d=14}
+        doubleEntry(g,i,j,d)
+    }
+}
+fn imprint(g) {
+    # The opening and each of the 200 closes are separate views.
+    n=season(g)*120 b=g[10]
+    paste(b,n,g[2])
+    for j in 0 .. 15 {
+        r=g[1][j]
+        b[n+57+j]=r[CITY] b[n+72+j]=r[DUTY] b[n+87+j]=lo(255,totalHost(g,j)) b[n+102+j]=r[FAME]
+    }
+    b[n+117]=g[0][AUTH] b[n+118]=first(g)
+    sealHistory(g)
+}
+# The postal register occupies the reserved interval between the last wake
+# and the first shrine. The view follows g[12] through restore and migration.
+# An earlier ledger and a fresh court both start with 480 blank bytes.
+fn vState(g) {return g[26]}
+# House customs. Effects are a letter and an amount. Their sums are kept
+# beside the register and are rebuilt whenever a court changes a custom.
+# While a written opening plays they weigh nothing.
+fn craft(g,i,c) {if g[12][14502] {return 0} return g[44][i*26+c-97]-128}
+fn amount(s) {
+    if s[1]=='-' {return -number(s[2:len(s)])}
+    return number(s[1:len(s)])
+}
+fn addCraft(g,i,s,k) {
+    if not k {return 0}
+    a=split(s,32)
+    for j in 0 .. len(a) {
+        n=i*26+a[j][0]-97
+        g[44][n]=lim(g[44][n]+amount(a[j])*k,0,255)
+    }
+}
+fn wayOf(r,j) {return (r[W_PICK]>>(2*j))&3}
+fn walked(r,k) {return (r[W_ROAD]>>(2*k))&3}
+fn destiny(r) {
+    for k in 0 .. 3 {if walked(r,k)==3 {return k}}
+    return NONE
+}
+fn deedAt(g,i,k,w) {return g[46][i*9+k*3+w]}
+fn habits(g,i) {
+    r=g[1][i] w=g[45][i]
+    for j in 0 .. 26 {g[44][i*26+j]=128}
+    addCraft(g,i,w[2],1)
+    addCraft(g,i,w[7],r[W_KEEP]/3)
+    for j in 0 .. 4 {if wayOf(r,j) {addCraft(g,i,w[7+6*j+3*wayOf(r,j)],1)}}
+    for k in 0 .. 3 {for n in 0 .. walked(r,k) {addCraft(g,i,deedAt(g,i,k,n)[6],1)}}
+}
+fn conquests(g,i) {
+    n=0
+    for p in 0 .. 57 {if g[2][p]==i and house(p)!=i {n+=1}}
+    return n
+}
+fn customsValid(g,i) {
+    r=g[1][i] n=0
+    for j in 0 .. 4 {if wayOf(r,j)>2 {return 0}}
+    for k in 0 .. 3 {n+=walked(r,k)==3}
+    return r[W_KEEP]<=9 and n<=1 and r[W_ROAD]<64
+}
+fn court(book,player,seed) {
+    g=list(49) g[48]=book[2][32] g[10]=bytes(24120) g[11]=bytes(3800)
+    g[12]=bytes(24576) g[13]=book[2][0] g[14]=book[2][1] g[15]=book[2][2]
+    g[16]=book[2][3] g[17]=book[2][4] g[18]=book[2][5] g[19]=book[2][6]
+    g[20]=book[2][7] g[21]=book[2][8] g[22]=book[2][9] g[23]=book[2][10]
+    g[24]=book[2][11] g[25]=book[2][12]
+    g[26]=g[12][15900:16380] g[27]=book[2][13] g[28]=book[2][14]
+    g[29]=g[12][20000:20480] g[30]=book[2][15] g[31]=book[2][16] g[32]=book[2][17] g[33]=book[2][18]
+    g[34]=book[2][19] g[35]=book[2][20]
+    for k in 36 .. 44 {g[k]=book[2][k-15]}
+    g[44]=bytes(390)
+    for k in 45 .. 48 {g[k]=book[2][k-16]}
+    g[0]=bytes(2048) g[1]=list(15) g[2]=bytes(57) g[3]=bytes(57) g[4]=bytes(675)
+    g[5]=list(57) g[6]=book[0] g[7]=book[1] g[8]=bytes(57) g[9]=points()
+    set4(g[0],YSEED,seed) g[0][PERSON]=player g[0][SEALS]=2 g[0][AUTH]=72
+    for p in 0 .. 57 {g[2][p]=house(p)}
+    roads(g)
+    for i in 0 .. 15 {opening(g,i) habits(g,i)}
+    for i in 0 .. 15 {g[12][24*i]=number(g[13][i][6]) g[12][24*i+3]=2+roll(g,i,271)%2}
+    setupRoutes(g) setupCompanies(g) setupRetinues(g)
+    setupWars(g) setupIndustry(g) setupThrones(g)
+    line(g,1,vec3(player,0,0)) imprint(g)
+    return g
+}
+fn catalog(src,n,fields) {
+    lines=split(src,10)
+    if len(lines)!=n {stop("Catalog rows ",decimal(len(lines)))}
+    book=list(n)
+    for i in 0 .. n {
+        row=split(lines[i],124)
+        if len(row)!=fields or number(row[0])!=i/(1+6*(n==105)) {stop("Catalog fields ",decimal(i))}
+        book[i]=row
+    }
+    return book
+}
+fn books(b) {
+    p=arr(1,0)
+    a=catalog(readPart(b,p),15,35)
+    other=catalog(readPart(b,p),48,5)
+    groups=catalog(readPart(b,p),20,14)
+    tales=catalog(readPart(b,p),105,8)
+    guests=catalog(readPart(b,p),5,8)
+    for j in 0 .. 105 {
+        if number(tales[j][1])!=j%7 {stop("Bad path")}
+    }
+    registries=list(64)
+    registries[0]=groups registries[1]=tales registries[2]=guests
+    registries[3]=split(readPart(b,p),10)
+    registries[4]=catalog(readPart(b,p),15,7)
+    registries[5]=split(readPart(b,p),10)
+    registries[6]=catalog(readPart(b,p),12,7)
+    registries[7]=split(readPart(b,p),10)
+    registries[8]=catalog(readPart(b,p),14,7)
+    registries[9]=catalog(readPart(b,p),46,3)
+    for k in 10 .. 13 {
+        registries[k]=join(readPart(b,p))
+        if len(registries[k])!=1137120 {stop("Missing Ninth Mouth plate")}
+    }
+    registries[13]=catalog(readPart(b,p),12,10)
+    registries[14]=list(8)
+    for i in 0 .. 8 {
+        registries[14][i]=join(readPart(b,p))
+        if len(registries[14][i])!=960000 {stop("Missing night post plate")}
+    }
+    registries[15]=catalog(readPart(b,p),12,20)
+    registries[16]=catalog(readPart(b,p),12,3)
+    registries[17]=catalog(readPart(b,p),57,4)
+    registries[18]=catalog(readPart(b,p),12,8)
+    registries[19]=catalog(readPart(b,p),15,6)
+    registries[20]=join(readPart(b,p))
+    registries[21]=catalog(readPart(b,p),122,3)
+    for k in 22 .. 29 {registries[k]=join(readPart(b,p))}
+    registries[29]=catalog(readPart(b,p),15,36)
+    lines=split(readPart(b,p),10) roads_=list(135)
+    if len(lines)!=135 {stop("Catalog roads")}
+    for j in 0 .. 135 {
+        roads_[j]=split(lines[j],124)
+        if len(roads_[j])!=8 or number(roads_[j][0])!=j/9 {stop("Catalog road ",decimal(j))}
+    }
+    registries[30]=roads_
+    registries[31]=split(readPart(b,p),10)
+    if len(registries[7])<156 {stop("Missing almanac leaves")}
+    for i in 0 .. 15 {
+        target=number(registries[4][i][1])
+        if target>=57 or target<0 or house(target)==i {stop("A claim without a foreign district")}
+    }
+    # 32 is the text of this book again, for the second program. Behind it
+    # lie its plates, from 33, and its emblems, from 43. 49 is a sheet
+    # of 24 finds.
+    for k in 32 .. 50 {if p[0]<len(b) {registries[k]=readPart(b,p)}}
+    return vec3(a,other,registries)
+}
+fn aims(g,i,j) {return g[6][i][10+j]}
+fn progress(g,i,k) {
+    r=g[1][i]
+    if k==10 {return season(g)}
+    if k==11 {return tradition(g,i)+1}
+    # A generation can improve established land even when every field is built.
+    if k==7 {return r[BUILT]+projectRank(g,i,0)+projectRank(g,i,1)+projectRank(g,i,2)}
+    return r["\x07\x00\x01\x02\x03\x09\x0a\x0b\x0c\x04"[k]]
+}
+fn ambitions(g,i) {
+    r=g[1][i] j=r[QDONE]
+    if j>=3 {return 0}
+    a=aims(g,i,j)
+    if progress(g,i,number(a))>=number(wordAt(a,1)) {
+        grant(r,wordAt(a,2)[0]) moveBy(r,FAME,8) r[QDONE]+=1
+        if i==us(g) {line(g,2,vec3(i,j,0))}
+        return 1
+    }
+    return 0
+}
+fn legacy(g,i) {
+    r=g[1][i]
+    if r[SIZE]==0 or g[12][11268]==i+1 {return 0}
+    return r[SIZE]*10+r[PEACE]+r[FAME]+r[QDONE]*42+r[SIGHT]*18+allyCount(g,i)*16+
+      r[BUILT]*2+r[WON]*2+r[VAULT]/8+r[RICE]/12+(crown(g)==i and not (g[12][11288]==3 and g[12][11289]==i+1))*g[0][AUTH]+industryLegacy(g,i)+dynastyLegacy(g,i)+mountainLegacy(g,i)+craft(g,i,'l')+g[12][11331+16*i]-g[12][11332+16*i]
+}
+fn first(g) {
+    id=0
+    for i in 1 .. 15 {if legacy(g,i)>legacy(g,id) {id=i}}
+    return id
+}

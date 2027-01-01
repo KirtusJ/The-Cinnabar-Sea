@@ -1,0 +1,87 @@
+use base
+fn clean(s) {
+    n=len(s)
+    while n>0 and (s[n-1]==13 or s[n-1]==10) {n-=1}
+    return s[0:n]
+}
+fn chapter(which) {
+    s=read(join(which,".txt"))
+    if kind(s)!=2 {stop("Missing ",which)}
+    return clean(s)
+}
+fn threeLedgers(name) {
+    return join(chapter(join("basin-",name)),"\n",chapter(join("spine-",name)),"\n",chapter(join("tide-",name)))
+}
+fn historyPart(name) {
+    t=read(name)
+    if kind(t)==2 {writePart(clean(t))}
+    else {writePart("")}
+}
+fn textPart(k,three,d) {
+    if k==0 {return join(clean(three[0]),"\n",clean(three[1]),"\n",clean(three[2]))}
+    if k==1 {return join(clean(d),"\n")}
+    if k==2 {return join(threeLedgers("seats"),"\n",chapter("strangers-seats"))}
+    if k==3 {return threeLedgers("tales")}
+    if k==6 or k==7 {
+        t=read(wordAt("annals.txt past.txt",k-6))
+        if kind(t)==2 {return clean(t)}
+        return ""
+    }
+    return chapter(wordAt("a a a a strangers-tales shrines a a tides leaves kilns ninth undercurrent people keepsakes voices backroom objects dragons ways roads lore",k))
+}
+# A plate of the second program. One that is not painted yet is empty.
+fn drawnPart(name,size) {
+    t=read(join(name,".bgra"))
+    if kind(t)!=2 {writePart("") return 0}
+    if len(t)!=size {stop("Wrong size of ",name)}
+    writePart(t)
+}
+fn main(a,b,c,d) {
+    writePart(join(clean(a),"\n",clean(b),"\n",clean(c)))
+    writePart(join(clean(d),"\n"))
+    writePart(join(threeLedgers("seats"),"\n",chapter("strangers-seats")))
+    writePart(threeLedgers("tales"))
+    writePart(chapter("strangers-tales"))
+    writePart(chapter("shrines"))
+    historyPart("annals.txt")
+    historyPart("past.txt")
+    writePart(chapter("tides"))
+    writePart(chapter("leaves"))
+    writePart(chapter("kilns"))
+    writePart(chapter("ninth"))
+    for k in 0 .. 3 {
+        art=read(wordAt("ninth.bgra ninth2.bgra ninth3.bgra",k))
+        if kind(art)!=2 or len(art)!=1137120 {stop("Ninth plate must be 690 by 412")}
+        writePart(art)
+    }
+    writePart(chapter("undercurrent"))
+    for i in 0 .. 8 {
+        frame=read(wordAt("stair.bgra boat.bgra post.bgra market.bgra cook.bgra dragon.bgra coat.bgra yard.bgra",i))
+        if kind(frame)!=2 or len(frame)!=960000 {stop("The night post needs eight 600 by 400 plates")}
+        writePart(frame)
+    }
+    writePart(chapter("people"))
+    writePart(chapter("keepsakes"))
+    writePart(chapter("voices"))
+    writePart(chapter("backroom"))
+    writePart(chapter("objects"))
+    plates=read("mini.bgra")
+    if kind(plates)!=2 or len(plates)!=983040 {stop("Missing object plates")}
+    writePart(plates)
+    writePart(chapter("dragons"))
+    for k in 0 .. 7 {
+        art=read(join(wordAt("jiao zang ying pan qiu zhu zhu2",k),".bgra"))
+        if kind(art)!=2 or len(art)!=1137120 {stop("Dragon plate must be 690 by 412")}
+        writePart(art)
+    }
+    for k in 0 .. 3 {writePart(chapter(wordAt("ways roads lore",k)))}
+    # The same text once more without the plates, for the second program.
+    parts=list(22) size=0
+    for k in 0 .. 22 {parts[k]=textPart(k,vec3(a,b,c),d) size+=4+len(parts[k])}
+    n=bytes(4) set4(n,0,size) put(n)
+    for k in 0 .. 22 {writePart(parts[k])}
+    for k in 0 .. 10 {drawnPart(join("fall",decimal(k)),1137120)}
+    for k in 0 .. 6 {drawnPart(join("fallmap",decimal(k)),36864)}
+    drawnPart("finds",884736)
+    return 0
+}

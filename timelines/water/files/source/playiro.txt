@@ -1,0 +1,93 @@
+use testdesk
+# Synthetic edge cases prompted by the Iro correspondence.
+fn annualPacts(ctx) {
+    g=court(ctx[10],13,684) loaded(ctx,g)
+    ctx[TOAST]="" i=us(g) j=7
+    doubleEntry(g,i,j,(225<<8)+3)
+    if pactAlarm(g) {stop("Early warning")}
+    doubleEntry(g,i,j,(225<<8)+2)
+    ctx[READY]=1 repaint(ctx)
+    if pactAlarm(g)!=2 or hit(ctx,1380,1012)!=501+j {stop("Advance warning")}
+    ctx[SPEED]=4
+    if not stepYear(ctx) or ctx[SPEED] or pactAlarm(g)!=1 {stop("Final winter must pause")}
+    popup(ctx,0) repaint(ctx)
+    if hit(ctx,1380,1012)!=501+j {stop("Expiry strip vanished")}
+    action(ctx,hit(ctx,1380,1012))
+    if chosen(ctx)!=j or ctx[TAB]!=2 {stop("Wrong embassy")}
+    doubleEntry(g,i,2,(225<<8)+1)
+    doubleEntry(g,i,3,(225<<8)+1)
+    repaint(ctx)
+    if hit(ctx,1320,1008)!=23 {stop("Simultaneous expiries")}
+    action(ctx,23)
+    if chosen(ctx)!=i or ctx[TAB]!=2 {stop("All embassies")}
+    g[0][YEAR]=200
+    if pactAlarm(g) {stop("Ghost warning")}
+    put("Pacts. Advance and last winter, automatic stop, one and three partners, letters, treaties and final close passed.\n")
+}
+fn councilRules(ctx) {
+    g=court(ctx[10],0,684) loaded(ctx,g) p=home(1)
+    r=g[1][0] b=g[1][1]
+    b[DUTY]=1 b[LOYAL]=83 doubleEntry(g,0,1,78) r[FAME]=46
+    r[SIZE]=11 b[SIZE]=6
+    if treatyLaw(g,0,UNION,p)!="" {stop("11 + 6 should be legal")}
+    r[SIZE]=12 b[SIZE]=1
+    if treatyLaw(g,0,UNION,p)!="Your limit is 11 districts" {stop("Wrong ruler limit")}
+    r[SIZE]=1 b[SIZE]=7
+    if treatyLaw(g,0,UNION,p)!="Subject limit is 6 districts" {stop("Wrong subject limit")}
+    if districtInk(ctx,home(0))!=85 {stop("Initial throne")}
+    b[DUTY]=0 r[DUTY]=4
+    if districtInk(ctx,home(0))!=93 or districtInk(ctx,p)!=71 {stop("Crown without its own colour")}
+    ctx[MODE]=1
+    if districtInk(ctx,home(0))!=70 or districtInk(ctx,p)!=71 {stop("House colors lost")}
+    put("Union. Clear 11 and 6, refuse 12 and 7 separately. Imperial red, Yun violet, inherited tints passed.\n")
+}
+fn winterProof(ctx) {
+    g=court(ctx[10],13,684) loaded(ctx,g)
+    p=home(3)+1 q=home(3) h=home(3)+2
+    annex(g,13,p) g[0][YEAR]=127
+    if not order(g,3,INVASION,p) {stop("Sen launch")}
+    g[0][YEAR]=128
+    g[2][h]=10 imprint(g)
+    g[0][YEAR]=129 g[0][WINTER]=1
+    g[2][h]=13
+    if not resolve(g,3) {stop("No winter action")}
+    g[0][WINTER]=0
+    a=fieldMap(g,0)
+    if a[57]!=129 or a[h]!=13 {stop("Field map was not stored")}
+    r=rollSheet(g,13,0) ctx[ROUND]=0 ctx[FILM]=r
+    wash=31*(len(ctx[4])>=132*65536)
+    g[2][h]=5
+    winterInks(ctx,p)
+    if ctx[9][h]!=83+wash or ctx[9][p]!=83 or ctx[9][r[16]]!=73 {stop("Recent battle map")}
+    for n in 1 .. 4 {g[2][h]=n keepTable(g,3,p)}
+    ctx[ROUND]=3 winterInks(ctx,p)
+    if ctx[9][h]!=83+wash {stop("Order of field maps")}
+    paste(fieldMap(g,3),0,bytes(58))
+    winterInks(ctx,p)
+    if ctx[9][h]!=80+wash {stop("Missing winter atlas")}
+    put("Nine Bins. New engagements, four-deep history, same-winter ownership, atlas fallback, foreground and dimmed neighbours passed.\n")
+}
+fn pactSpecimen(ctx,n) {
+    g=court(ctx[10],13,684)
+    loaded(ctx,g)
+    g[0][YEAR]=128 ctx[TOAST]=""
+    doubleEntry(g,13,7,(225<<8)+1)
+    if n>1 {
+        doubleEntry(g,13,5,(225<<8)+1)
+        doubleEntry(g,13,8,(225<<8)+1)
+    }
+    if n==3 {
+        annex(g,0,home(3)+1)
+        annex(g,13,0)
+        centerAt(ctx,0) ctx[8][0]=3000
+    }
+    action(ctx,23)
+    if n==1 {action(ctx,508)}
+    repaint(ctx) bitmap(ctx[0])
+}
+fn main(pack,picture) {
+    ctx=initialize(pack)
+    if kind(picture)==2 {pactSpecimen(ctx,number(picture)) return 0}
+    annualPacts(ctx) councilRules(ctx) winterProof(ctx)
+    return 0
+}

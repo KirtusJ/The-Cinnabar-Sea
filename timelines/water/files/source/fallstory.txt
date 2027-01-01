@@ -1,0 +1,71 @@
+use ninthroads,fallrules,findtext
+# One campaign told from a chair: book, =court seed manner.
+# A fourth number stops in that year and writes the ledger itself.
+# Manner 1 truthful, 2 always less, 3 always more, 4 says no, 5 digs.
+fn fsZ(g) {return g[12][11264:12288]}
+fn fsSay(a,b) {if a!="" {put("  ",a," ",b,"\n")}}
+fn fsNews(g,y) {
+    # Our own news codes of this winter, in the words the game prints.
+    for n in 0 .. 120 {
+        e=g[0][64+12*n:76+12*n]
+        if e[0]==y and e[1]>=127 {put("    > ",fwNews(g,e),"\n")}
+    }
+}
+# Takes a find when it can pay, and uses what it has.
+fn fsFind(g,talk) {
+    k=fsZ(g)[1014]-1
+    if k>=0 {
+        a=2-fallCan(g,12,1)
+        if talk {put(decimal(stamp(g))," FIND ",fiName(k)," : ",fiStory(g,k),"\n      ",wordAt("took left",a-1),"\n")}
+        fallDo(g,12,a)
+    }
+    for k in 0 .. 18 {if fallDo(g,13,k) and talk {put(decimal(stamp(g))," USED ",fiName(k)," : ",fiDoes(k),"\n")}}
+}
+fn fsChoose(g,m) {
+    fsFind(g,1)
+    z=fsZ(g) i=us(g) c=g[12][11328+16*i:11344+16*i]
+    if z[3]==1 {fsSay("CHAIR",fwChair(g)) fallDo(g,3,2)}
+    if z[3]!=2 {return 0}
+    if c[0]==1 {
+        k=1 if m==4 {k=4} if m==5 {k=3 if not fallCan(g,4,3) {k=2} if not fallCan(g,4,k) {k=4}}
+        fsSay("DOOR",fwDoor(g,i)) fsSay("  I chose",decimal(k)) fallDo(g,4,k)
+    }
+    if m==5 and fallCan(g,6,0) {fallDo(g,6,0) fsSay("DUG",decimal(fsZ(g)[18]))}
+    if z[11] {
+        q=z[11] k=1 if m==2 {k=2} if m==3 {k=3}
+        fallDry(g)
+        fsSay("HE ASKS",fwQuestion(g,q)) fsSay("  I said",fwAnswer(g,q,k))
+        fallDo(g,5,k) fsSay("  HE",fwReply(g,q,k)) fsSay("  DRY",fwDry(g))
+    }
+}
+# The same choices without a word.
+fn fsQuiet(g,m) {
+    fsFind(g,0)
+    z=fsZ(g) i=us(g) c=g[12][11328+16*i:11344+16*i]
+    if z[3]==1 {fallDo(g,3,2)}
+    if z[3]!=2 {return 0}
+    if c[0]==1 {
+        k=1 if m==4 {k=4} if m==5 {k=3 if not fallCan(g,4,3) {k=2} if not fallCan(g,4,k) {k=4}}
+        fallDo(g,4,k)
+    }
+    if m==5 and fallCan(g,6,0) {fallDo(g,6,0)}
+    if z[11] {k=1 if m==2 {k=2} if m==3 {k=3} fallDo(g,5,k)}
+}
+fn main(a,b,c) {
+    w=split(b,32) g=court(books(a),number(w[0]),number(w[1])) m=number(w[2]) openingMail(g) old=0
+    while season(g)<200 {
+        if pending(g) {if not answer(g,us(g),0) {answer(g,us(g),1)}}
+        if not years(g) {stop("stalled")}
+        fallYear(g) z=fsZ(g) i=us(g)
+        if len(w)>3 {if z[11] {fallDry(g)} if stamp(g)==number(w[3]) {put(bind(g)) return 0} fsQuiet(g,m) continue}
+        if not intact(g) {put("LEDGER BROKEN ",decimal(stamp(g)),"\n")}
+        if not fallValid(g) {put("REGISTER BROKEN ",decimal(stamp(g)),"\n")}
+        if z[3]!=old or z[3]==2 or z[3]==1 {
+            r=g[1][i] k=g[12][11328+16*i]
+            put(decimal(stamp(g))," phase ",decimal(z[3])," kneel ",decimal(z[6])," stage ",decimal(z[7])," wet ",decimal(fWet(g,i)),"/",decimal(r[SIZE])," us ",fwCourtState(k)," rice ",decimal(r[RICE])," silver ",decimal(r[VAULT])," host ",decimal(totalHost(g,i))," peace ",decimal(r[PEACE])," cut ",decimal(z[18])," no ",decimal(z[19]),"\n")
+            fsSay(".",fwWinter(g))
+        }
+        old=z[3] fsChoose(g,m)
+    }
+    z=fsZ(g) put("END ",decimal(z[8])," ",fwEndName(z[8]),"\n",fwEnd(g,z[8]),"\n",fwAfter(g),"\nlegacy water ",decimal(10000+fallLegacy(g,us(g)))," all ",decimal(legacy(g,us(g))),"\n")
+}

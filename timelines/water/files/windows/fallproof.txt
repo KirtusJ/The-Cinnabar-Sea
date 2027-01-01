@@ -1,0 +1,76 @@
+# The water, tried in the finished executable without a window on the desktop.
+# --fall-test measures the second program and plays 200 winters with it.
+# --fall-0 to --fall-5 send one page of ledger 1 as a BMP, --fall-m the map,
+# --fall-h, --fall-d and --fall-n the three guides that moved into it,
+# --fall-6 the shelf and --fall-e the last page of a campaign.
+fn nPreviewMode() {return 0}
+fn nProof(ctx,d,m) {return 0}
+fn vPreviewMode() {
+    for k in 0 .. 13 {if winArg(join("--fall-",wordAt("test 0 1 2 3 4 5 m h d n 6 e",k))) {return k+1}}
+    return 0
+}
+fn vClock(ctx,d,what,name) {
+    most=0 sum=0
+    for k in 0 .. 20 {
+        t=counter()
+        if what==1 {fallWinter(ctx[G])} else if what==5 {passage(ctx[G],"\0\x80\0\0\0\0\0\0\0\0\0\0")} else {fallShow(ctx,what,0)}
+        t=counter()-t sum+=t if t>most {most=t}
+    }
+    put(name,"  mean ",decimal(sum*50000/d[9])," us  most ",decimal(most*1000000/d[9])," us\n")
+}
+fn vProof(ctx,d,m) {
+    ctx[PILL]=684 ctx[G]=court(ctx[10],0,684) ctx[STAGE]=1
+    if m>1 {
+        g=fileRead(ctx[10],1)
+        if kind(g)==3 {ctx[G]=g} else {g=ctx[G]}
+        ctx[PICK]=g[1][us(g)][CITY] popup(ctx,0) overview(ctx)
+        if m<8 {popup(ctx,FDESK) ctx[PAGE]=m-2}
+        if m==9 {popup(ctx,6)}
+        if m==12 {popup(ctx,FDESK) ctx[PAGE]=6}
+        if m==13 {popup(ctx,61)}
+        if m==10 {popup(ctx,DDESK) ctx[PAGE]=7}
+        if m==11 {popup(ctx,NDESK) ctx[PAGE]=5}
+        return previewWin(ctx)
+    }
+    g=ctx[G] vClock(ctx,d,1,"winter") vClock(ctx,d,2,"page  ") vClock(ctx,d,4,"map   ") vClock(ctx,d,5,"news  ") vClock(ctx,d,6,"guide ")
+    # Campaigns until he has sat down in four of them and heard somebody. The first ledger of
+    # every kind of popup is kept beside the program, 9 is his last.
+    seen=bytes(9) sat=0 worst=0 deep=0 n=0
+    while (sat<4 or not seen[5]) and n<60 {
+        n+=1 ctx[G]=court(ctx[10],n%15,1000+n) ctx[MODAL]=0 g=ctx[G] openingMail(g)
+        for y in 0 .. 200 {
+            if pending(g) {answer(g,us(g),y%2)}
+            t=counter()
+            if not years(g) {stop("No winter ",decimal(y))}
+            t=(counter()-t)*1000/d[9]
+            k=g[12][11279]
+            if k==5 {if t>deep {deep=t}} else if t>worst {worst=t}
+            if k {vWater(ctx,d,k,seen)}
+            if (y%10==9 or k) and kind(unbind(ctx[10],bind(g)))!=3 {stop("A ledger that cannot be read, seed ",decimal(1000+n)," winter ",decimal(y)," popup ",decimal(k))}
+        }
+        if g[12][11268] {sat+=1 fileSave(g,9)}
+    }
+    put("PASS ",decimal(n)," campaigns, he sat in ",decimal(sat),". Longest winter ",decimal(worst)," ms, with an audience ",decimal(deep)," ms. Popups ")
+    for k in 1 .. 9 {put(decimal(seen[k])," ")}
+    put("\n")
+    return 0
+}
+# Open the page a winter asks for, keep the ledger and answer by key.
+fn vWater(ctx,d,k,seen) {
+    # A letter is answered first, as in the game.
+    if pending(ctx[G]) {answer(ctx[G],us(ctx[G]),0)}
+    ddArrive(ctx)
+    # The mountains go first. Their page is closed, and the water follows.
+    if ctx[MODAL]==DDESK {testKey(ctx,d,27) ddArrive(ctx)}
+    if ctx[MODAL]==DDESK {ctx[MODAL]=0 ctx[G][12][11279]=0 return 0}
+    if ctx[MODAL]!=FDESK or ctx[G][12][11279] {stop("The page did not open, popup ",decimal(k))}
+    if not seen[k] {repaint(ctx) fileSave(ctx[G],k)}
+    seen[k]=lo(250,seen[k]+1)
+    if k==2 {testKey(ctx,d,50)}
+    if k==8 {testKey(ctx,d,49+(seen[k]>12))}
+    if k==4 or k==5 {testKey(ctx,d,49)}
+    if k==5 and ctx[G][12][11275] {stop("He did not hear the answer")}
+    if k==7 {testKey(ctx,d,49+seen[k]%4)}
+    testKey(ctx,d,27)
+    if ctx[MODAL] {stop("The page stays open")}
+}

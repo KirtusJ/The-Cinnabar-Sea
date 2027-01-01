@@ -1,0 +1,147 @@
+use falltext
+# WHAT CAME LOOSE. Words of the 24 finds, design/Finds.md. 0..14 belong to a
+# region, 15..17 to the whole basin, 18..23 to whoever was there at the end.
+fn fiName(k) {
+    if k==0 {return "The generous measure"}
+    if k==1 {return "The jar behind nine bins"}
+    if k==2 {return "The first sluice key"}
+    if k==3 {return "The brick of good tea"}
+    if k==4 {return "The fish that looks away"}
+    if k==5 {return "The bell inside the pine"}
+    if k==6 {return "The horn for small things"}
+    if k==7 {return "The helmet with the plume"}
+    if k==8 {return "The last post"}
+    if k==9 {return "The pearl that minds lies"}
+    if k==10 {return "Fourteen letters, unsent"}
+    if k==11 {return "Eighty springs of tribute"}
+    if k==12 {return "One stirrup"}
+    if k==13 {return "The mirror in the salt"}
+    if k==14 {return "The bow at Throat Gate"}
+    if k==15 {return "The leftover day"}
+    if k==16 {return "The Empire's ladle"}
+    if k==17 {return "The boat with a candle"}
+    if k==18 {return "The sixth bowl"}
+    if k==19 {return "The ninth spade"}
+    if k==20 {return "The seal, in two"}
+    if k==21 {return "The scales that agree"}
+    if k==22 {return "The beads, and one of gold"}
+    if k==23 {return "The open ledger"}
+    return " "
+}
+fn fiStory(g,k) {
+    if k==0 {return "A wooden measure is going up and down the river at Low Ferry. Whoever buys rice with it gets a heaped one, and whoever sells swears it was level. The ferryman has been paid with it three times this week. He has begun to lift his hat to it."}
+    if k==1 {return "There are nine bins at Nine Bins. Behind the last, under the brooms, the new clerk found a seed jar tied up in red cloth. It is on no list, so it was never taxed. Every autumn for sixty years somebody has topped it up, supposing that somebody had asked."}
+    if k==2 {return "The dredgers at Spillway brought up a key as long as an arm. It fits the first sluice, which was walled up before there was an Empire. The oldest lock keeper put her ear to the wall. She said there is a field behind it, still waiting for its water. She would like to be there when it is opened."}
+    if k==3 {return "Two villages at Cane Ladder have been sending each other the same brick of tea for eleven years, after every quarrel. The paper band is signed all the way round. Nobody has ever opened it. Now there is no room for another name, and they have quarreled about that."}
+    if k==4 {return "In the magistrate's pond at Bough Ferry is a green glazed fish. For ninety years anybody with something to confess has told it to the fish. Last week the pond was drained. The fish is hollow. It is full of coins, each wrapped in paper, with a date, a pear tree and a name."}
+    if k==5 {return "At Adze Haven they felled the tallest pine on the hill and the saw rang. There is a temple bell in the middle of it. A cub must have hung it on a sapling, three hundred years ago, and been called in. When it is struck, everybody in hearing looks round, as if somebody had said their name."}
+    if k==6 {return "The watch at Tea Saddle has a second ox horn, which no one will explain. The big horn is for riders. This one was for a lost goat, a wet fire, a neighbor who has not opened her shutters. It has not been blown since the watch was paid by the alarm. It still has a spider in it."}
+    if k==7 {return "A red plume has been seen above the fog at Mist Shelf each winter, going along the wall. The sentries salute it. This year the fog lifted. It is a helmet on a pole, on a cart, pulled by an old sergeant who was told to make the garrison look larger and was never told to stop."}
+    if k==8 {return "At Last Shrine a pennant has flown for as long as anybody has looked up there. Somebody climbed. Thirty soldiers stood in the snow behind one halberd. They were grandchildren of a guard told to wait for orders. They had kept the drill, the pennant and a cup of wine for whoever came."}
+    if k==9 {return "A diver at Nacre Steps brought up a shell that will not shut. The pearl is a good one. Whenever somebody tells a lie near it the shell opens a little wider. Since then the fish market has been held in another street. The diver's mother would like it out of the house."}
+    if k==10 {return "A drowned postmaster's trunk came ashore at Keel Bowl. In it, tied with red string, was a letter to every court in the basin from somebody who had once stayed there. Each of them says thank you, and for what. He had run out of money for the post, and then he was ashamed of how late it was."}
+    if k==11 {return "The divers raised a chest from the wreck off Root Market. It is the pearl tribute of eighty springs, turned into silver by a careful captain, and it never got to Red Stair. In the lid he had cut a mark for every diver who had gone down for it. The old women have come to the quay to read the lid."}
+    if k==12 {return "A horse came in to Mare's Rest on its own, with a single iron stirrup and a good saddle. That was the spring before last. It has been polished every day, in case. Two families say that the rider was theirs. Neither can say his name without looking at the other."}
+    if k==13 {return "Porters at White Bowl dug a bronze mirror out of the salt. It shows your face as it will be when you have paid everything you owe. Most people look about the same. One salt factor laughed, and looked again, and went to fetch his box. There is now a queue behind him."}
+    if k==14 {return "A horn bow and two arrows hang over the arch at Throat Gate. There were three. The story is that one arrow was shot to end a war and nobody ever found where it came down. Today a shepherd walked in with it. It had gone through a letter. The letter says: we would have agreed."}
+    if k==15 {return "The water clock has stopped at Red Stair, and last night the new year did not come. In every town they stood about with the drums ready. In the end each began when somebody got cold. A clerk has found one day too many folded into the almanac. It has a small sun on it. He asks where it should go."}
+    if k==16 {return "On one night every ladle in the basin came up short. Cooks noticed first, in all fifteen houses, and each of them blamed somebody. The bronze ladle that the others are copied from is gone from Red Stair. An old woman has walked here with it under her coat. She says that no one was looking after it."}
+    if k==17 {return "Last night everybody slept. The sick did, and the sentries, and the newborn, in all fifteen houses, until it was light. In the morning a paper boat was going down the Sweetwater with a candle in it, still burning. People on both banks had walked beside it for miles. It has stopped at our landing."}
+    return " "
+}
+fn fiTake(k) {
+    if k==0 {return "Buy it, and ask no questions"}
+    if k==1 {return "Put it on the list, and sow"}
+    if k==2 {return "Open it, with her there"}
+    if k==3 {return "Drink it with both of them"}
+    if k==4 {return "Settle every pear in it"}
+    if k==5 {return "Hang it where all can hear"}
+    if k==6 {return "Issue it, and pay for goats"}
+    if k==7 {return "Give him a real garrison"}
+    if k==8 {return "Drink it, and give the order"}
+    if k==9 {return "Buy it, and say nothing"}
+    if k==10 {return "Pay the postage"}
+    if k==11 {return "Buy it, and read it aloud"}
+    if k==12 {return "Keep the horse ready"}
+    if k==13 {return "Put it in the tax office"}
+    if k==14 {return "String it again"}
+    if k==15 {return "Put it where it is needed"}
+    if k==16 {return "Take it in, and her too"}
+    if k==17 {return "Take it in, out of the wind"}
+    return " "
+}
+fn fiLeave(k) {
+    if k==0 {return "Let it go round"}
+    if k==1 {return "Put the brooms back"}
+    if k==2 {return "Put it back in the river"}
+    if k==3 {return "Paste on a longer band"}
+    if k==4 {return "Fill the pond again"}
+    if k==5 {return "Leave it in the wood"}
+    if k==6 {return "Leave it to the spider"}
+    if k==7 {return "Let the fog come back"}
+    if k==8 {return "Tell them they may go home"}
+    if k==9 {return "Back into the sea with it"}
+    if k==10 {return "Keep them together"}
+    if k==11 {return "Lower it again, slowly"}
+    if k==12 {return "Hang it by the spring"}
+    if k==13 {return "Turn it to the wall"}
+    if k==14 {return "Hang up all three"}
+    if k==15 {return "Fold it in again"}
+    if k==16 {return "Ask her to take it home"}
+    if k==17 {return "Give it a push"}
+    return " "
+}
+fn fiDoes(k) {
+    if k==0 {return "Rice +30."}
+    if k==1 {return "Rice +60."}
+    if k==2 {return "Rice +80, peace +15."}
+    if k==3 {return "Peace +12."}
+    if k==4 {return "Silver +45."}
+    if k==5 {return "Peace +30, fame +15."}
+    if k==6 {return "Soldiers +8."}
+    if k==7 {return "Soldiers +16."}
+    if k==8 {return "Soldiers +30, fame +10."}
+    if k==9 {return "Silver +30."}
+    if k==10 {return "Every court thinks better of you: +6."}
+    if k==11 {return "Silver +90."}
+    if k==12 {return "Soldiers +8."}
+    if k==13 {return "Silver +45."}
+    if k==14 {return "Soldiers +20, silver +50."}
+    if k==15 {return "Imperial authority +10 while there is an Empire, fame +10."}
+    if k==16 {return "Rice +60, peace +10."}
+    if k==17 {return "Peace +40."}
+    if k==18 {return "Every winter your rice is at least 60, and peace +3. For good."}
+    if k==19 {return "Rice +8 every winter."}
+    if k==20 {return "Soldiers +2 every winter while you have under 60, fame +2."}
+    if k==21 {return "Silver +8 every winter."}
+    if k==22 {return "A keepsake. It counts in the last account."}
+    if k==23 {return "A keepsake. It counts in the last account."}
+    return " "
+}
+fn fiLore(k) {
+    if k==0 {return "The bottom is a finger thinner than it looks. Nobody has ever complained from that side."}
+    if k==1 {return "The cloth was somebody's wedding sash. She came for it, and looked in, and nodded."}
+    if k==2 {return "The barley came up in rows. Somebody had sown it and gone in to dinner."}
+    if k==3 {return "It had gone off some years ago. Everybody said that it was excellent."}
+    if k==4 {return "Four magistrates were in it. So was the priest, twice."}
+    if k==5 {return "It is rung once in the evening. People have started to go home when they hear it."}
+    if k==6 {return "They come running for a goat now. They are very fit."}
+    if k==7 {return "He wears it himself now. It is too large. Nobody has mentioned it."}
+    if k==8 {return "They asked that somebody go on standing there. There is a rota. It is always full."}
+    if k==9 {return "We sold it to a factor. He said it was for his wife. It opened."}
+    if k==10 {return "Every court has written back. None of them remembers the guest. All of them remember the soup."}
+    if k==11 {return "The silver is spent. The lid is over our door. Somebody touches it every time it rains."}
+    if k==12 {return "Eight of them rode out to look. They found each other, at least. They ride for us."}
+    if k==13 {return "We have not looked in it ourselves. We have noticed each other not looking."}
+    if k==14 {return "It pulls a little to the left. The captains allow for it. They think of it as doubt."}
+    if k==15 {return "It was a very ordinary day. Everybody got a little further with something."}
+    if k==16 {return "She stirs with it. You are not to. Everybody gets the same."}
+    if k==17 {return "There is one more night in it. You would be surprised how long people thought about when."}
+    if k==18 {return "He left with six. In the morning this was on our table. The water stands a little above the rim. Nobody has ever been told not to drink."}
+    if k==19 {return "The handle is worn to the shape of somebody's hands. Everyone who picks it up says that they are theirs."}
+    if k==20 {return "He broke it himself, when he had read the letters, and gave us the half that says: with your permission."}
+    if k==21 {return "They are always level. He thought it a great kindness. Merchants come a long way to be told that they are both right."}
+    if k==22 {return "Two hundred, and he moved one each winter. The gold one is the last. He asked us to hold the string for him, as his hands were wet."}
+    if k==23 {return "The ink never dried. Every winter of ours is in it, in his hand, and he has left out nothing. At the end he wrote: they were good company."}
+    return " "
+}

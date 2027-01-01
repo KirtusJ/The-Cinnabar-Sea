@@ -1,0 +1,15 @@
+# The trial gate. Under humboldt run the archive belongs to the command, so
+# the second program comes from the --read folder as fall.hb and fall.eh.
+# Needs --allow programs. Without the files it answers nil.
+data FALL_LIMITS = 00 00 00 10 00 00 00 00 e8 03 00 00 00 00 00 00 f0 ff ff 1f 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00 00
+fn fallCall(a,b,c) {
+    p=read("fall.hb") q=read("fall.eh")
+    if kind(p)!=2 or kind(q)!=2 {return nil}
+    host(6,6,FALL_LIMITS)
+    host(6,5,p)
+    if kind(a)==2 {host(6,0,a)}
+    if kind(b)==2 {host(6,1,b)}
+    if kind(c)==2 {host(6,2,c)}
+    if host(6,7,q) {stop("The second program stopped: ",host(6,10))}
+    return host(6,10)
+}

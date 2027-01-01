@@ -1,0 +1,336 @@
+use surface,dragons
+# The Mountains Are Counting. Pages 0..5 mountains, 6 The names (+10 per sheet), 7 How it works.
+fn ddInk(k) {
+    if k==0 {return 0xd8442f}
+    if k==1 {return 0x25262c}
+    if k==2 {return 0xf4efe2}
+    if k==3 {return 0xe8b93e}
+    if k==4 {return 0x4da67c}
+    return 0x8e1d1f
+}
+fn ddWar(g,k) {return dMood(g,k)==1}
+fn ddWho(g,k) {
+    if k==5 and not dLeaves(g,5) and not ddWar(g,5) {return "Buzhou"}
+    return dName(k)
+}
+fn ddLeft(g,k) {
+    n=hi(0,dEnds(g,k)-season(g))
+    if n==1 {return "1 winter left"}
+    return join(decimal(n)," winters left")
+}
+fn ddTab(ctx,k) {
+    g=ctx[G] x=34+172*k id=2601+k on=ctx[PAGE]%10==k
+    tabWash(ctx,rect(x,82,168,38),id,on)
+    ink=HAZE if on or ctx[HOVER]==id {ink=LIGHT}
+    s="The names" if k==7 {s="How it works"}
+    if k<6 {
+        s=ddWho(g,k)
+        gem(ctx,at(x+30,101),7,WARM) gem(ctx,at(x+30,101),5,ddInk(k))
+        if ddWar(g,k) and not on {ink=HOT}
+    }
+    mid(ctx,pen(x+84,92,2),s,ink)
+}
+fn ddFrame(ctx) {
+    g=ctx[G]
+    layer(ctx,rect(0,0,1440,900))
+    label(ctx,pen(35,20,5),"The Mountains Are Counting",LIGHT)
+    button(ctx,rect(1276,23,132,42),4,"Close   Esc")
+    for k in 0 .. 8 {ddTab(ctx,k)}
+    rail(ctx,34,128,1372) rail(ctx,34,826,1372)
+    s=decimal(dCount(g))
+    label(ctx,pen(38,834,5),s,BONE)
+    if dLeaves(g,5)>0 or stamp(g)>=870 {
+        t="Somebody is counting" e=dEnd(g)
+        if e==1 or e==2 {t="Nobody is counting"}
+        if e==3 {t="Somebody is counting again"}
+        label(ctx,pen(58+extent(ctx,s,5),856,1),t,HAZE)
+    }
+    bannerLink(ctx,rect(1095,840,310,44),4,"Return to the map    Esc")
+}
+# Nobody from this court has looked closely yet.
+fn ddVeil(ctx,x,y) {
+    b=ctx[0]
+    for j in y .. y+412 {
+        q=4*(j*1920+x)
+        for i in 0 .. 690 {c=get4(b,q+i*4) set4(b,q+i*4,((c>>3)&0x1f1f1f)+0x040a0e)}
+    }
+    mid(ctx,pen(379,330,3),"Nobody has looked closely.",HAZE)
+}
+fn ddPrint(ctx,k) {
+    img=ctx[G][37+k]
+    # Her eyes are shut for as long as she counts.
+    if k==5 and (stamp(ctx[G])>=880 and not dEnd(ctx[G]) or dEnd(ctx[G])==2 or dEnd(ctx[G])==4) {img=ctx[G][43]}
+    x=34+ctx[72] y=146+ctx[73]
+    if kind(img)==2 {
+        for j in 0 .. 412 {paste(ctx[0],4*((y+j)*1920+x),img[j*2760:(j+1)*2760])}
+    }
+    g=ctx[G]
+    if k>3 and not dLeaves(g,k) and not ddWar(g,k) and dMood(g,k)<4 {ddVeil(ctx,x,y)}
+    edgeBox(ctx,rect(33,145,692,414),WARM)
+    for j in 0 .. 4 {gem(ctx,at(33+j%2*691,145+j/2*413),5,LIGHT)}
+}
+# What was heard this year stays on the table until the winter closes.
+fn ddRow(g,k) {
+    m=dMood(g,k) n=dLeaves(g,k)
+    if n and dVisit(g)==2 and dWhere(g)==k {return 5+3*k+n}
+    if k==5 and dEnd(g) {return 41+dEnd(g)}
+    if m==4 {return 36+k}
+    if m==2 {return 30+k}
+    if ddWar(g,k) {return 24+k}
+    if n {return 5+3*k+n}
+    return k
+}
+fn ddStory(ctx,k) {
+    g=ctx[G] a=g[36][ddRow(g,k)] n=dLeaves(g,k)
+    tone(ctx,rect(34,574,690,180),0xffedc4,0xeace96)
+    edgeBox(ctx,rect(39,579,680,170),0xc09250)
+    nFit(ctx,rect(59,594,540,4),a[1],0x6b2d20)
+    para(ctx,rect(59,642,640,2),a[2],0x2b2821)
+    for j in 0 .. 3 {
+        p=at(630+j*32,608) c=0xb59b6b
+        if j<n {circle(ctx,p,12,0x8e3024) c=0xffedc4} else {ring(ctx,p,12,c)}
+        mid(ctx,pen(xp(p),yp(p)-9,1),decimal(j+1),c)
+    }
+    s=join("Heard on the mountains    ",decimal(dHeard(g))," of 15")
+    if dKnown(g) {s=join("Names given    ",decimal(dYours(g))," by your court    ",decimal(dOthers(g))," by the others    ",decimal(dBack(g))," came back")}
+    nFit(ctx,rect(38,780,684,1),s,HAZE)
+}
+fn ddState(g,k) {
+    m=dMood(g,k)
+    if m==2 {
+        f=dFriend(g,k)
+        if f==us(g) {return "Sworn to you"}
+        if f!=NONE {return join("Sworn to ",title(g,f))}
+        return "Sworn"
+    }
+    if m==4 {return "Dead"}
+    if m==5 or k==5 and dEnd(g) {return "It is over"}
+    if ddWar(g,k) {return "Awake"}
+    if k==5 {return "Nobody goes up there"}
+    return "Asleep"
+}
+fn ddHead(ctx,k) {
+    g=ctx[G] p=dPlace(k) m=dMood(g,k)
+    nFit(ctx,rect(752,144,654,1),join(upper(g[36][k][1]),"    /    ",upper(locale(g,p))),WARM)
+    label(ctx,pen(752,166,5),ddWho(g,k),LIGHT)
+    right(ctx,pen(1406,186,2),join("Held by ",title(g,g[2][p])),BONE)
+    c=BONE if m==2 {c=JADE}
+    if m==4 {c=HAZE}
+    if ddWar(g,k) {c=HOT}
+    label(ctx,pen(753,230,3),ddState(g,k),c)
+    t=dTrust(g,k)
+    right(ctx,pen(1406,232,1),join("Trust    ",decimal(t)," of 100"),BONE)
+    nBar(ctx,rect(752,260,654,10),vec3(t,100,0),JADE)
+}
+fn ddFight(ctx,k) {
+    g=ctx[G] b=dRec(g,k) v=b[1] n=b[8]
+    label(ctx,pen(753,282,1),"Life",HAZE)
+    right(ctx,pen(1406,282,1),join(decimal(v)," of ",decimal(n)),BONE)
+    nBar(ctx,rect(752,305,654,20),vec3(v,n,0),0xe86247)
+    nFit(ctx,rect(752,336,652,3),dSign(k,b[3]),LIGHT)
+    label(ctx,pen(753,371,1),join("The other courts bring ",decimal(b[13])," this winter"),BONE)
+    right(ctx,pen(1406,371,1),ddLeft(g,k),HOT)
+}
+fn ddQuiet(ctx,k) {
+    g=ctx[G]
+    s="You may climb one mountain a year. It takes no seal."
+    if dVisit(g) {s=join("You have been up a mountain this year: ",g[36][dWhere(g)][1],".")}
+    if k==5 and not dLeaves(g,5) {s="From a long way off you can hear a small voice. It is saying numbers."}
+    if dMood(g,k)==4 {s="The mountain is only a mountain."}
+    i=g[2][dPlace(k)]
+    if k<5 and i<15 and not dVisit(g) and dMood(g,k)!=4 {
+        # What the people who live under it have to say.
+        para(ctx,rect(753,282,646,1),g[36][47+i][2],BONE)
+        return 0
+    }
+    if k!=5 or not dEnd(g) {para(ctx,rect(753,300,640,2),s,HAZE)}
+}
+fn ddPrice(g,k,a) {
+    if a!=1 {return dCost(g,k,a)}
+    # dWhy names the price itself while the order is open.
+    s=" " if not dCan(g,k,a) {s="It costs nothing."}
+    if dKnown(g) {
+        s=join("Given so far    ",decimal(dYours(g)))
+        if not dCan(g,k,a) {s=join("It costs a name.    ",s)}
+    }
+    return s
+}
+fn ddCard(ctx,k,j) {
+    g=ctx[G] a=j+3*ddWar(g,k) y=290+117*j id=2610+a
+    can=dCan(g,k,a) done=dVisit(g)==a and dWhere(g)==k
+    r=rect(752,y,654,105) ink=nInk(j) bg=0x122f35 edge=0x385156 text=BONE
+    if not can {bg=0x102327 ink=HAZE text=0x7d9592}
+    if done {bg=0x113f3b edge=JADE}
+    if can {
+        register(ctx,r,id)
+        if ctx[HOVER]==id {bg=0x275152 edge=LIGHT}
+    }
+    tone(ctx,r,bg,tint(bg,INK,75)) edgeBox(ctx,r,edge)
+    slab(ctx,rect(752,y,4,105),ink)
+    circle(ctx,at(785,y+28),15,ink)
+    mid(ctx,pen(785,y+17,2),decimal(j),INK)
+    nFit(ctx,rect(813,y+14,296,4),dOrderName(k,a),ink)
+    ddCost(ctx,rect(1119,y+19,265,1),ddPrice(g,k,a),text)
+    nFit(ctx,rect(777,y+56,607,1),dWhy(g,k,a),text)
+    if a>3 {
+        label(ctx,pen(777,y+80,1),join(plus(dPower(g,k,a))," damage"),text)
+        if dTell(g,k)==a-3 {right(ctx,pen(1384,y+80,1),"Counters the sign",JADE)}
+    } else if done {right(ctx,pen(1384,y+80,1),"Done this year",JADE)}
+}
+fn ddCost(ctx,q,s,c) {
+    f=tall(q)
+    while f>0 and extent(ctx,s,f)>wide(q) {f-=1}
+    right(ctx,pen(xp(q)+wide(q),yp(q),f),s,c)
+}
+fn ddAfter(ctx) {
+    g=ctx[G] e=dEnd(g)
+    s="The road up is open. It is a road. People have started to keep goats there."
+    if e==2 {s="There are six bowls on the table at Goat Track. Nobody has asked whose they are. Everybody knows whose they are."}
+    if e==3 {s="She is very patient. If anybody should ask who reigns here, we would be glad to be told."}
+    if e==4 {s="Everybody has been found. She would like to play again."}
+    para(ctx,rect(753,420,640,2),s,BONE)
+    label(ctx,pen(753,540,3),join("Winter ",decimal(dread(g)[99]+684)),WARM)
+}
+fn ddMountain(ctx,k) {
+    ddPrint(ctx,k) ddStory(ctx,k) ddHead(ctx,k)
+    if ddWar(ctx[G],k) {ddFight(ctx,k)} else {ddQuiet(ctx,k)}
+    if k==5 and dEnd(ctx[G]) {ddAfter(ctx) return 0}
+    for j in 1 .. 4 {ddCard(ctx,k,j)}
+    label(ctx,pen(753,780,1),"Press 1, 2 or 3. Left and right go from mountain to mountain.",HAZE)
+}
+# The ledger. Twelve people to a sheet, in the order they were asked away.
+fn ddShown(g) {return lo(60,dYours(g))}
+fn ddPerson(ctx,n) {
+    g=ctx[G] a=dGiven(g,n) b=g[36][62+n] j=n%12
+    x=84+676*(j/6) y=222+98*(j%6)
+    c=LIGHT t=BONE ink=HAZE
+    s=join("Winter ",decimal(684+a[0]),"    /    ",g[36][a[1]][1])
+    if a[1]==5 {s=join("Winter ",decimal(684+a[0]),"    /    Buzhou")}
+    if a[2] {c=JADE t=JADE ink=JADE s=join("Winter ",decimal(684+a[0]),"    /    Home")}
+    w=extent(ctx,s,0)
+    right(ctx,pen(x+596,y+5,0),s,ink)
+    nFit(ctx,rect(x,y,580-w,3),b[1],c)
+    para(ctx,rect(x,y+30,590,1),b[2],t)
+}
+fn ddEmpty(ctx) {
+    for j in 0 .. 9 {slab(ctx,rect(300,236+62*j,840,1),0x24414a)}
+    mid(ctx,pen(720,453,2),"Nothing is owed. The mountains keep no account of you.",BONE)
+}
+fn ddNames(ctx) {
+    g=ctx[G] n=ddShown(g) p=ctx[PAGE]/10
+    if not dKnown(g) {ddEmpty(ctx) return 0}
+    label(ctx,pen(84,145,4),"They were asked away",LIGHT)
+    s=join(decimal(dYours(g))," from your court        ",decimal(dOthers(g))," from the others        ",decimal(dBack(g))," came back")
+    right(ctx,pen(1356,154,1),s,HAZE)
+    if not n {mid(ctx,pen(720,453,2),"Everybody in your house is still in your house.",BONE) return 0}
+    for j in p*12 .. lo(n,p*12+12) {ddPerson(ctx,j)}
+    if dYours(g)>60 and p==4 {mid(ctx,pen(720,805,0),join("And ",decimal(dYours(g)-60)," more. There is no more paper."),HAZE)}
+    if n>12 {
+        if p {button(ctx,rect(560,842,130,40),2620,"Earlier")}
+        mid(ctx,pen(750,854,1),join(decimal(p+1)," of ",decimal((n+11)/12)),HAZE)
+        if (p+1)*12<n {button(ctx,rect(810,842,130,40),2621,"Later")}
+    }
+}
+fn ddDesk(ctx) {
+    p=ctx[PAGE]%10
+    ddFrame(ctx)
+    if p<6 {ddMountain(ctx,p)}
+    else if p==6 {ddNames(ctx)}
+    else {fallShow(ctx,7,0)}
+}
+fn ddToast(g,k,a) {
+    if a==1 {
+        if dKnown(g) {return "It rained. One more place at the table that nobody can explain."}
+        return "It rained. It cost nothing."
+    }
+    if a==2 {return join("You stayed and listened at ",g[36][k][1],". Press D to read it.")}
+    if a==3 {return join(dName(k)," gave you its word.")}
+    return join(dOrderName(k,a),". The crew is back from ",g[36][k][1],".")
+}
+fn ddControl(ctx,id) {
+    g=ctx[G] k=ctx[PAGE]
+    if id==4 {popup(ctx,0) return 1}
+    if id>=2601 and id<=2608 {ctx[PAGE]=id-2601 ctx[READY]=1 return 1}
+    if id==2620 and k>=16 {ctx[PAGE]=k-10 ctx[READY]=1 return 1}
+    if id==2621 and k%10==6 and (k/10+1)*12<ddShown(g) and dKnown(g) {ctx[PAGE]=k+10 ctx[READY]=1 return 1}
+    a=id-2610
+    if k>5 or a<1 or a>6 or (a>3)!=ddWar(g,k) {return 0}
+    ctx[READY]=1
+    if not dCan(g,k,a) {ctx[TOAST]=dWhy(g,k,a) return 0}
+    if not dDo(g,k,a) {return 0}
+    ctx[TOAST]=ddToast(g,k,a)
+    return 1
+}
+fn ddKey(ctx,k) {
+    p=ctx[PAGE]%10
+    if k==27 or k=='d' or k==13 {action(ctx,4) return 0}
+    if k>=49 and k<=51 and p<6 {action(ctx,2610+k-48+3*ddWar(ctx[G],p))}
+    if k==9 or k==1073741903 {action(ctx,2601+(p+1)%8)}
+    if k==1073741904 {action(ctx,2601+(p+7)%8)}
+    if k==1073741906 {action(ctx,2620)}
+    if k==1073741905 {action(ctx,2621)}
+}
+fn ddAwake(g) {
+    for j in 0 .. 6 {if ddWar(g,5-j) {return 5-j}}
+    return -1
+}
+# Call after nPlaque: its hit box (2200) rules a berth out.
+fn ddBerth(ctx) {
+    best=0 least=99999
+    for k in 0 .. 12 {
+        x=20+(k%2)*1130 y=145+105*(k/2) n=0
+        for i in 0 .. ctx[NHITS] {
+            q=get8(ctx[HITS],12*i)
+            if xp(q)+wide(q)<x-4 or xp(q)>x+340 or yp(q)+tall(q)<y-8 or yp(q)>y+94 {continue}
+            n+=1+999*(get4(ctx[HITS],12*i+8)==2200)
+        }
+        if n<least {best=at(x,y) least=n}
+        if not n {break}
+    }
+    return best
+}
+fn ddPlaque(ctx) {
+    if ctx[MODAL]==64 or dAsleep(ctx[G]) {return 0}
+    g=ctx[G] pos=ddBerth(ctx) x=xp(pos) y=yp(pos)
+    k=ddAwake(g) h=70+16*(k>=0) b=rect(x,y,336,h)
+    register(ctx,b,2600)
+    bg=0x183538 c=COPPER text=BONE
+    if k>=0 {bg=0x52241e c=HOT}
+    if ctx[HOVER]==2600 {bg=tint(bg,LIGHT,29) c=LIGHT text=LIGHT}
+    slab(ctx,rect(x+3,y+3,336,h),BG)
+    tone(ctx,b,bg,INK) edgeBox(ctx,b,c)
+    edgeBox(ctx,rect(x+4,y+4,328,h-8),0x655535)
+    ddCoil(ctx,at(x+38,y+h/2),ddInk(hi(k,0)),WARM)
+    label(ctx,pen(x+72,y+12,3),"The mountains",text)
+    pane(ctx,rect(x+291,y+12,29,24),BG,c)
+    mid(ctx,pen(x+305,y+15,1),"D",LIGHT)
+    label(ctx,pen(x+72,y+38,2),decimal(dCount(g)),WARM)
+    if k>=0 {nFit(ctx,rect(x+72,y+62,246,1),join(dName(k),"  /  ",locale(g,dPlace(k)),"  /  ",ddLeft(g,k)),HOT)}
+}
+# One turn of the body, a horned head over the tail.
+fn ddCoil(ctx,p,c,edge) {
+    x=xp(p) y=yp(p)
+    ring(ctx,p,19,INK) ring(ctx,p,18,edge)
+    for r in 13 .. 18 {ring(ctx,p,r,c)}
+    ring(ctx,p,12,edge) ring(ctx,p,11,INK)
+    stroke(ctx,at(x+12,y-16),at(x+9,y-25),edge) stroke(ctx,at(x+15,y-16),at(x+18,y-25),edge)
+    gem(ctx,at(x+13,y-13),8,INK) gem(ctx,at(x+13,y-13),7,edge) gem(ctx,at(x+13,y-13),5,c)
+}
+fn ddMark(ctx,k) {
+    g=ctx[G] p=projection(ctx,dPlace(k)) m=dMood(g,k)
+    if xp(p)<30 or xp(p)>1475 or yp(p)<156 or yp(p)>962 {return 0}
+    c=ddInk(k) edge=tint(c,INK,110)
+    if k==1 {edge=0xd9ab4c}
+    if m==2 and dFriend(g,k)==us(g) {edge=JADE}
+    if m==4 {c=0x7c8180 edge=0x4b5151}
+    if ddWar(g,k) {
+        n=23+3*(season(g)%3)
+        for j in 0 .. 3 {ring(ctx,p,n+j,HOT)}
+        ring(ctx,p,n+6,LIGHT)
+    }
+    ddCoil(ctx,p,c,edge)
+}
+fn ddBeacon(ctx) {
+    if ctx[MODAL]==64 {return 0}
+    for k in 0 .. 6 {if visible(ctx,dPlace(k)) {ddMark(ctx,k)}}
+}

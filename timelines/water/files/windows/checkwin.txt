@@ -1,0 +1,133 @@
+# Optional test entry for the same PE image. Post real Win32 messages,
+# consume them with the normal event pump and touch only scratch slot 9.
+fn winPost(ty,k,p) {
+    b=bytes(16) set4(b,0,ty) set4(b,4,k) set4(b,8,p)
+    if not host(7,53,b) {stop("Win32 queue refused a test event")}
+}
+fn testKey(ctx,d,k) {
+    winPost(256,k,0)
+    if not events(ctx,d) {stop("Early exit")}
+}
+fn testClick(ctx,d,x,y) {
+    r=ctx[98]
+    point=(get4(r,0)+x*get4(r,8)/W) | ((get4(r,4)+y*get4(r,12)/H)<<16)
+    winPost(513,1,point) winPost(514,0,point)
+    if not events(ctx,d) {stop("Early mouse exit")}
+}
+fn winProof(ctx) {
+    repaint(ctx)
+    if not flip(ctx) or not host(7,22,"") or not host(7,23,"") or not host(7,24,"") {stop("No GDI surface")}
+    f=ctx[0][0:AREA]
+    lines=signed(host(7,25,f),32)
+    if mag(lines)!=H {stop("GDI omitted rows")}
+    host(7,27,"")
+    dib=bytes(AREA+40)
+    set4(dib,0,40) set4(dib,4,W) set4(dib,8,0-H) set4(dib,12,0x200001)
+    if host(7,26,dib)!=H {stop("Incomplete DIB")}
+    host(7,28,"") host(7,29,"")
+    for i in 0 .. W*H {
+        if (get4(f,4*i)&0xffffff)!=(get4(dib,40+4*i)&0xffffff) {stop("GDI readback differs")}
+    }
+    return dib
+}
+fn previewWin(ctx) {
+    dib=winProof(ctx)
+    h=bytes(14) set2(h,0,19778) set4(h,2,AREA+54) set4(h,10,54)
+    put(h,dib)
+    return 0
+}
+fn winStress(ctx,d) {
+    a=ctx[82] b=bytes(16)
+    if not host(7,43,b) {stop("Bounds")}
+    winPlace(b) place=join(b)
+    set4(b,8,903) set4(b,12,708)
+    if not host(7,48,b) {stop("Resize")}
+    events(ctx,d)
+    if a[3]>903 or a[4]>708 or not get4(ctx[98],4) {stop("Letterbox")}
+    winProof(ctx)
+    testKey(ctx,d,122)
+    if not ctx[81] {stop("Fullscreen")}
+    testKey(ctx,d,122)
+    if ctx[81] {stop("Restore")}
+    p=bytes(8) set4(p,0,320) set4(p,4,300)
+    if not host(7,56,p) {stop("Wheel origin")}
+    pack=get2(p,0) | get2(p,4)<<16
+    old=ctx[8][0]
+    for i in 0 .. 20 {winPost(522,(120-240*(i%2))<<16,pack)}
+    winPost(522,120<<16,pack)
+    events(ctx,d)
+    if kind(ctx[AIM])!=3 {stop("No wheel target")}
+    delay(120) wheelFrame(ctx,d)
+    if ctx[8][0]<=old {stop("Wrong zoom")}
+    overview(ctx)
+    put("PASS resize, letterbox, F11 round trip, 21 wheel messages\n")
+}
+fn checkLedger(ctx,d) {
+    readSlots(ctx)
+    if kind(ctx[STORE][1])!=3 {log("Ledger 1 missing or invalid.\n") return 12}
+    action(ctx,631)
+    if bind(ctx[G])!=winRead(winPath(1,0)) {stop("Round trip differs")}
+    winProof(ctx)
+    g=ctx[G]
+    put("PASS disk round trip ",title(g,us(g))," ",yearText(g)," pending ",decimal(pending(g)),"\n")
+    if pending(g) {
+        testKey(ctx,d,50)
+        if ctx[MODAL]==NDESK {action(ctx,4)}
+        if ctx[MODAL]==DDESK or ctx[MODAL]==FDESK {action(ctx,4)}
+        if ctx[MODAL] {stop("Second ruling failed")}
+        winProof(ctx)
+        a=g[1][us(g)]
+        put("Second ruling in memory. Silver ",decimal(a[VAULT])," peace ",decimal(a[PEACE]),"\n")
+    }
+    return 0
+}
+fn winTest(ctx,d) {
+    winProof(ctx) events(ctx,d)
+    winStress(ctx,d)
+    testClick(ctx,d,1713,804)
+    if ctx[STAGE]!=1 or ctx[MODAL]!=60 {stop("No spring decision")}
+    winProof(ctx)
+    winPost(16,0,0)
+    events(ctx,d)
+    if ctx[MODAL]!=62 {stop("No exit confirmation")}
+    testKey(ctx,d,27) testKey(ctx,d,27)
+    if ctx[MODAL]!=60 {stop("Lost the unopened letter")}
+    testKey(ctx,d,49)
+    if ctx[MODAL] {stop("First ruling failed")}
+    testKey(ctx,d,13)
+    if season(ctx[G])!=1 or not pending(ctx[G]) {stop("Calendar failed")}
+    if not fileSave(ctx[G],9) {log("Could not write scratch ledger.\n") return 13}
+    z=fileRead(ctx[10],9)
+    if kind(z)!=3 or bind(z)!=bind(ctx[G]) {stop("Pending save differs")}
+    answer(z,0,0) loaded(ctx,z)
+    winProof(ctx)
+    testKey(ctx,d,89)
+    if ctx[MODAL]!=ATLAS or ctx[CLOSED]!=1 {stop("Missing first winter")}
+    testKey(ctx,d,37)
+    if ctx[CLOSED]!=0 {stop("Atlas did not rewind")}
+    testKey(ctx,d,27)
+    if ctx[MODAL] or season(ctx[G])!=1 {stop("Atlas changed live court")}
+    put("PASS Win32 click, keys, close confirmation, pending save and atlas rewind\n")
+    for year in 1 .. 200 {
+        if pending(ctx[G]) {action(ctx,600+year%2)}
+        if ctx[MODAL]==NDESK {action(ctx,4)}
+        if ctx[MODAL]==DDESK or ctx[MODAL]==FDESK {action(ctx,4)}
+        if not stepYear(ctx) {stop("Calendar stopped")}
+        ctx[QUICK]=0
+    }
+    if season(ctx[G])!=200 or ctx[MODAL]!=61 or years(ctx[G]) {stop("Last year failed")}
+    if not fileSave(ctx[G],9) {stop("Could not save completed game")}
+    z=fileRead(ctx[10],9)
+    if kind(z)!=3 or bind(z)!=bind(ctx[G]) {stop("Incomplete history on disk")}
+    loaded(ctx,z)
+    testKey(ctx,d,27) testKey(ctx,d,66)
+    if ctx[MODAL]!=CASES or not z[11][0] {stop("Private letters missing")}
+    testKey(ctx,d,27) testKey(ctx,d,89)
+    if ctx[CLOSED]!=200 {stop("Missing last winter")}
+    winProof(ctx)
+    put("PASS 200 winters, completed save, letters, final atlas and four full GDI frame comparisons\n")
+    return 0
+}
+
+# The Ninth Mouth. A deterministic Win32 exercise and reusable press
+# frames. Only --ninth-test touches the disposable self-test slot.

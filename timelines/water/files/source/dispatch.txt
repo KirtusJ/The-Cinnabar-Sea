@@ -1,0 +1,372 @@
+use chronicle,scrolls,deskwords
+fn ideas(ctx) {
+    g=ctx[G] i=ctx[OWNER] a=g[6][i] r=g[1][i]
+    modalWindow(ctx,rect(279,58,882,784),join(title(g,i),"   /   ",a[5]))
+    button(ctx,rect(924,79,112,33),2730,"House book")
+    label(ctx,pen(314,150,3),"Schools of practice",WARM)
+    right(ctx,pen(1123,153,0),join("BADGE    /    ",upper(a[33])),HAZE)
+    for j in 0 .. 4 {
+        y=191+43*j
+        ink=HAZE dot_=EDGE
+        if tradition(g,i)>=j {ink=BONE dot_=JADE}
+        gem(ctx,at(322,y+8),6,dot_)
+        label(ctx,pen(344,y,0),wordAt("I II III IV",j),ink)
+        label(ctx,pen(420,y-2,1),after(a[j+6],1),ink)
+        label(ctx,pen(725,y,0),benefit(a[j+6][0]),ink)
+    }
+    rail(ctx,314,371,811)
+    label(ctx,pen(315,393,3),"Public promises",WARM)
+    right(ctx,pen(1123,397,0),"IN ORDER    /    +8 FAME EACH",HAZE)
+    for j in 0 .. 3 {wishLine(ctx,i,j)}
+    motto(ctx,i)
+}
+fn wishLine(ctx,i,j) {
+        g=ctx[G] r=g[1][i]
+        y=440+j*87 m=g[6][i][10+j]
+        k=number(m) n=number(wordAt(m,1)) v=progress(g,i,k)
+        c=HAZE
+        if j==r[QDONE] {c=BONE}
+        if j<r[QDONE] {c=JADE v=n}
+        label(ctx,pen(316,y,2),after(m,3),c)
+        s=join(decimal(v)," / ",decimal(n)," ",goalKind(k))
+        if seatSight(g,i)<2 {v=0 s="Unreported"}
+        if j<r[QDONE] {s="Kept" v=n}
+        right(ctx,pen(1122,y+2,1),s,c)
+        label(ctx,pen(316,y+30,0),join("Reward    /    ",benefit(wordAt(m,2)[0])),HAZE)
+        meter(ctx,rect(316,y+59,805,4),v*100/hi(1,n),c)
+}
+fn motto(ctx,i) {
+    g=ctx[G] a=g[6][i]
+    mid(ctx,pen(720,690,0),"Checked after each state order and annual close. One promise per check.",HAZE)
+    rail(ctx,314,714,811)
+    label(ctx,pen(315,738,1),join("Rival    /    ",title(g,foe(g,i)),"          First seat    /    ",a[2]),WARM)
+    para(ctx,rect(315,773,803,0),a[4],PAPER)
+}
+fn envoyTerms(g,i,id,k) {
+    v=regard(g,i,g[1][i][SENDER])
+    if k {return join("Regard falls by ",decimal(lo(12,v)))}
+    if id==58 {return join("Become a ",lawName(officeFor(i)),", 74 loyalty")}
+    return join("15-year pact, ",plus(lo(4,250-g[1][i][FAME]))," fame, ",plus(lo(7,100-v))," regard")
+}
+fn redExtra(extra,d) {
+    if extra=='!' {return join(plus(d)," reserves   +5 wear")}
+    if not d {return ""}
+    if extra=='e' {return join(plus(d)," support")}
+    if extra=='l' {return join(plus(d)," trust")}
+    if extra=='m' {return join(plus(d)," reserves")}
+    if extra=='a' {return join(plus(d)," authority")}
+    if extra=='h' or extra=='b' {return join(plus(d)," integrity")}
+    if extra=='q' {return join(plus(d)," wear")}
+    if extra=='+' or extra=='-' {return join(plus(d)," regard")}
+    if extra>='0' and extra<='8' {return join(plus(d)," ",artName(extra-'0'))}
+    return ""
+}
+fn terms(g,i,id,k) {
+    if firingLetter(id) {return kilnTerms(g,i,id,k)}
+    if pilotLetter(id) {return tideTerms(g,i,id,k)}
+    if id>=81 {
+        q=redDocket(g,i,id,k)
+        if id>=143 and id<=145 and k and canBlocBreak(g,i,audienceBook(g,i)[7]) {moveBy(q[0],FAME,-9)}
+        s=accountChange(g[1][i],q[0]) more=redExtra(q[1],q[2])
+        if blocLetter(id) and writGain(id,k) {
+            v=blocScore(g,audienceBook(g,i)[7])
+            more=join(more,"   ",plus(lim(writGain(id,k),-v,100-v))," influence")
+        }
+        if not len(more) {return s}
+        if s=="No change in stores or standing" {return more}
+        return join(s,"   ",more)
+    }
+    if id>=75 {return fieldTerms(id,k)}
+    if id>=63 {return termsLocal(g,i,id,k)}
+    if id==57 or id==58 {
+        return envoyTerms(g,i,id,k)
+    }
+    # Use the actual rates, including any shortfall paid in peace, and
+    # leave the separate political rider visible at the foot of the page.
+    r=g[1][i] z=bytes(len(r)) paste(z,0,r)
+    apply(z,note(g,i,id,k+2)[0])
+    if id==53 {calm(z,-4)}
+    if id==56 {calm(z,5)}
+    if id==61 {calm(z,7-15*k)}
+    result=accountChange(r,z)
+    if note(g,i,id,k+2)[0]=='N' and r[SIGHT]<chartReach(g,i) {result=join(result,"   +1 chart")}
+    return result
+}
+fn accountChange(r,z) {
+    s=""
+    for m in 0 .. 2 {
+        for n in 0 .. 6 {
+            j=n
+            if j==5 {j=SAIL}
+            d=z[j]-r[j]
+            if not d or m!=(d<0) {continue}
+            if len(s) {s=join(s,"   ")}
+            s=join(s,plus(d)," ",wordAt("silver rice regulars peace fame voyage",n))
+        }
+    }
+    if not len(s) {s="No change in stores or standing"}
+    return s
+}
+fn rider(g,i,id) {
+    if id>=191 {return secondLetter(g,i,id,4)}
+    if firingLetter(id) {return kilnRider(g,i,id)}
+    if pilotLetter(id) {return tideRider(g,i,id)}
+    if benchLetter(id) {return "First ruling grants a free bench and local license. No more favors. Second creates a monopoly. You may call for service at 40 trust, risking a strike below 25."}
+    if blocLetter(id) {
+        t=audienceBook(g,i) k=t[7] j=blocChief(g,k)
+        if id>=158 {return join("You no longer lead the ",blocTitle(k),". The petition may outlive its founder.")}
+        if id<=133 or id>=137 and id<=142 {
+            return join(prince(g,i)," of ",title(g,i)," speaks for the ",blocTitle(k),". Your influence is ",decimal(blocScore(g,k)),". The petitioners will remember who signed.")
+        }
+        if id<=136 or id==157 {return join("A pledge to ",title(g,j)," adds 5 influence to the ",blocTitle(k)," and 8 regard with its leader. You remain free to leave.")}
+        if id<=145 {
+            old=blocChief(g,t[8])
+            s=join("Switch to ",title(g,j)," for +8 regard. The two causes trade 5 influence. ")
+            if canBlocBreak(g,i,k) {return join(s,"Break your pact with ",title(g,old),", lose 30 regard and face a twelve-year grievance.")}
+            return join(s,"Your former sponsor loses 9 regard.")
+        }
+        if id<=154 {return join("Recorded settlement of ",decimal(683+blocYear(g)),"    /    ",blocTitle(blocResult(g)),". The terms of that winter stand.")}
+    }
+    if id>=81 {
+        j=shrine(g,i)[7] p=shrine(g,i)[6]
+        if id<=82 {return join(residentName(g,i)," of ",locale(g,p)," has inherited a ",contractName(cargoLaw(g,i)),". Today's decision determines who holds the trade when the dispute returns.")}
+        if id<=84 {return "The first ruling grants the household a local license. The second puts its trade under a court monopoly. This replaces the old charter."}
+        if id<=90 {return "Open rolls pay 1 more silver in districts of other rites or languages, 1 less in the capital. A court altar pays 1 more for your own rite, 1 less elsewhere."}
+        if id==91 {return join("The garrison at ",locale(g,p)," holds ground taken from ",title(g,j),". Total war mobilizes their reserves too. It adds 5 attack and costs a silver each year.")}
+        if id==117 {return join("The treaty is with ",title(g,j),". Your trade runs to ",locale(g,p),".")}
+        if id>=113 and id<=115 {return "The purse travels with you. The support you win among the dispossessed can help put a court back on its own soil."}
+        if id==112 or id==119 {return join("A report from your agent in ",title(g,j),".")}
+        if id==95 or id==96 {return join("The families at ",locale(g,p)," remember how we dealt with ",title(g,j)," at the gate.")}
+        if id==106 {return "Whoever keeps this book can find people by their names at home. Expect word when the list comes into use."}
+        if id>=127 and id<=130 {return "An honest bench helps scholars win office. Patrons will pay for a seat at the cost of public trust in appointments."}
+        return "The ruling takes no seal. A shortfall comes out of public peace."
+    }
+    if id>=75 {return join(combatLine(g,i,id),". Figures show full rates before caps. Unpaid costs reduce peace.")}
+    if id>=63 {return localRider(g,i,id)}
+    if id==57 {
+        j=g[1][i][SENDER]
+        return join(title(g,j)," pays for the pact. It takes one of three places. Aid ends before the battle of winter ",decimal(stamp(g)+14),".")
+    }
+    if id==58 and officeFor(i)==1 {return "Owe 1 silver and 1 rice per year. No internal wars. The crown loses 7 authority."}
+    if id==58 {return "Owe rice and defense. No internal wars. The crown loses 7 authority."}
+    if id==59 {return join("Sending her earns ",decimal(lo(12,100-regard(g,i,g[1][i][FRIEND])))," regard abroad. In either case she will write again.")}
+    if id==60 {return join("Publication costs the crown ",decimal(lo(8,g[0][AUTH]))," authority. Concealment earns ",decimal(lo(15,100-regard(g,i,g[1][i][FRIEND])))," regard abroad.")}
+    if id==61 {return "The families will collect at the west gate. Meet them before the quartermaster does."}
+    if id==62 {return "Printing grants a lasting diplomatic talent. Selling grants a trade talent."}
+    if id==55 {return join("Both remedies restore ",decimal(lo(6,100-g[0][AUTH]))," imperial authority.")}
+    if id==56 {return "The town will accept either remedy. The peace shown includes its goodwill."}
+    return ""
+}
+# The clerk brings only the balances touched by these two rulings.
+fn inRuling(s,t) {
+    a=0
+    while a<len(s) {
+        a=find(s,t[0],a)
+        if a+len(t)>len(s) {return 0}
+        if s[a:a+len(t)]==t {return 1}
+        a+=1
+    }
+    return 0
+}
+fn atStake(g,i,id) {
+    r=g[1][i]
+    words=join(terms(g,i,id,0)," ",terms(g,i,id,1))
+    s=""
+    if inRuling(words,"silver") {s=join(s,decimal(r[VAULT])," silver     ")}
+    if inRuling(words,"rice") {s=join(s,decimal(r[RICE])," rice     ")}
+    if inRuling(words,"regular") {s=join(s,decimal(r[HOST])," regulars     ")}
+    if inRuling(words,"peace") {s=join(s,decimal(r[PEACE])," peace     ")}
+    if inRuling(words,"fame") {s=join(s,decimal(r[FAME])," fame     ")}
+    if id>=75 and id<=80 and inRuling(words,"host") {s=join(s,decimal(army(g,i,postArmy(g,i,id))[HOST])," in the field")}
+    return s
+}
+fn decision(ctx) {
+    g=ctx[G] i=us(g) r=g[1][i] id=r[INBOX]
+    layer(ctx,rect(203,1,1034,897))
+    silkRoad(ctx)
+    if not dinnerLetter(ctx,i,id) {windowScene(ctx,i,id)}
+    stampArt(ctx,at(1118,310),30,0xffdc99)
+    label(ctx,pen(268,284,1),join(councilSummary(g,i,id),"    /    ",yearText(g),"    /    ",upper(title(g,i))),0x96392b)
+    text=note(g,i,id,0)
+    face=5 if extent(ctx,text,5)>797 {face=4}
+    label(ctx,pen(266,319,face),text,BIGINK)
+    slab(ctx,rect(268,385,901,1),0xb19457)
+    para(ctx,rect(269,406,898,2),note(g,i,id,1),0x26312c)
+    s=atStake(g,i,id)
+    label(ctx,pen(268,558,1),s,0x67412a)
+    if id>=81 {
+        more=""
+        if id<=84 {more=join(decimal(agentTrust(g,i))," trust   /   ",g[13][i][1])}
+        if id>=85 and id<=90 {more=join(custom(home(i)),"   /   ",ordinance(g,i))}
+        if id>=91 and id<=97 {more=join(decimal(manpower(g,i))," reserves     ",decimal(warWear(g,i))," wear")}
+        if id>=113 and id<=115 {more=join(decimal(exileSupport(g,i))," support")}
+        if id>=127 and id<=130 {more=join(decimal(literacy(g,i)),"% literacy     ",decimal(throne(g,i)[HONEST])," integrity")}
+        if id==157 or id==158 or exileDeath(id) {more=join(decimal(exileSupport(g,i))," support")}
+        if firingLetter(id) {more=join(decimal(kilnCastings(g,i))," / 6 castings")}
+        if id==178 or id==179 {more=join("Kiln heat    ",decimal(kilnHeat(g,i)))}
+        if pilotLetter(id) {more=join(decimal(depthMarks(g,i))," / 5 depth marks    ",tidePhaseName(tidePhase(g)))}
+        if benchLetter(id) {more=join(decimal(agentTrust(g,i))," trust    /    ",contractName(cargoLaw(g,i)))}
+        if len(more) {right(ctx,pen(1170,558,1),more,0x93432b)}
+    } else if id>=75 {
+        old=selectArmy(g,i,postArmy(g,i,id))
+        right(ctx,pen(1170,558,1),join(decimal(quality(g,i))," drill    ",decimal(fed(g,i))," supply    ",decimal(tired(g,i))," fatigue"),0x93432b)
+        selectArmy(g,i,old)
+    }
+    else if id>=63 {right(ctx,pen(1170,558,1),join(decimal(family(g,i)[0])," trust   /   ",g[13][i][1]),0x93432b)}
+    letterOption(ctx,id,0) letterOption(ctx,id,1)
+    s="Unpaid costs fall on public peace. This ruling takes no seal."
+    if id==1 {s="The petitioners will remember. Unpaid costs fall on public peace."}
+    if deathNotice(id) {
+        s="Tutor for civil office, escort for arms. Both face unrest."
+        if i==crown(g) {s=join(s," Imperial authority falls by ",decimal(lo(11,g[0][AUTH])),".")}
+        if id>=174 {s="First ruling raises an heir in civil office. Second favors the escort. The exile purse, popular support and claim pass to the new ruler."}
+    }
+    if id==54 {s="The marches favor the first ruling. The ports favor the second. Loyalty will shift."}
+    if id>=55 and not deathNotice(id) {s=rider(g,i,id)}
+    para(ctx,rect(269,743,889,1),s,0x68391e)
+    slab(ctx,rect(268,807,901,1),0xb19457)
+    label(ctx,pen(268,830,0),"1  /  2     CHOOSE A RULING",0x74402c)
+    right(ctx,pen(1170,830,0),"S   /   SAVE        ESC   /   MENU",0x74402c)
+}
+# Reconciliation. The normal income already includes the army debit.
+# Separate it on the page without taking it out of the account twice.
+fn armyDebit(g,i) {
+    return vec3(0-payStrength(g,i)/24,0-rationStrength(g,i)/8,0)
+}
+fn gameMenu(ctx) {
+    layer(ctx,rect(461,138,518,624))
+    stampArt(ctx,at(720,209),37,LIGHT)
+    mid(ctx,pen(720,267,4),"The Cinnabar Sea",BONE)
+    button(ctx,rect(510,327,420,48),4,"Return")
+    button(ctx,rect(510,387,420,48),5,"Save and load")
+    button(ctx,rect(510,447,420,48),6,"Almanac and controls")
+    button(ctx,rect(510,507,420,48),37,theatreCaption())
+    if ctx[STAGE] {button(ctx,rect(510,567,420,48),35,"Return to court selection")}
+    else {button(ctx,rect(510,567,420,48),36,join("Change world seed     /     ",decimal(ctx[PILL])))}
+    button(ctx,rect(510,627,420,48),38,"Quit to desktop")
+    mid(ctx,pen(720,711,0),"CLOCK STOPPED    /    ROADS AND REGIMENTS",HAZE)
+}
+fn storage(ctx) {
+    modalWindow(ctx,rect(334,141,772,618),"The strongbox")
+    para(ctx,rect(370,230,688,1),ledgerCaption(),HAZE)
+    for j in 0 .. 4 {
+        y=307+j*87 z=ctx[STORE][j]
+        s=join("Ledger ",decimal(j))
+        if not j {s="Automatic"}
+        label(ctx,pen(370,y,1),s,BONE)
+        t="Empty"
+        if kind(z)!=3 and z {t="Locked or damaged"}
+        if kind(z)==3 {t=join(title(z,us(z)),"   /   ",yearText(z),"   /   ",epoch(age(z)))}
+        label(ctx,pen(370,y+29,1),t,WARM)
+        if j and ctx[STAGE] {button(ctx,rect(769,y+1,132,44),620+j,"Save")}
+        if kind(z)==3 {button(ctx,rect(917,y+1,147,44),630+j,"Load")}
+        slab(ctx,rect(370,y+69,693,1),0x354747)
+    }
+    mid(ctx,pen(720,690,1),ctx[TOAST],PAPER)
+}
+fn ask(ctx) {
+    layer(ctx,rect(403,288,634,324))
+    mid(ctx,pen(720,339,4),"Are you sure?",WARM)
+    s="Unsaved orders will be lost. Save in the strongbox to keep the current year."
+    if ctx[WHERE]>=621 and ctx[WHERE]<=623 {s="The new record will replace the chosen ledger. Other ledgers will be left alone."}
+    if ctx[WHERE]==322 {s=join("This ends the pact with ",title(ctx[G],chosen(ctx)),". It costs 9 fame, 30 regard there and 6 with each other ally.")}
+    para(ctx,rect(453,399,533,1),s,BONE)
+    button(ctx,rect(452,508,244,50),39,"Go back")
+    button(ctx,rect(727,508,254,50),40|(2<<16),"Confirm")
+}
+fn sealEnd(g) {
+    i=crown(g)
+    if i {
+        if restored(g,i) {return join("The new dynasty of ",styleName(g,i))}
+        if occupiedBy(g,0)!=NONE {return join(title(g,i)," holds Red Stair by force")}
+        return join("The reign of ",styleName(g,i))
+    }
+    if lostStair(g) or throne(g,0)[HOMECOMING] {
+        if restored(g,0) and g[0][AUTH]>=58 {return "The Empire restored"}
+        if occupiedBy(g,0)!=NONE {return "Yun retakes the gates"}
+        return "Yun comes home"
+    }
+    if g[0][AUTH]<35 and investiture(g,0)<2 {return "Yun keeps an empty throne"}
+    if restored(g,0) {return "The old seal renewed"}
+    return "The unbroken line of Yun"
+}
+fn finalRegime(g) {
+    i=crown(g) b=throne(g,i)
+    if occupiedBy(g,0)!=NONE {return "The troops have the keys. The other seal on the deed is still wet. No envoy has agreed where to draw the line."}
+    if collegeDecree(g,i) {return join("At Red Stair they paste the results on the outer wall before anyone is allowed to unseal the names. ",decimal(b[SERVANTS]),"% of posts went by examination.")}
+    if b[WRIT]==2 {return "For the first time, the palace copy is the law in every district. On the road home the magistrates have an armed escort."}
+    if b[WRIT]==1 {return "The districts send their copies upriver. There is room beneath the emperor's paw for the little seals of the towns."}
+    if not investiture(g,i) {return "Nobody brings tribute. In the long hall a servant lays just one place for the winter feast."}
+    return "They carried the old register down to the quay. Each house sent a boat to learn how much it owed under the new account."
+}
+fn finalLegends(ctx) {
+    g=ctx[G]
+    label(ctx,pen(147,395,0),"THE STRUGGLE FOR THE SEAL",WARM)
+    if not blocCount(g) {para(ctx,rect(147,448,472,1),"No delegation secured a settlement under the three petitions.",HAZE)}
+    for n in 0 .. lo(5,blocCount(g)) {
+        h=blocMemory(g,n) y=438+38*n
+        label(ctx,pen(147,y,1),decimal(h[0]),LIGHT)
+        label(ctx,pen(210,y,1),blocTitle(h[1]),BONE)
+        right(ctx,pen(664,y,1),join(blocSignatory(g,n)," of ",title(g,h[2])),JADE)
+    }
+    y=644
+    s="No claim remains before the council."
+    if blocResult(g) {s=blocTerm(g)}
+    if blocAge(g) {s="A fresh contest remains unsettled. The delegates kept their rooms."}
+    para(ctx,rect(147,y,528,0),s,HAZE)
+}
+fn householdEnd(ctx) {
+    g=ctx[G] i=us(g) r=g[1][i] b=throne(g,i)
+    tone(ctx,rect(739,217,572,500),0xf1dfb5,0xdaba84)
+    for k in 0 .. 22 {slab(ctx,rect(752+k*26,217,1,500),0xe4cea0)}
+    edgeBox(ctx,rect(749,227,552,480),0xad865a)
+    stampArt(ctx,at(1230,295),36,0xf5e3b5)
+    label(ctx,pen(788,269,0),"THE LAST LETTER FROM",0x923d2c)
+    label(ctx,pen(786,300,4),styleName(g,i),0x293126)
+    para(ctx,rect(788,367,471,2),g[20][40+i+15*(not alive(g,i))],0x292926)
+    s=join(quantity(r[SIZE],"district"),"    /    ",quantity(r[WON],"battle")," won    /    ",decimal(legacy(g,i))," legacy")
+    if not alive(g,i) {s=join("In exile    /    ",decimal(exileSupport(g,i))," support    /    The seal travels on")}
+    label(ctx,pen(788,518,1),s,0x923d2c)
+    label(ctx,pen(788,557,1),join(quantity(r[QDONE],"promise"),"    /    ",quantity(b[PETITIONS],"mandate"),"    /    ",percentInk(literacy(g,i))," literate"),0x343531)
+    level=powder(g,i)
+    if level and knows(g,i,7) {level=3}
+    s=join(government(g,i),"    /    ",split("Steel|Powder pots|Matchlocks|Cannon",124)[level])
+    if not alive(g,i) {s="No protector"}
+    if not alive(g,i) and exileHost(g,i)<15 {s=join("Under the protection of ",title(g,exileHost(g,i)))}
+    label(ctx,pen(788,595,1),s,0x343531)
+    s=join(quantity(r[SAIL],"voyage"),"    /    ",decimal(r[SIGHT])," charts")
+    if tideEnding(g,i) {s=join(s,"    /    ",tideEndingName(tideEnding(g,i)))}
+    label(ctx,pen(788,634,1),s,0x343531)
+}
+fn ending(ctx) {
+    g=ctx[G] i=us(g) j=first(g)
+    layer(ctx,rect(76,37,1288,824))
+    stampArt(ctx,at(165,117),46,LIGHT)
+    label(ctx,pen(244,81,0),"AFTER TWO HUNDRED HARVESTS    /    WINTER 883",WARM)
+    wet=g[12][11267]>1
+    if not wet {label(ctx,pen(242,118,4),sealEnd(g),BONE)}
+    s=join(title(g,j)," leads the histories")
+    if i==j {s="Your house leads the histories"}
+    right(ctx,pen(1296,85,2),s,JADE)
+    right(ctx,pen(1296,128,1),join(decimal(legacy(g,j))," legacy"),PAPER)
+    rail(ctx,129,183,1180)
+    if wet {fallShow(ctx,10,0)}
+    else {label(ctx,pen(147,228,0),join(upper(title(g,crown(g))),"    /    ",decimal(g[0][AUTH])," AUTHORITY    /    ",upper(quantity(investiture(g,crown(g)),"subject"))),WARM)
+    para(ctx,rect(147,271,525,1),finalRegime(g),BONE)
+    finalLegends(ctx)}
+    # Whatever happened on Buzhou is told here, last of all.
+    if dEnd(g) {para(ctx,rect(147,672,528,0),g[36][41+dEnd(g)][2],WARM)}
+    householdEnd(ctx)
+    rail(ctx,131,745,1184)
+    if vState(g)[0] {
+        for j_ in 0 .. 6 {
+            a_=number(wordAt("740 13 760 4 2292 35",j_))
+            button(ctx,rect(113+203*j_,774,195,44),a_+131072*(a_==2292),split("Historical atlas|Standings|Court letters|Review the map|The last post   U|New chronicle",124)[j_])
+        }
+        return 0
+    }
+    for k in 0 .. 5 {
+        a=number(wordAt("740 13 760 4 35",k))
+        button(ctx,rect(124+240*k,774,226,44),a+131072*(a==35),split("Historical atlas|Standings|Private letters|Review the map|New chronicle",124)[k])
+    }
+}

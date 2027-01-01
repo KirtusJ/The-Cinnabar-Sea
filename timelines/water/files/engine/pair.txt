@@ -1,0 +1,9 @@
+# Code and program of the second program, each behind its length. They become
+# parts 6 and 7 of the archive, where the gate starts code by its number.
+fn main(code,program) {
+    if len(code)==0 or program[0:4]!="HB03" {stop("unexpected second program")}
+    size=bytes(4)
+    set4(size,0,len(code)) put(size,code)
+    set4(size,0,len(program)) put(size,program)
+    return 0
+}

@@ -1,0 +1,113 @@
+use fallpen,fallrules,findtext
+# The shelf: what came loose all over the basin, and what was kept of it.
+# A waiting find is a question with two answers. Ids 2780+k use it,
+# 2805 and 2806 answer, 2810+k look at one. See design/Finds.md.
+fn fsB(g) {return g[12][11264:12288]}
+fn fsWaits(g) {return fsB(g)[1014]}
+fn fsBit(g,at_,k) {return (fsB(g)[at_+k/8]>>(k%8))&1}
+fn fsOwn(g,k) {return fsBit(g,1008,k)}
+fn fsSpent(g,k) {return fsBit(g,1011,k)}
+fn fsTier(k) {
+    if k<15 {return k%3}
+    if k==18 {return 5}
+    return 3+(k>18)
+}
+fn fsTierName(t) {return split("Regular|Uncommon|Rare|Legendary|World boss|Mythic",124)[t]}
+fn fsInk(t) {
+    if not t {return 0xc9c2ad}
+    if t==1 {return 0x74c47e}
+    if t==2 {return 0x6ea8e0}
+    if t==3 {return 0xd99a4e}
+    if t==4 {return 0xd8664f}
+    return 0xfff6d8
+}
+fn fsRegion(k) {
+    if k<15 {return split("The river|The hills|The peaks|The coast|Ash and grass",124)[k/3]}
+    if k<18 {return "The whole basin"}
+    return "Red Stair"
+}
+# The mythic one does not get a frame. It gets light.
+fn fsFrame(ctx,x,y,t) {
+    c=fsInk(t)
+    if t<5 {tone(ctx,rect(x,y,112,112),tint(c,INK,165),INK) edgeBox(ctx,rect(x,y,112,112),c) return 0}
+    for n in 0 .. 9 {edgeBox(ctx,rect(x-9+n,y-9+n,130-2*n,130-2*n),tint(0xfff0b8,0x0c343c,29*n+24))}
+    tone(ctx,rect(x,y,112,112),0x1d6b70,0x06141a)
+    for n in 0 .. 4 {gem(ctx,at(x+n%2*112,y+n/2*112),6,0xfff6d8)}
+}
+fn fsSlot(ctx,k,x,y) {
+    g=ctx[G] id=2810+k t=fsTier(k) own=fsOwn(g,k)
+    register(ctx,rect(x,y,112,112),id)
+    if not own {
+        tone(ctx,rect(x,y,112,112),0x0f2126,0x0a161a) edgeBox(ctx,rect(x,y,112,112),0x2a4347)
+        circle(ctx,at(x+56,y+56),4,tint(fsInk(t),INK,90))
+        return 0
+    }
+    fsFrame(ctx,x,y,t) iconOut(ctx,at(x+8,y+8),k)
+    if fsSpent(g,k) {slab(ctx,rect(x+1,y+107,110,4),0x45575a)} else if k<18 {gem(ctx,at(x+100,y+100),5,0x5fd0a8)}
+    if ctx[HOVER]==id {edgeBox(ctx,rect(x+2,y+2,108,108),LIGHT)}
+}
+fn fsPage(ctx) {
+    g=ctx[G] k=fsWaits(g)
+    if k {fsAsk(ctx,k-1) return 0}
+    n=0
+    for k in 0 .. 24 {n+=fsOwn(g,k)}
+    for r in 0 .. 5 {
+        label(ctx,pen(37,182+132*r,2),fsRegion(3*r),WARM)
+        for j in 0 .. 3 {fsSlot(ctx,3*r+j,200+126*j,146+132*r)}
+    }
+    return fsRight(ctx,n)
+}
+fn fsRight(ctx,n) {
+    g=ctx[G]
+    label(ctx,pen(620,146,2),"The whole basin",WARM)
+    for j in 0 .. 3 {fsSlot(ctx,15+j,620+126*j,174)}
+    label(ctx,pen(1040,146,2),"Red Stair",WARM)
+    for j in 0 .. 5 {fsSlot(ctx,19+j,1040+122*(j%3),174+122*(j/3))}
+    fsSlot(ctx,18,1284,296)
+    k=ctx[PICKED]-1
+    if k<0 or k>23 {k=-1 for j in 0 .. 24 {if fsOwn(g,j) {k=j}}}
+    tone(ctx,rect(620,446,786,364),0x12262b,0x0a171c) edgeBox(ctx,rect(620,446,786,364),0x6c5b3a)
+    if k<0 {
+        para(ctx,rect(650,480,720,2),"Nothing on it yet. The Empire held a great many small things in place. They turn up.",HAZE)
+        return 0
+    }
+    return fsTell(ctx,k,n)
+}
+fn fsTell(ctx,k,n) {
+    g=ctx[G] t=fsTier(k) own=fsOwn(g,k) c=fsInk(t)
+    label(ctx,pen(650,462,1),join(upper(fsTierName(t)),"    /    ",fsRegion(k)),c)
+    right(ctx,pen(1380,462,1),join(decimal(n)," kept"),HAZE)
+    if not own {
+        label(ctx,pen(650,492,4),"An empty place",HAZE)
+        s="It has not turned up here. Some things only come loose in their own country. Hold ground there, or wait."
+        if k>=18 {s="This place is for somebody who was there when it ended. Or for somebody who stayed."}
+        para(ctx,rect(650,552,720,2),s,HAZE)
+        return 0
+    }
+    label(ctx,pen(650,488,4+(t==5)),fiName(k),c)
+    para(ctx,rect(650,558,720,2),fiLore(k),BONE)
+    para(ctx,rect(650,650,720,2),fiDoes(k),0x8fd6bd)
+    if k<18 {
+        if fsSpent(g,k) {label(ctx,pen(650,760,1),"Used. It stays on the shelf.",HAZE)}
+        else if fallCan(g,13,k) {button(ctx,rect(650,746,240,40),2780+k,"Use it, once")}
+        else {label(ctx,pen(650,760,1),"One find each winter.",HAZE)}
+    }
+}
+# A find that is waiting, with its two answers.
+fn fsAsk(ctx,k) {
+    g=ctx[G] t=fsTier(k) c=fsInk(t)
+    tone(ctx,rect(34,146,690,664),tint(c,0x0a171c,205),0x0a171c) edgeBox(ctx,rect(34,146,690,664),c)
+    label(ctx,pen(64,168,1),join(upper(fsTierName(t)),"    /    ",upper(fsRegion(k))),c)
+    fsFrame(ctx,322,228,t) iconOut(ctx,at(330,236),k)
+    mid(ctx,pen(378,372,5),fiName(k),LIGHT)
+    para(ctx,rect(84,450,596,2),fiStory(g,k),BONE)
+    nFit(ctx,rect(752,144,654,1),"IT HAS COME LOOSE, AND IT IS YOUR TURN TO SAY",WARM)
+    cost=30 if k<15 {cost=number(wordAt("10 25 60",k%3))}
+    gain="Fame +10." if k<15 {gain=split("Peace +4.|Fame +6.|Fame +12.",124)[k%3]}
+    fdCard(ctx,rect(752,190,654,190),2805,vec3(1,fiTake(k),join(decimal(cost)," silver. It goes on your shelf and into the last account. ",fiDoes(k))))
+    fdCard(ctx,rect(752,400,654,130),2806,vec3(2,fiLeave(k),join("It stays where it belongs. ",gain)))
+    tone(ctx,rect(752,560,654,250),0x12262b,0x0a171c) edgeBox(ctx,rect(752,560,654,250),0x385156)
+    nFit(ctx,rect(776,580,600,1),"WHERE THINGS COME LOOSE",WARM)
+    para(ctx,rect(776,616,606,2),"Each country has three things of its own, and the next one only after the last. Your house hears what turns up at home. Hold a district in another country and you will hear it there too.",BONE)
+    para(ctx,rect(776,732,606,1),"A few things come loose everywhere on the same night.",HAZE)
+}

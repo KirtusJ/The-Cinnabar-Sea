@@ -1,0 +1,10 @@
+use base
+# Stand-in for the second program: every byte of a one higher, then b and c.
+fn main(a,b,c) {
+    if not len(a) {stop("No input")}
+    d=bytes(len(a))
+    for i in 0 .. len(a) {d[i]=(a[i]+1)&255}
+    put("FALL",d)
+    put(b,c)
+    return 0
+}

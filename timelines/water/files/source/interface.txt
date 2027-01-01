@@ -1,0 +1,494 @@
+use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper,trucepage,workshops,inscription,ninthtrials,veindesk,dragondesk,housebook,fallboard
+# Dispatch user input against the same rectangular targets we draw.
+# 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
+# 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
+fn popup(ctx,k) {
+    ctx[DRIFT]=0
+    ctx[MODAL]=k ctx[PAGE]=0 ctx[SPEED]=0 ctx[HOVER]=0 ctx[HOTKEY]=0
+    ctx[READY]=1
+    # The strongbox reads the disk again. Another program may have let go of a ledger.
+    if k==5 {ctx[QUICK]=39}
+}
+fn overview(ctx) {
+    ctx[STAR]=0 ctx[96]=0 ctx[95]=0
+    ctx[8][0]=1584 ctx[8][1]=0 ctx[8][2]=66 ctx[8][3]=6 ctx[8][4]=-46
+    ctx[READY]=1
+}
+fn begin(ctx) {
+    ctx[NCHAPTER]=0
+    i=chosen(ctx)
+    ctx[G]=court(ctx[10],i,ctx[PILL])
+    ctx[MARK]=0 ctx[NOTICE]=0 ctx[COMMAND]=0 ctx[STAGE]=1 ctx[PICK]=home(i) ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
+    ctx[VISIBLE_ROUTE]=0 ctx[TOAST]="Spend a seal or leave it to the clerk. T opens the accounts."
+    overview(ctx) centerAt(ctx,home(i)) ctx[8][0]=2990
+    openingMail(ctx[G]) popup(ctx,0)
+    if pending(ctx[G]) {popup(ctx,60)}
+}
+fn loaded(ctx,z) {
+    ctx[NCHAPTER]=0
+    ctx[G]=z ctx[MARK]=0 ctx[NOTICE]=0 ctx[COMMAND]=0 ctx[STAGE]=1 ctx[PILL]=get4(z[0],YSEED)
+    ctx[PICK]=z[1][us(z)][CITY] ctx[TAB]=0 ctx[MODE]=0 ctx[OFFSET]=0
+    ctx[VISIBLE_ROUTE]=0 ctx[TOAST]="The ledger is open."
+    overview(ctx) popup(ctx,0)
+    if pending(z) {popup(ctx,60)}
+    if season(z)==200 {popup(ctx,61)}
+}
+fn views(ctx,which) {
+    if which==VDESK {vDesk(ctx)}
+    else if which==DDESK {ddDesk(ctx)}
+    else if which==NDESK {nDesk(ctx)}
+    else if which==NTRIALS {nTrials(ctx)}
+    else if which==74 {trucePage(ctx)}
+    else if which==75 {crownPage(ctx)}
+    else if which==76 {waterPage(ctx)}
+    else if which==70 {supperPage(ctx)}
+    else if which==ROADS {roadPage(ctx)}
+    else if which==REPORTS {returns(ctx)}
+    else if which==WAR {warPage(ctx)}
+    else if which==CASES {recordPage(ctx)}
+    else if which==STUDIO {museum(ctx)}
+    else if which==5 {storage(ctx)}
+    else if which==6 {fallShow(ctx,6,0)}
+    else if which==FDESK {fallShow(ctx,2,0)}
+    else if which==7 {gameMenu(ctx)}
+    else if which==12 {bookPage(ctx)}
+    else if which==13 {scoreBoard(ctx)}
+    else if which==14 {houseBook(ctx)}
+    else if which==19 {industryPage(ctx)}
+    else if which==60 {decision(ctx)}
+    else if which==61 {ending(ctx)}
+    else if which==62 {ask(ctx)}
+}
+const DRIFT=86
+const SAVEHITS=87
+const SAVENUM=88
+fn holdChrome(ctx,n) {
+    ctx[SAVEHITS]=join(ctx[HITS][12*n:12*ctx[NHITS]])
+    ctx[SAVENUM]=ctx[NHITS]-n
+}
+fn repaint(ctx) {
+    ctx[99]=0
+    if ctx[MODAL]==CONTACT {reenact(ctx) return 0}
+    if ctx[DRIFT] and ctx[MODE]!=5 and not ctx[MODAL] and not ctx[STAR] and kind(ctx[SAVEHITS])==2 {
+        ctx[99]=1 ctx[DRIFT]=0 resetFrame(ctx)
+        printWorld(ctx) zoomPad(ctx)
+        paste(ctx[HITS],12*ctx[NHITS],ctx[SAVEHITS]) ctx[NHITS]+=ctx[SAVENUM]
+        readout(ctx)
+        ctx[READY]=0 return 0
+    }
+    ctx[DRIFT]=0
+    if ctx[MODAL]==ATLAS {renderPast(ctx) return 0}
+    if ctx[MODAL]==STUDIO and ctx[66] {
+        paste(ctx[0],0,ctx[67]) ctx[NHITS]=0 shift(ctx,240,90) museum(ctx) shift(ctx,0,0) ctx[READY]=0
+        return 0
+    }
+    ctx[66]=0
+    resetFrame(ctx)
+    if ctx[STAGE] {playing(ctx)} else {newGame(ctx)}
+    if ctx[STAR] and ctx[STAGE] and ctx[TAB]==3 {seaStory(ctx)}
+    readout(ctx)
+    if ctx[MODAL] {
+        ctx[NHITS]=0 veil(ctx)
+        if ctx[MODAL]==STUDIO {ctx[66]=1 paste(ctx[67],0,ctx[0][0:AREA])}
+        shift(ctx,240,90) views(ctx,ctx[MODAL]) shift(ctx,0,0)
+    }
+    ctx[READY]=0
+}
+# A mountain interrupts the court when it wakes and when it is over.
+fn ddArrive(ctx) {
+    g=ctx[G]
+    if pending(g) or ctx[MODAL] {return 0}
+    for k in 0 .. 6 {
+        b=dRec(g,k) woke=b[0]==1 and stamp(g)==dDawn(k)
+        over=k==5 and b[0]==5 and b[9]==season(g)
+        if woke or over {popup(ctx,DDESK) ctx[PAGE]=k ctx[SPEED]=0}
+    }
+    # So does the water. The second program names the page.
+    if g[12][11279] and not ctx[MODAL] {fallShow(ctx,3,0)}
+}
+fn stepYear(ctx) {
+    ctx[DRIFT]=0
+    g=ctx[G] i=us(g)
+    if not ctx[STAGE] or ctx[MODAL] {return 0}
+    if season(g)>=200 {popup(ctx,61) return 0}
+    door=openReturn(g,i)
+    benches=flotilla(g,i)[3]
+    standing=alive(g,i) before=crown(g) rival=blocAge(g)
+    if not years(g) {return 0}
+    nEarn(ctx)
+    ctx[NOTICE]=0 ctx[MARK]=0
+    if company(g,i)[CO_BOOK]==season(g) and season(g)<200 {ctx[NOTICE]=1 ctx[SPEED]=0}
+    ctx[TOAST]="" ctx[READY]=1
+    if season(g)%10==0 and season(g)<200 {ctx[QUICK]=620}
+    if threats(g,i) or before!=crown(g) or pactAlarm(g)==1 {ctx[SPEED]=0}
+    if lastOrders(g,i) {
+        ctx[SPEED]=0 ctx[TOAST]="Last signal before contact. Open Armies to change the approach."
+    }
+    if season(g)==199 {ctx[SPEED]=0 ctx[TOAST]="The last winter. Settle your claims before the seals are counted."}
+    if standing and not alive(g,i) {
+        ctx[TOAST]="The court is in exile. Press C to find a host and plan a return."
+        ctx[SPEED]=0
+    }
+    if not standing and not door and openReturn(g,i) {
+        ctx[SPEED]=0 ctx[TOAST]=join("A landing looks possible at ",locale(g,foothold(g,i)),". Press C for the return.")
+    }
+    if not standing and benches<34 and runnersOffer(g,i)!=NONE {
+        ctx[SPEED]=0 ctx[PICK]=runnersOffer(g,i)
+        ctx[TOAST]="A pupil volunteers for the night ferry. Press C to hear her."
+    }
+    if not standing and alive(g,i) {
+        ctx[PICK]=g[1][i][CITY] centerAt(ctx,ctx[PICK]) ctx[TAB]=0 ctx[SPEED]=0
+        ctx[TOAST]="The household is home. A new watch guards the doors."
+    }
+    if not rival and blocAge(g) {ctx[SPEED]=0 ctx[TOAST]="Three petitions challenge the court. Open Mandate and choose Claimants."}
+    if vState(g)[0] {vNotice(ctx)}
+    if pending(g) {popup(ctx,60)}
+    if season(g)==200 {popup(ctx,61)}
+    else {nArrive(ctx) ddArrive(ctx)}
+    ctx[139]=0 ctx[138]=0
+    if not ctx[MODAL] and not ctx[STAR] {
+        for k in 0 .. 45 {
+            if army(g,k%15,k/15)[TARGET]!=NONE and commandIntel(g,k%15,k/15) {
+                ctx[139]=998
+                break
+            }
+        }
+    }
+    return 1
+}
+fn chooseLand(ctx,p) {
+    ctx[STAR]=0 ctx[96]=0 ctx[VISIBLE_ROUTE]=0 ctx[PICK]=p ctx[OFFSET]=0 ctx[TOAST]="" ctx[READY]=1
+    if ctx[STAGE] {
+        if ctx[TAB]!=4 and (ctx[TAB]!=2 or chosen(ctx)==us(ctx[G])) {ctx[TAB]=1}
+        ctx[SPEED]=0
+    }
+}
+fn rotateMap(ctx,dx,dy) {
+    if not ctx[READY] {ctx[DRIFT]=1}
+    v=ctx[8]
+    # Leave room for an anchored three-detent withdrawal from the
+    # basin. The old thirty-unit clamp snapped the coast to center.
+    mx=hi(760,1600-488*GLASS/v[0]) my=hi(540,1370-282*GLASS/v[0])
+    v[1]=lim(v[1]+dx,-mx,mx)
+    v[2]=lim(v[2]+dy,-my,my)
+    ctx[READY]=1 ctx[HOTKEY]=0
+}
+fn centerAt(ctx,p) {
+    v=ctx[8]
+    ctx[STAR]=0 v[3]=6 v[4]=-46
+    a=rise(ctx,ctx[6][p],5)
+    v[1]=a[0]*GLASS/a[2] v[2]=-a[1]*GLASS/a[2] v[0]=hi(v[0],3450)
+    ctx[READY]=1
+}
+fn zoom(ctx,n,x,y) {
+    if ctx[MODAL] {return 0}
+    v=ctx[8] f=v[0]
+    for j in 0 .. mag(n) {
+        if n>0 {v[0]=lo(6800,(v[0]*8+3)/7)} else {v[0]=hi(850,(v[0]*7+4)/8)}
+    }
+    if mapArea(x,y) {
+        rotateMap(ctx,(x-753)*GLASS*(v[0]-f)/(v[0]*f),(y-560)*GLASS*(v[0]-f)/(v[0]*f))
+    }
+    ctx[READY]=1
+    return 1
+}
+fn jump(ctx,id) {
+    g=ctx[G]
+    if id==8 {ctx[VISIBLE_ROUTE]=0 ctx[MODE]=(ctx[MODE]+1)%(3+2*ctx[STAGE]+(vState(g)[0]>0))}
+    if id==9 or id==10 {zoom(ctx,19-2*id,753,560)}
+    if id==11 {overview(ctx)}
+    if id==76 {
+        v=ctx[8] ctx[STAR]=0 ctx[95]=0
+        v[0]=1180 v[1]=0 v[2]=0 v[4]=-46
+        v[3]=(v[3]+1024)&8191
+    }
+    if id==17 {
+        ctx[PICK]=g[1][us(g)][CITY] ctx[TAB]=0
+        overview(ctx)
+    }
+    if id==18 {
+        if ctx[STAGE] {selectSpecimen(ctx,us(g))} else {selectSpecimen(ctx,chosen(ctx))}
+    }
+    if id==23 {ctx[PICK]=g[1][us(g)][CITY] ctx[TAB]=2}
+    if id==25 or id==26 {chooseLand(ctx,(ctx[PICK]+57+2*id-51)%57)}
+    if id==27 {centerAt(ctx,ctx[PICK])}
+    if id==29 {
+        key=nextAlert(ctx)
+        if key!=NONE {
+            p=army(g,key%15,key/15)[TARGET]
+            ctx[MARK]=p+1 chooseLand(ctx,p) centerAt(ctx,p)
+            guard=guardFor(g,us(g),p)
+            if guard<3 {ctx[COMMAND]=guard}
+            ctx[TAB]=4 return 0
+        }
+        popup(ctx,12)
+    }
+    if id==32 {ctx[PAGE]=hi(0,ctx[PAGE]-1)}
+    if id==33 {ctx[PAGE]=lo(ctx[PAGE]+1,(g[0][ROWS]-1)/15)}
+    return 0
+}
+fn perform(ctx,id) {
+    g=ctx[G] i=us(g)
+    if ctx[TAB]==4 and (id==MUSTER or id==INVASION or id==RECALL) {
+        old=selectArmy(g,i,ctx[COMMAND])
+        done=commission(ctx,id)
+        selectArmy(g,i,old)
+        return done
+    }
+    return commission(ctx,id)
+}
+fn commission(ctx,id) {
+    g=ctx[G] i=us(g) p=ctx[PICK]
+    no=permits(g,i,id,p)
+    if len(no) {ctx[TOAST]=no return 0}
+    if id==FEED {popup(ctx,70) return 1}
+    if id==REVOKE and not ctx[MODAL] {ctx[WHERE]=322 popup(ctx,62) return 1}
+    effect=resultText(g,i,id)
+    if order(g,i,id,p) {
+        ctx[TOAST]=join(orderName(id),"    /    ",effect)
+        ctx[SPEED]=0
+        if id==UNION or id==LIBERATE or id==INVASION {ctx[TOAST]=passage(g,entry(g,0))}
+        return 1
+    }
+    return 0
+}
+fn rest(ctx,id) {
+    g=ctx[G]
+    if id==35 {
+        ctx[STAGE]=0 ctx[TAB]=0 ctx[TOAST]="" ctx[OFFSET]=0 ctx[MODE]=0
+        ctx[PICK]=home(us(g)) ctx[G]=court(ctx[10],0,ctx[PILL])
+        overview(ctx) popup(ctx,0)
+    } else if id>=631 and id<=633 or id==630 {
+        z=ctx[STORE][id-630]
+        if kind(z)==3 {loaded(ctx,unbind(ctx[10],bind(z)))}
+    } else if id>=621 and id<=623 {popup(ctx,5) ctx[QUICK]=id}
+    else if id==38 {ctx[QUICK]=38}
+    else {perform(ctx,REVOKE) popup(ctx,0)}
+}
+fn bindChoice(ctx,id) {
+    if id==37 {ctx[QUICK]=37 return 0}
+    if id==36 {
+        ctx[PILL]=1+noise(ctx[PILL],97,7)%9999
+        ctx[G]=court(ctx[10],0,ctx[PILL])
+    }
+    if id==39 {
+        k=7 if ctx[WHERE]>=620 {k=5} if ctx[WHERE]==322 {k=0}
+        popup(ctx,k)
+    }
+    if id==40 {rest(ctx,ctx[WHERE]) return 0}
+    if id==35 or id==38 or (id>=630 and id<=633) or (id>=621 and id<=623) {
+        if ctx[STAGE] and (id<620 or id>=630 or kind(ctx[STORE][id-620])==3 or ctx[STORE][id-620]==1) {
+            ctx[WHERE]=id popup(ctx,62)
+        } else {rest(ctx,id)}
+    }
+    return 0
+}
+fn action(ctx,id) {
+    ctx[111]=0 ctx[DRIFT]=0 g=ctx[G] ctx[READY]=1
+    if ctx[MODAL]==VDESK {return vControl(ctx,id)}
+    if id==2292 and ctx[MODAL]==61 and vState(g)[0] {vOpen(ctx) ctx[PAGE]=9 return 1}
+    if id==2291 and ctx[STAGE] and not ctx[MODAL] and vState(g)[0] {vShowWorld(ctx) return 1}
+    if id>=2380 and id<=2391 and ctx[MODE]==5 and not ctx[MODAL] {
+        vOpen(ctx) ctx[VTO]=id-2380 ctx[VEDGE]=vBusy(vState(g),ctx[VTO])
+        ctx[PAGE]=1 if vState(g)[3] {ctx[PAGE]=2}
+        return 1
+    }
+    if id==2290 and not ctx[MODAL] {vOpen(ctx) return 1}
+    if ctx[MODAL]==NDESK {return nControl(ctx,id)}
+    if ctx[MODAL]==DDESK {return ddControl(ctx,id)}
+    if ctx[MODAL]==FDESK {
+        if id==4 {popup(ctx,0)} else {fallShow(ctx,3,id)}
+        return 1
+    }
+    if id==2700 and ctx[STAGE] and not ctx[MODAL] {popup(ctx,FDESK) return 1}
+    if id==2600 and ctx[STAGE] and not ctx[MODAL] and not dAsleep(g) {popup(ctx,DDESK) ctx[PAGE]=hi(0,ddAwake(g)) return 1}
+    if ctx[MODAL]==NTRIALS {
+        if id==4 {popup(ctx,0)}
+        if id>=2256 and id<=2259 {nEmbark(ctx,id-2255)}
+        return 1
+    }
+    if id==2255 and not ctx[STAGE] and not ctx[MODAL] {popup(ctx,NTRIALS) return 1}
+    if id==2220 and not ctx[STAGE] and not ctx[MODAL] {nJoin(ctx) return 1}
+    if id==2200 and ctx[STAGE] and not ctx[MODAL] {popup(ctx,NDESK) return 1}
+    if ctx[MODAL]==70 and id>=1200 and id<=1202 {return feastAction(ctx,id)}
+    if ctx[MODAL]==ATLAS {return dateAction(ctx,id)}
+    if id==740 {archiveView(ctx) return 0}
+    if id==1161 and ctx[STAGE] and season(g)==200 {popup(ctx,61) return 1}
+    if ctx[MODAL]==60 {
+        if id==600 or id==601 {
+            answer(g,us(g),id-600) ctx[TOAST]=passage(g,entry(g,0)) popup(ctx,0) nArrive(ctx) ddArrive(ctx)
+            if vState(g)[0]==1 and not season(g) and not ctx[MODAL] {vOpen(ctx)}
+        }
+        return 0
+    }
+    if id==1160 and ctx[STAGE] and not ctx[MODAL] and ctx[TAB]==3 {
+        if season(g)>=200 or pending(g) or not alive(g,us(g)) {return 0}
+        b=tideRoll(g,us(g)) b[TD_MODE]=1-b[TD_MODE]
+        return 1
+    }
+    if id>=1300 and id<1400 and ctx[STAGE] {return truceChoice(ctx,id)}
+    if id>=1400 and id<1500 {return courtChoice(ctx,id)}
+    if id>=2100 and id<2130 and ctx[STAGE] {return industryAction(ctx,id)}
+    if id>=1100 and id<=1106 {replayAction(ctx,id) return 1}
+    if id>=1060 and id<=1099 {roadChoice(ctx,id) return 1}
+    if id>=1000 and id<=1042 or id>=1110 and id<1113 or id>=1120 and id<1150 {followField(ctx,id) return 1}
+    if id>=2700 and id<2740 {return houseAction(ctx,id)}
+    if id==1 {begin(ctx)}
+    else if id==2 or id==3 {
+        chooseLand(ctx,home((chosen(ctx)+15+2*id-5)%15))
+        if not visible(ctx,ctx[PICK]) {overview(ctx)}
+    } else if id==4 {
+        if ctx[MODAL]==62 {bindChoice(ctx,39)} else if ctx[STAGE] and pending(g) {popup(ctx,60)} else {popup(ctx,0)}
+    } else if id==5 or id==6 or id==7 or id==12 or id==13 or id==19 {ctx[TOAST]="" popup(ctx,id)}
+    else if id>=14 and id<=16 {
+        ctx[OWNER]=us(g)
+        if id==15 {ctx[OWNER]=chosen(ctx)}
+        popup(ctx,14)
+    } else if id==30 or id>=50 and id<=53 {
+        if season(g)>=200 {popup(ctx,61)}
+        else {tempo(ctx,id)}
+    } else if id==31 {ctx[SPEED]=0 stepYear(ctx)}
+    else if id>=101 and id<=157 {chooseLand(ctx,id-101)}
+    else if id>=201 and id<=215 {chooseLand(ctx,g[1][id-201][CITY])}
+    else if id>=301 and id<=324 {perform(ctx,id-300)}
+    else if id>=400 and id<=404 {ctx[TAB]=id-400 if id!=403 and ctx[STAR] {overview(ctx)}}
+    else if id>=501 and id<=515 {
+        chooseLand(ctx,g[1][id-501][CITY]) ctx[TAB]=2 popup(ctx,0)
+        if not visible(ctx,ctx[PICK]) {overview(ctx)}
+    } else if id==760 {popup(ctx,CASES)}
+    else if id==763 {
+        if ctx[TAB]!=4 {ctx[COMMAND]=0}
+        if chosen(ctx)==us(g) {
+            guard=guardFor(g,us(g),ctx[PICK])
+            if guard!=3 {ctx[COMMAND]=guard}
+        }
+        popup(ctx,WAR)
+    }
+    else if id==761 {ctx[PAGE]=hi(0,ctx[PAGE]-1)}
+    else if id==762 {ctx[PAGE]+=1}
+    else if id>=770 and id<970 {ctx[PAGE]=id-770}
+    else if id>=720 and id<=730 {dial(ctx,id)}
+    else if id>=700 and id<=707 {focusHarbor(ctx,id-700)}
+    else if id>=650 and id<=654 {ctx[PAGE]=id-650}
+    else if id>=35 and id<=40 or id>=621 and id<=633 {bindChoice(ctx,id)}
+    else {jump(ctx,id)}
+    return 1
+}
+fn mapArea(x,y) {return x>=0 and x<1506 and y>=126 and y<994}
+fn tap(ctx,x,y) {
+    id=hit(ctx,x,y)
+    if id {if id==745 {ctx[MOUSEX]=x} action(ctx,id) return id}
+    if ctx[MODAL]==ATLAS and x>=0 and x<1506 and y>=96 and y<882 {
+        p=mapPick(ctx,x,y)
+        if p>=0 {dateAction(ctx,101+p) return 101+p}
+    }
+    if mapArea(x,y) and not ctx[MODAL] {
+        p=mapPick(ctx,x,y)
+        if p>=0 {action(ctx,101+p) return 101+p}
+    }
+    return 0
+}
+fn overGround(id) {
+    return id==0 or id>=101 and id<216 or id>=1000 and id<1015 or id>=1120 and id<1150
+}
+fn track(ctx,x,y) {
+    id=hit(ctx,x,y) p=0
+    if not id and not ctx[MODAL] and mapArea(x,y) {p=1+mapPick(ctx,x,y)}
+    if id!=ctx[HOVER] or p!=ctx[HOTKEY] {
+        if overGround(id) and overGround(ctx[HOVER]) {
+            if not ctx[READY] {ctx[DRIFT]=1}
+        } else {ctx[DRIFT]=0}
+        ctx[HOVER]=id ctx[HOTKEY]=p ctx[MOUSEX]=x ctx[MOUSEY]=y ctx[READY]=1
+    }
+}
+fn commandKey(ctx,k) {
+    if k==1073741892 {ctx[QUICK]=37 return 0}
+    if ctx[MODAL]==VDESK {vKey(ctx,k) return 0}
+    if ctx[MODAL]==61 and k==117 and vState(ctx[G])[0] {action(ctx,2292) return 0}
+    if not ctx[MODAL] and k==118 and ctx[STAGE] and vState(ctx[G])[0] {action(ctx,2291) return 0}
+    if not ctx[MODAL] and k==117 {action(ctx,2290) return 0}
+    if ctx[MODAL]==NDESK {nKey(ctx,k) return 0}
+    if ctx[MODAL]==DDESK {ddKey(ctx,k) return 0}
+    if ctx[MODAL]==FDESK {
+        p=ctx[PAGE]&255
+        if k==27 or k==13 or k=='f' {popup(ctx,0)}
+        if k>48 and k<53 {fallShow(ctx,3,k-48)}
+        if k==9 or k==1073741903 {action(ctx,2701+(p+1)%7)}
+        if k==1073741904 {action(ctx,2701+(p+6)%7)}
+        return 0
+    }
+    if not ctx[MODAL] and k=='f' {action(ctx,2700) return 0}
+    if not ctx[MODAL] and ctx[STAGE] and k=='d' {action(ctx,2600) return 0}
+    if ctx[MODAL]==NTRIALS {
+        if k>=49 and k<=52 {action(ctx,2256+k-49)}
+        if k==27 or k=='j' {action(ctx,4)}
+        return 0
+    }
+    if not ctx[MODAL] and not ctx[STAGE] and k=='j' {action(ctx,2255) return 0}
+    if not ctx[MODAL] and k=='n' {action(ctx,2220-20*(ctx[STAGE]>0)) return 0}
+    if ctx[MODAL]==70 and k>=49 and k<=51 {action(ctx,1200+k-49) return 0}
+    if ctx[MODAL]==14 and k>=49 and k<=51 {action(ctx,2730+k-49) return 0}
+    if ctx[MODAL]==60 {
+        if k==49 or k==50 {action(ctx,600+k-49)}
+        if k==27 {popup(ctx,7)}
+        if k=='s' {ctx[TOAST]="" popup(ctx,5)}
+        return 0
+    }
+    if ctx[MODAL]==CONTACT {
+        if k==32 {action(ctx,1104) return 0}
+        if k==13 {action(ctx,4) return 0}
+    }
+    if ctx[MODAL]==ATLAS {
+        if k==1073741904 {dateAction(ctx,742)}
+        if k==1073741903 {dateAction(ctx,743)}
+        if k==32 {dateAction(ctx,744)}
+    }
+    if ctx[MODAL]==76 {
+        if k==1073741904 {action(ctx,1402)}
+        if k==1073741903 {action(ctx,1403)}
+    }
+    if ctx[MODAL]==CASES {
+        if k==1073741904 {action(ctx,761)}
+        if k==1073741903 {action(ctx,762)}
+    }
+    if ctx[MODAL]==STUDIO {
+        if k==1073741904 {dial(ctx,728)}
+        if k==1073741903 {dial(ctx,729)}
+        if k==32 {dial(ctx,730)}
+    }
+    if k==27 {if ctx[MODAL] {action(ctx,4)} else {action(ctx,7)} return 0}
+    if ctx[MODAL] {return 0}
+    if k=='p' and ctx[STAGE] {
+        if envoyFront(ctx[G],us(ctx[G]))!=NONE {action(ctx,1319)}
+        else {action(ctx,1300)}
+    }
+    if k=='c' and ctx[STAGE] {
+        if blocAge(ctx[G]) and alive(ctx[G],us(ctx[G])) {action(ctx,1440)} else {action(ctx,1400)}
+    }
+    if k=='t' and ctx[STAGE] {action(ctx,19)}
+    if k==114 and ctx[STAGE] {action(ctx,1060)}
+    if (k==91 or k==93) and ctx[STAGE] {action(ctx,1110+(ctx[COMMAND]+2+(k==93)*2)%3)}
+    if k==97 and ctx[STAGE] {action(ctx,1040)}
+    if k==111 {action(ctx,76)}
+    if k==103 {action(ctx,18)}
+    if k=='b' and ctx[STAGE] {action(ctx,760)}
+    if k==121 and ctx[STAGE] {action(ctx,740)}
+    if k==13 {
+        if ctx[STAGE] {action(ctx,31)} else {action(ctx,1)}
+    }
+    if k==32 and ctx[STAGE] {action(ctx,30)}
+    if k==9 {action(ctx,8)}
+    if k=='+' or k=='=' {action(ctx,9)}
+    if k=='-' {action(ctx,10)}
+    if k==1073741898 {action(ctx,11)}
+    if k=='h' {action(ctx,6)}
+    if k=='s' {action(ctx,5)}
+    if k=='m' and ctx[STAGE] {action(ctx,14)}
+    if k=='l' and ctx[STAGE] {action(ctx,12)}
+    if k>='1' and k<='5' and ctx[STAGE] {action(ctx,400+k-49)}
+    if k==1073741904 {rotateMap(ctx,-91,0)}
+    if k==1073741903 {rotateMap(ctx,91,0)}
+    if k==1073741906 {rotateMap(ctx,0,-82)}
+    if k==1073741905 {rotateMap(ctx,0,82)}
+    return 1
+}

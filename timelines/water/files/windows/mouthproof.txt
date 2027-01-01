@@ -1,0 +1,134 @@
+fn vPreviewMode() {return 0}
+fn vProof(ctx,d,m) {return 0}
+fn nPreviewMode() {
+    a=split("--ninth-hunt --ninth-fleet --ninth-log --ninth-help --ninth-map --ninth-sent --ninth-end --ninth-test --ninth-wait --ninth-trials --ninth-suy --ninth-fork --ninth-ferry --ninth-last --ninth-branches --ninth-fall --ninth-hei --ninth-iron --ninth-borders --ninth-ports --ninth-charters --ninth-medals",32)
+    for j in 0 .. len(a) {if winArg(a[j]) {return j+1}}
+    return 0
+}
+fn nCrossroads(ctx,d,a) {
+    g=ctx[G]
+    if stamp(g)!=707 or ninth(g)[3]!=10 or ninth(g)[10]!=9 {stop("Puzzle drifted")}
+    if a==4 {
+        testKey(ctx,d,9) testKey(ctx,d,38) testKey(ctx,d,37)
+        if nFlag(g)!=12 {stop("Missing Suy")}
+    }
+    if a {testKey(ctx,d,49+(a-1)%3)}
+    testKey(ctx,d,27) testKey(ctx,d,13)
+    if pending(g) {testKey(ctx,d,49)}
+    if ctx[MODAL]!=NDESK or stamp(g)!=708 or nActive(g) {stop("Failed last winter")}
+    t=nSeal(g,1)
+    if t[0]!=number(wordAt("4 1 2 3 1",a)) or t[9]!=(a==0) {stop("Unexpected settlement")}
+    if crown(g)!=number(wordAt("12 13 0 0 12",a)) {stop("Unexpected emperor")}
+    if a==2 and (not alive(g,4) or t[7]!=6) {stop("Hei not restored")}
+    if a==3 and t[7]!=11 {stop("Missing tribute")}
+    if not intact(g) or bind(g)!=bind(unbind(ctx[10],bind(g))) {stop("Ledger did not survive the tide")}
+}
+fn nTrialProof(ctx,d,m) {
+    repaint(ctx) events(ctx,d)
+    if m==15 {testClick(ctx,d,909,44)} else {testKey(ctx,d,74)}
+    if ctx[MODAL]!=NTRIALS {stop("Challenges did not open")}
+    if m==10 {return previewWin(ctx)}
+    winProof(ctx)
+    if m<15 {
+        testKey(ctx,d,48+m-10)
+        if ctx[MODAL]!=NDESK or not nActive(ctx[G]) {stop("No trial")}
+        return previewWin(ctx)
+    }
+    testClick(ctx,d,431,810)
+    if m!=15 and m!=22 {
+        a=0 if m==17 {a=2} if m==18 {a=4}
+        if m==19 {a=2} if m==21 {a=3}
+        nCrossroads(ctx,d,a)
+        if m>=19 {testKey(ctx,d,66) if m!=20 {testKey(ctx,d,57)}}
+        return previewWin(ctx)
+    }
+    if ctx[MODAL]!=NDESK {stop("Chapter click failed")}
+    for i in 0 .. 5 {
+        if i {
+            testKey(ctx,d,82)
+            if ctx[PAGE]!=36 {stop("No confirmation")}
+            if i==1 {testKey(ctx,d,27) if ctx[PAGE] {stop("Replay could not be cancelled")} testKey(ctx,d,82)}
+            testKey(ctx,d,89)
+        }
+        nCrossroads(ctx,d,i)
+        winProof(ctx)
+    }
+    if nTrophies(ctx)!=5 {stop("Missing chapter seal")}
+    if m==22 {return previewWin(ctx)}
+    put("PASS replay confirmation, cancellation, five endings and medals within this session.\n")
+    testKey(ctx,d,66) testKey(ctx,d,57)
+    if ctx[PAGE]!=15 {stop("Bell comparison failed")}
+    snapshot=bind(ctx[G])
+    winProof(ctx)
+    testClick(ctx,d,1273,500)
+    if ctx[MODAL]!=ATLAS or ctx[CLOSED]!=24 or ctx[PICK] {stop("Border ledger failed")}
+    testKey(ctx,d,27)
+    if bind(ctx[G])!=snapshot {stop("Comparison changed campaign")}
+    put("PASS border comparison, district to winter atlas and byte-identical return.\n")
+    put("PASS J chapters, Win32 clicks, five successions from 707, Hei restored, six subjects freed and eleven tribute changes.\n")
+    return 0
+}
+fn nProof(ctx,d,m) {
+    if m>=10 {return nTrialProof(ctx,d,m)}
+    ctx[PILL]=3255 ctx[G]=court(ctx[10],0,3255) ctx[PICK]=home(13)
+    repaint(ctx) events(ctx,d)
+    if m==8 {testClick(ctx,d,1320,953)}
+    else {testKey(ctx,d,78)}
+    g=ctx[G]
+    if us(g)!=13 or stamp(g)!=690 {stop("Quick start failed")}
+    if pending(g) {testKey(ctx,d,49)}
+    if ctx[MODAL]!=NDESK or not nActive(g) {stop("Bell did not open")}
+    if m==1 {return previewWin(ctx)}
+    if m==2 {testKey(ctx,d,9) return previewWin(ctx)}
+    if m==4 {testKey(ctx,d,37) return previewWin(ctx)}
+    if m==5 {testKey(ctx,d,70) return previewWin(ctx)}
+    if m==8 {
+        winProof(ctx)
+        testClick(ctx,d,948,138)
+        if ctx[PAGE]!=1 {stop("Fleet tab failed")}
+        testClick(ctx,d,523,787)
+        if nFlag(g)!=12 {stop("Suy flag failed")}
+        testKey(ctx,d,40)
+        if nFlag(g)!=13 {stop("Own flag failed")}
+        testKey(ctx,d,37)
+        if ctx[PAGE] {stop("Return to attack failed")}
+        testClick(ctx,d,1155,565)
+        if ninth(g)[6]!=1 {stop("Crew did not depart")}
+        a=bind(g) testKey(ctx,d,50)
+        if a!=bind(g) {stop("Double crew accepted")}
+        if not fileSave(g,9) {stop("Save at sea failed")}
+        z=fileRead(ctx[10],9)
+        if kind(z)!=3 or bind(z)!=a {stop("At sea round trip failed")}
+        loaded(ctx,z) g=z testKey(ctx,d,78)
+        winProof(ctx) testKey(ctx,d,70)
+        if ctx[MODAL] or ctx[PICK]!=ninth(g)[4] {stop("Locator failed")}
+        winProof(ctx)
+    }
+    for k in 0 .. 18 {
+        if pending(g) {testKey(ctx,d,49)}
+        if not nActive(g) {break}
+        a=ninth(g)
+        if not a[6] and m!=9 {
+            if not ctx[MODAL] {testKey(ctx,d,78)}
+            testKey(ctx,d,48+a[8])
+            if not a[6] {for j in 1 .. 4 {if not a[6] {testKey(ctx,d,48+j)}}}
+        }
+        if m==6 {return previewWin(ctx)}
+        if ctx[MODAL]==NDESK {testKey(ctx,d,27)}
+        if ctx[MODAL]==DDESK or ctx[MODAL]==FDESK {testKey(ctx,d,27)}
+        testKey(ctx,d,13)
+        if season(g)!=7+k {stop("Bell calendar stalled")}
+    }
+    if pending(g) {testKey(ctx,d,49)}
+    if nActive(g) or not ninth(g)[1] or not intact(g) {stop("Wake not closed")}
+    if not ctx[MODAL] {testKey(ctx,d,78)}
+    if m==3 {testKey(ctx,d,9) testKey(ctx,d,9)}
+    if m!=8 {return previewWin(ctx)}
+    winProof(ctx)
+    testKey(ctx,d,9) testKey(ctx,d,9) winProof(ctx)
+    if ctx[PAGE]!=2 {stop("No wake log")}
+    put("PASS Ninth Mouth. Iro quick start, Win32 click and keyboard, duplicate refusal, at-sea disk restore, locator, first settlement and wake log. Outcome ",decimal(ninth(g)[1]),"\n")
+    return 0
+}
+
+# Run inside the actual window's event loop and verify the GDI readback.

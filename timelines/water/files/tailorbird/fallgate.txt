@@ -1,0 +1,17 @@
+# The second program on Tailorbird. Its maker starts other programs for the
+# ones that may ask, as power 6, and the app list gives the game that right.
+# Limits: 256 MiB, 1000 calls deep, 512 MiB of output, 2^30 steps.
+# a, b and c are bytes, or nil for empty ones. Answers its output, or nil if it stopped.
+data FALL_LIMITS = 00 00 00 10 00 00 00 00 e8 03 00 00 00 00 00 00 f0 ff ff 1f 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00 00
+fn fallCall(a,b,c) {
+    # New limits also clear what the last call left.
+    host(6,6,FALL_LIMITS)
+    if kind(a)==2 {host(6,0,a)}
+    if kind(b)==2 {host(6,1,b)}
+    if kind(c)==2 {host(6,2,c)}
+    # Its bytecode, then its machine code, both read where the system keeps them.
+    host(6,5,host(5,12,"seafall",0))
+    r=host(6,7,host(5,12,"seafall",1))
+    if kind(r)!=1 or r {log("Cinnabar: the second program stopped.\n") return nil}
+    return host(6,10)
+}
