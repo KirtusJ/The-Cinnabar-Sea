@@ -75,7 +75,7 @@ try {
     Invoke-BirdTool $hb run source/atlas.txt art/earth.hg art/cities.hg art/pandas.hg "$dest/dyes" --read art --output "$dest/models" @limits
     Invoke-BirdTool $hb run source/library.txt catalog/basin.txt catalog/spine.txt catalog/tide.txt catalog/accounts.txt --read catalog --output "$dest/book"
     Invoke-BirdTool $hb run source/bundle.txt "$dest/models" art/compass.bin art/letters.pack "$dest/book" --output "$tree/sea.pack" @limits
-    if((Get-FileHash "$tree/sea.pack").Hash -ne '6F75769D49AAE597E7B340935239FC42E9ED9B5A2168BC4391355BF95BD18A79'){throw 'Unexpected main asset pack'}
+    if((Get-FileHash "$tree/sea.pack").Hash -ne '6DEAF0A4DC7D55E0EF80F4A642410E6927C89E4411EDE63C975DF8CD05B382B2'){throw 'Unexpected main asset pack'}
     Copy-Item source/*.txt $src
     Copy-Item "$PSScriptRoot/*.txt" $src -Force
     $entry=if($Trial){'=trial'}else{'=bird'}

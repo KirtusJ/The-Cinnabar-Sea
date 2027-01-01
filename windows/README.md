@@ -1,5 +1,9 @@
 # The Cinnabar Sea · The Empire Below
 
+## The Common Table
+
+This portable expansion includes The Empire Below and The Ninth Mouth. Extract the folder to its own writable location. Press **U**, **4** at the title for the Peach Ford story. Press **U**, **1** for a long campaign. Inside the post, use **P** for People, **B** for back room jobs and **I** for items. In Items, select a piece and press **1** to acquire, **2** to use. Saves live beside the executable. Keep a copy of an original ledger before moving it into this edition.
+
 **Windows x64** · 15 courts · Spring 684 through winter 883
 
 Run **The Cinnabar Sea.exe** from its own writable folder. Press **U** at court selection, then **1** for the selected house, **2** for Tao in exile or **3** for Hei at the sorting room. Use **U** from the map to open the post. **V** toggles the night routes after you have commissioned the post. The original campaign remains available through **Enter**.

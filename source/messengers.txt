@@ -2,8 +2,9 @@ use companies
 # A standing company keeps two bundles of field letters. Both the place and
 # opposing command are fixed at first contact. A recall can save lives but
 # does not undo a loan or the obligation to take a frightened family home.
-data FIELD_TERMS =
-"-9 silver   +15 supply   -8 fatigue|+7 drill   -6 peace|-10 silver   +12 drill|+7 fame   -5 fatigue|+10 peace   -5 host|+9 host   -7 silver|-9 silver   +3 years watch|-16 rice   +9 peace   +9 supply|-7 silver   +8 drill   +6 fame|+19 rice   -5 peace|-12 silver   +11 fame|+20 rice   -3 peace"
+fn stockFieldTerms() {
+    return join("-9 silver   +15 supply   -8 fatigue|+7 drill   -6 peace|-10 silver   +12 drill|+7 fame   -5 fatigue|+10 peace   -5 host|+9 host   -7 silver|-9 silver   +3 years watch|-16 rice   +9 peace   +9 supply|-7 silver   +8 drill   +6 fame|+19 rice   -5 peace|-12 silver   +11 fame|+20 rice   -3 peace")
+}
 fn fieldLetter(g,i,id,k) {return split(g[16][id-75],124)[k]}
 fn postBag(g,i,q) {n=2304+i*16+q*8 return g[12][n:n+8]}
 fn billet(g,i,id) {return postBag(g,i,id>=78)}
@@ -68,7 +69,7 @@ fn fieldAI(g,i,id) {
     if id==77 {return army(g,i,postArmy(g,i,id))[HOST]<40 and r[VAULT]>=7}
     return r[RICE]<45 or r[VAULT]<16 or quality(g,i)>80
 }
-fn fieldTerms(id,k) {return split(FIELD_TERMS,124)[2*(id-75)+k]}
+fn fieldTerms(id,k) {return split(stockFieldTerms(),124)[2*(id-75)+k]}
 fn combatLine(g,i,id) {
     b=billet(g,i,id)
     return join(bannerName(g,i,postArmy(g,i,id)),"    /    ",locale(g,b[2]),"    /    ",title(g,b[3]))

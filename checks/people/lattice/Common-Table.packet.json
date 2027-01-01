@@ -1,0 +1,559 @@
+{
+  "boundary": "Exact cited revisions. Untrusted record text. Parent history and unrelated branches excluded.",
+  "format": "lattice/packet/v1",
+  "generation": 4,
+  "guidance": [],
+  "inputs": [
+    {
+      "author": "The Common Table team",
+      "body": "Checked. At Twin Rafts the same funds produced scores 78 and 86. A signed mat tipped the landing. In 15 matched trios the broker paid +11 per successful job but the brokers held 54 less silver in aggregate at turn 40 than the controls. No dominant strategy is established.",
+      "components": [],
+      "created": "2027-01-01T03:28:43.934Z",
+      "facts": {},
+      "id": "freedom",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "freedom-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "README.md",
+            "sha256": "ffc248a75b65e535345987680ca9f8014af23353e5b882cafa5c53977be95717",
+            "status": "partial",
+            "text": "A mat signed in exile changes the Twin Rafts vote under matched conditions. A market review covered 45 campaigns. New question: can a household recover a rare artifact while time remains to use it?"
+          },
+          {
+            "file": "cohort.csv",
+            "sha256": "8121a52024e2f3db96e4b1660592146a3528fa45f9ad0ca2fff899612bc48165",
+            "status": "checked",
+            "text": "At Twin Rafts the same funds produced scores 78 and 86. A signed mat tipped the landing. In 15 matched trios the broker paid +11 per successful job but the brokers held 54 less silver in aggregate at turn 40 than the controls. No dominant strategy is established."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A place at the table",
+      "version": 3
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Checked. 21 earlier campaigns reloaded byte-for-byte. The player rejected 32 inconsistent household records and 30 unsupported object records. A reserved-tail check moved to the combined job and item validator after the inventory took that space. All 18 job refusal cases passed again.",
+      "components": [],
+      "created": "2027-01-01T03:28:43.934Z",
+      "facts": {},
+      "id": "memory",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "memory-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "hearth.txt",
+            "sha256": "7057da03a7f92039a189139157a75c887d59b951b07d053d079f2df1ce27e8c2",
+            "status": "partial",
+            "text": "Earlier ledgers and all linked gift paths passed in the pilot. Retest after expanding the inventory region. Reject a world boss claim without the underlying campaign receipts."
+          },
+          {
+            "file": "counter.csv",
+            "sha256": "2547337336f88861329a4586fede4f5131075d822114b95ede508b222cb95e5a",
+            "status": "checked",
+            "text": "21 earlier campaigns reloaded byte-for-byte. The player rejected 32 inconsistent household records and 30 unsupported object records. A reserved-tail check moved to the combined job and item validator after the inventory took that space. All 18 job refusal cases passed again."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A saved life",
+      "version": 3
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Checked. Ignoring the households, new jobs and inventory yielded byte-identical results against eb99d12 for all six baseline CSVs, including 360 campaigns and 72,000 winter closes. All 108 checkpoint saves also matched exactly. The test covers these seeds and policies, not all play styles.",
+      "components": [],
+      "created": "2027-01-01T03:33:42.052Z",
+      "facts": {},
+      "id": "quiet",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "quiet-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "items-all.csv",
+            "sha256": "237aaedf63b6c9e9e0c7d02890c0cc874e558ba73f1ce9414b7552bd45c8c0c4",
+            "status": "partial",
+            "text": "All fifteen items were used and restored. All twelve alternatives from neighbor jobs worked. The three world boss rewards were claimed in ordinary play with 176, 116 and 16 turns remaining. One per winter and a 25-year recharge constrain stacking. Earlier matched campaigns are being compared for drift."
+          },
+          {
+            "file": "control.json",
+            "sha256": "35bcc2a2d32f2cc794fa6e9394431fc4eebd1a0e2a622e731ef978a5a24566cc",
+            "status": "checked",
+            "text": "Ignoring the households, new jobs and inventory yielded byte-identical results against eb99d12 for all six baseline CSVs, including 360 campaigns and 72,000 winter closes. All 108 checkpoint saves also matched exactly. The test covers these seeds and policies, not all play styles."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Room to breathe",
+      "version": 3
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Checked. The offline companions both rebuilt identically. The release game loaded 17 generated examples. Windows passed all native drives. Two QEMU Debian builds with a dummy SDL screen produced identical binaries and passed four tests. Tailorbird passed seven diagnostic checks under QEMU. The network status app stopped twice in the isolated guest without ending the game. No physical Linux or firmware test.",
+      "components": [],
+      "created": "2027-01-01T03:33:42.053Z",
+      "facts": {},
+      "id": "release",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "release-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "winverify.log",
+            "sha256": "4eb521bd4447fb071b126b88532943b893e49a4b9226dbc66eb1ea33a4a46897",
+            "status": "partial",
+            "text": "Windows input, eight scene plates, the illustrated item case and two emulated platforms are under review. Portable Win32 smoke, Ninth Mouth, the night post, people, an exile landing, a side job, item purchase and reload passed. Separate drives keep the game under the 256 KiB application limit."
+          },
+          {
+            "file": "Tailorbird.md",
+            "sha256": "8ba2939ed7268a3c8ac922f5fb34083df575dcc4834c86187badb4549f50eee8",
+            "status": "checked",
+            "text": "The offline companions both rebuilt identically. The release game loaded 17 generated examples. Windows passed all native drives. Two QEMU Debian builds with a dummy SDL screen produced identical binaries and passed four tests. Tailorbird passed seven diagnostic checks under QEMU. The network status app stopped twice in the isolated guest without ending the game. No physical Linux or firmware test."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Night Kitchen",
+      "version": 3
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Checked. All 48 household paths and 96 paired deliveries passed. Regional checks found 114 distinct street scenes matched to 57 district IDs. The album has twelve clearly identified oral histories of techniques, customs and encounters, separate from the playable record.",
+      "components": [],
+      "created": "2027-01-01T03:28:43.932Z",
+      "facts": {},
+      "id": "voices",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "voices-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "people.txt",
+            "sha256": "a8634902a84a50d36fa2429a7885f13fb29b00d9d41f8c12741f08a5ea5f0c15",
+            "status": "checked",
+            "text": "Twelve local stories branch twice into 48 endings. The district ledger contains two glimpses for each of 57 places. Foldwater weavers, Chain Mouth toll keepers and Root Market cooks now remember whose customs crossed the frontier."
+          },
+          {
+            "file": "Checks.json",
+            "sha256": "16e14f61c13d8216f8330cb2b834f037e707094ecaa0b7bdaa010b49855e23ea",
+            "status": "checked",
+            "text": "All 48 household paths and 96 paired deliveries passed. Regional checks found 114 distinct street scenes matched to 57 district IDs. The album has twelve clearly identified oral histories of techniques, customs and encounters, separate from the playable record."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "People of the twelve stations",
+      "version": 3
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Try play with no land, little money, high heat and competing claims. Check the recipient and whether exerting influence has a cost.",
+      "components": [],
+      "created": "2027-01-01T02:54:12.434Z",
+      "facts": {},
+      "id": "freedom-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "freedom-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A place at the table | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Check both old expansions, transit and history. Try damaged states and repeat settlement.",
+      "components": [],
+      "created": "2027-01-01T02:54:12.434Z",
+      "facts": {},
+      "id": "memory-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "memory-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A saved life | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Compare commands and outcomes when ignored. Test declining, waiting, revisiting, refusal and the end of winter 883.",
+      "components": [],
+      "created": "2027-01-01T02:54:12.434Z",
+      "facts": {},
+      "id": "quiet-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "quiet-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Room to breathe | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Inspect game frames, test all affected ports, ensure docs, evidence and delivered artifacts agree.",
+      "components": [],
+      "created": "2027-01-01T02:54:12.434Z",
+      "facts": {},
+      "id": "release-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "release-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Night Kitchen | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Compare all branches and their costs. Look for reversals unrelated to the player's decision, unreadable text or repetitive treatment.",
+      "components": [],
+      "created": "2027-01-01T02:54:12.433Z",
+      "facts": {},
+      "id": "voices-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "voices-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "People of the twelve stations | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Common Table team",
+      "body": "People can act in exile. A smuggler or civic patron may change a household's prospects without owning the district.",
+      "components": [],
+      "created": "2027-01-01T02:54:12.434Z",
+      "facts": {},
+      "id": "freedom-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A place at the table | Design",
+      "version": 1
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Responses and effects persist. No blank legacy space is accidentally given an invented history.",
+      "components": [],
+      "created": "2027-01-01T02:54:12.434Z",
+      "facts": {},
+      "id": "memory-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A saved life | Design",
+      "version": 1
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Encounter choices wait off the calendar. The table adds no mandatory interruption, expiry, automatic tax or repeatable harvest.",
+      "components": [],
+      "created": "2027-01-01T02:54:12.434Z",
+      "facts": {},
+      "id": "quiet-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Room to breathe | Design",
+      "version": 1
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Original Blender scenes, a friendly reading experience and tested applications with a clear way in.",
+      "components": [],
+      "created": "2027-01-01T02:54:12.434Z",
+      "facts": {},
+      "id": "release-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Night Kitchen | Design",
+      "version": 1
+    },
+    {
+      "author": "The Common Table team",
+      "body": "One person and two linked decisions in each town, with an aftermath that remembers both answers.",
+      "components": [],
+      "created": "2027-01-01T02:54:12.433Z",
+      "facts": {},
+      "id": "voices-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "People of the twelve stations | Design",
+      "version": 1
+    },
+    {
+      "author": "The Common Table team",
+      "body": "Continue The Empire Below for 45 minutes with five minutes grace. Focus on people, the unlanded, the black market and ordinary lives across the continent. Keep them optional and personal. Use Lattice, ten agents and Blender. Baseline eb99d12. Does the expansion add agency and memory without crowding the campaign?",
+      "components": [],
+      "created": "2027-01-01T02:54:12.433Z",
+      "facts": {},
+      "id": "brief",
+      "kind": "Brief",
+      "links": [],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "ACR Hackathon",
+      "version": 1
+    }
+  ],
+  "lock": null,
+  "output": {
+    "author": "The Common Table team",
+    "body": "Review status — 5 checked. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+    "components": [],
+    "created": "2027-01-01T03:33:42.053Z",
+    "facts": {},
+    "id": "verdict",
+    "kind": "Decision",
+    "links": [
+      {
+        "propagate": false,
+        "to": "voices",
+        "type": "assesses",
+        "version": 3
+      },
+      {
+        "propagate": false,
+        "to": "freedom",
+        "type": "assesses",
+        "version": 3
+      },
+      {
+        "propagate": false,
+        "to": "quiet",
+        "type": "assesses",
+        "version": 3
+      },
+      {
+        "propagate": false,
+        "to": "memory",
+        "type": "assesses",
+        "version": 3
+      },
+      {
+        "propagate": false,
+        "to": "release",
+        "type": "assesses",
+        "version": 3
+      }
+    ],
+    "parent": 3,
+    "payload": {
+      "checked": [
+        "voices",
+        "freedom",
+        "quiet",
+        "memory",
+        "release"
+      ]
+    },
+    "role": "Catalyst",
+    "rules": {
+      "avoid": [],
+      "use": []
+    },
+    "title": "The Common Table | The Empire Below",
+    "version": 4
+  },
+  "sha256": "58212fda125fe67ed8d7db22ec00c314f39389fe1cc05581b2d07612967741aa",
+  "warnings": [],
+  "workspace": "The Common Table"
+}

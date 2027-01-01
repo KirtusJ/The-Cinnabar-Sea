@@ -4,6 +4,7 @@
 param(
     [Parameter(Mandatory)][string]$Folder,
     [Parameter(Mandatory)][string]$Scratch,
+    [string]$Post, [string]$Mouth, [string]$Table,
     [string]$GuestLedger
 )
 $ErrorActionPreference='Stop'
@@ -25,9 +26,17 @@ function Invoke-SeaTrial([string]$Mode,[string]$Tag,[int]$Status=0){
     if($proc.ExitCode -ne $Status){throw "$Tag expected $Status, received $($proc.ExitCode), see $err"}
     Write-Host "$Tag passed with exit $Status"
 }
-Invoke-SeaTrial '--below-test' 'below'
-Invoke-SeaTrial '--ninth-test' 'ninth'
-Invoke-SeaTrial '--ninth-branches' 'branches'
+if($Post){Copy-Item (Join-Path $Post $name) $exe -Force;Invoke-SeaTrial '--below-test' 'below'}
+if($Mouth){
+    Copy-Item (Join-Path $Mouth $name) $exe -Force
+    Invoke-SeaTrial '--ninth-test' 'ninth'
+    Invoke-SeaTrial '--ninth-branches' 'branches'
+}
+if($Table){
+    Copy-Item (Join-Path $Table $name) $exe -Force
+    foreach($m in 'people','booth','reunion','collect'){Invoke-SeaTrial "--below-$m" $m}
+}
+Copy-Item $source $exe -Force
 Invoke-SeaTrial '--self-test' 'campaign'
 $done=Join-Path $box 'Cinnabar-check.sav'
 $ledger=Join-Path $box 'Cinnabar-1.sav'

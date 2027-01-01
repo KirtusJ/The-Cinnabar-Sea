@@ -237,6 +237,10 @@ fn provincePage(ctx) {
         s=join("The royal army is ",companyTitle(i),". Press A to command another army.")
         if g[1][i][TARGET]!=NONE {s=g[20][129]}
     }
+    if vState(g)[0] {
+        q=sacked(g,p) or occupiedBy(g,p)!=NONE or g[1][j][PEACE]<45 or vState(g)[40+vDepot(p)]>=5
+        s=g[32][p][2+q]
+    }
     aid(ctx,s)
 }
 fn treatyPage(ctx) {

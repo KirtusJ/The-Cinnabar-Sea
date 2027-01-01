@@ -21,3 +21,7 @@ checks/below/*.csv text eol=lf
 checks/below/*.sh text eol=lf
 docs/letters/The-Empty-Address.html linguist-generated
 checks/below/lattice/*.html linguist-generated
+art/objects/*.html linguist-generated
+checks/people/lattice/*.html linguist-generated
+checks/people/*.csv text eol=lf
+checks/pocket/*.csv text eol=lf

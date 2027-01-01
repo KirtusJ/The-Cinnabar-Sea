@@ -1,5 +1,13 @@
 # The Cinnabar Sea · Release catalogue
 
+## Hackathon continuation · The Common Table
+
+[The Common Table](CommonTable.md) expands The Empire Below. It adds a fourth opening at Peach Ford, twelve linked household stories, twelve back room jobs, 114 district voices, twelve keepsakes and fifteen collectible objects. The three world boss relics recognize past contributions to a winning wake. A district can be won in exile with the help of a mat signed by six households.
+
+[Matched saves](../checks/people/README.md) · [Market trials](../checks/pocket/README.md) · [Album](table/README.md) · [Objects](../art/objects/README.md) · [Review](../checks/people/lattice/Common-Table.html) · [Build](../BUILD.md#the-common-table)
+
+This source preview includes both earlier expansions. The prior tagged installers are unchanged.
+
 ## Hackathon build · The Empire Below
 
 The [continental expansion](EmpireBelow.md) follows one courier through three campaign openings, twelve town undercrofts and four imperial hearings. All fifteen trade offices dispatch freight. A court in exile can win a district back, found a street assembly or sell the correspondence of people with no address.

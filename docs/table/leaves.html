@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#112827">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>The Common Table · A keepsake album</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="definitions" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="seal" viewBox="0 0 66 66">
+ <path d="M7 9L48 3 60 12 62 52 53 60 9 61 4 54 3 17Z" fill="#a3352b"/>
+ <path d="M9 12L48 7 56 14 58 50 51 56 13 57 8 52 7 20Z" fill="none" stroke="#e9b668" stroke-width="1.2"/>
+ <path d="M14 32Q34 27 51 32M15 33Q18 46 29 46H38Q49 45 51 32M25 50H41M17 37Q31 41 48 36M21 27Q28 25 24 20Q21 16 26 13M32 25Q38 23 34 19Q31 16 36 12M42 26L51 16M36 26L50 12" stroke="#ffdf94" fill="none" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>
+</symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M4 8V5h5l2 2h9v12H4L2 10h14l2 9M10 10h6"/></symbol>
+<symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V9h20v8h-4M6 14h12v7H6zm12-2h1M9 18h6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .8-1.5 1.3-1.5 2.5M12 16.7v.1"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></symbol>
+<symbol id="forward" viewBox="0 0 24 24"><path d="M10 5l7 7-7 7M17 12H4"/></symbol>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4Z"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></symbol>
+<symbol id="house" viewBox="0 0 24 24"><path d="M2 12l10-7 10 7M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+<symbol id="flower" viewBox="0 0 32 32"><path d="M16 1C20 6 21 8 19 12C22 9 27 11 31 12C28 18 26 19 21 19C25 22 24 27 25 30C20 28 17 27 16 22C14 27 10 28 7 30C6 23 7 20 11 19C6 19 4 17 1 12C6 11 10 9 13 12C11 8 13 5 16 1Z" fill="currentColor"/><circle cx="16" cy="16" r="2.6" fill="#ffdf91"/></symbol>
+<symbol id="cloud" viewBox="0 0 210 68"><g stroke="currentColor" stroke-width="1.65" fill="none" stroke-linecap="round"><path d="M4 57H182Q205 57 205 46Q205 33 189 33H131Q114 33 114 23Q114 12 128 12H153M13 49H147Q166 49 166 43Q166 38 160 38H97Q81 38 81 28Q81 17 97 17H106M74 30H40Q21 30 21 20Q21 10 32 10H73M61 4H94M152 24H197M134 42H14M18 63H56"/><path d="M187 51Q198 51 198 45Q198 40 182 40H176M78 24H42Q32 24 32 20Q32 16 42 16H56"/></g></symbol>
+<g id="woodcuts"></g>
+</defs></svg>
+<a href="#main" class="skip">Skip to the open page</a>
+<div class="screen">
+<header>
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 66 66"><use href="#seal"/></svg><div><span>The Cinnabar Sea</span><h1>The Common Table</h1></div></div>
+ <nav aria-label="Album sections"><button data-view="tale" aria-current="page">Stories</button><button data-view="keeps">Keepsakes</button><button data-view="voices">Street voices</button></nav>
+ <div class="tools">
+  <button class="open" data-go="load"><svg class="sym" aria-hidden="true"><use href="#open"/></svg><span>Open ledger</span></button>
+  <button data-go="print" title="Print album" aria-label="Print album"><svg class="sym" aria-hidden="true"><use href="#print"/></svg></button>
+  <button data-go="help" title="About this album" aria-label="About this album"><svg class="sym" aria-hidden="true"><use href="#info"/></svg></button>
+ </div>
+</header>
+<div id="mode" class="mode" hidden></div>
+<main tabindex="-1" id="main"></main>
+<footer><div id="footnote"></div><div class="foot-actions"><button data-go="back" id="undo">Undo answer</button><button data-go="reset" id="reset">Start over</button><button data-go="help">About &amp; credits</button></div></footer>
+<div role="status" class="sr" id="status"></div>
+</div>
+<div id="pages"></div>
+<dialog id="dialog" aria-labelledby="dt"><div class="modal"><button class="close" aria-label="Close" data-go="dismiss" autofocus><svg class="sym" aria-hidden="true"><use href="#x"/></svg></button><div id="content"></div></div></dialog>
+<input id="file" type="file" accept=".sav" hidden>
+<template id="licenses"><pre>@@OFL@@</pre></template>
+<noscript>Open this file with JavaScript enabled to read the album. No internet connection is needed.</noscript>
+<script>
+'use strict';
+const D=@@DATA@@;
+@@DRAW@@
+@@RECORD@@
+@@DESK@@
+</script>
+</body></html>

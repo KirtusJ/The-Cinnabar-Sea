@@ -1,0 +1,33 @@
+{
+  "errors": [],
+  "widths": [
+    320,
+    390,
+    790,
+    1366
+  ],
+  "layouts": 104,
+  "codas": 48,
+  "illustrations": 12,
+  "voices": 114,
+  "imports": 14,
+  "invalid": 21,
+  "savedAnswers": 28,
+  "locations": 798,
+  "freight": [
+    0,
+    4,
+    0
+  ],
+  "stages": [
+    154,
+    0,
+    0,
+    0,
+    14
+  ],
+  "picker": true,
+  "undo": true,
+  "printSheets": 6,
+  "pageSha256": "d86828c69ed7676b35490a7fccbf9fd2b28973a49802d96b99396176372b4e29"
+}

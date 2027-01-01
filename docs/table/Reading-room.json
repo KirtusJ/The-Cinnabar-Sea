@@ -1,0 +1,226 @@
+{
+  "sha": "90406aba24cdcd2fae675e14d096e405f4ddf36aadaae9b85a8a04879cee532f",
+  "links": 32,
+  "missing": [],
+  "routes": [
+    [
+      "Red Stair",
+      "Reed Mile",
+      "The supper seal"
+    ],
+    [
+      "Throat Gate",
+      "Coal Lotus",
+      "The gate bell"
+    ],
+    [
+      "Coal Lotus",
+      "Peach Ford",
+      "Fern in jade"
+    ],
+    [
+      "Nacre Steps",
+      "White Bowl",
+      "The moon button"
+    ],
+    [
+      "White Bowl",
+      "Nacre Steps",
+      "A bitter sun"
+    ],
+    [
+      "Goat Track",
+      "Chain Mouth",
+      "Mittens for two"
+    ],
+    [
+      "Peach Ford",
+      "Foldwater",
+      "The sill key"
+    ],
+    [
+      "Reed Mile",
+      "Root Market",
+      "The seventh pot"
+    ],
+    [
+      "Chain Mouth",
+      "Slack Isle",
+      "A second tally"
+    ],
+    [
+      "Foldwater",
+      "Goat Track",
+      "The night moth"
+    ],
+    [
+      "Slack Isle",
+      "Throat Gate",
+      "A square of gold"
+    ],
+    [
+      "Root Market",
+      "Red Stair",
+      "The true ounce"
+    ]
+  ],
+  "errors": [],
+  "widths": [
+    320,
+    360,
+    375,
+    390,
+    430,
+    500,
+    550,
+    600,
+    601,
+    650,
+    735,
+    768,
+    880,
+    881,
+    960,
+    1024,
+    1280,
+    1440,
+    1920
+  ],
+  "images": [
+    [
+      "Gallery/LastDumpling.png",
+      1200,
+      800
+    ],
+    [
+      "Objects/07-wedding.png",
+      256,
+      256
+    ],
+    [
+      "Objects/09-moth.png",
+      256,
+      256
+    ],
+    [
+      "Objects/00-seal.png",
+      256,
+      256
+    ],
+    [
+      "Gallery/raft.png",
+      1920,
+      1080
+    ],
+    [
+      "Objects/07-wedding.png",
+      256,
+      256
+    ],
+    [
+      "Objects/12-lantern.png",
+      256,
+      256
+    ],
+    [
+      "Objects/13-compass.png",
+      256,
+      256
+    ],
+    [
+      "Objects/14-crown.png",
+      256,
+      256
+    ],
+    [
+      "Gallery/dragon.png",
+      1920,
+      1080
+    ],
+    [
+      "Gallery/kitchen.png",
+      1920,
+      1080
+    ],
+    [
+      "Gallery/lantern.png",
+      1920,
+      1080
+    ]
+  ],
+  "six": [
+    [
+      0,
+      0,
+      [
+        "53Silver",
+        "100Trade trust",
+        "86Support",
+        "90Local peace",
+        "2Dependence",
+        "0Heat"
+      ]
+    ],
+    [
+      1,
+      0,
+      [
+        "64 (+11)Silver",
+        "94 (-6)Trade trust",
+        "86Support",
+        "90Local peace",
+        "2Dependence",
+        "1 (+1)Heat"
+      ]
+    ],
+    [
+      2,
+      0,
+      [
+        "53Silver",
+        "100Trade trust",
+        "93 (+7)Support",
+        "94 (+4)Local peace",
+        "0 (-2)Dependence",
+        "1 (+1)Heat"
+      ]
+    ],
+    [
+      0,
+      1,
+      [
+        "53Silver",
+        "100Trade trust",
+        "94 (+8)Support",
+        "94 (+4)Local peace",
+        "2Dependence",
+        "0Heat"
+      ]
+    ],
+    [
+      1,
+      1,
+      [
+        "64 (+11)Silver",
+        "94 (-6)Trade trust",
+        "94 (+8)Support",
+        "94 (+4)Local peace",
+        "2Dependence",
+        "1 (+1)Heat"
+      ]
+    ],
+    [
+      2,
+      1,
+      [
+        "53Silver",
+        "100Trade trust",
+        "100 (+14)Support",
+        "98 (+8)Local peace",
+        "0 (-2)Dependence",
+        "1 (+1)Heat"
+      ]
+    ]
+  ],
+  "comparisons": 120
+}

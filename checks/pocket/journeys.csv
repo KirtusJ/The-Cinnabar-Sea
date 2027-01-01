@@ -1,0 +1,97 @@
+court,origin,destination,mode,gift,forced_heat,arrived,legs,loss,vault,trust,fame,support,peace,harm,heat,landed,gift_held
+Yun,Red Stair,Reed Mile,0,0,0,689,1,0,126,65,43,0,62,1,0,1,0
+Yun,Red Stair,Reed Mile,1,0,0,689,1,0,137,59,43,0,62,1,2,1,0
+Yun,Red Stair,Reed Mile,2,0,0,689,1,0,126,65,45,0,66,0,2,1,0
+Yun,Red Stair,Reed Mile,0,1,0,689,1,0,126,65,45,0,66,1,0,1,0
+Yun,Red Stair,Reed Mile,1,1,0,689,1,0,137,59,45,0,66,1,2,1,0
+Yun,Red Stair,Reed Mile,2,1,0,689,1,0,126,65,47,0,70,0,2,1,0
+Yun,Red Stair,Reed Mile,1,1,1,689,1,1,121,61,39,0,62,1,0,1,1
+Yun,Red Stair,Reed Mile,2,1,1,689,1,1,121,61,39,0,62,1,0,1,1
+Yun,Throat Gate,Coal Lotus,0,0,0,691,1,0,165,75,45,0,78,0,0,1,0
+Yun,Throat Gate,Coal Lotus,1,0,0,691,1,0,176,69,45,0,78,0,0,1,0
+Yun,Throat Gate,Coal Lotus,2,0,0,691,1,0,165,75,47,0,82,0,0,1,0
+Yun,Throat Gate,Coal Lotus,0,1,0,691,1,0,165,75,47,0,82,0,0,1,0
+Yun,Throat Gate,Coal Lotus,1,1,0,691,1,0,176,69,47,0,82,0,0,1,0
+Yun,Throat Gate,Coal Lotus,2,1,0,691,1,0,165,75,49,0,86,0,0,1,0
+Yun,Throat Gate,Coal Lotus,1,1,1,691,1,1,160,71,41,0,78,0,0,1,2
+Yun,Throat Gate,Coal Lotus,2,1,1,691,1,1,160,71,41,0,78,0,0,1,2
+Yun,Coal Lotus,Peach Ford,0,0,0,691,1,0,169,75,44,0,76,0,0,1,0
+Yun,Coal Lotus,Peach Ford,1,0,0,691,1,0,180,69,44,0,76,0,0,1,0
+Yun,Coal Lotus,Peach Ford,2,0,0,691,1,0,169,75,46,0,80,0,0,1,0
+Yun,Coal Lotus,Peach Ford,0,1,0,691,1,0,169,75,46,0,80,0,0,1,0
+Yun,Coal Lotus,Peach Ford,1,1,0,691,1,0,180,69,46,0,80,0,0,1,0
+Yun,Coal Lotus,Peach Ford,2,1,0,691,1,0,169,75,48,0,84,0,0,1,0
+Yun,Coal Lotus,Peach Ford,1,1,1,691,1,1,164,71,40,0,76,0,0,1,3
+Yun,Coal Lotus,Peach Ford,2,1,1,691,1,1,164,71,40,0,76,0,0,1,3
+Yun,Nacre Steps,White Bowl,0,0,0,692,1,0,171,78,44,0,65,2,0,1,0
+Yun,Nacre Steps,White Bowl,1,0,0,692,1,0,182,72,44,0,65,2,0,1,0
+Yun,Nacre Steps,White Bowl,2,0,0,692,1,0,171,78,46,0,69,0,0,1,0
+Yun,Nacre Steps,White Bowl,0,1,0,692,1,0,171,78,46,0,69,2,0,1,0
+Yun,Nacre Steps,White Bowl,1,1,0,692,1,0,182,72,46,0,69,2,0,1,0
+Yun,Nacre Steps,White Bowl,2,1,0,692,1,0,171,78,48,0,73,0,0,1,0
+Yun,Nacre Steps,White Bowl,1,1,1,692,1,1,166,74,40,0,65,2,0,1,4
+Yun,Nacre Steps,White Bowl,2,1,1,692,1,1,166,74,40,0,65,2,0,1,4
+Yun,White Bowl,Nacre Steps,0,0,0,691,1,0,169,75,44,0,58,2,0,1,0
+Yun,White Bowl,Nacre Steps,1,0,0,691,1,0,180,69,44,0,58,2,0,1,0
+Yun,White Bowl,Nacre Steps,2,0,0,691,1,0,169,75,46,0,62,0,0,1,0
+Yun,White Bowl,Nacre Steps,0,1,0,691,1,0,169,75,46,0,62,2,0,1,0
+Yun,White Bowl,Nacre Steps,1,1,0,691,1,0,180,69,46,0,62,2,0,1,0
+Yun,White Bowl,Nacre Steps,2,1,0,691,1,0,169,75,48,0,66,0,0,1,0
+Yun,White Bowl,Nacre Steps,1,1,1,691,1,1,164,71,40,0,58,2,0,1,5
+Yun,White Bowl,Nacre Steps,2,1,1,691,1,1,164,71,40,0,58,2,0,1,5
+Yun,Goat Track,Chain Mouth,0,0,0,690,1,0,127,74,45,0,83,3,0,1,0
+Yun,Goat Track,Chain Mouth,1,0,0,690,1,0,138,68,45,0,83,3,0,1,0
+Yun,Goat Track,Chain Mouth,2,0,0,690,1,0,127,74,47,0,87,1,0,1,0
+Yun,Goat Track,Chain Mouth,0,1,0,690,1,0,127,74,47,0,87,3,0,1,0
+Yun,Goat Track,Chain Mouth,1,1,0,690,1,0,138,68,47,0,87,3,0,1,0
+Yun,Goat Track,Chain Mouth,2,1,0,690,1,0,127,74,49,0,91,1,0,1,0
+Yun,Goat Track,Chain Mouth,1,1,1,690,1,1,122,70,41,0,83,3,0,1,6
+Yun,Goat Track,Chain Mouth,2,1,1,690,1,1,122,70,41,0,83,3,0,1,6
+Yun,Peach Ford,Foldwater,0,0,0,692,3,0,171,74,44,0,75,2,0,1,0
+Yun,Peach Ford,Foldwater,1,0,0,692,3,0,182,68,44,0,75,2,1,1,0
+Yun,Peach Ford,Foldwater,2,0,0,692,3,0,171,74,46,0,79,0,1,1,0
+Yun,Peach Ford,Foldwater,0,1,0,692,3,0,171,74,46,0,79,2,0,1,0
+Yun,Peach Ford,Foldwater,1,1,0,692,3,0,182,68,46,0,79,2,1,1,0
+Yun,Peach Ford,Foldwater,2,1,0,692,3,0,171,74,48,0,83,0,1,1,0
+Yun,Peach Ford,Foldwater,1,1,1,690,1,1,127,70,40,0,73,2,0,1,7
+Yun,Peach Ford,Foldwater,2,1,1,690,1,1,127,70,40,0,73,2,0,1,7
+Yun,Reed Mile,Root Market,0,0,0,690,1,0,132,78,44,0,62,0,0,1,0
+Yun,Reed Mile,Root Market,1,0,0,690,1,0,143,72,44,0,62,0,0,1,0
+Yun,Reed Mile,Root Market,2,0,0,690,1,0,132,78,46,0,66,0,0,1,0
+Yun,Reed Mile,Root Market,0,1,0,690,1,0,132,78,46,0,66,0,0,1,0
+Yun,Reed Mile,Root Market,1,1,0,690,1,0,143,72,46,0,66,0,0,1,0
+Yun,Reed Mile,Root Market,2,1,0,690,1,0,132,78,48,0,70,0,0,1,0
+Yun,Reed Mile,Root Market,1,1,1,690,1,1,127,74,40,0,62,0,0,1,8
+Yun,Reed Mile,Root Market,2,1,1,690,1,1,127,74,40,0,62,0,0,1,8
+Yun,Chain Mouth,Slack Isle,0,0,0,691,2,0,169,75,44,0,57,0,0,1,0
+Yun,Chain Mouth,Slack Isle,1,0,0,691,2,0,180,69,44,0,57,0,1,1,0
+Yun,Chain Mouth,Slack Isle,2,0,0,691,2,0,169,75,46,0,61,0,1,1,0
+Yun,Chain Mouth,Slack Isle,0,1,0,691,2,0,169,75,46,0,61,0,0,1,0
+Yun,Chain Mouth,Slack Isle,1,1,0,691,2,0,180,69,46,0,61,0,1,1,0
+Yun,Chain Mouth,Slack Isle,2,1,0,691,2,0,169,75,48,0,65,0,1,1,0
+Yun,Chain Mouth,Slack Isle,1,1,1,690,1,1,127,70,40,0,68,0,0,1,9
+Yun,Chain Mouth,Slack Isle,2,1,1,690,1,1,127,70,40,0,68,0,0,1,9
+Yun,Foldwater,Goat Track,0,0,0,692,2,0,171,74,44,0,74,0,0,1,0
+Yun,Foldwater,Goat Track,1,0,0,692,2,0,182,68,44,0,74,0,0,1,0
+Yun,Foldwater,Goat Track,2,0,0,692,2,0,171,74,46,0,78,0,0,1,0
+Yun,Foldwater,Goat Track,0,1,0,692,2,0,171,74,46,0,78,0,0,1,0
+Yun,Foldwater,Goat Track,1,1,0,692,2,0,182,68,46,0,78,0,0,1,0
+Yun,Foldwater,Goat Track,2,1,0,692,2,0,171,74,48,0,82,0,0,1,0
+Yun,Foldwater,Goat Track,1,1,1,691,1,1,164,71,40,0,86,0,0,1,10
+Yun,Foldwater,Goat Track,2,1,1,691,1,1,164,71,40,0,86,0,0,1,10
+Yun,Slack Isle,Throat Gate,0,0,0,695,4,0,46,73,44,39,47,0,0,0,0
+Yun,Slack Isle,Throat Gate,1,0,0,695,4,0,57,67,44,39,47,0,5,0,0
+Yun,Slack Isle,Throat Gate,2,0,0,695,4,0,46,73,44,46,51,0,5,0,0
+Yun,Slack Isle,Throat Gate,0,1,0,695,4,0,46,73,44,47,51,0,0,0,0
+Yun,Slack Isle,Throat Gate,1,1,0,695,4,0,57,67,44,47,51,0,5,0,0
+Yun,Slack Isle,Throat Gate,2,1,0,695,4,0,46,73,44,54,55,0,5,0,0
+Yun,Slack Isle,Throat Gate,1,1,1,692,1,1,162,70,40,0,44,0,0,1,11
+Yun,Slack Isle,Throat Gate,2,1,1,692,1,1,162,70,40,0,44,0,0,1,11
+Yun,Root Market,Red Stair,0,0,0,692,2,0,171,74,45,0,58,3,0,1,0
+Yun,Root Market,Red Stair,1,0,0,692,2,0,182,68,45,0,58,3,2,1,0
+Yun,Root Market,Red Stair,2,0,0,692,2,0,171,74,47,0,62,1,2,1,0
+Yun,Root Market,Red Stair,0,1,0,692,2,0,171,74,47,0,62,3,0,1,0
+Yun,Root Market,Red Stair,1,1,0,692,2,0,182,68,47,0,62,3,2,1,0
+Yun,Root Market,Red Stair,2,1,0,692,2,0,171,74,49,0,65,1,2,1,0
+Yun,Root Market,Red Stair,1,1,1,691,1,1,164,71,41,0,59,3,0,1,12
+Yun,Root Market,Red Stair,2,1,1,691,1,1,164,71,41,0,59,3,0,1,12

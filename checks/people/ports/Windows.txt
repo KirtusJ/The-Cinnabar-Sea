@@ -1,0 +1,17 @@
+below passed with exit 0
+ninth passed with exit 0
+branches passed with exit 0
+people passed with exit 0
+booth passed with exit 0
+reunion passed with exit 0
+collect passed with exit 0
+campaign passed with exit 0
+finished passed with exit 0
+guest passed with exit 0
+checksum passed with exit 12
+truncated passed with exit 12
+lock passed with exit 13
+preview passed with exit 0
+Verified EXE 4EA31B6BE7B6A65756712D911C28F72C76F615CD088014B0E27054048779762D
+Final ledger 7FAA1DD321AD68B832F468A1CA81A4436B7E193C85F4A417A1B2D87A1D9FF58E
+Opening BMP B7C1540C94E7CA1AD4461DD4F7906AA97DB8CB18DD29CEE1F5245E904E55B8A5

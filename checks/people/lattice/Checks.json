@@ -1,0 +1,47 @@
+{
+  "workspace": {
+    "format": "lattice/v1",
+    "generation": 4,
+    "locks": [
+      {
+        "created": "2027-01-01T02:54:12.434Z",
+        "name": "Opening design",
+        "records": 17
+      }
+    ],
+    "name": "The Common Table",
+    "ok": true,
+    "records": 17,
+    "revisions": 30,
+    "snapshot": "7188706d0abbbe705511685167c19110e70e2c2de77c4b58392f9695828fd917"
+  },
+  "packet": {
+    "bytes": 13616,
+    "checked": "source projection + internal consistency",
+    "generation": 4,
+    "id": "verdict",
+    "inputs": 16,
+    "links": 20,
+    "lock": null,
+    "maxDepth": 4,
+    "ok": true,
+    "protocols": 0,
+    "receiptMatched": false,
+    "sha256": "58212fda125fe67ed8d7db22ec00c314f39389fe1cc05581b2d07612967741aa",
+    "version": 4,
+    "warnings": 0,
+    "workspace": "The Common Table"
+  },
+  "diagnostics": {
+    "cycle": [],
+    "direct": [],
+    "indirect": [],
+    "orphan": [],
+    "unsettled": []
+  },
+  "reader": {
+    "sha256": "b74872f650782461e22200d3e20799cf3e345220acf112b40860908938a240c8",
+    "stylesheet": "Lattice frontend/report.css",
+    "renderer": "Windows Lattice, bundled Humboldt report.hb"
+  }
+}

@@ -1,0 +1,101 @@
+use satchel
+# A purchase, a gift from a neighbor, or proof of service at a wake.
+# Each object remembers date obtained, date last used and provenance.
+fn rWake(g,k) {
+    w=k-11 a=nSeal(g,w) hands=0 power=0
+    for j in 0 .. 9 {
+        t=nReceipt(g,9*(w-1)+j)
+        if t[3] and t[8]>0 and t[8]<=20 {hands+=1 power+=t[8]}
+    }
+    return vec3(hands,power,a[0]>0 and a[0]<4 and hands>=8 and power>=110)
+}
+fn rGift(g,k) {return k<12 and pState(g)[100+2*k]==2}
+fn rPrice(g,k) {return number(g[34][k][2])}
+fn rBlock(g,k) {
+    b=vState(g) h=pState(g) t=season(g)+1
+    if not b[0] or t>200 or pending(g) {return "The register is closed"}
+    if h[124+k] {
+        if h[139+k] {
+            if number(g[34][k][1])<3 {return "Used    /    Kept for its history"}
+            if t<h[139+k]+25 {return join("Ready again in ",decimal(708+h[139+k]))}
+        }
+        for i in 0 .. 15 {if h[139+i]==t {return "Use one item per winter"}}
+        return ""
+    }
+    if k>=12 {
+        if not rWake(g,k)[2] {return "Win this wake with 8 orders and 110 power"}
+        return ""
+    }
+    if rGift(g,k) {return ""}
+    if b[3] or k!=b[1] {return join("Visit ",vPortName(k)," with an empty bag")}
+    if b[199]>=t {return "One bargain each winter"}
+    if g[1][us(g)][VAULT]<rPrice(g,k) {return "Short of silver"}
+    return ""
+}
+fn rAct(g,k) {
+    if k<0 or k>=15 or len(rBlock(g,k)) {return 0}
+    b=vState(g) h=pState(g) t=season(g)+1 i=us(g) r=g[1][i]
+    if not h[124+k] {
+        h[124+k]=t
+        if k>=12 {h[154+k]=3}
+        else if rGift(g,k) {h[154+k]=2}
+        else {h[154+k]=1 r[VAULT]-=rPrice(g,k) b[199]=t b[200]=7}
+        return 1
+    }
+    h[139+k]=t
+    if k==0 {b[10]=lo(30,b[10]+4)}
+    if k==1 {leanOn(g,i,7)}
+    if k==2 {b[40+b[1]]=hi(0,b[40+b[1]]-5)}
+    if k==3 {b[201]=0 leanOn(g,i,10)}
+    if k==4 {moveBy(r,RICE,14)}
+    if k==5 {calm(g[1][vOwner(g,b[1])],9)}
+    if k==6 {
+        if alive(g,i) {moveBy(r,FAME,6)} else {petitioners(g,i,15)}
+    }
+    if k==7 {moveBy(r,RICE,12) calm(r,6)}
+    if k==8 {b[11]=hi(0,b[11]-7)}
+    if k==9 or k==14 {
+        for z in 0 .. 12 {
+            b[40+z]=hi(0,b[40+z]-2)
+            if k==14 {b[40+z]=0}
+        }
+    }
+    if k==10 {
+        b[6]=0 b[8]=6
+        for e in 0 .. 18 {b[106+e]=hi(3,b[106+e])}
+    }
+    if k==11 {moveBy(r,VAULT,12)}
+    if k==12 {b[11]=0 b[10]=lo(30,b[10]+10)}
+    if k==13 {
+        for j in 0 .. 15 {if j!=i {warm(g,i,j,8)}}
+        leanOn(g,i,20)
+    }
+    if k==14 {petitioners(g,i,25) moveBy(r,FAME,12)}
+    return 2
+}
+fn rValid(g) {
+    h=pState(g) b=vState(g) last=0
+    if h[124:480]==bytes(356) {return b[200]!=7}
+    if h[169:480]!=bytes(311) {return 0}
+    for k in 0 .. 15 {
+        d=h[124+k] u=h[139+k] m=h[154+k]
+        if not d {
+            if u or m {return 0}
+        } else {
+            if not b[0] or d<b[0] or d>200 or d>season(g)+1 or not m or m>3 {return 0}
+            if u and (u<d or u>200 or u>season(g)+1) {return 0}
+            if k>=12 {
+                if m!=3 or not rWake(g,k)[2] or d<=nSeal(g,k-11)[1] {return 0}
+            } else if m==2 {
+                if not rGift(g,k) or d<=h[101+2*k] {return 0}
+            } else {
+                if m!=1 or b[199]<d {return 0}
+                last=hi(last,d)
+            }
+            for j in 0 .. k {
+                if u and h[139+j]==u or m==1 and h[154+j]==1 and h[124+j]==d {return 0}
+            }
+        }
+    }
+    return (last==b[199] and last>0)==(b[200]==7)
+}

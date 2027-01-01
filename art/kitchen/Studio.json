@@ -1,0 +1,49 @@
+{
+  "art": "Night Kitchen",
+  "application": "Blender 4.5.18 LTS",
+  "polygons": 344215,
+  "meshes": 44,
+  "lights": 19,
+  "cameras": 4,
+  "plates": [
+    {
+      "frame": 1,
+      "files": {
+        "LastDumpling.png": "8a1bbe84fbfa04f14269d5595c4813577a894f95b85942dd9d93eb110148c8fc",
+        "cook.png": "f86b34c09cf6e002cd8afdb7eb05a8bb2defaccb4046a576a0aee11558c1d7ea",
+        "cook.bgra": "115ade449472c6b4e0b4b0dcbebfe5c3665ceca815978cb432251d0fd952a046"
+      }
+    },
+    {
+      "frame": 2,
+      "files": {
+        "TheLittleDragon.png": "693819e63b66392479ca740714f676dbbadfa49fdbfabd07a8b54c999e5271ae",
+        "dragon.png": "3053e5d39ec4b20c7cd69c73dcbb7597b3b3632776675852deb9bb4fcfae1274",
+        "dragon.bgra": "507786448efb5df1dae40e859375e518c7dbcbecd5116d12f44a50215ebec2b7"
+      }
+    },
+    {
+      "frame": 3,
+      "files": {
+        "WinterCoat.png": "0e2a6651bc824ed60f41e9fdbeeb8baac77f8d648b2e229b957ed4a342c2cc49",
+        "coat.png": "4ec565b3c0414fcb010dcb5ef10affde55a646a63b682dd21f936700df43908c",
+        "coat.bgra": "158d2f49819d3f6a6e4392f9ac3a545235efe1a60378f447ce23c70f017e886a"
+      }
+    },
+    {
+      "frame": 4,
+      "files": {
+        "CourtOfAprons.png": "8bd2941cb3ca1593343a493431cba4db46cff36ec00993f9f83e5beacca88158",
+        "yard.png": "d07439eb6203ad0f57047b1a9d1a52f72edb1e6f49cfca0ddb2235509dc69977",
+        "yard.bgra": "9780c0e7bc2d3bf316e63eda6c9e6341f5193b5c7c9a806f9aebf9c0d7e69586"
+      }
+    }
+  ],
+  "source": {
+    "night.py": "43ad12dbd152b81b10348d41fb5ab188df3a89b60b67e24b681801a752a2841b",
+    "NightKitchen.blend": "73d2973465afdd2c2b6a3fe89ede3ae84b15324829a00d31a1be83975adef9fa",
+    "NightKitchen.md": "79025bf51e8c0c04b047ad2cbaa469cd35959452398f81ed527e88cb158d292d",
+    "audit.py": "edfea6a840831edbd0603651a16384840d7059708465b9274bc2327d6ce9f97d",
+    "verify.py": "fdec9249f83592ada735fc784ca3b0ba761118cf5a22383e4c1d594beaf3a7fe"
+  }
+}

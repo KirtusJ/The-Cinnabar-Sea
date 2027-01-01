@@ -4,8 +4,9 @@
 param(
     [Parameter(Mandatory)][string]$Humboldt,
     [Parameter(Mandatory)][string]$Out,
+    [ValidateSet('play','table','mouth','post')][string]$Suite='play',
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
-    [string]$GamePackHash='6F75769D49AAE597E7B340935239FC42E9ED9B5A2168BC4391355BF95BD18A79'
+    [string]$GamePackHash='6DEAF0A4DC7D55E0EF80F4A642410E6927C89E4411EDE63C975DF8CD05B382B2'
 )
 $ErrorActionPreference='Stop'
 $homeHB=(Resolve-Path -LiteralPath $Humboldt).Path
@@ -42,6 +43,8 @@ try{
     Test-SeaInput "$dest/game.pack" $GamePackHash
     Copy-Item source/*.txt $set
     Copy-Item windows/native.txt,windows/checkwin.txt,windows/window.txt,windows/deskwords.txt $set -Force
+    Copy-Item windows/relay.txt $set
+    Copy-Item "windows/${Suite}proof.txt" "$set/proof.txt"
     # Keep the checked HB03 program below 256 KiB. The same woven source
     # supplies both the text lookup indices and the read-only bank payload.
     Invoke-Cinnabar run source/weave.txt =native --read $set --output "$dest/woven.txt" @limits

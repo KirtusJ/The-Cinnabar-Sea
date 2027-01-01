@@ -19,13 +19,14 @@ fn vImage(ctx,k,p) {
 }
 fn vHead(ctx,t) {
     layer(ctx,rect(0,0,1440,900))
-    if t {label(ctx,pen(32,32,4),"The Empire Below",LIGHT)} else {label(ctx,pen(32,27,5),"The Empire Below",LIGHT)}
+    if t {label(ctx,pen(32,33,3),"The night post",LIGHT)} else {label(ctx,pen(32,27,5),"The Empire Below",LIGHT)}
     if t {
-        for k in 0 .. 8 {
-            x=357+115*k
-            tabWash(ctx,rect(x,23,112,48),2321+k,t==k+1)
-            c=BONE if t==k+1 {c=LIGHT}
-            mid(ctx,pen(x+56,37,2),wordAt("Routes Letters Palace Market Traffic Receipts Guide Census",k),c)
+        for k in 0 .. 9 {
+            x=238+115*k
+            on=t==k+1 and k!=8 or k==8 and t==10 or t>=11 and k==3
+            tabWash(ctx,rect(x,23,112,48),2321+k,on)
+            c=BONE if on {c=LIGHT}
+            mid(ctx,pen(x+56,37,2),wordAt("Routes Letters Palace Market Traffic Receipts Guide Census People",k),c)
         }
     } else {label(ctx,pen(529,39,2),"AN EXPANSION FOR THE CINNABAR SEA",WARM)}
     button(ctx,rect(1284,27,126,42),4,"Close   Esc")
@@ -47,8 +48,15 @@ fn vFoot(ctx) {
         info="Tab changes pages. V switches the globe between daylight and the night post."
         if ctx[PAGE]==1 {info="Choose a town, select a parcel and press Enter. Close a winter on the world map to move."}
         if b[3] {info="The bag is sealed. On the map press Enter to close a winter. You can still switch route with T in Routes."}
+        if ctx[PAGE]==12 {info="Arrows browse. Press 1 to collect, 2 to use. Help the neighbors in a back room job to receive the local item free."}
+        if ctx[PAGE]==11 {info="Jobs leave from your own stop. Arrows browse distant markets. A hidden job uses this winter's bargain."}
+        if ctx[PAGE]==10 {info="Arrows change town. Press P to find an answer due. Jade marks a reply. Gold marks a finished story."}
         if ctx[PAGE]==8 {info="After each age choose a past winter to read the count. No petition means no change in the law."}
     }
+    if pLast(g) and season(g)==197 and ctx[PAGE]==10 and ctx[PNEAR]==6 {
+        info="Twin Rafts needs support. Decide on the mat, then send Post to Red Stair in Routes. Press Esc and close the winter."
+    }
+    if pLast(g) and season(g)==198 and ctx[PAGE]==6 {info="Press 4 for Twin Rafts. A landing costs 26 silver and a seal. Return to the map and close the year."}
     nFit(ctx,rect(36,860,1053,1),info,BONE)
     bannerLink(ctx,rect(1106,832,298,46),4,"Return to court    Esc")
 }
@@ -65,11 +73,12 @@ fn vChoice(ctx,k,a) {
 }
 fn vWelcome(ctx) {
     g=ctx[G]
-    vImage(ctx,0,rect(37,120,600,400))
-    stampArt(ctx,at(75,577),32,LIGHT)
-    label(ctx,pen(131,549,0),"A LETTER WITH NO HOUSE NUMBER",WARM)
-    label(ctx,pen(130,577,4),"The seventh bench",LIGHT)
-    para(ctx,rect(42,637,590,2),"Beneath the imperial offices there are seven benches. Six have ministries. The seventh belongs to everyone without an address. A boatwoman has left a letter there for you.",BONE)
+    vImage(ctx,7,rect(37,120,600,400))
+    stampArt(ctx,at(75,572),32,LIGHT)
+    label(ctx,pen(131,549,0),"THE COMMON TABLE     /     PEACH FORD     /     881",WARM)
+    label(ctx,pen(130,577,4),"A foot of matting",LIGHT)
+    para(ctx,rect(42,632,588,2),"Six families sign a scrap of matting. Three winters remain. Can a court without land win Twin Rafts back with a single letter?",BONE)
+    if not ctx[STAGE] {bannerLink(ctx,rect(35,737,604,49),2334,"4     /     Take the last boat home")}
     if ctx[STAGE] {
         if season(g)<200 {
             vChoice(ctx,1,split("CHARTER THE NIGHT POST|Stay with this court|The new network will run every winter through 883. Keep your present land, wars and letters.|1     /     Charter the post",124))
@@ -81,7 +90,7 @@ fn vWelcome(ctx) {
         vChoice(ctx,3,split("HEI      /      726      /      ONE DISTRICT|The last sorting room|Suy took Chain Mouth. Hei sorts the mail at Reed Mile. Yun holds only the throne. Can five halls overthrow an emperor?|3     /     Turn the keys",124))
     }
     rail(ctx,34,810,1372)
-    mid(ctx,pen(720,843,2),"One courier across the empire. Answer court letters first. Press U on the world map to return here.",WARM)
+    mid(ctx,pen(720,843,2),"Answer court letters first. Press U on the map, then open People to sit at the Common Table.",WARM)
 }
 fn vJobText(k) {
     if k==1 {return "Deliver the sealed letter. +1 stamp, +2 authority and more trust at your trade house."}
@@ -130,7 +139,7 @@ fn vRouteRight(ctx,z,path) {
         e=path[0]
         nFit(ctx,rect(913,618,480,1),join("Next    /    ",vPortName(vOther(e,b[1])),"    /    ",wordAt("Post Canal Tunnel",vMode(e))),JADE)
     }
-    if vIllegal(k) and vRisk(g,k,path)>=10 {label(ctx,pen(913,650,1),"Likely seizure. Change route or lower heat.",HOT)}
+    if (vIllegal(k) or pState(g)[98]) and vRisk(g,k,path)>=10 {label(ctx,pen(913,650,1),"Likely seizure. Change route or lower heat.",HOT)}
     t=vBlock(g,z,k,s)
     if b[3] {t=join("In transit     /     ",vCargo(b[3])," to ",vPortName(b[2]))}
     if len(t) {
@@ -139,7 +148,10 @@ fn vRouteRight(ctx,z,path) {
     } else {
         bannerLink(ctx,rect(905,685,492,56),2351,join("Send ",vCargo(k),"      /      Enter"))
     }
-    mid(ctx,pen(1152,764,1),"One leg per winter. Routes and prices can change.",HAZE)
+    tip="One leg per winter. Routes and prices can change."
+    if pState(g)[96] {tip=join("Packed    /    ",g[31][pState(g)[96]-1][1])}
+    if pState(g)[98] {tip="Under seal     /     B to inspect the extra cargo"}
+    mid(ctx,pen(1152,764,1),tip,HAZE)
 }
 fn vRoutes(ctx) {
     g=ctx[G] z=ctx[VTO] path=vPath(g,z,ctx[VWAY])

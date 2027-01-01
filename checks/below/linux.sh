@@ -12,7 +12,7 @@ LIMITS="--memory 1000000000 --steps 15000000000"
 "$HB" run source/atlas.txt art/earth.hg art/cities.hg art/pandas.hg "$B/dyes" --read art --output "$B/models" $LIMITS
 "$HB" run source/library.txt catalog/basin.txt catalog/spine.txt catalog/tide.txt catalog/accounts.txt --read catalog --output "$B/book"
 "$HB" run source/bundle.txt "$B/models" art/compass.bin art/letters.pack "$B/book" --output "$B/game.pack" $LIMITS
-printf '%s  %s\n' 6f75769d49aae597e7b340935239fc42e9ed9b5a2168bc4391355bf95bd18a79 "$B/game.pack" | sha256sum -c -
+printf '%s  %s\n' 6deaf0a4dc7d55e0ef80f4a642410e6927c89e4411ede63c975df8cd05b382b2 "$B/game.pack" | sha256sum -c -
 "$HB" run source/weave.txt =app --read source --output "$B/woven.txt" $LIMITS
 "$HB" run source/pressbanks.txt "$B/woven.txt" =source --output "$B/app.txt" $LIMITS
 "$HB" make "$B/app.txt" --output "$B/app.hb"

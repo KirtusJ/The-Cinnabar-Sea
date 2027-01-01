@@ -1,0 +1,33 @@
+use folio
+fn registerEmpty(g) {
+    if g[12][20000:20480]!=bytes(480) {stop("Nonempty people register")}
+}
+fn main(raw,cases) {
+    book=books(raw) advanced=0
+    if len(cases)!=21*SHEET {stop("Expected twenty-one test ledgers")}
+    for j in 0 .. 21 {
+        old=cases[j*SHEET:(j+1)*SHEET]
+        g=unbind(book,old)
+        if kind(g)!=3 or bind(g)!=old {stop("Read-back changed case ",decimal(j))}
+        registerEmpty(g)
+        # Paint the entire slice in memory without making a test save on disk.
+        # No marked record is expected to pass the game validator.
+        region=g[12][20000:20480]
+        for i in 0 .. 480 {region[i]=1+i%251}
+        painted=bind(g)
+        if painted[52768:53248]!=region or painted[16:52768]!=old[16:52768] or painted[53248:SHEET]!=old[53248:SHEET] {stop("Range overlap")}
+        paste(region,0,bytes(480))
+        if bind(g)!=old {stop("Restoring cleared area changed case")}
+        if season(g)<200 {
+            if pending(g) {answer(g,us(g),0)}
+            if not years(g) {stop("Failed to continue")}
+            if j<14 {registerEmpty(g)}
+            data_=bind(g) z=unbind(book,data_)
+            if kind(z)!=3 or bind(z)!=data_ {stop("Failed to save after continuing")}
+            advanced+=1
+        }
+    }
+    for i in 0 .. 16 {registerEmpty(court(book,i,7431))}
+    put("PASS 16 fresh courts, 21 byte-identical reloads, 21 isolated range checks, ",decimal(advanced)," continuations\n")
+    return 0
+}

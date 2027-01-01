@@ -1,0 +1,294 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta http-equiv='Content-Security-Policy' content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>The Common Table | The Empire Below · Lattice handoff</title><style>:root{color-scheme:dark;--page:#0d131d;--panel:#131d2a;--ink:#f1f5fa;--sub:#acbcd0;--brand:#67dfc5;--line:#304358;--warn:#ffb670;--wash:#1c2a3b;--mono:ui-monospace,'Cascadia Code',monospace}
+@media(prefers-color-scheme:light),print{
+ :root{color-scheme:light;--page:#f6f8fc;--panel:white;--ink:#142739;--sub:#485d78;--brand:#00695e;--line:#cad7e3;--warn:#924000;--wash:#f1f6f9}
+}
+*{box-sizing:border-box;scroll-margin:18px}
+body{margin:0;color:var(--ink);background:var(--page);font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:880px;padding:36px clamp(14px,4vw,40px) 70px;margin:auto}
+header,.strip,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:0 0 19px;border-bottom:1px solid var(--line)}
+header b{font-size:22px;letter-spacing:-.05em;display:flex;gap:13px;align-items:center}
+header b:before{content:'';display:block;width:16px;height:16px;transform:rotate(45deg);border:2px solid var(--brand);outline-offset:3px;outline:1px solid var(--brand);margin:0 5px}
+h1,h2,h3,h4{line-height:1.2;letter-spacing:-.035em;margin:0}
+h1{font-size:clamp(34px,6vw,53px);font-weight:660;margin:6px 0 17px}
+h2{margin:44px 0 20px;font-size:26px}
+h3{margin:13px 0 8px;font-size:23px}h4{margin-top:20px;letter-spacing:0}
+a{color:var(--brand);text-underline-offset:4px;text-decoration-color:currentColor}
+nav{justify-content:flex-start;gap:5px 24px;font-size:14px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:5px}
+.origin{margin:34px 0 6px;color:var(--sub)}
+span,.by,.note,footer,.origin{font-size:14px;color:var(--sub)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-block:1px solid var(--line);padding:20px 0;margin-top:30px}
+.metrics strong{font:500 26px/1.3 var(--mono);display:block}
+article,section{padding:clamp(15px,3vw,32px);margin:20px 0;border-radius:16px;background:var(--panel);border:1px solid var(--line);break-inside:avoid}
+article:target,section:target{border-color:var(--brand);outline:1px solid var(--brand)}
+.strip b,header span,caption{font-size:12px;text-transform:uppercase;letter-spacing:.11em;color:var(--brand);font-weight:680}
+.strip span{font-weight:550;font-size:13px}.alert{color:var(--warn)}
+.text,li{white-space:pre-wrap}
+aside{padding:10px 17px;border-left:3px solid var(--warn);font-size:15px;background:var(--panel)}
+table{font-size:14px;width:100%;table-layout:fixed;border-collapse:collapse;margin:24px 0}
+caption{text-align:left;margin:0 0 10px;color:var(--sub)}
+td,th{text-align:left;border-bottom:1px solid var(--line);padding:10px 5px 10px 0;vertical-align:top}
+th:last-child{width:23%}
+details{margin:21px 0;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+pre{padding:18px;background:var(--wash);border-radius:12px;font:13px/1.6 var(--mono);white-space:pre-wrap}
+ul{padding-left:22px;margin:8px 0}
+code{font:13px/1.65 var(--mono)}
+footer code{display:block;color:var(--ink);margin:5px 0}
+@media(max-width:545px){.metrics{grid-template-columns:1fr 1fr}table,code{font-size:12px}body{font-size:15px}}
+@media print{
+ body{font-size:10pt;background:white}
+ main{max-width:none;padding:0}
+ nav,.by a,footer a{display:none}
+ pre{font-size:9pt;padding:8px}
+ article,section{padding:12pt;margin:12pt 0;break-inside:auto}
+ h2,h3,h4,caption,summary{break-after:avoid}
+ tr{break-inside:avoid}
+}
+
+.exact-map{margin:28px 0 22px;padding:18px 0 2px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.exact-map figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin:0 20px 15px}
+.exact-map .note{margin:13px 20px 16px;font-size:13px}
+.map-scroll{overflow:auto;scroll-padding-inline:49%;background-color:var(--page);background-image:radial-gradient(var(--line) .65px,transparent .9px);background-size:20px 20px;border-block:1px solid var(--line)}
+.drawing{position:relative;margin:auto}
+.drawing svg{position:absolute;inset:0;fill:none;stroke:var(--brand);stroke-width:1.8;opacity:.74}
+.drawing path{pointer-events:stroke;transition:stroke-width 150ms}
+.drawing path:hover{stroke-width:4}
+.point{scroll-margin-inline:0;position:absolute;transform:translate(-50%,-14px);display:flex;flex-direction:column;align-items:center;line-height:1.35;text-decoration:none;min-height:68px;border-radius:8px;text-align:center}
+.point i{width:18px;height:18px;background:var(--brand);border:4px solid var(--page);border-radius:50%;box-shadow:0 0 0 1px var(--brand);margin:5px auto 9px}
+.point.root i{width:24px;height:24px;margin:2px auto 6px;outline:1px solid var(--brand);outline-offset:4px}
+.point.flagged i{background:var(--warn);box-shadow:0 0 0 1px var(--warn);outline:2px dashed var(--warn);outline-offset:4px}
+.point b,.point span{max-width:100%;white-space:nowrap;background:var(--page);box-shadow:0 0 2px var(--page)}
+.point b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;max-height:2.7em;max-width:88%;text-wrap:balance;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;font-weight:640}
+.point span{display:flex;gap:5px;font:12px/1.6 var(--mono)}
+.point em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.point:is(:focus-visible,:hover) b{color:var(--brand);text-decoration:underline}
+.point:is(:focus-visible,:hover) i{outline:2px solid var(--ink);outline-offset:4px}
+@media print{.exact-map{display:none}}
+@media(prefers-reduced-motion:reduce){.drawing path{transition:none}}
+</style></head><body><main><header id='top'><b>Lattice</b><span>Evidence handoff</span></header><p class='origin'>The Common Table · g4</p><h1>The Common Table | The Empire Below</h1><nav><a href='#r0'>Output</a><a href='#r1'>Cited inputs</a><a href='#receipt'>Receipt</a></nav><div class='metrics'><div><strong>16</strong><span>Exact inputs</span></div><div><strong>4</strong><span>Maximum depth</span></div><div><strong>0</strong><span>Protocols</span></div><div><strong>0</strong><span>Warnings</span></div></div><p class='note'>Selections and warnings refer to the source at export. A selection can be a rollback. Each link opens the exact revision cited. Review imported material before using it.</p><figure class='exact-map'><figcaption><strong>Exact citations</strong><span>Output to inputs →</span></figcaption><div class='map-scroll' role='region' aria-label='Exact citations from left to right' tabindex='0'><div class='drawing' style='width:740px;height:600px'><svg aria-hidden='true' width='740' height='600'><path data-from='0' data-to='1' d='M83 276 C148 276 148 36 209 36'/><path data-from='0' data-to='2' d='M83 276 C148 276 148 156 209 156'/><path data-from='0' data-to='3' d='M83 276 C148 276 148 276 209 276'/><path data-from='0' data-to='4' d='M83 276 C148 276 148 396 209 396'/><path data-from='0' data-to='5' d='M83 276 C148 276 148 516 209 516'/><path data-from='1' data-to='6' d='M231 36 C296 36 296 36 357 36'/><path data-from='2' data-to='7' d='M231 156 C296 156 296 156 357 156'/><path data-from='3' data-to='8' d='M231 276 C296 276 296 276 357 276'/><path data-from='4' data-to='9' d='M231 396 C296 396 296 396 357 396'/><path data-from='5' data-to='10' d='M231 516 C296 516 296 516 357 516'/><path data-from='6' data-to='11' d='M379 36 C444 36 444 36 505 36'/><path data-from='7' data-to='12' d='M379 156 C444 156 444 156 505 156'/><path data-from='8' data-to='13' d='M379 276 C444 276 444 276 505 276'/><path data-from='9' data-to='14' d='M379 396 C444 396 444 396 505 396'/><path data-from='10' data-to='15' d='M379 516 C444 516 444 516 505 516'/><path data-from='11' data-to='16' d='M527 36 C592 36 592 276 653 276'/><path data-from='12' data-to='16' d='M527 156 C592 156 592 276 653 276'/><path data-from='13' data-to='16' d='M527 276 C592 276 592 276 653 276'/><path data-from='14' data-to='16' d='M527 396 C592 396 592 276 653 276'/><path data-from='15' data-to='16' d='M527 516 C592 516 592 276 653 276'/></svg><a class='point root' href='#r0' style='left:74px;top:276px;width:136px' aria-label='The Common Table | The Empire Below · verdict v4' title='The Common Table | The Empire Below · verdict v4'><i aria-hidden='true'></i><b>The Common Table | The Empire Below</b><span><em>verdict</em> v4</span></a><a class='point' href='#r1' style='left:222px;top:36px;width:136px' aria-label='A place at the table · freedom v3' title='A place at the table · freedom v3'><i aria-hidden='true'></i><b>A place at the table</b><span><em>freedom</em> v3</span></a><a class='point' href='#r2' style='left:222px;top:156px;width:136px' aria-label='A saved life · memory v3' title='A saved life · memory v3'><i aria-hidden='true'></i><b>A saved life</b><span><em>memory</em> v3</span></a><a class='point' href='#r3' style='left:222px;top:276px;width:136px' aria-label='Room to breathe · quiet v3' title='Room to breathe · quiet v3'><i aria-hidden='true'></i><b>Room to breathe</b><span><em>quiet</em> v3</span></a><a class='point' href='#r4' style='left:222px;top:396px;width:136px' aria-label='The Night Kitchen · release v3' title='The Night Kitchen · release v3'><i aria-hidden='true'></i><b>The Night Kitchen</b><span><em>release</em> v3</span></a><a class='point' href='#r5' style='left:222px;top:516px;width:136px' aria-label='People of the twelve stations · voices v3' title='People of the twelve stations · voices v3'><i aria-hidden='true'></i><b>People of the twelve stations</b><span><em>voices</em> v3</span></a><a class='point' href='#r6' style='left:370px;top:36px;width:136px' aria-label='A place at the table | Challenge · freedom-test v1' title='A place at the table | Challenge · freedom-test v1'><i aria-hidden='true'></i><b>A place at the table | Challenge</b><span><em>freedom-test</em> v1</span></a><a class='point' href='#r7' style='left:370px;top:156px;width:136px' aria-label='A saved life | Challenge · memory-test v1' title='A saved life | Challenge · memory-test v1'><i aria-hidden='true'></i><b>A saved life | Challenge</b><span><em>memory-test</em> v1</span></a><a class='point' href='#r8' style='left:370px;top:276px;width:136px' aria-label='Room to breathe | Challenge · quiet-test v1' title='Room to breathe | Challenge · quiet-test v1'><i aria-hidden='true'></i><b>Room to breathe | Challenge</b><span><em>quiet-test</em> v1</span></a><a class='point' href='#r9' style='left:370px;top:396px;width:136px' aria-label='The Night Kitchen | Challenge · release-test v1' title='The Night Kitchen | Challenge · release-test v1'><i aria-hidden='true'></i><b>The Night Kitchen | Challenge</b><span><em>release-test</em> v1</span></a><a class='point' href='#r10' style='left:370px;top:516px;width:136px' aria-label='People of the twelve stations | Challenge · voices-test v1' title='People of the twelve stations | Challenge · voices-test v1'><i aria-hidden='true'></i><b>People of the twelve stations | Challenge</b><span><em>voices-test</em> v1</span></a><a class='point' href='#r11' style='left:518px;top:36px;width:136px' aria-label='A place at the table | Design · freedom-plan v1' title='A place at the table | Design · freedom-plan v1'><i aria-hidden='true'></i><b>A place at the table | Design</b><span><em>freedom-plan</em> v1</span></a><a class='point' href='#r12' style='left:518px;top:156px;width:136px' aria-label='A saved life | Design · memory-plan v1' title='A saved life | Design · memory-plan v1'><i aria-hidden='true'></i><b>A saved life | Design</b><span><em>memory-plan</em> v1</span></a><a class='point' href='#r13' style='left:518px;top:276px;width:136px' aria-label='Room to breathe | Design · quiet-plan v1' title='Room to breathe | Design · quiet-plan v1'><i aria-hidden='true'></i><b>Room to breathe | Design</b><span><em>quiet-plan</em> v1</span></a><a class='point' href='#r14' style='left:518px;top:396px;width:136px' aria-label='The Night Kitchen | Design · release-plan v1' title='The Night Kitchen | Design · release-plan v1'><i aria-hidden='true'></i><b>The Night Kitchen | Design</b><span><em>release-plan</em> v1</span></a><a class='point' href='#r15' style='left:518px;top:516px;width:136px' aria-label='People of the twelve stations | Design · voices-plan v1' title='People of the twelve stations | Design · voices-plan v1'><i aria-hidden='true'></i><b>People of the twelve stations | Design</b><span><em>voices-plan</em> v1</span></a><a class='point' href='#r16' style='left:666px;top:276px;width:136px' aria-label='ACR Hackathon · brief v1' title='ACR Hackathon · brief v1'><i aria-hidden='true'></i><b>ACR Hackathon</b><span><em>brief</em> v1</span></a></div></div><p class='note'>Select a label to inspect that revision. Amber rings mark warnings. One curve joins each cited pair. See the tables for individual relationships.</p></figure><article id='r0'><div class='strip'><b>Output</b><span>Matches selection</span></div><h3>The Common Table | The Empire Below</h3><div class='by'><code>verdict · v4</code> · Decision · Catalyst · from v3</div><p class='text'>Review status — 5 checked. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>assesses</td><td><a href='#r5'>voices · v3</a></td><td>No</td></tr><tr><td>assesses</td><td><a href='#r1'>freedom · v3</a></td><td>No</td></tr><tr><td>assesses</td><td><a href='#r3'>quiet · v3</a></td><td>No</td></tr><tr><td>assesses</td><td><a href='#r2'>memory · v3</a></td><td>No</td></tr><tr><td>assesses</td><td><a href='#r4'>release · v3</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;checked&quot;: [
+      &quot;voices&quot;,
+      &quot;freedom&quot;,
+      &quot;quiet&quot;,
+      &quot;memory&quot;,
+      &quot;release&quot;
+    ]
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T03:33:42.053Z · <a href='#top'>Top</a></div></article><h2>Cited inputs</h2><article id='r1'><div class='strip'><b>Input 1</b><span>Matches selection</span></div><h3>A place at the table</h3><div class='by'><code>freedom · v3</code> · Finding · Active · from v2</div><p class='text'>Checked. At Twin Rafts the same funds produced scores 78 and 86. A signed mat tipped the landing. In 15 matched trios the broker paid +11 per successful job but the brokers held 54 less silver in aggregate at turn 40 than the controls. No dominant strategy is established.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>addresses</td><td><a href='#r6'>freedom-test · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;observations&quot;: [
+      {
+        &quot;file&quot;: &quot;README.md&quot;,
+        &quot;sha256&quot;: &quot;ffc248a75b65e535345987680ca9f8014af23353e5b882cafa5c53977be95717&quot;,
+        &quot;status&quot;: &quot;partial&quot;,
+        &quot;text&quot;: &quot;A mat signed in exile changes the Twin Rafts vote under matched conditions. A market review covered 45 campaigns. New question: can a household recover a rare artifact while time remains to use it?&quot;
+      },
+      {
+        &quot;file&quot;: &quot;cohort.csv&quot;,
+        &quot;sha256&quot;: &quot;8121a52024e2f3db96e4b1660592146a3528fa45f9ad0ca2fff899612bc48165&quot;,
+        &quot;status&quot;: &quot;checked&quot;,
+        &quot;text&quot;: &quot;At Twin Rafts the same funds produced scores 78 and 86. A signed mat tipped the landing. In 15 matched trios the broker paid +11 per successful job but the brokers held 54 less silver in aggregate at turn 40 than the controls. No dominant strategy is established.&quot;
+      }
+    ],
+    &quot;status&quot;: &quot;checked&quot;
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T03:28:43.934Z · <a href='#top'>Top</a></div></article><article id='r2'><div class='strip'><b>Input 2</b><span>Matches selection</span></div><h3>A saved life</h3><div class='by'><code>memory · v3</code> · Finding · Active · from v2</div><p class='text'>Checked. 21 earlier campaigns reloaded byte-for-byte. The player rejected 32 inconsistent household records and 30 unsupported object records. A reserved-tail check moved to the combined job and item validator after the inventory took that space. All 18 job refusal cases passed again.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>addresses</td><td><a href='#r7'>memory-test · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;observations&quot;: [
+      {
+        &quot;file&quot;: &quot;hearth.txt&quot;,
+        &quot;sha256&quot;: &quot;7057da03a7f92039a189139157a75c887d59b951b07d053d079f2df1ce27e8c2&quot;,
+        &quot;status&quot;: &quot;partial&quot;,
+        &quot;text&quot;: &quot;Earlier ledgers and all linked gift paths passed in the pilot. Retest after expanding the inventory region. Reject a world boss claim without the underlying campaign receipts.&quot;
+      },
+      {
+        &quot;file&quot;: &quot;counter.csv&quot;,
+        &quot;sha256&quot;: &quot;2547337336f88861329a4586fede4f5131075d822114b95ede508b222cb95e5a&quot;,
+        &quot;status&quot;: &quot;checked&quot;,
+        &quot;text&quot;: &quot;21 earlier campaigns reloaded byte-for-byte. The player rejected 32 inconsistent household records and 30 unsupported object records. A reserved-tail check moved to the combined job and item validator after the inventory took that space. All 18 job refusal cases passed again.&quot;
+      }
+    ],
+    &quot;status&quot;: &quot;checked&quot;
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T03:28:43.934Z · <a href='#top'>Top</a></div></article><article id='r3'><div class='strip'><b>Input 3</b><span>Matches selection</span></div><h3>Room to breathe</h3><div class='by'><code>quiet · v3</code> · Finding · Active · from v2</div><p class='text'>Checked. Ignoring the households, new jobs and inventory yielded byte-identical results against eb99d12 for all six baseline CSVs, including 360 campaigns and 72,000 winter closes. All 108 checkpoint saves also matched exactly. The test covers these seeds and policies, not all play styles.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>addresses</td><td><a href='#r8'>quiet-test · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;observations&quot;: [
+      {
+        &quot;file&quot;: &quot;items-all.csv&quot;,
+        &quot;sha256&quot;: &quot;237aaedf63b6c9e9e0c7d02890c0cc874e558ba73f1ce9414b7552bd45c8c0c4&quot;,
+        &quot;status&quot;: &quot;partial&quot;,
+        &quot;text&quot;: &quot;All fifteen items were used and restored. All twelve alternatives from neighbor jobs worked. The three world boss rewards were claimed in ordinary play with 176, 116 and 16 turns remaining. One per winter and a 25-year recharge constrain stacking. Earlier matched campaigns are being compared for drift.&quot;
+      },
+      {
+        &quot;file&quot;: &quot;control.json&quot;,
+        &quot;sha256&quot;: &quot;35bcc2a2d32f2cc794fa6e9394431fc4eebd1a0e2a622e731ef978a5a24566cc&quot;,
+        &quot;status&quot;: &quot;checked&quot;,
+        &quot;text&quot;: &quot;Ignoring the households, new jobs and inventory yielded byte-identical results against eb99d12 for all six baseline CSVs, including 360 campaigns and 72,000 winter closes. All 108 checkpoint saves also matched exactly. The test covers these seeds and policies, not all play styles.&quot;
+      }
+    ],
+    &quot;status&quot;: &quot;checked&quot;
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T03:33:42.052Z · <a href='#top'>Top</a></div></article><article id='r4'><div class='strip'><b>Input 4</b><span>Matches selection</span></div><h3>The Night Kitchen</h3><div class='by'><code>release · v3</code> · Finding · Active · from v2</div><p class='text'>Checked. The offline companions both rebuilt identically. The release game loaded 17 generated examples. Windows passed all native drives. Two QEMU Debian builds with a dummy SDL screen produced identical binaries and passed four tests. Tailorbird passed seven diagnostic checks under QEMU. The network status app stopped twice in the isolated guest without ending the game. No physical Linux or firmware test.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>addresses</td><td><a href='#r9'>release-test · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;observations&quot;: [
+      {
+        &quot;file&quot;: &quot;winverify.log&quot;,
+        &quot;sha256&quot;: &quot;4eb521bd4447fb071b126b88532943b893e49a4b9226dbc66eb1ea33a4a46897&quot;,
+        &quot;status&quot;: &quot;partial&quot;,
+        &quot;text&quot;: &quot;Windows input, eight scene plates, the illustrated item case and two emulated platforms are under review. Portable Win32 smoke, Ninth Mouth, the night post, people, an exile landing, a side job, item purchase and reload passed. Separate drives keep the game under the 256 KiB application limit.&quot;
+      },
+      {
+        &quot;file&quot;: &quot;Tailorbird.md&quot;,
+        &quot;sha256&quot;: &quot;8ba2939ed7268a3c8ac922f5fb34083df575dcc4834c86187badb4549f50eee8&quot;,
+        &quot;status&quot;: &quot;checked&quot;,
+        &quot;text&quot;: &quot;The offline companions both rebuilt identically. The release game loaded 17 generated examples. Windows passed all native drives. Two QEMU Debian builds with a dummy SDL screen produced identical binaries and passed four tests. Tailorbird passed seven diagnostic checks under QEMU. The network status app stopped twice in the isolated guest without ending the game. No physical Linux or firmware test.&quot;
+      }
+    ],
+    &quot;status&quot;: &quot;checked&quot;
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T03:33:42.053Z · <a href='#top'>Top</a></div></article><article id='r5'><div class='strip'><b>Input 5</b><span>Matches selection</span></div><h3>People of the twelve stations</h3><div class='by'><code>voices · v3</code> · Finding · Active · from v2</div><p class='text'>Checked. All 48 household paths and 96 paired deliveries passed. Regional checks found 114 distinct street scenes matched to 57 district IDs. The album has twelve clearly identified oral histories of techniques, customs and encounters, separate from the playable record.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>addresses</td><td><a href='#r10'>voices-test · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;observations&quot;: [
+      {
+        &quot;file&quot;: &quot;people.txt&quot;,
+        &quot;sha256&quot;: &quot;a8634902a84a50d36fa2429a7885f13fb29b00d9d41f8c12741f08a5ea5f0c15&quot;,
+        &quot;status&quot;: &quot;checked&quot;,
+        &quot;text&quot;: &quot;Twelve local stories branch twice into 48 endings. The district ledger contains two glimpses for each of 57 places. Foldwater weavers, Chain Mouth toll keepers and Root Market cooks now remember whose customs crossed the frontier.&quot;
+      },
+      {
+        &quot;file&quot;: &quot;Checks.json&quot;,
+        &quot;sha256&quot;: &quot;16e14f61c13d8216f8330cb2b834f037e707094ecaa0b7bdaa010b49855e23ea&quot;,
+        &quot;status&quot;: &quot;checked&quot;,
+        &quot;text&quot;: &quot;All 48 household paths and 96 paired deliveries passed. Regional checks found 114 distinct street scenes matched to 57 district IDs. The album has twelve clearly identified oral histories of techniques, customs and encounters, separate from the playable record.&quot;
+      }
+    ],
+    &quot;status&quot;: &quot;checked&quot;
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T03:28:43.932Z · <a href='#top'>Top</a></div></article><article id='r6'><div class='strip'><b>Input 6</b><span>Matches selection</span></div><h3>A place at the table | Challenge</h3><div class='by'><code>freedom-test · v1</code> · Test · Active</div><p class='text'>Try play with no land, little money, high heat and competing claims. Check the recipient and whether exerting influence has a cost.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>tests</td><td><a href='#r11'>freedom-plan · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.434Z · <a href='#top'>Top</a></div></article><article id='r7'><div class='strip'><b>Input 7</b><span>Matches selection</span></div><h3>A saved life | Challenge</h3><div class='by'><code>memory-test · v1</code> · Test · Active</div><p class='text'>Check both old expansions, transit and history. Try damaged states and repeat settlement.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>tests</td><td><a href='#r12'>memory-plan · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.434Z · <a href='#top'>Top</a></div></article><article id='r8'><div class='strip'><b>Input 8</b><span>Matches selection</span></div><h3>Room to breathe | Challenge</h3><div class='by'><code>quiet-test · v1</code> · Test · Active</div><p class='text'>Compare commands and outcomes when ignored. Test declining, waiting, revisiting, refusal and the end of winter 883.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>tests</td><td><a href='#r13'>quiet-plan · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.434Z · <a href='#top'>Top</a></div></article><article id='r9'><div class='strip'><b>Input 9</b><span>Matches selection</span></div><h3>The Night Kitchen | Challenge</h3><div class='by'><code>release-test · v1</code> · Test · Active</div><p class='text'>Inspect game frames, test all affected ports, ensure docs, evidence and delivered artifacts agree.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>tests</td><td><a href='#r14'>release-plan · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.434Z · <a href='#top'>Top</a></div></article><article id='r10'><div class='strip'><b>Input 10</b><span>Matches selection</span></div><h3>People of the twelve stations | Challenge</h3><div class='by'><code>voices-test · v1</code> · Test · Active</div><p class='text'>Compare all branches and their costs. Look for reversals unrelated to the player&#39;s decision, unreadable text or repetitive treatment.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>tests</td><td><a href='#r15'>voices-plan · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.433Z · <a href='#top'>Top</a></div></article><article id='r11'><div class='strip'><b>Input 11</b><span>Matches selection</span></div><h3>A place at the table | Design</h3><div class='by'><code>freedom-plan · v1</code> · Design · Seed</div><p class='text'>People can act in exile. A smuggler or civic patron may change a household&#39;s prospects without owning the district.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>interprets</td><td><a href='#r16'>brief · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.434Z · <a href='#top'>Top</a></div></article><article id='r12'><div class='strip'><b>Input 12</b><span>Matches selection</span></div><h3>A saved life | Design</h3><div class='by'><code>memory-plan · v1</code> · Design · Seed</div><p class='text'>Responses and effects persist. No blank legacy space is accidentally given an invented history.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>interprets</td><td><a href='#r16'>brief · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.434Z · <a href='#top'>Top</a></div></article><article id='r13'><div class='strip'><b>Input 13</b><span>Matches selection</span></div><h3>Room to breathe | Design</h3><div class='by'><code>quiet-plan · v1</code> · Design · Seed</div><p class='text'>Encounter choices wait off the calendar. The table adds no mandatory interruption, expiry, automatic tax or repeatable harvest.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>interprets</td><td><a href='#r16'>brief · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.434Z · <a href='#top'>Top</a></div></article><article id='r14'><div class='strip'><b>Input 14</b><span>Matches selection</span></div><h3>The Night Kitchen | Design</h3><div class='by'><code>release-plan · v1</code> · Design · Seed</div><p class='text'>Original Blender scenes, a friendly reading experience and tested applications with a clear way in.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>interprets</td><td><a href='#r16'>brief · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.434Z · <a href='#top'>Top</a></div></article><article id='r15'><div class='strip'><b>Input 15</b><span>Matches selection</span></div><h3>People of the twelve stations | Design</h3><div class='by'><code>voices-plan · v1</code> · Design · Seed</div><p class='text'>One person and two linked decisions in each town, with an aftermath that remembers both answers.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>interprets</td><td><a href='#r16'>brief · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.433Z · <a href='#top'>Top</a></div></article><article id='r16'><div class='strip'><b>Input 16</b><span>Matches selection</span></div><h3>ACR Hackathon</h3><div class='by'><code>brief · v1</code> · Brief · Seed</div><p class='text'>Continue The Empire Below for 45 minutes with five minutes grace. Focus on people, the unlanded, the black market and ordinary lives across the continent. Keep them optional and personal. Use Lattice, ten agents and Blender. Baseline eb99d12. Does the expansion add agency and memory without crowding the campaign?</p><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>The Common Table team · 2027-01-01T02:54:12.433Z · <a href='#top'>Top</a></div></article><footer id='receipt'><h2>Packet receipt</h2><p>Compare this digest with the original JSON packet. The receipt covers packet content before the checksum field is added. The reader itself can be edited. No proof of origin is implied.</p><span>SHA-256</span><code>58212fda125fe67ed8d7db22ec00c314f39389fe1cc05581b2d07612967741aa</code><span>Complete packet · 13616 UTF-8 bytes</span><p>Only cited snapshots are included. Parent references can point outside the packet. Full history requires a workspace export.</p><a href='#top'>Back to top</a></footer></main></body></html>

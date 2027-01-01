@@ -1,0 +1,140 @@
+use relay
+fn vProof(ctx,d,m) {
+    ctx[PILL]=7431 ctx[G]=court(ctx[10],0,7431) ctx[PICK]=0
+    if m>=34 and m<=37 or m==42 or m==43 {return pRaftTest(ctx,d,m)}
+    if m==2 {vTestOpen(ctx,d,0) return previewWin(ctx)}
+    vTestOpen(ctx,d,1)
+    if m==6 {action(ctx,2324) return previewWin(ctx)}
+    if m>=44 {return rTest(ctx,d,m)}
+    if m>=38 {return pJobTest(ctx,d,m)}
+    if m>=23 {return pTrial(ctx,d,m)}
+    return 10
+}
+fn pTrial(ctx,d,m) {
+    g=ctx[G] h=pState(g)
+    repaint(ctx) testClick(ctx,d,1450,136)
+    if ctx[PAGE]!=10 or ctx[PNEAR] {stop("No table")}
+    if m==23 {return previewWin(ctx)}
+    if m==33 {testKey(ctx,d,27) testKey(ctx,d,50) return previewWin(ctx)}
+    if m>=29 and m<=31 {
+        z=number(wordAt("5 7 6",m-29))
+        if not vSend(g,z,5,0) {stop("No berth")}
+        while vState(g)[3] {
+            years(g)
+            if pending(g) {answer(g,0,0)}
+        }
+        vOpen(ctx) action(ctx,2329)
+        return previewWin(ctx)
+    }
+    testKey(ctx,d,50)
+    if h[0]!=2 {stop("First choice")}
+    if m==24 {return previewWin(ctx)}
+    for j in 0 .. 5 {
+        if j==2 {
+            if m==25 {return previewWin(ctx)}
+            testKey(ctx,d,49)
+        }
+        testKey(ctx,d,27) testKey(ctx,d,13)
+        if pending(g) {testKey(ctx,d,49)}
+        testKey(ctx,d,85) testKey(ctx,d,80)
+        if m==32 {winProof(ctx)}
+    }
+    if h[2]!=1 or pStage(g,0)!=4 {stop("No heirloom")}
+    if m==26 {return previewWin(ctx)}
+    testKey(ctx,d,51)
+    if m==27 {return previewWin(ctx)}
+    if h[96]!=1 or not fileSave(g,9) or bind(g)!=bind(fileRead(ctx[10],9)) {stop("Gift save")}
+    vTestRide(ctx,d,7,1)
+    testKey(ctx,d,80) action(ctx,2440)
+    if not h[5] or h[4]!=8 or h[96] or not intact(g) {stop("Gift handoff")}
+    if m==28 {return previewWin(ctx)}
+    winProof(ctx)
+    put("PASS Common Table, first choice, five winters, reply, gift on disk, handoff.\n")
+    return 0
+}
+
+fn pRaftTest(ctx,d,m) {
+    repaint(ctx) events(ctx,d)
+    testKey(ctx,d,85) repaint(ctx)
+    testClick(ctx,d,570,850)
+    g=ctx[G] h=pState(g)
+    if not pLast(g) or ctx[PAGE]!=10 or season(g)!=197 {stop("Missing mat")}
+    if m==34 {return previewWin(ctx)}
+    if m!=37 {testKey(ctx,d,51)}
+    action(ctx,2321) testKey(ctx,d,13)
+    if vState(g)[3]!=1 or not vState(g)[4] {stop("Not discreet")}
+    testKey(ctx,d,27) testKey(ctx,d,13)
+    if pending(g) {testKey(ctx,d,49)}
+    testKey(ctx,d,85)
+    if m==43 {return previewWin(ctx)}
+    if exileSupport(g,1)!=72+8*(m!=37) {stop("No signature")}
+    testKey(ctx,d,52)
+    if ctx[MODAL]!=75 or ctx[PICK]!=4 {stop("Wrong landing")}
+    if m==35 {return previewWin(ctx)}
+    winProof(ctx) testClick(ctx,d,1215,630)
+    if g[0][SEALS] {stop("Landing not ordered")}
+    testKey(ctx,d,27) testKey(ctx,d,13)
+    if pending(g) {testKey(ctx,d,49)}
+    if (g[2][4]==1)!=(m!=37) {stop("Unexpected result")}
+    if m==36 or m==37 {
+        if not ctx[MODAL] {action(ctx,1400)}
+        return previewWin(ctx)
+    }
+    winProof(ctx)
+    put("PASS Tao, 881 to Twin Rafts, 80 support and a district.\n")
+    return 0
+}
+fn pJobTest(ctx,d,m) {
+    g=ctx[G] h=pState(g)
+    action(ctx,2324) repaint(ctx) testClick(ctx,d,1480,225)
+    if ctx[PAGE]!=11 {stop("Back room")}
+    if m==38 {return previewWin(ctx)}
+    testKey(ctx,d,50)
+    if h[98]!=1 or h[99]!=2 or not intact(g) {stop("No job")}
+    if m==39 {return previewWin(ctx)}
+    testKey(ctx,d,27) testKey(ctx,d,13)
+    if pending(g) {testKey(ctx,d,49)}
+    testKey(ctx,d,85) repaint(ctx)
+    testClick(ctx,d,400,850)
+    if ctx[PAGE]!=11 or ctx[PNEAR] or h[100]!=2 or not intact(g) {stop("No side note")}
+    if m==40 {return previewWin(ctx)}
+    winProof(ctx)
+    put("PASS side pocket, back room order and afterword.\n")
+    return 0
+}
+fn rTest(ctx,d,m) {
+    g=ctx[G] b=vState(g)
+    action(ctx,2324) repaint(ctx) testClick(ctx,d,1329,224)
+    if ctx[PAGE]!=12 or ctx[PNEAR] {stop("Items unavailable")}
+    winProof(ctx)
+    if m==44 {return previewWin(ctx)}
+    if m==45 or m==47 or m==48 {
+        g=court(ctx[10],1,691) openingMail(g)
+        for y in 0 .. 24 {
+            if pending(g) {answer(g,1,season(g)%2)}
+            if nActive(g) and not ninth(g)[6] {nSend(g,ninth(g)[8])}
+            questEconomy(g) years(g)
+        }
+        if pending(g) {answer(g,1,0)}
+        vStart(g) loaded(ctx,g) vOpen(ctx) testKey(ctx,d,73)
+        repaint(ctx) testClick(ctx,d,600,658)
+        if ctx[PNEAR]!=12 or not rWake(g,12)[2] {stop("Lantern locked")}
+        if m==47 {action(ctx,2494)}
+        if m==48 {testKey(ctx,d,49) testKey(ctx,d,50)}
+        return previewWin(ctx)
+    }
+    if m==49 {
+        testKey(ctx,d,66) testKey(ctx,d,50) testKey(ctx,d,27) testKey(ctx,d,13)
+        if pending(g) {testKey(ctx,d,49)}
+        testKey(ctx,d,85) testKey(ctx,d,73) action(ctx,2480)
+        if not rGift(g,0) {stop("Lost supper seal")}
+        return previewWin(ctx)
+    }
+    testKey(ctx,d,49) testKey(ctx,d,50)
+    if b[10]!=5 or not intact(g) or bind(unbind(ctx[10],bind(g)))!=bind(g) {stop("Inventory")}
+    testKey(ctx,d,50)
+    if b[10]!=5 {stop("Used twice")}
+    winProof(ctx)
+    put("PASS items, purchase, stamps, restore and single use.\n")
+    return 0
+}

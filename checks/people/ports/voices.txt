@@ -1,0 +1,4 @@
+PASS 57 IDs and names, 15 houses, 114 unique readings, longest 109
+PASS font 0 maximum rows 2 widest line 345
+PASS font 1 maximum rows 3 widest line 345
+SHA256 57754c76b5696fb9d6f1a0984025953b5b3936e92112f492d117ba860e7bbbbb

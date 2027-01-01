@@ -1,0 +1,285 @@
+use ninthroads
+fn shopRequire(g,ok,s) {
+    if not ok {stop(s," at ",decimal(stamp(g))," from ",decimal(vState(g)[1])," court ",decimal(us(g)))}
+}
+fn shopReopen(book,g) {
+    shopRequire(g,intact(g) and validHistory(g),"ledger not intact")
+    f=bind(g) p=unbind(book,f)
+    shopRequire(g,kind(p)==3 and f==bind(p),"round trip")
+    return p
+}
+fn shopWinter(g) {
+    if pending(g) {answer(g,us(g),0)}
+    shopRequire(g,years(g) and intact(g),"close")
+    if pending(g) {answer(g,us(g),0)}
+}
+fn shopGo(g) {
+    if pending(g) {answer(g,us(g),0)}
+    shopRequire(g,vStart(g),"post")
+    return g
+}
+fn shopTravel(book,g,z) {
+    b=vState(g)
+    if z!=b[1] {
+        shopRequire(g,vSend(g,z,1,1),"trip blocked")
+        while b[3] {shopWinter(g)}
+    }
+    return shopReopen(book,g)
+}
+fn shopBad(book,g,tag) {
+    re=unbind(book,bind(g))
+    put(tag,",",decimal(pJobsValid(g) and rValid(g)),",",decimal(intact(g)),",",decimal(kind(re)==3),"\n")
+}
+fn shopCounter(book) {
+    g=shopGo(nPassage(book,0,7431,0))
+    put("case,backroom,whole,reloaded\n")
+    s=bind(g)
+    shopRequire(g,not pJob(g,11,1) and not pJob(g,0,0) and not pJob(g,0,3) and bind(g)==s,"bad request accepted")
+    shopRequire(g,pJob(g,0,1),"send")
+    h=pState(g) b=vState(g)
+    s=bind(g)
+    shopRequire(g,not pJob(g,0,2) and not vTrade(g,4) and bind(g)==s,"repeat")
+    h[99]=3 shopBad(book,g,"bad_patron") h[99]=1
+    h[98]=2 shopBad(book,g,"bad_source") h[98]=1
+    h[98]=0 shopBad(book,g,"no_source") h[98]=1
+    b[2]=8 shopBad(book,g,"bad_target") b[2]=7
+    b[3]=2 shopBad(book,g,"bad_cargo") b[3]=1
+    b[200]=1 shopBad(book,g,"wrong_market_active") b[200]=6
+    b[199]=0 b[200]=0 shopBad(book,g,"no_market_active") b[199]=1 b[200]=6
+    h[98]=0 h[99]=0 shopBad(book,g,"no_job_active") h[98]=1 h[99]=1
+    h[124]=1 shopBad(book,g,"tail") h[124]=0
+    while b[3] {shopWinter(g)}
+    shopRequire(g,h[100]==1,"broker arrival")
+    b[199]=0 b[200]=0 shopBad(book,g,"no_market_finished") b[199]=1 b[200]=6
+    b[200]=2 shopBad(book,g,"wrong_market_finished") b[200]=6
+    h[100]=0 shopBad(book,g,"orphan_date") h[100]=1
+    h[101]=0 shopBad(book,g,"orphan_result") h[101]=1
+    h[101]=2 shopBad(book,g,"future") h[101]=1
+    h[100]=3 shopBad(book,g,"receipt_says_delivered") h[100]=1
+    h[100]=5 shopBad(book,g,"result_out_of_range") h[100]=1
+    h[102]=1 h[103]=1 shopBad(book,g,"duplicate_winter") h[102]=0 h[103]=0
+    h[100]=0 h[101]=0 h[102]=1 h[103]=1 shopBad(book,g,"different_town") h[100]=1 h[101]=1 h[102]=0 h[103]=0
+    shopReopen(book,g)
+}
+fn shopHouse(book,g,z) {
+    for j in 0 .. 5 {
+        if j==0 or j==2 {shopRequire(g,pAnswer(g,z,1) or pAnswer(g,z,2),"answer")}
+        shopWinter(g)
+    }
+    shopRequire(g,pStage(g,z)==4,"keepsake")
+    return shopReopen(book,g)
+}
+fn shopDispatch(g,z,k) {
+    t=pTarget(g,z)
+    before=bind(g)
+    if k {shopRequire(g,pJob(g,z,k),"job blocked")}
+    else {shopRequire(g,vSend(g,t,1,1),"plain post")}
+    snap=bind(g)
+    shopRequire(g,snap!=before and not pJob(g,z,1) and not pJob(g,z,2) and not vSend(g,t,1,1) and snap==bind(g),"second dispatch")
+    if k {shopRequire(g,not vTrade(g,4) and snap==bind(g),"simultaneous loan")}
+}
+fn shopJourney(book,g,z,opt) {
+    k=opt[0] gift=opt[1] hot_=opt[2]
+    g=shopReopen(book,g)
+    if gift {shopRequire(g,pAnswer(g,z,3),"pack")}
+    if hot_ {b=vState(g) b[11]=9}
+    start_=season(g)
+    shopDispatch(g,z,k)
+    g=shopReopen(book,g)
+    while vState(g)[3] {
+        shopWinter(g)
+        g=shopReopen(book,g)
+    }
+    b=vState(g) h=pState(g) note=vRecord(b,0)
+    shopRequire(g,note[2]==z and note[3]==pTarget(g,z) and note[1]==1 and note[8]==season(g)-start_,"wrong note")
+    if k {
+        shopRequire(g,not h[98] and not h[99] and h[100+2*z]==k+2*(note[5]>0) and h[101+2*z]==season(g),"memory")
+        shopRequire(g,pReceipt(g,note[0])==z,"wrong station")
+    } else {shopRequire(g,pReceipt(g,note[0])==12 and not note[5],"plain error")}
+    if hot_ {shopRequire(g,note[5]==1 and note[8]==1 and not b[11],"expected seizure")}
+    if gift {
+        u=pHouse(g,z)
+        if note[5] {shopRequire(g,h[96]==z+1 and not u[4],"gift spent on failure")}
+        else {shopRequire(g,not h[96] and u[4]==1+pTarget(g,z) and u[5]==note[0] and u[6]==1 and u[7]>0 and u[7]!=3,"gift lost on arrival")}
+    }
+    return g
+}
+fn shopHeader() {
+    put("court,origin,destination,mode,gift,forced_heat,arrived,legs,loss,vault,trust,fame,support,peace,harm,heat,landed,gift_held\n")
+}
+fn shopPrint(g,z,opt) {
+    b=vState(g) note=vRecord(b,0) i=us(g) r=g[1][i] d=pTarget(g,z)
+    put(title(g,i),",",vPortName(z),",",vPortName(d),",",decimal(opt[0]),",",decimal(opt[1]),",",decimal(opt[2]),",",decimal(note[0]+683),",")
+    put(decimal(note[8]),",",decimal(note[5]),",",decimal(r[VAULT]),",",decimal(agentTrust(g,i)),",",decimal(r[FAME]),",",decimal(throne(g,i)[FRIENDS]),",")
+    put(decimal(g[1][note[4]][PEACE]),",",decimal(b[40+d]),",",decimal(b[11]),",",decimal(alive(g,i)),",",decimal(pState(g)[96]),"\n")
+}
+fn shopStation(book,g,z) {
+    g=shopHouse(book,g,z)
+    for gift in 0 .. 2 {
+        for k in 0 .. 3 {
+            opt=vec3(k,gift,0)
+            p=shopJourney(book,g,z,opt)
+            shopPrint(p,z,opt)
+        }
+    }
+    for k in 1 .. 3 {
+        opt=vec3(k,1,1)
+        p=shopJourney(book,g,z,opt)
+        shopPrint(p,z,opt)
+    }
+}
+fn shopAll(book) {
+    shopHeader()
+    for z in 0 .. 12 {
+        g=shopTravel(book,shopGo(nPassage(book,0,7431,0)),z)
+        shopStation(book,g,z)
+    }
+}
+fn shopAway(book) {
+    shopHeader()
+    g=shopGo(nPassage(book,1,7431,31))
+    shopRequire(g,not alive(g,1) and vState(g)[1]==6,"Tao setup")
+    shopStation(book,g,6)
+}
+fn shopRoll(book) {
+    put("pocket,station,winter,oldest,closed\n")
+    for k in 1 .. 3 {
+        g=shopGo(nPassage(book,0,7431,0))
+        g=shopJourney(book,g,0,vec3(k,0,0))
+        for n in 0 .. 22 {
+            b=vState(g)
+            if b[1]==0 {
+                old=bind(g)
+                shopRequire(g,not pJob(g,0,1) and not pJob(g,0,2) and old==bind(g),"second pocket")
+                put(decimal(k),",",decimal(b[1]),",",decimal(stamp(g)),",",decimal(683+vRecord(b,b[33]-1)[0]),",",decimal(pState(g)[100]),"\n")
+            }
+            g=shopTravel(book,g,7*(b[1]==0))
+        }
+        shopRequire(g,vRecord(vState(g),19)[0]>1 and pState(g)[100]==k and pState(g)[101]==1,"archived after 20")
+    }
+}
+fn shopStep(g,m,s) {
+    b=vState(g)
+    if b[3] {return 0}
+    z=b[1]
+    if not s[z] {
+        s[z]=1 s[12]+=1
+        if m {shopRequire(g,pJob(g,z,m),"back room refused")}
+        else {shopRequire(g,vSend(g,pTarget(g,z),1,1),"sealed control refused")}
+        return 1
+    }
+    for n in 0 .. 12 {
+        if not s[n] {shopRequire(g,vSend(g,n,1,1),"reposition") return 1}
+    }
+    return 0
+}
+fn shopObserve(g,m,s) {
+    i=us(g) b=vState(g)
+    s[13]+=not alive(g,i)
+    s[14]+=agentTrust(g,i)
+    s[15]+=g[1][i][VAULT]
+    s[16]+=b[11]
+    for j in 0 .. 12 {s[17]+=b[40+j]}
+    if s[12]==12 and not b[3] and not s[18] {s[18]=season(g)}
+    if season(g)==40 {s[19]=g[1][i][VAULT] s[20]=agentTrust(g,i) s[21]=g[1][i][FAME]}
+}
+fn shopSuite(book,seed,m) {
+    i=seed%15 g=shopGo(nPassage(book,i,seed,0)) s=arr(22,0)
+    for y in 0 .. 200 {
+        shopStep(g,m,s)
+        questEconomy(g)
+        shopWinter(g)
+        shopObserve(g,m,s)
+        if y%50==49 {g=shopReopen(book,g)}
+    }
+    b=vState(g)
+    shopRequire(g,s[12]==12 and s[18]>0 and b[20]<=12 and season(g)==200,"incomplete tour")
+    if m {
+        for z in 0 .. 12 {shopRequire(g,pState(g)[100+2*z]>0,"missing job")}
+    }
+    put(decimal(seed),",",title(g,i),",",decimal(m),",",decimal(b[20]),",",decimal(b[13]),",",decimal(legacy(g,i)),",",decimal(alive(g,i)))
+    for j in 12 .. 22 {put(",",decimal(s[j]))}
+    put("\n")
+}
+fn shopCohort(book) {
+    put("seed,court,mode,lost,delivered,legacy,landed,jobs,landless_years,trust_sum,vault_sum,heat_sum,harm_sum,finish_turn,vault_40,trust_40,fame_40\n")
+    for seed in 5415 .. 5430 {
+        for m in 0 .. 3 {shopSuite(book,seed,m)}
+    }
+}
+fn shopRiskRow(g,k,style,start_) {
+    b=vState(g) note=vRecord(b,0) i=us(g) r=g[1][i]
+    put(style,",",decimal(k),",",decimal(start_),",",decimal(note[0]+683),",",decimal(note[5]),",",decimal(pState(g)[100]),",")
+    put(decimal(note[6]),",",decimal(r[VAULT]),",",decimal(agentTrust(g,i)),",",decimal(b[11]),",",decimal(b[52+7]),"\n")
+}
+fn shopDusk(book) {
+    g=shopGo(nPassage(book,0,7431,0))
+    g=shopTravel(book,g,7)
+    g=shopTravel(book,g,0)
+    while season(g)<199 {shopWinter(g)}
+    b=vState(g)
+    shopRequire(g,len(vPath(g,7,1))==1 and b[10]>=3,"last routes")
+    for j in 0 .. 2 {
+        q=shopReopen(book,g)
+        shopDispatch(q,0,1)
+        if j {shopRequire(q,vWrit(q,2,5),"cordon refused")}
+        shopWinter(q)
+        q=shopReopen(book,q)
+        if j {shopRiskRow(q,1,"late_cordon",0)}
+        else {shopRiskRow(q,1,"late",0)}
+    }
+}
+fn shopRisk(book) {
+    put("test,mode,initial_heat,winter,loss,job,base_fee,vault,trust,heat_after,letters\n")
+    g=shopGo(nPassage(book,0,7431,0))
+    b=vState(g)
+    shopRequire(g,vSend(g,7,3,0),"mothmilk")
+    shopWinter(g)
+    shopRequire(g,vSend(g,0,2,0),"return")
+    shopWinter(g)
+    shopRequire(g,b[1]==0 and b[11]>0,"failed to build heat")
+    for k in 0 .. 3 {
+        p=shopJourney(book,g,0,vec3(k,0,0))
+        shopRiskRow(p,k,"at_once",b[11])
+    }
+    p=shopReopen(book,g)
+    shopRequire(p,vTrade(p,1) and not pJob(p,0,1),"coat")
+    shopWinter(p)
+    for k in 1 .. 3 {
+        r=shopJourney(book,p,0,vec3(k,0,0))
+        shopRiskRow(r,k,"clean_coat",vState(p)[11])
+    }
+    shopDusk(book)
+}
+fn shopWake(book) {
+    put("court,seed,winter,bids,power,outcome\n")
+    for j in 0 .. 4 {
+        seed=number(wordAt("691 699 703 961",j))
+        g=court(book,seed%15,seed)
+        openingMail(g)
+        for y in 0 .. 24 {
+            if pending(g) {answer(g,us(g),season(g)%2)}
+            if nActive(g) and not ninth(g)[6] {nSend(g,ninth(g)[8])}
+            questEconomy(g)
+            shopRequire(g,years(g) and intact(g),"wake")
+        }
+        g=shopReopen(book,g)
+        bids=0 power=0
+        for i in 0 .. 9 {
+            a=nReceipt(g,i)
+            bids=10*bids+a[3] power+=a[8]
+        }
+        put(title(g,us(g)),",",decimal(seed),",707,",decimal(bids),",",decimal(power),",",decimal(nSeal(g,1)[0]),"\n")
+    }
+}
+fn main(raw,mode) {
+    book=books(raw)
+    if mode=="journeys" {shopAll(book)}
+    if mode=="exile" {shopAway(book)}
+    if mode=="roll" {shopRoll(book)}
+    if mode=="cohort" {shopCohort(book)}
+    if mode=="wake" {shopWake(book)}
+    if mode=="risk" {shopRisk(book)}
+    if mode=="counter" {shopCounter(book)}
+    return 0
+}

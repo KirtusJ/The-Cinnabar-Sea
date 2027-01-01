@@ -2,13 +2,19 @@
 
 # The Cinnabar Sea · Courts of Smoke
 
-[The Empire Below](docs/EmpireBelow.md) · [The Ninth Mouth](docs/Ninth.md) · [Download v1.3.0](#play-courts-of-smoke) · [Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Release history](docs/Releases.md)
+[The Common Table](docs/CommonTable.md) · [The Empire Below](docs/EmpireBelow.md) · [The Ninth Mouth](docs/Ninth.md) · [Download v1.3.0](#play-courts-of-smoke) · [Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Release history](docs/Releases.md)
 
 Two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
 Yun owns a single district, the great lock at Red Stair. Seven vassals, three marches and two tribute ports owe the throne grain, soldiers or silver. The two remaining courts have learned to write very affectionate letters.
 
 Choose a court and carry its seal from spring 684 through winter 883. Exactly two hundred years. One player and fourteen computer rivals. Even if your last garrison falls you can carry on from a borrowed roof.
+
+## The Common Table · continuation
+
+[![Min and the paper dragon](docs/plates/CommonTable.png)](docs/CommonTable.md)
+
+Press **U**, then **4** at the title. Someone has stitched six signatures into the underside of a mat. Can they bring an exiled court home before the last winter? In the night post, **P** visits a household, **B** opens the back room and **I** opens the collection. [Player guide](docs/CommonTable.md) · [Illustrations](docs/Collection.md) · [Build](BUILD.md#the-common-table)
 
 ## The Empire Below · expansion build
 

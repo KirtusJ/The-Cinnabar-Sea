@@ -1,4 +1,4 @@
-use veincourt
+use vitrine
 fn vReceipt(ctx) {
     g=ctx[G] b=vState(g) n=ctx[VROW]
     vImage(ctx,1,rect(36,115,600,400))
@@ -14,6 +14,7 @@ fn vReceipt(ctx) {
         return 0
     }
     h=vRecord(b,n)
+    pTrail(ctx,g,h[0])
     q="Delivered" if h[5]==1 {q="Seized at the lamps"} if h[5]==2 {q="Time ran out"}
     label(ctx,pen(688,127,1),join("WINTER ",decimal(683+h[0]),"     /     ",upper(vCargo(h[1])),"     /     ",upper(q)),WARM)
     nFit(ctx,rect(684,180,692,4),join(vPortName(h[2]),"   -   ",vPortName(h[3])),BONE)
@@ -68,8 +69,24 @@ fn vScenario(book,k) {
     if k==1 {return nPassage(book,1,7431,31)}
     return nPassage(book,4,1027,42)
 }
+# A foot of matting. All 197 winters are ordinary game history.
+fn pLast(g) {return us(g)==1 and get4(g[0],YSEED)==7460 and pHouse(g,6)[3]==195}
+fn pRafts(book) {
+    g=nPassage(book,1,7460,192) vStart(g)
+    for y in 0 .. 5 {
+        if y==0 or y==2 {pAnswer(g,6,2)}
+        years(g)
+        if pending(g) {answer(g,1,0)}
+    }
+    return g
+}
 fn vInaugurate(ctx,k) {
     if not ctx[STAGE] {
+        if k==4 {
+            loaded(ctx,pRafts(ctx[10]))
+            vOpen(ctx) ctx[PNEAR]=6 ctx[PAGE]=10 ctx[VWAY]=1
+            return 1
+        }
         if k==1 {begin(ctx)}
         else {loaded(ctx,vScenario(ctx[10],k-1))}
     } else if k!=1 {return 0}
@@ -130,6 +147,9 @@ fn vDesk(ctx) {
     if t==7 {vGuide(ctx)}
     if t==8 {vAudience(ctx)}
     if t==9 {vCoda(ctx)}
+    if t==10 {pTable(ctx)}
+    if t==11 {pShop(ctx)}
+    if t==12 {rShelf(ctx)}
     vFoot(ctx)
 }
 fn vControl(ctx,id) {
@@ -137,9 +157,22 @@ fn vControl(ctx,id) {
     if id==4 {popup(ctx,0) return 1}
     if id==2291 and t {popup(ctx,0) vShowWorld(ctx) return 1}
     if not t {
-        if id>=2331 and id<=2333 {return vInaugurate(ctx,id-2330)}
+        if id>=2331 and id<=2334 {return vInaugurate(ctx,id-2330)}
         return 0
     }
+    if id==2464 and t==6 and season(g)==198 and pLast(g) {
+        ctx[PICK]=4 popup(ctx,0) return courtChoice(ctx,1400)
+    }
+    if id==2329 {
+        ctx[VNOTE]=""
+        if t==10 {pFind(ctx) return 1}
+        ctx[PNEAR]=b[1] ctx[PAGE]=10
+        if t==2 {ctx[PNEAR]=ctx[VTO]}
+        return 1
+    }
+    if id==2460 or id==2463 and t==6 or t==11 and (id==2461 or id==2462) {return pShopControl(ctx,id)}
+    if id==2470 or t==12 and id>=2471 {return rControl(ctx,id)}
+    if t>=10 and id>=2430 {return pControl(ctx,id)}
     if t==2 and (id==2420 or id==2421) {ctx[VFILE]=id==2420}
     if id>=2321 and id<=2328 {
         ctx[VFILE]=0
@@ -189,11 +222,21 @@ fn vKey(ctx,k) {
     if k==27 or k==117 {action(ctx,4) return 0}
     t=ctx[PAGE]
     if not t {
-        if k>=49 and k<=51 {action(ctx,2331+k-49)}
+        if k>=49 and k<=52 {action(ctx,2331+k-49)}
         return 0
     }
     if k==118 {action(ctx,2291)}
-    if k==9 {action(ctx,2321+t%8)}
+    if k==112 {action(ctx,2329)}
+    if t==6 and k==52 {action(ctx,2464)}
+    if k==98 {action(ctx,2460)}
+    if k==105 {action(ctx,2470)}
+    if t==12 and k>=49 and k<=50 {action(ctx,2471+k-49)}
+    if t==11 and k>=49 and k<=50 {action(ctx,2461+k-49)}
+    if k==9 {
+        if t>=10 {action(ctx,2321)}
+        else {action(ctx,2321+t%9)}
+    }
+    if t==10 and k>=49 and k<=51 {action(ctx,2431+k-49)}
     if t==1 {
         if k>=49 and k<=54 {action(ctx,2341+k-49)}
         if k==13 {action(ctx,2351)}
@@ -205,5 +248,7 @@ fn vKey(ctx,k) {
         if t==2 {action(ctx,2352+d)}
         if t==3 {action(ctx,2356+d)}
         if t==6 {action(ctx,2358+d)}
+        if t==12 {action(ctx,2480+(ctx[PNEAR]+14+2*d)%15)}
+        else if t>=10 {action(ctx,2434+d)}
     }
 }

@@ -1,4 +1,4 @@
-use veincensus
+use veincensus,treasure
 # The Empire Below | the courier, decrees and street assemblies.
 # 0 launch year+1. 1..5 carrier, addressee, cargo, preference, time on road.
 # 6..9 statute, edge, remaining winters, issuing emperor. 10 seals, 11 heat.
@@ -23,6 +23,7 @@ fn vPrice(g,z,k) {
 }
 fn vSeals(k) {return 2*(k==4 or k==5)+(k==1 or k==6)}
 fn vHeat(g,k,e) {
+    if pState(g)[98] and k==1 {return 1+vEdgeHeat(g,e)}
     if not vIllegal(k) {return 0}
     return vEdgeHeat(g,e)+(k==3)
 }
@@ -91,6 +92,7 @@ fn vSettle(g,caught) {
             if not alive(g,i) {petitioners(g,i,5)}
             if j!=i {warm(g,i,j,2)}
         }
+        pPass(g,z,k)
         if k==1 {leanOn(g,i,4) sway(g,2) moveBy(r,FAME,1)}
         if k==2 {sway(g,-6) esteem(q,-8) leanOn(g,i,-5)}
         if k==3 {b[40+z]=lo(9,b[40+z]+4) calm(q,-6) sway(g,-2)}
@@ -99,6 +101,7 @@ fn vSettle(g,caught) {
         if k==6 {moveBy(q,RICE,8) b[76+z]=hi(0,b[76+z]-2)}
         if k==4 or k==5 or k==6 {b[64+z]=lo(9,b[64+z]+1)}
     }
+    pDeliver(g,caught)
     b[32]=(b[32]+1)%20 b[33]=lo(20,b[33]+1)
     h=vRecord(b,0)
     h[0]=season(g) h[1]=k h[2]=b[12] h[3]=z h[4]=j h[5]=caught h[6]=cut
@@ -313,7 +316,7 @@ fn vValid(g) {
     if b[6]>2 or b[7]>=18 or b[8]>6 or b[9]>=15 or b[10]>30 or b[11]>=10 or b[12]>=12 {return 0}
     if b[199] and b[199]<b[0] {return 0}
     if (b[199]>0)!=(b[200]>0) or b[201] and not b[199] {return 0}
-    if b[199]>season(g)+1 or b[200]>5 or b[202]>=15 or b[203]>season(g) or b[204]>27 {return 0}
+    if b[199]>season(g)+1 or b[200]>7 or b[202]>=15 or b[203]>season(g) or b[204]>27 {return 0}
     if b[201] and (b[201]<=season(g) or b[201]>200 or b[201]>season(g)+3) {return 0}
     total=0
     for k in 0 .. 6 {total+=b[14+k]}

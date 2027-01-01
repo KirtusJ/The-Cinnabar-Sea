@@ -80,6 +80,44 @@ fn selfTest(ctx,d) {
     if ctx[PAGE]!=6 or vStored(vState(ctx[G]),7,0)!=1 or not checkScreen(ctx) {stop("Missing postmark")}
     if bind(unbind(ctx[10],bind(ctx[G])))!=bind(ctx[G]) {stop("Incomplete postal save")}
     put("PASS The Empire Below, SDL relay map, delivery, letter receipt, save restore\n")
+    return matTest(ctx,d)
+}
+# Exercise the same six signatures that a player can take to Red Stair.
+fn matKey(ctx,d,k) {sendTest(k,0,0) events(ctx,d)}
+fn matTest(ctx,d) {
+    # The courier from the preceding test is at Reed Mile.
+    matKey(ctx,d,105)
+    a=ctx[G] r=a[1][us(a)] coins=r[VAULT] rice=r[RICE]
+    if ctx[PAGE]!=12 or ctx[PNEAR]!=7 {stop("Missing Reed Mile stall")}
+    matKey(ctx,d,49) matKey(ctx,d,50) matKey(ctx,d,50)
+    if r[VAULT]!=coins-rPrice(a,7) or r[RICE]!=rice+12 {stop("Wedding pot account")}
+    if pState(a)[161]!=1 or bind(unbind(ctx[10],bind(a)))!=bind(a) {stop("Wedding pot register")}
+    rest(ctx,35)
+    matKey(ctx,d,117) matKey(ctx,d,52)
+    g=ctx[G]
+    if not pLast(g) or season(g)!=197 {stop("Missing matting")}
+    for i in 0 .. 3 {
+        if i==1 {matKey(ctx,d,98)}
+        if i==2 {matKey(ctx,d,105)}
+        repaint(ctx)
+        if ctx[PAGE]!=10+i or not checkScreen(ctx) {stop("People, back room or items readback")}
+    }
+    matKey(ctx,d,112) matKey(ctx,d,51)
+    if pState(g)[96]!=7 {stop("Mat missing from bag")}
+    matKey(ctx,d,9) matKey(ctx,d,13)
+    if vState(g)[3]!=1 or not vState(g)[4] {stop("Not discreet")}
+    matKey(ctx,d,27) matKey(ctx,d,13)
+    if pending(g) {matKey(ctx,d,49)}
+    matKey(ctx,d,117)
+    if exileSupport(g,1)!=80 or bind(unbind(ctx[10],bind(g)))!=bind(g) {stop("Missing signatures")}
+    matKey(ctx,d,52)
+    if ctx[MODAL]!=75 or ctx[PICK]!=4 {stop("Wrong landing")}
+    repaint(ctx)
+    sendTest(0,1215,630) events(ctx,d)
+    matKey(ctx,d,27) matKey(ctx,d,13)
+    if pending(g) {matKey(ctx,d,49)}
+    if g[2][4]!=1 or not intact(g) {stop("No landing at Twin Rafts")}
+    put("PASS The Common Table, wedding pot purchase, use and reload, People, back room and items frame readback, 80 support and a landing at Twin Rafts\n")
     return 0
 }
 fn main() {

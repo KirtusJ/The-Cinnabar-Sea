@@ -1,4 +1,4 @@
-use desktop,checkwin
+use desktop,checkwin,proof
 fn main() {
     host(6,16,host(6,13,5))
     ctx=initialize(host(6,13,4))

@@ -1,0 +1,420 @@
+use ninthroads
+# Run under the game's own simulator. All position changes use actual game
+# commands except fixtures explicitly marked as constructed.
+fn wish(g,ok,s) {
+    if not ok {stop("Failed ",s," ",title(g,us(g))," ",decimal(stamp(g)))}
+}
+fn again(book,g) {
+    wish(g,intact(g) and validHistory(g),"register")
+    s=bind(g) q=unbind(book,s)
+    wish(g,kind(q)==3 and bind(q)==s,"save round trip")
+    return q
+}
+fn nextWinter(g) {
+    if pending(g) {answer(g,us(g),0)}
+    wish(g,years(g) and intact(g),"winter")
+    if pending(g) {answer(g,us(g),0)}
+}
+fn go(g) {
+    if pending(g) {answer(g,us(g),0)}
+    wish(g,vStart(g),"post charter")
+    return g
+}
+fn local(book,z) {
+    g=go(nPassage(book,0,7431,0))
+    if z {
+        wish(g,not pReach(g,z) and not pAnswer(g,z,1),"remote household")
+        wish(g,vSend(g,z,1,0),"send mail")
+        while vState(g)[3] {nextWinter(g)}
+    }
+    wish(g,pReach(g,z) and vState(g)[1]==z,"arrive")
+    return g
+}
+fn cannot(g,z,k) {
+    prev=bind(g)
+    wish(g,not pAnswer(g,z,k) and prev==bind(g),"refusal changed game")
+}
+fn cost(g,t,z) {
+    b=vState(g) i=us(g) r=g[1][i] l=vOwner(g,z)
+    if not t {r[VAULT]-=6}
+    if t==1 or t==5 or t==9 {b[11]+=1+(t==9)}
+    if t==1 or t==9 or t==11 {r[VAULT]=lo(250,r[VAULT]+4*(t==1)+7*(t==9)+5*(t==11))}
+    if t==2 {r[RICE]-=5}
+    if t==3 or t==13 or t==14 {g[12][i*RT_LEN]=lim(agentTrust(g,i)-3*(t==3)+3*(t==13)+4*(t==14),0,100)}
+    if t==4 {b[10]-=1}
+    if t==6 or t==7 {g[0][AUTH]=lim(g[0][AUTH]+2-4*(t==7),0,100)}
+    if t==8 {r[PEACE]=lo(100,r[PEACE]+2)}
+    if t==10 {b[40+z]=hi(0,b[40+z]-1)}
+    if t==12 {
+        if alive(g,i) {r[FAME]=lo(250,r[FAME]+1)}
+        else {u=throne(g,i) u[FRIENDS]=lo(100,u[FRIENDS]+6)}
+    }
+    if t==15 {q=g[1][l] q[PEACE]=lo(100,q[PEACE]+2)}
+}
+fn choose(book,g,z,k) {
+    # Predict the complete ledger independently from the catalog and cost table.
+    w=again(book,g) u=pHouse(w,z) a=u[0] pos=2*(a>0)
+    e=2*number(w[30][z][17+a])+k-1
+    cost(w,e,z)
+    u[pos]=k u[pos+1]=1+season(w) state=pState(w) state[97]=u[pos+1]
+    wish(g,pAnswer(g,z,k),"answer")
+    wish(g,bind(g)==bind(w),join("answer effect ",decimal(e)))
+    cannot(g,z,3-k)
+    return e
+}
+fn closeTown(g) {
+    for t in 0 .. 12 {if len(vPath(g,t,1))==1 {return t}}
+    stop("No one-leg town")
+}
+fn grow(book,g,z,which) {
+    a=which[0] b=which[1]
+    wish(g,not pStage(g,z),"start")
+    cannot(g,z,3)
+    choose(book,g,z,a)
+    g=again(book,g)
+    nextWinter(g)
+    wish(g,pStage(g,z)==1,"first wait")
+    cannot(g,z,b)
+    nextWinter(g)
+    wish(g,pStage(g,z)==2,"second ready")
+    choose(book,g,z,b)
+    g=again(book,g)
+    for t in 0 .. 3 {
+        wish(g,pStage(g,z)==3,"second wait")
+        cannot(g,z,3)
+        nextWinter(g)
+    }
+    wish(g,pStage(g,z)==4,"coda")
+    cannot(g,z,1)
+    return again(book,g)
+}
+fn ship(book,g,z,which) {
+    to=which[0] k=which[1] gift=which[2]
+    g=again(book,g)
+    if gift {
+        wish(g,pAnswer(g,z,3),"pack")
+        g=again(book,g)
+        wish(g,pAnswer(g,z,3) and not pState(g)[96],"unpack")
+        wish(g,pAnswer(g,z,3),"pack again")
+    }
+    wish(g,vSend(g,to,k,1),"dispatch")
+    cannot(g,z,3)
+    g=again(book,g)
+    nextWinter(g)
+    u=pHouse(g,z) h=vRecord(vState(g),0)
+    wish(g,not h[5] and h[1]==k and h[3]==to and not pState(g)[96],"receipt")
+    if gift {
+        wish(g,u[4]==to+1 and u[5]==season(g) and u[6]==k,"gift arrival")
+        if k==2 or k==3 {wish(g,u[7]==3,"market")}
+        else {wish(g,u[7]==1 or u[7]==2,"civilian")}
+        cannot(g,z,3)
+    } else {wish(g,not u[4],"unpacked gift spent")}
+    return again(book,g)
+}
+fn delta(g,w,z) {
+    i=us(g) r=g[1][i] q=w[1][i] t=pHouse(g,z)[7]
+    if t==3 {
+        wish(g,r[VAULT]==lo(250,q[VAULT]+6),"broker silver")
+        wish(g,vState(g)[11]==hi(0,vState(w)[11]-3),"broker heat")
+    }
+    if t==1 {wish(g,r[FAME]==lo(250,q[FAME]+2),"landed fame")}
+    if t==2 {wish(g,throne(g,i)[FRIENDS]==lo(100,throne(w,i)[FRIENDS]+8),"exile support")}
+    if t!=3 {
+        j=vRecord(vState(g),0)[4]
+        wish(g,g[1][j][PEACE]==lo(100,w[1][j][PEACE]+4),"local peace")
+    }
+}
+fn emitBranch(q,z,k,target) {
+    u=pHouse(q,z) a=u[0] b=u[2] row=q[30][z]
+    field=13+(u[0]-1)*2+u[2]-1
+    wish(q,len(row[field])>20,"empty coda")
+    put(decimal(z),",",decimal(a),",",decimal(b),",",decimal(2*number(row[17])+a-1),",",decimal(2*number(row[17+a])+b-1),",",decimal(683+u[1]),",",decimal(683+u[3]),",",decimal(field),",",decimal(k),",",decimal(target),",",decimal(683+u[5]),",",decimal(u[7]),"\n")
+}
+# The same two decisions are made from each reachable station. A near
+# target always exists for the two cargos below on this seed.
+fn allBranches(book) {
+    put("station,first,second,opening_effect,return_effect,first_year,second_year,coda_field,parcel,destination,year,gift\n")
+    for z in 0 .. 12 {
+        entry=local(book,z)
+        for a in 1 .. 3 {for b in 1 .. 3 {
+            g=grow(book,again(book,entry),z,vec3(a,b,0))
+            target=closeTown(g)
+            for k in 1 .. 3 {
+                w=ship(book,g,z,vec3(target,k,0))
+                q=ship(book,g,z,vec3(target,k,1))
+                delta(q,w,z)
+                emitBranch(q,z,k,target)
+            }
+        }}
+    }
+}
+# Deliberately malformed in-memory fixtures. Re-serialize through bind so a
+# rejection must come from a field check. Never touch a player's ledger.
+fn scribble(book,g,offset,v) {
+    b=again(book,g) h=pState(b)
+    prev=h[offset] h[offset]=v
+    if offset==3 and v==4 {h[97]=4}
+    wish(g,prev!=v,"unchanged challenge")
+    put(decimal(season(g)),",",decimal(offset),",",decimal(prev),",",decimal(v),",",decimal(pValid(b)),",",decimal(intact(b)),",",decimal(kind(unbind(book,bind(b)))==3),"\n")
+}
+fn damage(book) {
+    put("season,offset,old,new,household_accepted,whole_accepted,reloaded\n")
+    g=local(book,0)
+    scribble(book,g,0,1)
+    scribble(book,g,96,1)
+    scribble(book,g,97,1)
+    g=grow(book,g,0,vec3(1,1,0))
+    scribble(book,g,0,0)
+    scribble(book,g,0,3)
+    scribble(book,g,1,0)
+    scribble(book,g,1,4)
+    scribble(book,g,2,4)
+    scribble(book,g,3,2)
+    scribble(book,g,3,200)
+    scribble(book,g,4,1)
+    scribble(book,g,5,5)
+    scribble(book,g,6,1)
+    scribble(book,g,7,2)
+    scribble(book,g,96,2)
+    scribble(book,g,96,13)
+    scribble(book,g,97,5)
+    scribble(book,g,24,3)
+    scribble(book,g,89,3)
+    wish(g,pAnswer(g,0,3),"load witness")
+    # Two field change at offset 3 to 4 also advances the most recent answer
+    # to 4. The gift then comes of age after the bag has already left.
+    wish(g,len(vPath(g,11,0))>1 and vSend(g,11,1,0),"long ride")
+    nextWinter(g)
+    wish(g,vState(g)[3],"premature arrival")
+    scribble(book,g,3,4)
+    while vState(g)[3] {nextWinter(g)}
+    u=pHouse(g,0)
+    wish(g,u[4]==12,"long arrival")
+    scribble(book,g,3,4)
+    scribble(book,g,4,1)
+    scribble(book,g,4,13)
+    scribble(book,g,5,6)
+    scribble(book,g,5,200)
+    scribble(book,g,6,2)
+    scribble(book,g,6,7)
+    scribble(book,g,7,3)
+    scribble(book,g,7,0)
+    scribble(book,g,96,1)
+    # The Tao case that exposed an inconsistent destination in a retained receipt.
+    g=grow(book,go(nPassage(book,1,7431,31)),6,vec3(2,2,0))
+    w=ship(book,g,6,vec3(0,1,1))
+    for j in 0 .. 3 {nextWinter(w)}
+    scribble(book,w,52,2)
+    scribble(book,w,53,38)
+}
+fn refuse(book) {
+    # Synthetic low-resource and high-heat challenges. The poor option must
+    # remain affordable when the expensive one is refused.
+    g=local(book,1) r=g[1][0] r[VAULT]=0
+    cannot(g,1,1) choose(book,g,1,2)
+    g=local(book,4) r=g[1][0] r[RICE]=0
+    cannot(g,4,1) choose(book,g,4,2)
+    g=local(book,6) b=vState(g) b[10]=0
+    cannot(g,6,1) choose(book,g,6,2)
+    g=local(book,3) b=vState(g) b[11]=8
+    cannot(g,3,2) choose(book,g,3,1)
+    g=local(book,1) b=vState(g) b[11]=9
+    cannot(g,1,2) choose(book,g,1,1)
+    g=local(book,6) b=vState(g) b[10]=0 b[11]=9
+    cannot(g,6,1) cannot(g,6,2)
+    nextWinter(g) choose(book,g,6,2)
+    # A fresh campaign and a pending court letter are both ineligible.
+    g=court(book,0,7431) openingMail(g)
+    cannot(g,0,1) vStart(g)
+    wish(g,pending(g),"missing court mail")
+    cannot(g,0,1)
+}
+fn finalWeek(book,n) {
+    g=go(nPassage(book,1,7431,n))
+    z=vState(g)[1]
+    choose(book,g,z,2)
+    while season(g)<200 {
+        if pStage(g,z)==2 {choose(book,g,z,2)}
+        nextWinter(g)
+        g=again(book,g)
+    }
+    cannot(g,z,1) cannot(g,z,2) cannot(g,z,3)
+    u=pHouse(g,z)
+    wish(g,(u[2]>0)==(n<=197),"terminal second answer")
+    wish(g,(pStage(g,z)==4)==(n<=197),"end of campaign")
+    put(decimal(684+n),",",decimal(z),",",decimal(u[1]),",",decimal(u[3]),",",decimal(pStage(g,z)),"\n")
+}
+fn endings(book) {
+    refuse(book)
+    put("start,station,first_index,second_index,terminal_stage\n")
+    for n in 194 .. 200 {finalWeek(book,n)}
+}
+fn recordTown(g,what,k,gift) {
+    i=us(g) b=vState(g) r=g[1][i] u=pHouse(g,6)
+    put(what,",",decimal(k),",",decimal(gift),",",decimal(683+season(g)),",",decimal(r[SIZE]),",",decimal(b[1]),",",decimal(b[10]),",",decimal(r[VAULT]),",",decimal(r[RICE]),",",decimal(agentTrust(g,i)),",",decimal(throne(g,i)[FRIENDS]),",",decimal(r[PEACE]),",",decimal(b[11]),",",decimal(pStage(g,6)),",",decimal(u[4]),",",decimal(u[5]),",",decimal(u[7]),",",title(g,crown(g)),"\n")
+}
+fn tao(book,mode) {
+    g=go(nPassage(book,1,7431,31))
+    wish(g,not alive(g,1) and vState(g)[1]==6,"Tao in exile")
+    if mode=="campaign" {
+        put("step,parcel,packed,winter_closed,districts,station,stamps,silver,rice,trust,support,peace,heat,stage,gift_destination_one_based,gift_index,gift_effect,emperor\n")
+        recordTown(g,"start",0,0)
+    }
+    for m in 0 .. 5 {
+        if m==0 or m==2 {choose(book,g,6,2)}
+        nextWinter(g) g=again(book,g)
+        if mode=="campaign" {recordTown(g,"follow",0,0)}
+    }
+    if mode=="ripe" {put(bind(g)) return 0}
+    if mode=="dispatch" or mode=="plain" {
+        wish(g,(mode=="plain" or pAnswer(g,6,3)) and vSend(g,0,1,1),"Tao ready")
+        put(bind(again(book,g))) return 0
+    }
+    for k in 1 .. 4 {
+        w=ship(book,g,6,vec3(0,k,0))
+        q=ship(book,g,6,vec3(0,k,1))
+        delta(q,w,6)
+        recordTown(w,"arrival",k,0)
+        recordTown(q,"arrival",k,1)
+    }
+}
+fn extend(book) {
+    g=local(book,0) z=closeTown(g)
+    choose(book,g,0,1)
+    wish(g,vSend(g,z,1,1),"leave home")
+    nextWinter(g)
+    wish(g,not pReach(g,0),"mailed from home")
+    choose(book,g,z,2)
+    nextWinter(g)
+    choose(book,g,0,2)
+    nextWinter(g)
+    choose(book,g,z,2)
+    nextWinter(g)
+    nextWinter(g)
+    nextWinter(g)
+    wish(g,pAnswer(g,0,3),"first gift")
+    cannot(g,z,3)
+    g=again(book,g)
+    wish(g,pAnswer(g,0,3) and pAnswer(g,z,3),"switch gifts")
+    wish(g,vSend(g,closeTown(g),1,1),"deliver")
+    nextWinter(g)
+    wish(g,pAnswer(g,0,3),"second gift")
+    # The household record survives the twenty-entry receipt window.
+    for a in 0 .. 23 {
+        wish(g,vSend(g,closeTown(g),1,1),"archive mail")
+        nextWinter(g)
+        g=again(book,g)
+    }
+    wish(g,pHouse(g,z)[5]<vRecord(vState(g),19)[0],"archive date")
+    cannot(g,0,3) cannot(g,z,3)
+    # A household visited by letter stays reachable after leaving.
+    wish(g,pReach(g,z),"lost address")
+}
+fn seized(book) {
+    # Synthetic high heat. Seizure cannot consume a gift. Reuse on a later arrival.
+    g=grow(book,local(book,0),0,vec3(1,1,0))
+    b=vState(g) b[11]=9
+    wish(g,pAnswer(g,0,3) and vSend(g,closeTown(g),3,1),"send illegal")
+    nextWinter(g)
+    wish(g,vRecord(b,0)[5]==1 and pState(g)[96]==1 and not pHouse(g,0)[4],"seizure")
+    g=again(book,g)
+    wish(g,vSend(g,closeTown(g),1,1),"after seizure")
+    nextWinter(g)
+    wish(g,pHouse(g,0)[6]==1 and not pState(g)[96],"arrival after seizure")
+    again(book,g)
+}
+fn cargo(book) {
+    g=grow(book,local(book,0),0,vec3(2,1,0))
+    for k in 1 .. 7 {
+        ok=0
+        for z in 0 .. 12 {
+            if len(vPath(g,z,1))!=1 or len(vBlock(g,z,k,1)) {continue}
+            w=ship(book,g,0,vec3(z,k,0))
+            q=ship(book,g,0,vec3(z,k,1))
+            delta(q,w,0)
+            ok=1 break
+        }
+        wish(g,ok,join("no one-hop destination for ",decimal(k)))
+    }
+}
+fn twinRecord(g,step) {
+    u=pHouse(g,6) r=g[1][1]
+    put(step,",",decimal(stamp(g)),",",decimal(r[SIZE]),",",decimal(r[VAULT]),",",decimal(throne(g,1)[FRIENDS]),",",decimal(g[0][SEALS]),",",decimal(groundSupport(g,1,4)),",",title(g,g[2][4]),",",decimal(pState(g)[96]),",",decimal(u[7]),",",decimal(throne(g,1)[ORDERED]),"\n")
+}
+fn twins(book,mode) {
+    g=go(nPassage(book,1,7460,192))
+    wish(g,not alive(g,1) and vState(g)[1]==6 and stamp(g)==876,"Tao 876")
+    if mode=="landing" {
+        put("step,year,districts,silver,support,seals,ground_score,holder,packed_id,gift_effect,expedition\n")
+        twinRecord(g,"start")
+    }
+    for y in 0 .. 5 {
+        if y==0 or y==2 {choose(book,g,6,2)}
+        nextWinter(g)
+        g=again(book,g)
+    }
+    wish(g,pStage(g,6)==4,"matting")
+    if mode=="landing" {twinRecord(g,"ready")}
+    else {put(bind(g))}
+    for j in 0 .. 2 {
+        w=again(book,g)
+        if j {wish(w,pAnswer(w,6,3),"take mat")}
+        wish(w,vSend(w,0,1,1),"dispatch")
+        w=again(book,w)
+        if mode=="landing" {twinRecord(w,"letter")} else {put(bind(w))}
+        nextWinter(w)
+        w=again(book,w)
+        wish(w,throne(w,1)[FRIENDS]==72+j*8 and w[1][1][VAULT]==33,"Tao support")
+        if mode=="landing" {twinRecord(w,"receipt")} else {put(bind(w))}
+        wish(w,crownOrder(w,1,1421,4),"return to Twin Rafts")
+        w=again(book,w)
+        if mode=="landing" {twinRecord(w,"expedition")} else {put(bind(w))}
+        nextWinter(w)
+        w=again(book,w)
+        wish(w,alive(w,1)==j,"homecoming")
+        if mode=="landing" {twinRecord(w,"landing")} else {put(bind(w))}
+        nextWinter(w)
+        w=again(book,w)
+        if mode=="landing" {twinRecord(w,"ending")} else {put(bind(w))}
+    }
+}
+fn launch(book,g,p) {
+    q=again(book,g)
+    if not crownOrder(q,1,1421,p) {return 2}
+    nextWinter(q)
+    return alive(q,1)
+}
+fn landing(book,seed,y) {
+    s=nPassage(book,1,seed,y)
+    if alive(s,1) or throne(s,1)[FRIENDS]>94 {return 0}
+    g=grow(book,go(s),6,vec3(2,2,0))
+    w=ship(book,g,6,vec3(0,1,0))
+    q=ship(book,g,6,vec3(0,1,1))
+    for p in 1 .. 5 {
+        a=launch(book,w,p) b=launch(book,q,p)
+        put(decimal(seed),",",decimal(y),",",decimal(p),",",locale(g,p),",",decimal(a),",",decimal(b),",",decimal(throne(w,1)[FRIENDS]),",",decimal(throne(q,1)[FRIENDS]),",",decimal(w[1][1][VAULT]),"\n")
+        if not a and b==1 {return 1}
+    }
+    return 0
+}
+fn scan(book) {
+    put("seed,y,district,name,plain,gift,support1,support2,silver\n")
+    for j in 0 .. 40 {
+        seed=7431+j
+        if landing(book,seed,192) {return 0}
+    }
+}
+
+fn main(raw,mode) {
+ book=books(raw)
+    if mode=="scan" {scan(book)}
+    else if mode=="landing" or mode=="ledgers" {twins(book,mode)}
+    else if mode=="choices" {allBranches(book)}
+    else if mode=="damaged" {damage(book)}
+    else if mode=="end" {endings(book)}
+    else {
+        if mode=="campaign" {extend(book) seized(book) cargo(book)}
+        tao(book,mode)
+    }
+ return 0
+}

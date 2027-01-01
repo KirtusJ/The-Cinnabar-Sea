@@ -91,13 +91,14 @@ fn vMarket(ctx) {
     why=vSaleBlock(g,5)
     if len(why) {label(ctx,pen(37,764,1),why,HAZE)}
     else {bannerLink(ctx,rect(32,751,584,44),2375,"Call the local favor    /    Once")}
-    label(ctx,pen(688,119,4),"The black market",LIGHT)
-    right(ctx,pen(1390,136,1),"One bargain per winter",HAZE)
+    label(ctx,pen(688,119,4),"Night market",LIGHT)
+    button(ctx,rect(1012,115,167,47),2470,"Items    I")
+    button(ctx,rect(1191,115,207,47),2460,"Back room    B")
     vStall(ctx,1,"A clean coat","Lose up to six heat. Your courier can pass the lamps again.")
     vStall(ctx,2,"The missing sacks","Take 12 rice from an unlisted consignment. Your trade house loses 3 trust.")
     vStall(ctx,3,"Stamps cut after midnight","Buy two stamps. Gain 2 heat. The throne loses 2 authority.")
     vStall(ctx,4,"A name in the debt book","Repay 27 in three winters. Default costs 12 peace, 20 trust and every stamp.")
-    s="The market follows your courier. Each stop sets its own price."
+    s="One bargain each winter. Each stop has a secret job in the back room."
     if b[203] {s=join("Last debt paid    /    ",decimal(b[204])," of 27 silver")}
     if b[201] {s=join("Due before delivery in winter ",decimal(683+b[201]),"    /    27 silver")}
     label(ctx,pen(693,751,1),s,WARM)

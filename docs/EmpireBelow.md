@@ -10,13 +10,14 @@ One courier can turn that scrap of an address into a district, a claim to the th
 
 ## Your first night
 
-Open the game from a writable folder. **U** at court selection opens the postal charter. Choose one of three starts. The latter two replay the earlier winters using the campaign rules. There is no edited starting position.
+Open the game from a writable folder. **U** at court selection opens the postal charter. Choose one of four starts. The latter three replay the earlier winters using the campaign rules. There is no edited starting position.
 
 | Keys | Campaign | The first decision |
 | --- | --- | --- |
 | U, 1 | A seal on the water · 684 | Play the selected court and seed. Try Yun for direct control of the imperial toll. |
 | U, 2 | The house without a door · 715 | Tao is in exile. Yun holds Peach Ford. Build three halls and gain six stamps to ask for a home. |
 | U, 3 | The last sorting room · 726 | Hei has lost Chain Mouth. A weak emperor sits at Red Stair. Five halls could displace him. |
+| U, 4 | [A foot of matting](CommonTable.md) · 881 | Take a signed mat from Peach Ford to Red Stair. The last landing at Twin Rafts depends on it. |
 
 The ordinary campaign still begins with **Enter**. In any unfinished game, open **U**, then **1** to commission the post for the remaining years. The charter persists in the save. Resolve a pending court dispatch first. Press **U** from the map whenever you want to return to your desk.
 

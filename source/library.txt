@@ -36,10 +36,18 @@ fn main(a,b,c,d) {
         writePart(art)
     }
     writePart(chapter("undercurrent"))
-    for i in 0 .. 4 {
-        frame=read(wordAt("stair.bgra boat.bgra post.bgra market.bgra",i))
-        if kind(frame)!=2 or len(frame)!=960000 {stop("The night post needs three 600 by 400 plates")}
+    for i in 0 .. 8 {
+        frame=read(wordAt("stair.bgra boat.bgra post.bgra market.bgra cook.bgra dragon.bgra coat.bgra yard.bgra",i))
+        if kind(frame)!=2 or len(frame)!=960000 {stop("The night post needs eight 600 by 400 plates")}
         writePart(frame)
     }
+    writePart(chapter("people"))
+    writePart(chapter("keepsakes"))
+    writePart(chapter("voices"))
+    writePart(chapter("backroom"))
+    writePart(chapter("objects"))
+    plates=read("mini.bgra")
+    if kind(plates)!=2 or len(plates)!=983040 {stop("Missing object plates")}
+    writePart(plates)
     return 0
 }

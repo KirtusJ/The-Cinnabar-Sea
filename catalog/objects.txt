@@ -1,0 +1,15 @@
+0|2|24|The supper seal|A Red Stair copyist used the old tax seal to stamp bread for the night watch. When the lock froze, a Reed Mile baker honored every crust as postage.|Gain 4 stamps, up to 30.
+1|0|9|The gate bell|In winter the muleteers stuff their bells with wool. The Throat Gate stable hands can tell a friend by the little cough his bell still makes.|Gain 7 trade trust.
+2|1|14|Fern in jade|At Coal Lotus two shifts share a cup. The sprig is a diver's trick from Nacre Steps. If it still stands straight, the broth is too thick for the sick.|Reduce dependence at your courier's stop by 5.
+3|3|52|The moon button|A pearl diver kept one half of a clasp. Her father wore the other to the lenders at White Bowl. When she came home he could still afford the coat.|Cancel your outstanding market debt. Gain 10 trade trust.
+4|0|8|A bitter sun|A White Bowl child presses a clove into the peel for each night her father spends at sea. This one has been round the kitchen twice.|Gain 14 rice.
+5|0|10|Mittens for two|A porter on Goat Track lends one mitten to the next porter down. They meet halfway each morning and join their bare paws over a flask of tea.|Give the ruler at the courier's stop 9 peace.
+6|2|26|The sill key|When the Peach Ford tenants moved, the lock stayed behind. They give the key to the newest arrival. It means you can come in without knocking.|Gain 15 support in exile or 6 fame if landed.
+7|1|14|The seventh pot|Reed Mile wedding cooks blacken the outside of a new pot. A bride who marries into Root Market can arrive with a kitchen that looks a century old.|Gain 12 rice and 6 peace at home.
+8|1|15|A second tally|One notch for freight, two for a passenger. A Chain Mouth ferryman cut a mark for a sleeping baby. The clerk copied him and charged the baby half.|Lose up to 7 heat.
+9|2|27|The night moth|When the sleeping houses first opened in Foldwater, seamstresses wore a blue moth to offer a bed for the night. They still fasten it facing the door.|Lower dependence by 2 at all twelve stations.
+10|3|49|A square of gold|Slack Isle flags mean different things inland. The first year a gold square went up at Throat Gate, every stable boy brought the ferrymen a wedding present.|End the postal edict. Fund three winters of express service on every route.
+11|0|7|The true ounce|At Root Market the youngest porter weighs the first sack. A pepper seller from Red Stair tried to bribe her. She weighed his silver in public.|Gain 12 silver.
+12|4|0|Jawbone lantern|After the first wake the lamplighters took turns walking a single wick home along the sea wall. Each gave it the name of someone who had missed the tide.|Clear all heat and gain 10 stamps, up to 30.
+13|4|0|The tide glass|Pilots on opposite shores drew their own north on this glass. For a season the two scratches met at the same refugee camp. There the pilots exchanged sons.|Gain 20 trade trust and warm relations with every other court by 8.
+14|4|0|The coral crown|A court jeweler brought a cushion to the last sounding. The boat crews set the crown on a coil of rope. At low tide anyone could sit beside it.|Clear dependence across the continent. Gain 25 support and 12 fame.
