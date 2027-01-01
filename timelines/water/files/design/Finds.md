@@ -2,7 +2,7 @@
 
 The second half of The Water Sits Down. The Empire held a great many small things in place. As it loosens they turn up, all over the basin, whether or not anybody ever sits in the chair. He is the peak of this pack. This is the road there.
 
-**Binding contract. Times: everything compiled by 12:24, no new features after that.**
+**Binding contract.**
 
 ## Finds: k = 0..23
 
@@ -43,5 +43,5 @@ The names and stories in `source/findtext.txt` follow the objects the painter dr
 - scribe: `source/findtext.txt`: fiName(k) max 26, fiStory(g,k) max 300 (events 0..17), fiTake(k) and fiLeave(k) max 30 each, fiDoes(k) max 90 (what using or owning it does, numbers from the table, preceded by nothing), fiLore(k) max 150 (one or two lines on the shelf). House names and places of the region, no gods in 0..14.
 - painter: `catalog/finds.bgra`: 24 icons of 96 by 96 BGRA with alpha, one under the other (96 x 2304), same linocut look. 18 must look like nothing else in the game.
 - bridge: packs finds.bgra as the third emblem slot and adds drawing op 23: icon c of that sheet at place a (top left), size 96, plain alpha.
-- main: page 6, "The shelf". Ids 2780+k use, 2791? no: answers 2805, 2806; shelf select 2810+k.
+- main: page 6, "The shelf". Ids 2780+k use, 2805 and 2806 answers, 2810+k shelf.
 - critic: trials in playwater.txt; every find, every event, save round trip; how many events a campaign sees.

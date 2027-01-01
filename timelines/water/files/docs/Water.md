@@ -2,7 +2,7 @@
 
 An expansion for The Cinnabar Sea: the timeline in which the Empire ends and nobody picks it up.
 
-Press **F** on the map. The pack is in the source. The v1.4.0 downloads do not have it yet.
+Press **F** on the map. The ordinary game and its v1.4.0 downloads do not have this pack.
 
 ![A plain red chair in an empty hall. Water has come in at the door.](plates/WaterChair.png)
 
@@ -11,6 +11,10 @@ Most campaigns will not see the chair left empty. In two sets of campaigns playe
 ## Six offices
 
 Red Stair has six offices. In a winter in which imperial authority is under 10, one of them may shut, at most one every two winters. What has been happening in the basin decides which.
+
+[![The page of the six offices in winter 731. Five are dark and say who took them home. Rites is still lit](shots/WaterOffices.webp)](shots/WaterOffices.webp)
+
+Iro, winter 731. Five offices are dark. The sixth shuts next winter unless somebody does something.
 
 | Office | Shuts first when |
 |---|---|
@@ -28,13 +32,17 @@ Once a winter, without a seal, you may do one of two things:
 - **Relight an office.** 20 silver and 12 rice. Authority +4.
 - **Carry one home**, while authority is under 25. You get 25 silver. Authority -6. It is written down who did it.
 
-If all six are shut between 724 and 834, the chair is offered round. A court needs 120 silver, 60 peace and 40 fame to take it, and it has to want to. If you could take it, you are asked first, and you have until the winter closes. If nobody does, somebody sits down.
+If all six are shut between 724 and 834, the chair is offered round. A court needs 60 peace and 40 fame, and the chair costs 120 silver. It also has to want to: a court that could pay does so 1 time in 8. Whoever takes it gets three offices relit and authority 40. If you could take it, you are asked first, and you have until the winter closes. If nobody does, somebody sits down.
+
+**He needs a seat in the ledger, and he takes that of Yun.** If Yun is still alive, it ends there: its districts go back to the houses they came from, or to a neighbor. If you play Yun, he takes the seat of a court that is gone, or else of the smallest one. He never takes yours.
 
 In the written chapters this pack keeps the same hours as the dragons. It waits until you take over the court, and never wakes in the last opening, which begins in 881.
 
 ## After he sits
 
 ![Gonggong lowers his head to the height of a clerk with an umbrella](plates/WaterAsks.png)
+
+[![The water is at the door of Iro in winter 740, with four answers. One is dimmed, because Iro has no dry district to move to](shots/WaterDoor.webp)](shots/WaterDoor.webp)
 
 Authority is 0 from then on, in every ending. All vassals are free. Nobody earns anything for the crown. He does not march and he cannot win the campaign. The water leaves Red Stair and goes one road further every two winters. It keeps to the valleys, so the upper villages of the mountain courts stay dry. From the third step on it also goes from harbor to harbor. When it reaches the town where a court sits, it asks.
 
@@ -67,6 +75,8 @@ Iro, winter 751. Nine courts are on their knees, Iro among them, and three chann
 
 If you kneel, he sends for you the next winter and every third winter after that, and asks one question. He could look up the answer. You have three: the truth, less, or more.
 
+[![He asks Iro how much rice it has. The answers are 82, 41 and 123, and beside them is what he saw on the dry road](shots/WaterAudience.webp)](shots/WaterAudience.webp)
+
 **He believes you.** Whatever you say becomes so.
 
 - **Less.** You have 90 rice and say 45. Now you have 45.
@@ -95,7 +105,7 @@ The Empire held a great many small things in place. As it loosens they turn up, 
 
 A find comes to your court as a question. Take it for 10, 25 or 60 silver by rarity, or 30 for those that concern the whole basin. Or leave it where it belongs, which gives peace or fame. What you take stands on the shelf. You can use one a winter, each of them once. Finds also count in the last account.
 
-You see the finds of the region your house comes from, and of any region where you hold a district. Uncommon ones come after the regular one of that region, and rare ones after the uncommon, to a court with three districts or 50 fame. The last three reach everybody in the same night.
+You see the finds of the region your house comes from, and of any region where you hold a district. Uncommon ones come after the regular one of that region, and rare ones after the uncommon, to a court with three districts or 50 fame. The last three reach everybody in the same night, and every court feels it: peace -3 for the day that went missing, rice -6 for the ladle, peace +3 for the candle. That happens whether you take the find or leave it.
 
 | Find | Where | Rarity | Used once |
 |---|---|---|---|
@@ -128,12 +138,12 @@ Iro, winter 869. Six finds: three from the coast and three from the whole basin.
 
 ## When Red Stair is taken
 
-This part is always on, whether or not the Empire ends. Red Stair and the crown's lands take the color of the house that holds them. Whoever takes the city chooses once, in the first winter:
+This part does not wait for the Empire to end. It is on from the first winter of an ordinary campaign until he sits down. After that, nobody can take the city. Red Stair and the crown's lands take the color of the house that holds them. Whoever takes the city chooses once, in the first winter:
 
 | Choice | What it does |
 |---|---|
 | **Move the court here** | Red Stair becomes your seat |
-| **Keep the old seat** | You hold it from home |
+| **Keep the old seat** | You hold it from home. Only with another district |
 | **Guard the gate** | Authority +12, fame +10. You hold it in the old house's name and earn no legacy from the crown |
 | **Wear the coat** | You say that you guard it. Authority +12, silver +20. Each winter there is 1 chance in 3 that somebody looks closely: fame -15, authority -10 |
 

@@ -87,6 +87,10 @@ The Windows game from `windows/build.ps1` has SHA-256 `28AB2B09107DB788F17D5232A
 | With the second program switched off, 6 campaigns of 200 winters against v1.4.0 | The same checksum at the end |
 | The published tables of the other packs | Ran without an error at the same point, with the second program off. They cover the older rules, not the water |
 
+## The three saves
+
+`timelines/water/saves` holds winters 731, 740 and 751 of one campaign of Iro, seed 1011, told by `source/fallstory.txt`. `--check-save` of the Windows game passes on all three. From the first one, played on with the rules alone: with no order given he sits down in 732. With the couriers relit in 731 they shut again in 732, no other office did, and by 743 he had not come. That is one run of each.
+
 ## The words
 
 Every function in `falltext.txt` was run on a made-up ledger: lengths, ASCII, no exclamation marks. 269 campaigns were then played and told as text, and two long reigns and every distinct line of the audiences were read. The prices in the words and in [the chapter](../docs/Water.md) were compared with the rules by reading both.
