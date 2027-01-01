@@ -1,8 +1,18 @@
 # The Cinnabar Sea · Release catalogue
 
-## Every pack in one game
+## [v1.4.0 · The Whole Sea](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.4.0)
 
-The source now holds all of these in one campaign, on a resculpted planet with a landmark for each of the 57 districts. The v1.3.0 installers below predate every one of them.
+Five packs, one campaign and a new planet. Every court has a house book. Dragons sleep under the mountains, a whale carries a city past three times, and the night post runs under the capital. They share one save file, on all three desktops.
+
+| Platform | Download | Start a campaign |
+| --- | --- | --- |
+| **Windows x64** | [Installer (.msi)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-windows-x64.msi) · [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-windows-x64.zip) | Install and open **The Cinnabar Sea** from Start, or extract the ZIP and run `The Cinnabar Sea.exe`. [Windows guide](../windows/README.md) |
+| **Linux x86-64** | [Debian (.deb)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/the-cinnabar-sea_1.4.0-1_amd64.deb) · [Portable tar.gz](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-linux-x86_64.tar.gz) | [Install with APT](../packaging/debian/README.md#install-and-play) or extract the archive and run `./Cinnabar` with SDL2 installed. |
+| **Tailorbird OS** | [QEMU VM ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-tailorbird-x86_64.zip) | Run `.\Play.ps1` in the extracted `Play` folder and search for **Cinnabar** in the bird menu. [QEMU and UEFI setup](../tailorbird/README.md) |
+
+[MSI checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-windows-x64.msi.sha256) · [DEB checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/the-cinnabar-sea_1.4.0-1_amd64.deb.sha256) · [Archive checksums](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/SHA256SUMS)
+
+All five downloads hold the same game. The Windows installer and the Debian package replace v1.3.0 and leave your saves alone. Both Windows downloads are unsigned.
 
 | Pack | Key | Guide |
 | --- | --- | --- |
@@ -12,13 +22,34 @@ The source now holds all of these in one campaign, on a resculpted planet with a
 | The Empire Below | U, V | [The night post](EmpireBelow.md) |
 | The Common Table | U, then P, B or I | [Households and heirlooms](CommonTable.md) |
 
-[How the whole was checked](../checks/Whole.md) · [Balance](../checks/HouseBooks.md)
+The planet has a landmark for each of the 57 districts. [How the whole was checked](../checks/Whole.md) · [Balance](../checks/HouseBooks.md) · [Installers and upgrades](../checks/Release140.md)
 
-## On main · The Empire Below
+### Since v1.3.0
 
-**The continental expansion includes The Common Table.** The [main source download](https://github.com/KirtusJ/The-Cinnabar-Sea/archive/refs/heads/main.zip) includes both chapters and The Ninth Mouth. [Build the current game](../BUILD.md#the-common-table) for Windows, Linux or Tailorbird OS. The v1.3.0 installers below predate these additions.
+- A house book for every court, with its own ideas, rites, keepsakes and roads.
+- Five dragons on six mountains, the whale's three wakes, the night post, and twelve households at the common table.
+- The planet is resculpted. Each district has a landmark you can find from above.
+- Ending a pact now asks first and says what it costs.
+- A save that is locked or damaged says so. It no longer looks like an empty slot.
+- Turning the globe many times no longer uses up the memory.
 
-Press **U** at court selection. An existing court can commission the post with **U**, **1**. For a quick visit, open **docs/table/Start.html** in an extracted source tree. The [reading room](table/README.md) runs offline without compiling the game.
+### Bringing a v1.3.0 court forward
+
+Back up your saves, open the old one and save into a different slot. The old game cannot read a save once the new one has written it. The packs join from the year you open it. Whale wakes that have already passed do not come back. On Tailorbird OS a new disk comes with the download, and campaigns stay on the old one. See [save locations](../PLAY.md#keeping-a-game).
+
+### Checksums
+
+~~~text
+cf347cbe5eefc117bc8660647d171a4ccbf71008e8efd444e54c276c522f9fd1  The-Cinnabar-Sea-windows-x64.msi
+acfea449637b58ce8a37a6f09fcd775bd00188b4978ed3cc609996c58b19975c  the-cinnabar-sea_1.4.0-1_amd64.deb
+1f76b30ccc4f716e92188c8b98baf2979420794543268e10e4f58070941f3584  The-Cinnabar-Sea-linux-x86_64.tar.gz
+677cae616bd4fe6ae12b875aeb6e0850d4829dc65958deb5fc44113986106182  The-Cinnabar-Sea-windows-x64.zip
+81cd2e68255d930f4dc4c9fe9be6360a2c1ce7b22d1a12dae7466795288968e5  The-Cinnabar-Sea-tailorbird-x86_64.zip
+~~~
+
+## The Empire Below
+
+**This expansion includes The Common Table.** Press **U** at court selection. An existing court can commission the post with **U**, **1**. For a quick visit, open **docs/table/Start.html** in a copy of the source. The [reading room](table/README.md) runs offline without compiling the game.
 
 | Opening | Keys | First choice |
 | --- | --- | --- |
@@ -39,17 +70,15 @@ Press **P** inside the post to meet twelve households. Two decisions per househo
 
 [Player guide](CommonTable.md) · [17 example campaigns](table/Campaigns.zip) · [Album](table/The-Common-Table.html) · [Objects](../art/objects/What%20We%20Carried.html) · [Night Kitchen](../art/kitchen/NightKitchen.md) · [Trials](../checks/CommonTable.md) · [Lattice](../checks/people/lattice/Common-Table.html) · [Source change](https://github.com/KirtusJ/The-Cinnabar-Sea/commit/7d1e5d7646124b2cc38dd91392371bfde845f93e)
 
-## On main · The Ninth Mouth
+## The Ninth Mouth
 
-**Source preview · World boss content pack for Courts of Smoke.** Three hunts in 690, 750 and 850 can shift borders and change the emperor. Four seeded chapters include a one-winter succession puzzle with five endings. Press **J** at the title, or start a campaign in 684.
+**World boss.** Three hunts in 690, 750 and 850 can shift borders and change the emperor. Four seeded chapters include a one-winter succession puzzle with five endings. Press **J** at the title, or start a campaign in 684.
 
 [Chapter catalogue and screenshots](Ninth.md) · [Field atlas](atlas/README.md) · [Build](../BUILD.md#the-ninth-mouth) · [Checks](../checks/NinthTrials.md)
 
-This entry tracks development on the main branch. The tagged releases and their checksums below are unchanged. Their installers and portable downloads do not contain this pack. Keep separate copies of your ledgers when switching editions.
+## Earlier · [v1.3.0 · Courts of Smoke](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.3.0)
 
-## [v1.3.0 · Courts of Smoke](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.3.0)
-
-A court can lose its last district and still have a country to run. Set terms for occupied land, carry the seal into exile and use the atlas to trace every change of hands across two hundred winters. Fifteen playable courts share the same campaign on all three desktops.
+A court can lose its last district and still have a country to run. Set terms for occupied land, carry the seal into exile and use the atlas to trace every change of hands across two hundred winters. This edition has none of the five packs. Fifteen playable courts share the same campaign on all three desktops.
 
 | Platform | Download | Start a campaign |
 | --- | --- | --- |
@@ -59,9 +88,9 @@ A court can lose its last district and still have a country to run. Set terms fo
 
 [MSI checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi.sha256) · [DEB checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/the-cinnabar-sea_1.3.0-1_amd64.deb.sha256) · [Archive checksums](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/SHA256SUMS)
 
-The Windows and Debian installers were added after tagging v1.3.0. Each contains the same game executable as its portable archive. The packaging sources are on `main` for [Windows](../packaging/windows/README.md) and [Debian](../packaging/debian/README.md).
+The Windows and Debian installers were added after tagging v1.3.0. Each contains the same game executable as its portable archive. 
 
-### Bringing an old court forward
+### Bringing an older court to v1.3.0
 
 Back up your ledgers, open an older account and save to a different slot. The game reads the earlier 32 and 40 KiB accounts and writes 56 KiB ledgers. Older builds cannot open the new saves. A Tailorbird campaign lives in the VM disk. Shut the VM down before copying that disk. See [save locations](../PLAY.md#keeping-a-game).
 
@@ -73,7 +102,7 @@ The [Debian review](../checks/Debian.md) covers packaging, launching from the de
 
 The native Linux SDL2 self-test ran under Debian 12 with the dummy video driver. The [Windows and Tailorbird review](../DesktopPorts.md) covers interactive play, adverse save tests and a scripted run that ended with identical ledgers in winter 883. The Tailorbird target was tested in QEMU only. [Campaign tests and timing](../checks/SmokeReview.md) cover the rules of this edition.
 
-### Published archive checksums
+### v1.3.0 checksums
 
 ~~~text
 13cb2b3f0ac2fbfa8a4958114caa732d812dc1dcbc82d4605cb6e2f108b4ae4a  The-Cinnabar-Sea-windows-x64.msi

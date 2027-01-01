@@ -1,10 +1,12 @@
 # The Cinnabar Sea on Tailorbird OS
 
-**Courts of Smoke** · Spring 684 to winter 883 · Local single player
+**The Whole Sea** · Spring 684 to winter 883 · Local single player
 
-This experimental, standalone VM build combines the [Courts of Smoke campaign at 482c91f](https://github.com/KirtusJ/The-Cinnabar-Sea/commit/482c91f8241b14f00df84e0e47447433b73112ae) with [Tailorbird OS 2.0.0 at 8af8269](https://github.com/KirtusJ/Tailorbird-OS/commit/8af82692479d54d6aa11be3a46fb4cc280439885). It boots straight into the normal Tailorbird desktop. The seal over two waves is the new launcher icon.
+**[Download v1.4.0](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-tailorbird-x86_64.zip)**
 
-The published VM predates [The Ninth Mouth](../docs/Ninth.md) and **The Empire Below**. This expansion build includes both the whale hunt and the night post. It stores small label banks as read-only system files alongside the game pack. The game still writes its ledgers under the guest notes directory. Use a separate VM disk for this build.
+This experimental, standalone VM build combines the [v1.4.0 game](../docs/Releases.md) with [Tailorbird OS 2.0.0 at 8af8269](https://github.com/KirtusJ/Tailorbird-OS/commit/8af82692479d54d6aa11be3a46fb4cc280439885). It boots straight into the normal Tailorbird desktop. The seal over two waves is the new launcher icon.
+
+The v1.4.0 disk has all five packs. It stores small label banks as read-only system files alongside the game pack. The game still writes its ledgers under the guest notes directory. Use a separate VM disk for this build.
 
 ## The Empire Below
 
@@ -29,7 +31,7 @@ Use QEMU x86-64 with UEFI. The launcher looks for QEMU on PATH or in Program Fil
 
 The launcher verifies the ISO on first use and creates **Cinnabar-World.img** next to it. This disk holds your campaigns. Back it up while the VM is off. Keep the same disk for the next session. To start a separate world, put the three launch files in a fresh folder. The three manual ledgers live under `/notes/Cinnabar-1.sav` through `/notes/Cinnabar-3.sav`. The decade ledger is `/notes/Cinnabar-0.sav`.
 
-The data of the present source is 62 MB and would not fit that partition as it is. The build folds it to 36 MB with `source/squeeze.txt` and the game unfolds it at the start. Folding, unfolding and the size of the program have been checked. An image with the present source has not been built or booted yet.
+The data of the present source is 62 MB and would not fit that partition as it is. The build folds it to 36 MB with `source/squeeze.txt` and the game unfolds it at the start. The finished disk [boots, plays and keeps a campaign through a restart](../checks/Release140.md).
 
 **Use this image as a dedicated VM.** The published UEFI file and the expansion both fit the 64 MiB startup partition. Neither leaves enough space for the usual backup and staged update. Keep it separate from an installed system. Booting read-only as a CD or in snapshot mode can discard your saves. This build is meant for a private game disk. It has no bundled AI model or audio.
 
@@ -48,7 +50,7 @@ For repeat builds add `-Modules ../Bird-build/os` to reuse the checked pair of C
 
 The expansion trial also plays the Iro succession challenge, starts Yun's post on seed 7431, and saves and reloads a letter in transit and upon arrival. Look for **CINNABAR PASS Iro, Suy and the ninth bell** followed by **CINNABAR PASS night post, Reed Mile and receipt reload**. For the [cross-platform check](../checks/NinthTrials.md#tailorbird-os), pass a comparison ledger from the Windows verifier built from the same source.
 
-## Verification of the published VM
+## Verification of the v1.3.0 VM
 
 * The checks covered 209 kernel functions and 308 functions in the extended shared library. The native game is 255,963 bytes of Humboldt bytecode. The 29,310,304-byte pack rebuilt with the original game SHA-256 `C403B3740431A18CDB4668CF0E236DEBE4BC8F7EBC48EE1794CC0FE431B8AA7A`.
 * QEMU 11.2 TCG, 1280 × 800 desktop. The guest rendered the selectable globe, a close campaign view, a dispatch, a ledger and the atlas. The game draws internally at 1920 × 1080. The adapter fits the picture to the window with the native bilinear scaler and maps the pointer back through the same rectangle.

@@ -65,23 +65,23 @@ Click a card for the ruler, the rival and the ideas. Each one also has a [house 
 
 All of them share one campaign, one save file and one planet. [How that was checked](checks/Whole.md).
 
-The packs and the new planet are in the source on main. **They are not in the v1.3.0 downloads below.** To play them now, [download main](https://github.com/KirtusJ/The-Cinnabar-Sea/archive/refs/heads/main.zip) and [build it](BUILD.md). To look around without building, try the [reading room](docs/table/README.md) or the whale's [offline atlas](docs/atlas/README.md).
+**All five packs and the new planet are in the v1.4.0 downloads below.** To look around without installing anything, try the [reading room](docs/table/README.md) or the whale's [offline atlas](docs/atlas/README.md).
 
 ## Play Courts of Smoke
 
-**[v1.3.0](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.3.0)** · Offline single player · 1920 × 1080 canvas · No audio
+**[v1.4.0 · The Whole Sea](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.4.0)** · Offline single player · 1920 × 1080 canvas · No audio
 
 Choose an installer or extract a portable archive to a writable folder. Both Windows downloads are unsigned.
 
 | Platform | Download | Start a campaign |
 | --- | --- | --- |
-| **Windows x64** | [Installer (.msi)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi) · [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.zip) | Install and open **The Cinnabar Sea** from Start, or extract the ZIP and run `The Cinnabar Sea.exe`. [Windows guide](windows/README.md) |
-| **Linux x86-64** | [Debian (.deb)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/the-cinnabar-sea_1.3.0-1_amd64.deb) · [Portable tar.gz](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-linux-x86_64.tar.gz) | [Install with APT](packaging/debian/README.md#install-and-play) or extract the archive and run `./Cinnabar` with SDL2 installed. |
-| **Tailorbird OS** | [QEMU VM ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-tailorbird-x86_64.zip) | Run `.\Play.ps1` in the extracted `Play` folder and search for **Cinnabar** in the bird menu. [QEMU and UEFI setup](tailorbird/README.md) |
+| **Windows x64** | [Installer (.msi)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-windows-x64.msi) · [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-windows-x64.zip) | Install and open **The Cinnabar Sea** from Start, or extract the ZIP and run `The Cinnabar Sea.exe`. [Windows guide](windows/README.md) |
+| **Linux x86-64** | [Debian (.deb)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/the-cinnabar-sea_1.4.0-1_amd64.deb) · [Portable tar.gz](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-linux-x86_64.tar.gz) | [Install with APT](packaging/debian/README.md#install-and-play) or extract the archive and run `./Cinnabar` with SDL2 installed. |
+| **Tailorbird OS** | [QEMU VM ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-tailorbird-x86_64.zip) | Run `.\Play.ps1` in the extracted `Play` folder and search for **Cinnabar** in the bird menu. [QEMU and UEFI setup](tailorbird/README.md) |
 
-[MSI checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi.sha256) · [DEB checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/the-cinnabar-sea_1.3.0-1_amd64.deb.sha256) · [Archive checksums](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/SHA256SUMS)
+[MSI checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-windows-x64.msi.sha256) · [DEB checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/the-cinnabar-sea_1.4.0-1_amd64.deb.sha256) · [Archive checksums](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/SHA256SUMS)
 
-[Save locations and upgrades](PLAY.md#keeping-a-game) · [Platform tests](DesktopPorts.md) · [Build from source](BUILD.md)
+Coming from v1.3.0? Back up your saves, then save into a new slot. [Save locations and upgrades](PLAY.md#keeping-a-game) · [Platform tests](DesktopPorts.md) · [Build from source](BUILD.md)
 
 Click a banner and press **Enter** to take its seal. **Space** runs or pauses, **Enter** closes a year, **S** opens the strongbox and **F11** fills the screen. You can save with a ruling still on the table. At speed two allow about an hour and a half with time to think, or roughly 45 minutes at the fastest setting with brisk decisions. [How we estimated that](checks/SmokeReview.md#time-at-the-desk).
 
@@ -89,7 +89,7 @@ Click a banner and press **Enter** to take its seal. **Space** runs or pauses, *
 
 ## A few winters
 
-These pictures come from the game as it is on main. [Where each one was taken](docs/brand/README.md#screenshots).
+These pictures come from the game you can download above. [Where each one was taken](docs/brand/README.md#screenshots).
 
 ### Two warrants, one harvest
 

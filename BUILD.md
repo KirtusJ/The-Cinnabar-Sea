@@ -37,20 +37,20 @@ Choose a target for **Courts of Smoke**. The ports share the simulation, art and
 
 ## The Empire Below
 
-The four postal openings ship together. Follow [the build steps above](#the-common-table) for the desired platform. The updated game book includes the correspondence, the household stories and all eight postal plates. The new native game pack SHA-256 is **036E666ACDA9E05824568E78F6D6D60739D7C2FDB47D14C80A8BEE47AAE4EAAE**. Packaged installers and previously published downloads predate this work.
+The four postal openings ship together. Follow [the build steps above](#the-common-table) for the desired platform. The updated game book includes the correspondence, the household stories and all eight postal plates. The new native game pack SHA-256 is **036E666ACDA9E05824568E78F6D6D60739D7C2FDB47D14C80A8BEE47AAE4EAAE**. The v1.4.0 packages are built from this source.
 
 For [gameplay](docs/EmpireBelow.md) press **U** at the title. Run the [matched campaign checks](checks/below/README.md) to compare ruler policies and the [census checks](checks/Below.md) for all four hearings. Original game assets for the new post are part of this source snapshot. Blender is only needed to rerender them.
 
 ## The Ninth Mouth
 
-The pack is integrated on main. The [chapter catalogue](docs/Ninth.md) and [rules](design/Ninth.md) describe what changed since v1.3.0. Use a fresh build directory. With PowerShell 7.2+ and [Humboldt 32e42db](https://github.com/KirtusJ/Humboldt/tree/32e42db79d6a222f8ee434e8cf417022855d6b6c) in a sibling directory, build and verify the Windows x64 game from this checkout.
+The [chapter catalogue](docs/Ninth.md) and [rules](design/Ninth.md) describe what changed since v1.3.0. Use a fresh build directory. With PowerShell 7.2+ and [Humboldt 32e42db](https://github.com/KirtusJ/Humboldt/tree/32e42db79d6a222f8ee434e8cf417022855d6b6c) in a sibling directory, build and verify the Windows x64 game from this checkout.
 
 ~~~powershell
 ./windows/build.ps1 -Humboldt ../Humboldt -Out ../Ninth-Windows
 ./windows/verify.ps1 -Folder ../Ninth-Windows/Play -Scratch ../Ninth-proof
 ~~~
 
-Open **The Cinnabar Sea.exe** in the new Play folder. Press **J**, then **2**. [Windows checks and simulation trials](checks/NinthTrials.md) cover the succession puzzle, campaign saves and replay. The Linux recipe below embeds the same label banks. The [Tailorbird adapter](tailorbird/README.md#build-from-source) uses the guest's own system files. The MSI and Debian packaging instructions refer to the previously released v1.3.0 binaries.
+Open **The Cinnabar Sea.exe** in the new Play folder. Press **J**, then **2**. [Windows checks and simulation trials](checks/NinthTrials.md) cover the succession puzzle, campaign saves and replay. The Linux recipe below embeds the same label banks. The [Tailorbird adapter](tailorbird/README.md#build-from-source) uses the guest's own system files. The [MSI](packaging/windows/README.md) and [Debian](packaging/debian/README.md) packages wrap these same executables.
 
 ### Older tools
 

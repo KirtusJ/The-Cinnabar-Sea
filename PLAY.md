@@ -24,7 +24,7 @@ The written openings under **U** and the chapters under **J** keep their origina
 
 ## The Empire Below
 
-**On main, after v1.3.0.** [The expansion](docs/EmpireBelow.md) runs from **U** at court selection or **U**, then **1** from a continuing game. Back up existing files and use a fresh writable folder. While the post is active, **U** opens the desk and **V** toggles the night globe. Court dispatches still take priority.
+[The expansion](docs/EmpireBelow.md) runs from **U** at court selection or **U**, then **1** from a continuing game. Back up existing files and use a fresh writable folder. While the post is active, **U** opens the desk and **V** toggles the night globe. Court dispatches still take priority.
 
 ### The Common Table
 
@@ -34,7 +34,7 @@ Choose **U**, then **4** at the title for the last crossing from Peach Ford. In 
 
 ## The Ninth Mouth
 
-**On main, after v1.3.0.** At the title, **Enter** starts the normal campaign. **N** delegates the first six years with your selected court. **J** opens [four challenges](docs/Ninth.md). Press **2** there to play a single winter at Red Stair.
+At the title, **Enter** starts the normal campaign. **N** delegates the first six years with your selected court. **J** opens [four challenges](docs/Ninth.md). Press **2** there to play a single winter at Red Stair.
 
 The whale approaches in 690, 750 and 850. You have two winters per bell. Each third bell strikes Red Stair. Ordinary petitions take priority. Answer the letter and open the hunt with **N**. A crew costs supplies and uses no seal. You can also let the other courts face the wave alone.
 
@@ -219,7 +219,7 @@ The private archive covers the campaign. The public chronicle retains 160 entrie
 | Action | Control |
 | --- | --- |
 | Start selected court or end one year | Enter |
-| Boss chapters or first wake from title, on main | J or N |
+| Boss chapters or first wake from title | J or N |
 | Hunt from map, then crew, target or borders | N, then 1–3, F or B |
 | Run or pause | Space, or the four chevron groups |
 | Pan and zoom | Drag, arrows, wheel, + or − |
@@ -252,7 +252,7 @@ Press **S** to open the strongbox. You have three manual slots, `Cinnabar-1.sav`
 | Linux | Debian uses `~/.local/share/the-cinnabar-sea/` or `$XDG_DATA_HOME/the-cinnabar-sea/` with an absolute data path. The portable game uses the working directory where you ran `./Cinnabar`. |
 | Tailorbird OS | Under `/notes` in the guest. Shut down the VM before copying `Play/Cinnabar-World.img` to back up the entire world. |
 
-When opening a copy of a v1.3.0 ledger in The Ninth Mouth, only future wakes begin. A plain ledger already in 690 will next encounter the whale in 750. One already in 850 gets no retroactive hunt. Return to the original file when going back to the older game.
+v1.4.0 opens v1.3.0 ledgers. Only future wakes begin. A plain ledger already in 690 will next encounter the whale in 750. One already in 850 gets no retroactive hunt. Return to the original file when going back to the older game.
 
 Back up your saves before upgrading. Keep a separate folder for each player. There is no automatic transfer between platforms.
 

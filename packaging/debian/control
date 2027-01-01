@@ -1,5 +1,5 @@
 Package: the-cinnabar-sea
-Version: 1.3.0-1
+Version: 1.4.0-1
 Architecture: amd64
 Section: non-free/games
 Priority: optional
@@ -11,5 +11,6 @@ Description: single-player grand strategy across two hundred winters
  petitions and negotiate peace from spring 684 through winter 883. A court
  that loses its last district can continue in exile.
  .
- Courts of Smoke runs offline on an SDL2 desktop. Campaigns are saved
- separately for each player.
+ House books, dragons, a whale with a city on its back, a night post and a
+ common table share one campaign. The game runs offline on an SDL2 desktop.
+ Campaigns are saved separately for each player.

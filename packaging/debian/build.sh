@@ -10,7 +10,7 @@ out=${2:-"$repo/build"}
 name=the-cinnabar-sea
 version=$(sed -n 's/^Version: //p' "$here/control")
 # The release commit time, overridable by the caller.
-export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1798747515}
+export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1798786800}
 
 if [ "$#" -gt 2 ] || [ ! -f "$exe" ]; then
     echo "Usage: sh $0 [path/to/Cinnabar [output-directory]]" >&2
@@ -38,7 +38,9 @@ install -Dm644 "$here/$name.png" "$root/usr/share/icons/hicolor/64x64/apps/$name
 install -d "$doc" "$root/usr/share/man/man6" "$root/DEBIAN"
 gzip -n9 < "$here/$name.6" > "$root/usr/share/man/man6/$name.6.gz"
 gzip -n9 < "$here/changelog" > "$doc/changelog.Debian.gz"
-gzip -n9 < "$repo/PLAY.md" > "$doc/PLAY.md.gz"
+# Links between repository files become web links in the installed guide.
+base=https://github.com/KirtusJ/The-Cinnabar-Sea/blob/v${version%-*}/
+sed -E "s@\]\(([^):#]+(#[^)]*)?)\)@](${base}\1)@g" "$repo/PLAY.md" | gzip -n9 > "$doc/PLAY.md.gz"
 {
     echo 'The Cinnabar Sea · Courts of Smoke'
     echo 'Source: https://github.com/KirtusJ/The-Cinnabar-Sea'

@@ -1,12 +1,12 @@
 # Engineering references
 
-## The Empire Below on main
+## The Whole Sea · v1.4.0
 
 The [current build](../BUILD.md#the-common-table) includes The Common Table and The Ninth Mouth. Campaigns still occupy 57,344 bytes. The [night post](../source/veins.txt), [households](../source/hearth.txt), [jobs](../source/satchel.txt) and [inventory](../source/treasure.txt) use reserved space. Keep a backup when changing versions. [Postal trials](../checks/Below.md) · [Households and platform results](../checks/CommonTable.md) · [Lattice records](../checks/Board.md#the-empire-below)
 
 ## Courts of Smoke · v1.3.0
 
-The [release catalogue](Releases.md) lists the three builds. See [build instructions](../BUILD.md) for the entry points and [desktop verification](../DesktopPorts.md) for the Windows and Tailorbird tests. The versioned notes below describe earlier releases.
+The [release catalogue](Releases.md) lists the builds. See [build instructions](../BUILD.md) for the entry points and [desktop verification](../DesktopPorts.md) for the Windows and Tailorbird tests. The versioned notes below describe earlier releases.
 
 All three builds write 56 KiB `SEA684.G` ledgers. The [reader](../source/folio.txt) also accepts 32 KiB D and 40 KiB E or F records. A manual save after import writes the new format. The [player guide](../PLAY.md#keeping-a-game) gives the storage location for each platform.
 

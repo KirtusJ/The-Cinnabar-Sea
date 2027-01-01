@@ -1,8 +1,14 @@
-# The Cinnabar Sea · The Empire Below
+# The Cinnabar Sea for Windows
+
+**v1.4.0 · The Whole Sea**
+
+[Windows installer (.msi)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-windows-x64.msi) · [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-windows-x64.zip) · [Installer checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-windows-x64.msi.sha256)
+
+All five packs are in the game. Press **M** for your house book, **D** for the dragons and **N** for the whale.
 
 ## The Common Table
 
-This portable expansion includes The Empire Below and The Ninth Mouth. Extract the folder to its own writable location. Press **U**, **4** at the title for the Peach Ford story. Press **U**, **1** for a long campaign. Inside the post, use **P** for People, **B** for back room jobs and **I** for items. In Items, select a piece and press **1** to acquire, **2** to use. Saves live beside the executable. Keep a copy of an original ledger before moving it into this edition.
+ Press **U**, **4** at the title for the Peach Ford story. Press **U**, **1** for a long campaign. Inside the post, use **P** for People, **B** for back room jobs and **I** for items. In Items, select a piece and press **1** to acquire, **2** to use. Saves live beside the executable. Back up your saves before opening one from an older version.
 
 **Windows x64** · 15 courts · Spring 684 through winter 883
 
@@ -10,23 +16,21 @@ Run **The Cinnabar Sea.exe** from its own writable folder. Press **U** at court 
 
 The first letter displayed after choosing a court belongs to the ordinary court. Answer it with **1** or **2**. At the post, select a destination and parcel, then press **Enter**. Press **Esc** and close the year with **Enter**. Your courier moves one leg. **U** shows arrival receipts. The in-game Guide covers heat, trade, civic halls and the assembly.
 
-This is a portable expansion build. The previous release links below are for the older base game. Keep its saves in a separate folder. Opening a copy of an existing game and pressing **U**, then **1** commissions the post from that year onward. Save to a new slot.
+Opening a copy of an existing game and pressing **U**, then **1** commissions the post from that year onward. Save to a new slot.
 
-## Earlier downloads
+## The Ninth Mouth
 
-[Windows installer (.msi)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi) · [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.zip) · [Installer checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi.sha256)
-
-## The Ninth Mouth on main
-
-In a new build, press **J**, then **2** for Iro's last winter against the whale. Choose a flag under **The fleet**, send a crew with **1**, **2** or **3**, and return to the map with **Esc**. **Enter** closes the year. **N** reopens the hunt. Press **R**, then **Y** at the result to try another ending. The published v1.3.0 packages above predate these chapters. [Chapter guide](https://github.com/KirtusJ/The-Cinnabar-Sea/blob/main/docs/Ninth.md)
+At the title, press **J**, then **2** for Iro's last winter against the whale. Choose a flag under **The fleet**, send a crew with **1**, **2** or **3**, and return to the map with **Esc**. **Enter** closes the year. **N** reopens the hunt. Press **R**, then **Y** at the result to try another ending. [Chapter guide](https://github.com/KirtusJ/The-Cinnabar-Sea/blob/main/docs/Ninth.md)
 
 ## Take a seat
 
 **Installer** · Open the MSI, choose a writable folder for this account and finish setup. The default is `%LOCALAPPDATA%\The Cinnabar Sea`. Launch **The Cinnabar Sea** from Start. To remove the game, open **Settings → Apps → Installed apps**. Uninstalling leaves campaign saves in their folder.
 
+**Upgrading** · Close the game, back up your `Cinnabar-*.sav` files and open the new MSI. It replaces v1.3.0 in the same folder and leaves the saves alone.
+
 **Portable** · Extract the ZIP into a separate writable folder and open **The Cinnabar Sea.exe**. Keep the portable game separate from the install folder so that uninstalling cannot remove a portable copy.
 
-Both packages contain the same unsigned offline game. The MSI is also unsigned. To verify the download in PowerShell, compare the result below with the installer checksum linked above.
+Both packages contain the same unsigned offline game. The MSI is also unsigned. To verify the download in PowerShell, compare the result below with the installer checksum at the top of this page.
 
 ~~~powershell
 Get-FileHash .\The-Cinnabar-Sea-windows-x64.msi -Algorithm SHA256
