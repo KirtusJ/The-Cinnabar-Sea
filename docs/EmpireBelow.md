@@ -26,7 +26,7 @@ The ordinary campaign still begins with **Enter**. In any unfinished game, open 
 3. Choose **1** for Post and press **Enter** to send the bag. **Esc** returns to court. Press **Enter** on the globe to close one year.
 4. Answer any court letter. Press **U** to read the receipt. Your courier stays in the town that received the letter. The local **Market** now owes you a favor.
 
-**V** toggles the night map after commissioning. Select a station on the globe to open its desk. **Tab** moves through the eight postal pages. On the Routes, Letters, Palace and Receipts pages, the left and right arrows change the destination, town, link or receipt. **T** switches route preference before departure or during a journey. You can keep governing, go to war, answer the whale or sail while the courier travels.
+**V** toggles the night map after commissioning. Select a station on the globe to open its desk. **Tab** moves through nine postal pages. **P** visits People, **B** opens the back room and **I** displays items. On the Routes, Letters, Palace and Receipts pages, the left and right arrows change the destination, town, link or receipt. **T** switches route preference before departure or during a journey. You can keep governing, go to war, answer the whale or sail while the courier travels.
 
 ## The routes beneath the realm
 
@@ -84,6 +84,12 @@ Use **S** to save or load. Copy older files into a separate folder before commis
 | Tailorbird OS | /notes inside the persistent Cinnabar-World.img disk |
 
 Slots 1–3 are manual. Slot 0 is automatic at decade boundaries. The night network, outstanding debt, hall vote, unfinished deliveries and all personal postmarks travel with the save. Browser choices in **The Empty Address** never change a game.
+
+## The Common Table
+
+[![Tao at Peach Ford with a mat signed by six households](table/Gallery/raft.png)](CommonTable.md)
+
+The [household guide](CommonTable.md) follows the signed mat, a side job under seal and the three whale relics. People wait for you to return. There is no extra deadline for answering their questions.
 
 ## A second life for the letters
 

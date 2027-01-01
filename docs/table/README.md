@@ -1,6 +1,22 @@
-# The Common Table
+# The Common Table · Reading room
 
-Open `The-Common-Table.html` directly in a recent browser. No server or network connection is required. The album contains the four painted scenes, twelve original SVG keepsakes, Cinzel and Lato with their licenses, and all the text it uses.
+[Download the source](https://github.com/KirtusJ/The-Cinnabar-Sea/archive/refs/heads/main.zip), extract it and open **docs/table/Start.html** in a browser. Keep the folders together. Choose a station, follow its courier and compare six recorded deliveries between Peach Ford and Foldwater. The reading room works offline with JavaScript enabled. The game is a [separate build](../../BUILD.md#the-common-table).
+
+| Companion | What to open locally |
+| --- | --- |
+| [Reading room](Start.html) | **docs/table/Start.html** uses the artwork and reports in this checkout. |
+| [The Common Table](The-Common-Table.html) | **docs/table/The-Common-Table.html** contains the household album, all 114 street voices and a local save reader. |
+| [What We Carried](../../art/objects/What%20We%20Carried.html) | **art/objects/What We Carried.html** displays fifteen illustrated objects and explains how to earn them. |
+| [The Empty Address](../letters/The-Empty-Address.html) | **docs/letters/The-Empty-Address.html** follows the 24 private letters. |
+
+The album, object gallery and letters each work as a single file. On GitHub, use **Download raw file** for an individual HTML reader.
+
+## Example campaigns
+
+[Campaigns.zip](Campaigns.zip) contains 17 simulated positions and a short guide. Extract it first. For a read-only visit, choose a household save in the album. To play, use a fresh writable game folder and copy an example to **Cinnabar-1.sav**. On Windows use the directory beside the portable executable. On Linux use the working directory. Load Ledger 1. Keep personal saves separate.
+
+- **Lantern.sav**, **Glass.sav** and **Crown.sav** open in 708, 768 and 868 respectively. The corresponding wake has been won. Press **U**, then **I**, select the matching relic and use **1** to claim it. Press **2** when you want to use it.
+- **Tao-720-ready.sav** and **Tao-881-ready.sav** let you choose what travels with the letter. The other twelve positions follow the ordinary and keepsake branches. Compare the matching stages at [Twin Rafts](../../checks/people/README.md).
 
 ## A reading copy
 
@@ -27,14 +43,20 @@ python -B bind.py --game PATH_TO_GAME --art PATH_TO_PLATES --output The-Common-T
 python -B verify.py --page The-Common-Table.html --chrome PATH_TO_CHROMIUM --pdf
 ```
 
-The game root supplies catalog, source and fonts. The plate directory supplies cook.png, dragon.png, coat.png and yard.png. The binder checks table joins, dimensions, station order and template markers, then writes deterministic UTF-8 and reports a SHA-256 digest. Source files sit together with the two Python scripts. The album runs without them.
+The game root supplies catalog, source and fonts. The plate directory supplies cook.png, dragon.png, coat.png and yard.png. The binder checks table joins, dimensions, station order and template markers, then writes deterministic UTF-8 and reports a SHA-256 digest. Source files and the build scripts sit together in this directory. The album runs without them.
 
-The checks run an instrumented disposable copy with headless Chromium. Supply `--examples PATH` for optional checks against a directory of commissioned valid saves. `--output Checks.json` stores aggregate results only. No saved games are shipped here. The report counts repeated observations across snapshots, including different years of the same campaign. The PDF check prints a complete synthetic reading. Two answered households fit each of the six sheets.
+The checks run an instrumented disposable copy with headless Chromium. Supply `--examples PATH` for optional checks against a directory of commissioned valid saves. `--output Checks.json` stores aggregate results only. The sample ledgers are distributed separately in Campaigns.zip. The report counts repeated observations across snapshots, including different years of the same campaign. The PDF check prints a complete synthetic reading. Two answered households fit each of the six sheets.
 
 The verification run loads the example campaigns from in-memory File objects. During repetitive layout and refusal checks, test doubles supply the same byte interface. The picker test uses a synthetic file selection. To exercise the UI economically on small machines, the layout loop uses a fixed image placeholder. Review the four embedded plates in the release document at full size when changing the artwork.
 
-## Portable reading room
+## Rebuild the reading room and examples
 
-**guide.py** takes one argument, the prepared portable release folder. It binds the station chooser and the six recorded Foldwater outcomes into Start.html. The folder should include the fifteen PNGs under Objects, the game screenshots and Blender plates under Gallery, and the fonts, reviews, handbook and three standalone readers beside them. All narrative and comparison values are read from the game catalogue and checks/pocket/exile.csv. Selecting a different envelope in this reader does not change the outcomes in a game save.
+From the game root, run the [Windows build and campaign checks](../../BUILD.md#the-common-table) through **items.ps1**. The commands below use those output directories. The example packer reads only the 17 named ledgers and checks each against the [recorded digests](../../checks/people/ports/Saves.txt).
 
-The final Chromium reading-room report is in Reading-room.json. It records all twelve routes at nineteen viewport widths. The browser comparison checked every displayed Foldwater figure and change against the corresponding column of the campaign CSV.
+~~~sh
+python -B docs/table/campaigns.py ../Families ../Objects
+python -B docs/table/bind.py --game . --art art/kitchen
+python -B docs/table/guide.py
+~~~
+
+With no argument **guide.py** uses the source tree. Pass a prepared portable game directory to rebuild that edition instead. Its **Gallery**, **Objects**, **Review** and **fonts** folders supply the assets for the page. The [portable layout checks](Reading-room.json) cover all twelve routes and all six Foldwater outcomes. The [source edition checks](Source-room.json) repeat these tests on the folder layout in this repository, including all 34 local references.

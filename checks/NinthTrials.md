@@ -9,7 +9,8 @@
 ~~~powershell
 $h="$HOME/Humboldt"
 & ./windows/build.ps1 -Humboldt $h -Out ../native
-& ./windows/verify.ps1 -Folder ../native/Play -Scratch ../proof
+& ./windows/build.ps1 -Humboldt $h -Out ../wake-tests -Suite mouth
+& ./windows/verify.ps1 -Folder ../native/Play -Scratch ../proof -Mouth ../wake-tests/Play
 ~~~
 
 The verifier runs the executable in a disposable Unicode directory. The two pack checks exercise a full first wake, duplicate refusal, flag changes, disk restore, a real chapter click, five final bells, restart confirmation, five seals, district comparison and a historical map visit. The original 200-winter run checks GDI, input, resize, saving, reopening, damaged copies and a locked output. Optional **-GuestLedger** accepts an absolute path to a generated campaign such as J2.sav below. The normal game saves next to the executable. Run test commands on disposable builds only.

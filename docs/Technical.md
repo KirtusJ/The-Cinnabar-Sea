@@ -1,5 +1,9 @@
 # Engineering references
 
+## The Empire Below on main
+
+The [current build](../BUILD.md#the-common-table) includes The Common Table and The Ninth Mouth. Campaigns still occupy 57,344 bytes. The [night post](../source/veins.txt), [households](../source/hearth.txt), [jobs](../source/satchel.txt) and [inventory](../source/treasure.txt) use reserved space. Keep a backup when changing versions. [Postal trials](../checks/Below.md) · [Households and platform results](../checks/CommonTable.md) · [Lattice records](../checks/Board.md#the-empire-below)
+
 ## Courts of Smoke · v1.3.0
 
 The [release catalogue](Releases.md) lists the three builds. See [build instructions](../BUILD.md) for the entry points and [desktop verification](../DesktopPorts.md) for the Windows and Tailorbird tests. The versioned notes below describe earlier releases.

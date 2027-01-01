@@ -4,7 +4,11 @@
 
 [![The supper seal, the seventh pot and thirteen other objects](../art/objects/contact.jpg)](CommonTable.md)
 
-Press **I** inside the night post. Discover which household put staples in a wedding pot and why two pilots drew different norths on a single compass. [Night Kitchen](../art/kitchen/NightKitchen.md) · [What We Carried](../art/objects/README.md) · [The album](table/README.md)
+Press **I** inside the night post. Discover which household put staples in a wedding pot and why two pilots drew different norths on a single compass. [Night Kitchen](../art/kitchen/NightKitchen.md) · [What We Carried](../art/objects/What%20We%20Carried.html) · [The album](table/The-Common-Table.html) · [Reading room](table/README.md)
+
+[![The item case at Red Stair](table/Gallery/items.png)](CommonTable.md#which-things-survive-a-border)
+
+## The court miniatures
 
 Press **G** in the game. Rotate a miniature with the arrows, choose an age to see its uniform, or switch to the same house's city and ship. **Space** stops the turntable. The portraits, these plates and the miniatures on the world all use the same geometry.
 

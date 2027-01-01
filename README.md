@@ -10,19 +10,25 @@ Yun owns a single district, the great lock at Red Stair. Seven vassals, three ma
 
 Choose a court and carry its seal from spring 684 through winter 883. Exactly two hundred years. One player and fourteen computer rivals. Even if your last garrison falls you can carry on from a borrowed roof.
 
-## The Common Table · continuation
-
-[![Min and the paper dragon](docs/plates/CommonTable.png)](docs/CommonTable.md)
-
-Press **U**, then **4** at the title. Someone has stitched six signatures into the underside of a mat. Can they bring an exiled court home before the last winter? In the night post, **P** visits a household, **B** opens the back room and **I** opens the collection. [Player guide](docs/CommonTable.md) · [Illustrations](docs/Collection.md) · [Build](BUILD.md#the-common-table)
-
-## The Empire Below · expansion build
+## The Empire Below · on main
 
 [![The night post beneath Red Stair](docs/plates/BelowStation.png)](docs/EmpireBelow.md)
 
 A boatwoman needs a legal address for her daughter. A clerk offers the underside of a bench. Two hundred winters later the same bench decides who may live at the imperial lock.
 
-Press **U** at the title to start the night post. A new charter lets all fifteen houses carry trade across the map, even in exile. [Play the expansion](docs/EmpireBelow.md) · [Build](BUILD.md#the-empire-below) · [Trials](checks/below/README.md) · [The Empty Address](docs/letters/README.md) · [Blender studio](art/below/README.md)
+**[Download main](https://github.com/KirtusJ/The-Cinnabar-Sea/archive/refs/heads/main.zip)** and [build the expansion](BUILD.md#the-common-table). Press **U** at the title for [four campaign openings](docs/Releases.md#on-main--the-empire-below). All fifteen houses can carry freight, sell correspondence and call a street assembly, even in exile. The older v1.3.0 downloads below predate the night post.
+
+[Postal guide](docs/EmpireBelow.md) · [Routes and chokepoints](docs/BelowRoutes.md) · [The Empty Address](docs/letters/README.md) · [Blender studio and film](art/below/README.md) · [Campaign trials](checks/Below.md)
+
+### The Common Table
+
+[![Min and the paper dragon](docs/plates/CommonTable.png)](docs/CommonTable.md)
+
+Press **U**, then **4** for the last boat home. Someone has stitched six signatures into the underside of a mat. Can they bring an exiled court home before the last winter?
+
+In the post, **P** visits a household, **B** opens the back room and **I** opens the collection. To explore without building the game, extract the source and open **docs/table/Start.html**. The [reading room](docs/table/README.md) includes the household album, fifteen illustrated objects and six versions of a journey from Peach Ford to Foldwater.
+
+[Player guide](docs/CommonTable.md) · [Example campaigns](docs/table/Campaigns.zip) · [Illustrations](docs/Collection.md) · [Verification](checks/CommonTable.md)
 
 ## The Ninth Mouth · world boss on main
 

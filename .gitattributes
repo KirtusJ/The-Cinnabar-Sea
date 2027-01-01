@@ -25,3 +25,5 @@ art/objects/*.html linguist-generated
 checks/people/lattice/*.html linguist-generated
 checks/people/*.csv text eol=lf
 checks/pocket/*.csv text eol=lf
+docs/table/*.html linguist-generated
+docs/table/Campaigns.zip binary

@@ -50,6 +50,12 @@ An edge records a possible dependency. The graph assigns no probability to that 
 * [32. Markets](32-Market.txt) traced charter access, civilian passes and public spending. [33. Reports](33-Reports.txt) followed the Iro findings across politics, battle order, the atlas, color and treaty thresholds. [34. Deeds](34-Deeds.txt) links the 201 observations and the replay pages to tests of interaction and storage.
 * [35. Linux](35-Linux.txt) closes the integration review. See [the campaign evidence](SmokeReview.md) for what has been measured. A clean graph edge makes no claim about the player's experience.
 
+## The Empire Below
+
+The [night post report](below/lattice/Empire-Below.html) follows the routes, unlanded courts and imperial hearings. [Review data](below/lattice/Empire-Below.lattice.json) · [Packet checks](below/lattice/Checks.json) · [Campaign trials](Below.md)
+
+The [Common Table report](people/lattice/Common-Table.html) follows household choices, exile, optional play, memory and deployment. It includes the inventory and wake reward tests. [Review data](people/lattice/Common-Table.lattice.json) · [Packet checks](people/lattice/Checks.json) · [Campaign trials](CommonTable.md)
+
 ## The Ninth Mouth
 
 The [world boss review](ninth/lattice/Ninth-Mouth.html) follows five questions from the opening design to the portable build. The [Lattice workspace](ninth/lattice/Ninth-Mouth.lattice.json) records 17 claims and supporting records with 20 links. The [integrity check](ninth/lattice/Checks.json) covers the graph and the [verdict packet](ninth/lattice/Ninth-Mouth.packet.json). The [actual trials](NinthTrials.md) cover warnings, succession, chapter play, rendering and clean builds. The board records the original hackathon handoff before integration on main.

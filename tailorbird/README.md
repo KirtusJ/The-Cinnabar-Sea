@@ -8,7 +8,7 @@ The published VM predates [The Ninth Mouth](../docs/Ninth.md) and **The Empire B
 
 ## The Empire Below
 
-Press **U** at court selection. Choose **1** for the selected court, **2** for Tao in exile, or **3** for Hei at Reed Mile. Answer any court dispatch first. The post is also available through **U** in a continuing campaign.
+Press **U** at court selection. Choose **1** for the selected court, **2** for Tao in exile, or **3** for Hei at the sorting room or **4** for [the last crossing from Peach Ford](../docs/CommonTable.md). In the post use **P** for People, **B** for the back room and **I** for items. [Guest checks](../checks/people/ports/Tailorbird.md). Answer any court dispatch first. The post is also available through **U** in a continuing campaign.
 
 For a first delivery, select Yun, press **U** and **1**, and answer the court's opening dispatch. Choose **Reed Mile** and **Post**. Press **Enter** to seal the bag. Press **Esc** and **Enter** to close the winter. After the court's business, press **U** for the receipt. Press **V** on the world map for the courier routes.
 

@@ -1,18 +1,29 @@
 # The Cinnabar Sea · Release catalogue
 
-## Hackathon continuation · The Common Table
+## On main · The Empire Below
 
-[The Common Table](CommonTable.md) expands The Empire Below. It adds a fourth opening at Peach Ford, twelve linked household stories, twelve back room jobs, 114 district voices, twelve keepsakes and fifteen collectible objects. The three world boss relics recognize past contributions to a winning wake. A district can be won in exile with the help of a mat signed by six households.
+**The continental expansion includes The Common Table.** The [main source download](https://github.com/KirtusJ/The-Cinnabar-Sea/archive/refs/heads/main.zip) includes both chapters and The Ninth Mouth. [Build the current game](../BUILD.md#the-common-table) for Windows, Linux or Tailorbird OS. The v1.3.0 installers below predate these additions.
 
-[Matched saves](../checks/people/README.md) · [Market trials](../checks/pocket/README.md) · [Album](table/README.md) · [Objects](../art/objects/README.md) · [Review](../checks/people/lattice/Common-Table.html) · [Build](../BUILD.md#the-common-table)
+Press **U** at court selection. An existing court can commission the post with **U**, **1**. For a quick visit, open **docs/table/Start.html** in an extracted source tree. The [reading room](table/README.md) runs offline without compiling the game.
 
-This source preview includes both earlier expansions. The prior tagged installers are unchanged.
+| Opening | Keys | First choice |
+| --- | --- | --- |
+| A seal on the water · 684 | U, 1 | Select any of the fifteen courts. At Red Stair, decide whose letter can cross the lock. |
+| The house without a door · 715 | U, 2 | Tao is in exile. Build the support to claim a home. |
+| The last sorting room · 726 | U, 3 | Hei can turn five halls into a challenge for the throne. |
+| A foot of matting · 881 | U, 4 | Six households hand Tao a signed mat. Decide whether to carry it to Red Stair. |
 
-## Hackathon build · The Empire Below
+### The Empire Below · The night post
 
-The [continental expansion](EmpireBelow.md) follows one courier through three campaign openings, twelve town undercrofts and four imperial hearings. All fifteen trade offices dispatch freight. A court in exile can win a district back, found a street assembly or sell the correspondence of people with no address.
+One courier crosses twelve stations by road, canal and tunnel. The fifteen trade offices compete over freight. Secret letters, mothmilk, clinics and grain deliveries affect the same people who pay imperial tolls. Four hearings let the court change the rules.
 
-This source edition includes The Ninth Mouth. No older release or installer is changed. [Campaign comparisons](../checks/below/README.md) · [Build](../BUILD.md#the-empire-below) · [Letter box](letters/README.md) · [Studio](../art/below/README.md) · [Lattice](../checks/below/lattice/Empire-Below.html)
+[Campaign guide](EmpireBelow.md) · [Routes](BelowRoutes.md) · [24 letters](letters/README.md) · [Canal studio and film](../art/below/README.md) · [Trials](../checks/Below.md) · [Lattice](../checks/below/lattice/Empire-Below.html) · [Source change](https://github.com/KirtusJ/The-Cinnabar-Sea/commit/eb99d126633e15552f85f4504ff645d7903c692f)
+
+### The Common Table · Households and heirlooms
+
+Press **P** inside the post to meet twelve households. Two decisions per household lead to 48 endings. A keepsake can travel with a letter. **B** opens twelve back room jobs. **I** shows twelve local objects and three relics earned at the wakes of the Ninth Mouth. The district pages include 114 accounts of everyday life.
+
+[Player guide](CommonTable.md) · [17 example campaigns](table/Campaigns.zip) · [Album](table/The-Common-Table.html) · [Objects](../art/objects/What%20We%20Carried.html) · [Night Kitchen](../art/kitchen/NightKitchen.md) · [Trials](../checks/CommonTable.md) · [Lattice](../checks/people/lattice/Common-Table.html) · [Source change](https://github.com/KirtusJ/The-Cinnabar-Sea/commit/7d1e5d7646124b2cc38dd91392371bfde845f93e)
 
 ## On main · The Ninth Mouth
 

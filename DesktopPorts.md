@@ -2,7 +2,7 @@
 
 31 December 2026 · Courts of Smoke · 684–883
 
-> This review describes the published v1.3.0 builds. For the world boss now on main, see the [source build](BUILD.md#the-ninth-mouth) and [new checks](checks/NinthTrials.md). The hashes and measurements below remain historical.
+> This review describes the published v1.3.0 builds. For The Empire Below, The Common Table and The Ninth Mouth on main, see the [source build](BUILD.md#the-common-table), [current platform checks](checks/CommonTable.md) and [boss trials](checks/NinthTrials.md). The hashes and measurements below remain historical.
 
 **Verdict** — The native Windows x64 build is playable on the tested machine. The existing Tailorbird image runs under QEMU, and its game accepts the same campaign bytes. I would keep the only copy of a long campaign on a reliable drive with a separate backup. The USB drive briefly disappeared several times during this review.
 

@@ -10,7 +10,13 @@ A field guide for one player. Change the world seed in Settings before choosing 
 
 ## The Empire Below
 
-[The new expansion](docs/EmpireBelow.md) runs from **U** at court selection or **U**, then **1** from a continuing game. Back up existing files and use a fresh writable folder. While the post is active, **U** opens the desk and **V** toggles the night globe. Court dispatches still take priority.
+**On main, after v1.3.0.** [The expansion](docs/EmpireBelow.md) runs from **U** at court selection or **U**, then **1** from a continuing game. Back up existing files and use a fresh writable folder. While the post is active, **U** opens the desk and **V** toggles the night globe. Court dispatches still take priority.
+
+### The Common Table
+
+Choose **U**, then **4** at the title for the last crossing from Peach Ford. In the night post use **P** for People, **B** for a back room job or **I** for items. Select a piece and use **1** to collect it, **2** to use it. A successful neighbor job offers the departure town’s item free. The last three places require a winning wake with eight or more personal orders and at least 110 power.
+
+[Households and objects](docs/CommonTable.md) · [Offline reading room and examples](docs/table/README.md)
 
 ## The Ninth Mouth
 

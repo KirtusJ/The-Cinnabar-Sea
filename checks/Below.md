@@ -54,6 +54,8 @@ python -B checks/below/oracle.py ../route-proof
 
 ## Native applications and art
 
+These results describe the first postal build. [The Common Table](CommonTable.md) adds the ninth tab, a fourth opening and separate diagnostic builds. The [current Windows procedure](../BUILD.md#the-common-table) selects the postal drive with **-Suite post**.
+
 [Linux build script](below/linux.sh) · [Debian notes](below/Linux.md) · [Tailorbird trial](below/Tailorbird.md) · [Reader checks](../docs/letters/Checks.json) · [Studio](../art/below/README.md)
 
 - **Windows x64.** The packaged game passed the postal, two Ninth Mouth and 200-winter native trials. The postal trial exercised eight tabs, a dispatch, a debt, a save in transit, three openings, Tao's return and Hei's coronation. The verifier also checked frame output, input, resize, write failure, checksum rejection and truncation. All seven example ledgers reloaded in a separate directory.

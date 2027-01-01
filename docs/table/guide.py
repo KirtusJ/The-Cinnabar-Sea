@@ -1,13 +1,15 @@
-"""Build the portable edition's local reading room in a prepared release folder."""
+"""Build the reading room in the source tree or a prepared portable release."""
 from pathlib import Path
 import sys, json, html, csv
 ROOT=Path(__file__).resolve().parents[2]
-OUT=Path(sys.argv[1])
+checkout=len(sys.argv)==1
+OUT=ROOT/'docs/table' if checkout else Path(sys.argv[1])
+art=ROOT/'art/objects/icons' if checkout else OUT/'Objects'
 def book(k):
     return [s.split('|') for s in (ROOT/'catalog'/f'{k}.txt').read_text(encoding='utf8').splitlines()]
 towns="Red Stair|Throat Gate|Coal Lotus|Nacre Steps|White Bowl|Goat Track|Peach Ford|Reed Mile|Chain Mouth|Foldwater|Slack Isle|Root Market".split('|')
 people,job,objects=map(book,['people','backroom','objects'])
-icons=[p.name for p in sorted((OUT/'Objects').glob('*.png'))]
+icons=[p.name for p in sorted(art.glob('*.png'))]
 assert len(icons)==len(objects)==15 and len(people)==len(job)==12
 rows=[[towns[i],person[2],person[3],person[4],job[i][3],towns[int(job[i][1])],job[i][4],objects[i][3],icons[i]] for i,person in enumerate(people)]
 page="""<!doctype html>
@@ -30,7 +32,7 @@ kbd{display:inline-block;font: .94em Letter;border:1px solid #759989;border-bott
 <nav><b>The Cinnabar Sea &nbsp; ◆ &nbsp; The Empire Below</b><div><a href="#play">How to play</a>　<a href="#stops">Twelve stops</a>　<a href="#relics">The wakes</a></div></nav>
 <header><img src="Gallery/LastDumpling.png" alt="A cook in the lamplit court"><div><small>Peach Ford &nbsp; / &nbsp; Winter 881</small><h1>The<br>Common Table</h1><p>Six households sign a mat in six different stitches. Across the water, an exiled court is one boat short of home.</p><a href="#play">Take the last boat &nbsp; →</a></div></header>
 <div class="row"><a href="The-Common-Table.html"><img src="Objects/07-wedding.png" alt=""><div>Open the album <span>People, keepsakes and street voices</span></div></a><a href="What%20We%20Carried.html"><img src="Objects/09-moth.png" alt=""><div>What We Carried <span>Fifteen illustrated treasures</span></div></a><a href="The-Empty-Address.html"><img src="Objects/00-seal.png" alt=""><div>The Empty Address <span>Letters from the night post</span></div></a></div>
-<section id="play"><small>01 &nbsp; / &nbsp; A foot of matting</small><h2>Three winters to get home</h2><div class="pair"><div><p>Extract the Windows folder. Open <b>Play / The Cinnabar Sea.exe</b>. Keep the game in a writable folder of its own. For a full campaign press <kbd>U</kbd> then <kbd>1</kbd>. For the shortest story, try this.</p>
+<section id="play"><small>01 &nbsp; / &nbsp; A foot of matting</small><h2>Three winters to get home</h2><div class="pair"><div><p>__GAME__ Keep the game in a writable folder of its own. For a full campaign press <kbd>U</kbd> then <kbd>1</kbd>. For the shortest story, try this.</p>
 <ol><li>At the title press <kbd>U</kbd> then <kbd>4</kbd>. Read the last page of Nao’s story. Press <kbd>3</kbd> to pack her mat.</li><li>Click <b>Routes</b>. Send Post to Red Stair with <kbd>Enter</kbd>. Press <kbd>Esc</kbd>, then <kbd>Enter</kbd> to close the winter. Answer any court letter.</li><li>Read the receipt with <kbd>U</kbd>. Press <kbd>4</kbd> for Twin Rafts. Commit the 26 silver and the seal. Return to the map and close another winter.</li></ol>
 <details><summary>Try the crossing without the mat</summary><p>Both courts reach the same shore with 33 silver. The difference is eight supporters. Press the same keys again, skipping only the 3. Watch the flag on the rafts.</p></details></div>
 <figure><a href="Gallery/raft.png"><img src="Gallery/raft.png" alt="Six signatures under the woven mat"></a><figcaption>Peach Ford · Click any game frame to see it at full resolution.</figcaption></figure></div></section>
@@ -46,7 +48,7 @@ kbd{display:inline-block;font: .94em Letter;border:1px solid #759989;border-bott
 <p id="afterword" aria-live="polite"></p><div class="figures" id="amounts" aria-live="polite"></div>
 <p class="note">Six recorded journeys from the same court. All three legs succeeded. Numbers in parentheses show the change from the plain letter. In a separate test at high heat, the patrol caught both hidden parcels and the mat stayed with Tao. <a href="Review/exile.csv">Read the eight records</a>.</p>
 </div></details>
-<section id="relics"><small>03 &nbsp; / &nbsp; The Ninth Mouth</small><h2>What the sea gave back</h2><p>Three campaigns are waiting in the separate <b>Wakes</b> folder. Open its copy of the game and load a ledger through Save / load. Each hunt has been won. The reward is still yours to claim.</p>
+<section id="relics"><small>03 &nbsp; / &nbsp; The Ninth Mouth</small><h2>What the sea gave back</h2><p>__SAMPLES__ Each hunt has been won. The reward is still yours to claim.</p>
 <div class="trio">__RELICS__</div><p>Press <kbd>U</kbd>, then <kbd>I</kbd>. Select the matching relic, press <kbd>1</kbd> to claim, then <kbd>2</kbd> when you want to use it. To earn one in your own campaign, win its wake with at least eight personal orders and 110 total power. No broker stocks these pieces.</p>
 <details><summary>How long does an item last?</summary><p>Use one item per winter. Regular, uncommon and rare items have a single use. Legendary and world boss pieces return after 25 winters. Their stories stay in the collection. Check the current totals before using one. The court’s usual limits still apply.</p></details></section>
 <section id="look"><small>04 &nbsp; / &nbsp; The Night Kitchen</small><h2>After the shutters close</h2><div class="trio">__FRAMES__</div></section>
@@ -73,4 +75,23 @@ for k,(court,year) in enumerate([('Tao',708),('Sen',768),('Suy',868)],12):
     relics+=f'<article><img src="Objects/{icons[k]}" alt=""><small>Ledger {k-11} &nbsp; / &nbsp; {court} &nbsp; / &nbsp; {year}</small><h3>{html.escape(objects[k][3])}</h3><p>{objects[k][5]}</p><strong>{884-year} turns remain</strong></article>'
 frames=''.join(f'<figure><a href="Gallery/{p}.png"><img loading="lazy" src="Gallery/{p}.png" alt="{desc}"></a><figcaption>{desc}</figcaption></figure>' for p,desc in [('dragon','Min’s dragon reads the unpaid wages.'),('kitchen','A wedding supper for two, at last.'),('lantern','One wick for everyone who missed the tide.')])
 page=page.replace('__RELICS__',relics).replace('__FRAMES__',frames).replace('__TOWNS__',json.dumps(rows,ensure_ascii=False).replace('<','\\u003c'))
-(OUT/'Start.html').write_text(page,encoding='utf8')
+if checkout:
+    game='Build the game from <a href="../../BUILD.md">the included source</a>.'
+    samples='Unpack <a href="Campaigns.zip">the example campaigns</a> and follow README.txt to open Lantern, Glass or Crown in the game.'
+    for source,dest in {
+        'Gallery/LastDumpling.png':'../../art/kitchen/LastDumpling.png',
+        'Objects/':'../../art/objects/icons/',
+        'fonts/':'../../fonts/',
+        'What%20We%20Carried.html':'../../art/objects/What%20We%20Carried.html',
+        'The-Empty-Address.html':'../letters/The-Empty-Address.html',
+        'Review/exile.csv':'../../checks/pocket/exile.csv',
+        'Review/Common-Table.html':'../../checks/people/lattice/Common-Table.html',
+        'Guide.html':'../CommonTable.md',
+        'Notices/Game.html':'../../notices/Game.md',
+    }.items():
+        page=page.replace(source,dest)
+else:
+    game='Extract the Windows folder. Open <b>Play / The Cinnabar Sea.exe</b>.'
+    samples='Three campaigns are waiting in the separate <b>Wakes</b> folder. Open its copy of the game and load a ledger through Save / load.'
+page=page.replace('__GAME__',game).replace('__SAMPLES__',samples)
+(OUT/'Start.html').write_bytes(page.encode('utf8'))

@@ -2,7 +2,7 @@
 
 ## The Common Table
 
-The player includes The Ninth Mouth, The Empire Below and The Common Table. The book contains eight 600 by 400 postal illustrations and fifteen 128 by 128 inventory plates. Use the same Humboldt checkout as below. Run in PowerShell 7 from this source root.
+The source on main includes The Ninth Mouth, The Empire Below and The Common Table. The book contains eight 600 by 400 postal illustrations and fifteen 128 by 128 inventory plates. Use the same Humboldt checkout as below. Run in PowerShell 7 from this source root.
 
 ~~~powershell
 ./windows/build.ps1 -Humboldt ../Humboldt -Out ../Common
@@ -22,9 +22,10 @@ python -B checks/people/verify.py ../Families
 ./checks/pocket/run.ps1 -Book ../Common/book -Out ../Market
 python -B checks/pocket/verify.py ../Market
 ./checks/pocket/items.ps1 -Book ../Common/book -Out "$PWD/../Objects"
+python -B docs/table/campaigns.py ../Families ../Objects
 ~~~
 
-For Linux use **checks/below/linux.sh** with the Linux toolchain. For Tailorbird follow [the guest build](tailorbird/README.md). See [the Blender scene](art/kitchen/NightKitchen.md), [object sources](art/objects/README.md) and [album](docs/table/README.md) to rebuild the optional art and companions.
+For Linux run **sh checks/below/linux.sh ../Humboldt ../Common-Linux** with the native x86-64 Linux toolchain. For Tailorbird follow [the guest build](tailorbird/README.md). See [the Blender scene](art/kitchen/NightKitchen.md), [object sources](art/objects/README.md) and [album](docs/table/README.md) to rebuild the optional art and companions.
 
 Choose a target for **Courts of Smoke**. The ports share the simulation, art and campaign data. Each desktop supplies its own window, input and file handling.
 
@@ -36,7 +37,7 @@ Choose a target for **Courts of Smoke**. The ports share the simulation, art and
 
 ## The Empire Below
 
-The new source includes both expansions. Follow the Windows steps below or the Linux and Tailorbird instructions for the desired platform. The updated game book includes the correspondence, the household stories and all eight postal plates. The new native game pack SHA-256 is **6DEAF0A4DC7D55E0EF80F4A642410E6927C89E4411EDE63C975DF8CD05B382B2**. Packaged installers and previously published downloads predate this work.
+The four postal openings ship together. Follow [the build steps above](#the-common-table) for the desired platform. The updated game book includes the correspondence, the household stories and all eight postal plates. The new native game pack SHA-256 is **6DEAF0A4DC7D55E0EF80F4A642410E6927C89E4411EDE63C975DF8CD05B382B2**. Packaged installers and previously published downloads predate this work.
 
 For [gameplay](docs/EmpireBelow.md) press **U** at the title. Run the [matched campaign checks](checks/below/README.md) to compare ruler policies and the [census checks](checks/Below.md) for all four hearings. Original game assets for the new post are part of this source snapshot. Blender is only needed to rerender them.
 

@@ -6,6 +6,8 @@
 
 At Red Stair a cub asks who gets to put words in the mouth of a dragon. At Reed Mile a cook wants to serve a wedding supper for two in a town where six hundred people can claim to be family. In Peach Ford six households have enough silver to buy a little dry floor. Someone needs to teach the court how to sell land to an alley.
 
+[All four openings](EmpireBelow.md#your-first-night) · [Reading room and campaign files](table/README.md) · [Illustrated collection](Collection.md#the-common-table)
+
 ## One last winter to get home
 
 At the title press **U**, then **4** for *A foot of matting*. Tao has lived without land long enough to have a few friends. A lease was read aloud in 876. In 878 it went into the public book. In 881, six households give you a mat stitched with their signatures.
@@ -39,6 +41,8 @@ A first meeting requires an idle courier at the stop, a delivered private letter
 
 The twelve side jobs share the winter's bargain with the regular market. Each adds one heat plus patrols per leg. At ten heat, both parcels are lost. A broker pays an extra 11 silver and costs 6 trade trust. Neighbors lower local dependence by 2 and give the receiving ruler 4 peace. You get 7 support in exile or 2 fame on land. The town's object also becomes available as a gift. Return to **I** and select the town the job **left**. These are one-off jobs. Failure closes them too.
 
+[![The seventh pot carries a wedding custom from Reed Mile to Root Market](table/Gallery/seventh-pot.png)](table/Gallery/seventh-pot.png)
+
 ## Which things survive a border?
 
 The regular, uncommon and rare pieces have one use. Legendary and world boss pieces recover after 25 winters. Only one object can be used in a winter. Its history stays in the case. Check present conditions before spending it. A full stamp book, an empty debt book or a town already free of dependence reduces the benefit. Ordinary resource ceilings apply.
@@ -53,7 +57,9 @@ The last three spaces are reserved for **world boss relics**. The market never s
 | 750 | The tide glass | Adds 20 trade trust and 8 warmth with other courts | Sen, seed 708, spring 768 |
 | 850 | The coral crown | Clears dependence at all twelve stops, adds 25 support and 12 fame | Suy, seed 702, spring 868 |
 
-These three examples have 176, 116 and 16 turns left, counting the current turn. A crown won at the last wake can be used once before winter 883. There is no random roll after the threshold. In two earlier simulation sets, 26 of 1,080 wakes qualified, including abstentions. All 26 were among the 360 wakes played by the policy that matched its orders to the warning. Those frequencies describe those policies and seeds only.
+[![Tao earns the Jawbone Lantern after the first wake](table/Gallery/lantern.png)](table/Gallery/lantern.png)
+
+[Download the simulated campaigns](table/Campaigns.zip) and follow the [save instructions](table/README.md#example-campaigns). These three examples have 176, 116 and 16 turns left, counting the current turn. A crown won at the last wake can be used once before winter 883. There is no random roll after the threshold. In two earlier simulation sets, 26 of 1,080 wakes qualified, including abstentions. All 26 were among the 360 wakes played by the policy that matched its orders to the warning. Those frequencies describe those policies and seeds only.
 
 ## The street beyond the post
 
