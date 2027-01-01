@@ -65,4 +65,5 @@
 69 0 - CloseHandle *ledger
 70 8192 - MoveFileExW buf buf4096 9
 71 4096 - DeleteFileW buf
+73 4096 - GetFileAttributesW buf
 72 0 - @count

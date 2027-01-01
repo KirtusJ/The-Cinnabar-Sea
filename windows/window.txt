@@ -166,7 +166,9 @@ fn winPath(slot,temp) {
     return p
 }
 fn winRead(p) {
-    if kind(p)!=2 or not host(7,61,p) {return 0}
+    if kind(p)!=2 {return 0}
+    # Windows refuses a locked file and a missing one alike. Only the missing one has no attributes.
+    if not host(7,61,p) {return (host(7,73,p)&0xffffffff)!=0xffffffff}
     s=bytes(8)
     n=0
     if host(7,63,s) {n=get8(s,0)}

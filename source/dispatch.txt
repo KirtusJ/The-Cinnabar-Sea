@@ -255,7 +255,7 @@ fn storage(ctx) {
         if not j {s="Automatic"}
         label(ctx,pen(370,y,1),s,BONE)
         t="Empty"
-        if kind(z)!=3 and z {t="Unreadable"}
+        if kind(z)!=3 and z {t="Locked or damaged"}
         if kind(z)==3 {t=join(title(z,us(z)),"   /   ",yearText(z),"   /   ",epoch(age(z)))}
         label(ctx,pen(370,y+29,1),t,WARM)
         if j and ctx[STAGE] {button(ctx,rect(769,y+1,132,44),620+j,"Save")}

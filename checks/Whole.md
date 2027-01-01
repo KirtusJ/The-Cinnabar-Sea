@@ -41,7 +41,8 @@ Six reviewers played and attacked the joined game on Windows and Debian. Every f
 
 - **Private Letters stopped the game** once a letter about an old quarrel came up (42 of 45 scripted campaigns had one). `title()` reads two slots that the rebuilt court of the letter did not have. Fixed in `source/papers.txt`.
 - **About nine turns of the globe used up the memory** and stopped the game, on main too. The ground is now drawn into the same buffers each time (`source/silk.txt`).
-- **A damaged save was listed as Empty** and replaced without a question, on main too. It now says Unreadable and asks. A good save that another program holds while the game starts is still listed as Empty.
+- **A damaged save was listed as Empty** and replaced without a question, on main too. It now says Locked or damaged and asks.
+- **A good save that another program held while the game started was listed as Empty** too, and one press of Save destroyed it. The strongbox now reads the disk each time it opens, and on Windows a file that is there but cannot be opened is never called Empty. Tried on Windows with a locked, a damaged and a missing ledger, before and after the change.
 - **The Tailorbird data was too large** for its partition. It is folded with `source/squeeze.txt` now. No image with this source has been built or booted.
 
 Nobody has played all 200 winters by hand: the longest were 70 winters on Windows and 9 on Debian. Most screens of the other 14 courts have not been walked through one by one.

@@ -3,6 +3,7 @@ use window,gestures
 fn service(ctx) {
     id=ctx[QUICK] ctx[QUICK]=0
     if id==38 {return 0}
+    if id==39 {readSlots(ctx)}
     if id==37 {
         theatre(ctx)
         ctx[READY]=1

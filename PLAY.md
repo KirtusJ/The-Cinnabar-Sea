@@ -244,7 +244,7 @@ The private archive covers the campaign. The public chronicle retains 160 entrie
 
 ## Keeping a game
 
-Press **S** to open the strongbox. You have three manual slots, `Cinnabar-1.sav` through `Cinnabar-3.sav`.
+Press **S** to open the strongbox. You have three manual slots, `Cinnabar-1.sav` through `Cinnabar-3.sav`. A ledger marked **Locked or damaged** is there but cannot be read. Close any other program that may be using it and open the strongbox again. The game asks before it replaces one.
 
 | Platform | Where to find the ledgers |
 | --- | --- |

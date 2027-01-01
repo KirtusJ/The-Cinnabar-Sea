@@ -6,6 +6,8 @@ fn popup(ctx,k) {
     ctx[DRIFT]=0
     ctx[MODAL]=k ctx[PAGE]=0 ctx[SPEED]=0 ctx[HOVER]=0 ctx[HOTKEY]=0
     ctx[READY]=1
+    # The strongbox reads the disk again. Another program may have let go of a ledger.
+    if k==5 {ctx[QUICK]=39}
 }
 fn overview(ctx) {
     ctx[STAR]=0 ctx[96]=0 ctx[95]=0
@@ -255,7 +257,7 @@ fn rest(ctx,id) {
     } else if id>=631 and id<=633 or id==630 {
         z=ctx[STORE][id-630]
         if kind(z)==3 {loaded(ctx,unbind(ctx[10],bind(z)))}
-    } else if id>=621 and id<=623 {ctx[QUICK]=id popup(ctx,5)}
+    } else if id>=621 and id<=623 {popup(ctx,5) ctx[QUICK]=id}
     else if id==38 {ctx[QUICK]=38}
 }
 fn bindChoice(ctx,id) {
