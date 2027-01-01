@@ -1,5 +1,11 @@
 # The Cinnabar Sea · Release catalogue
 
+## Hackathon build · The Empire Below
+
+The [continental expansion](EmpireBelow.md) follows one courier through three campaign openings, twelve town undercrofts and four imperial hearings. All fifteen trade offices dispatch freight. A court in exile can win a district back, found a street assembly or sell the correspondence of people with no address.
+
+This source edition includes The Ninth Mouth. No older release or installer is changed. [Campaign comparisons](../checks/below/README.md) · [Build](../BUILD.md#the-empire-below) · [Letter box](letters/README.md) · [Studio](../art/below/README.md) · [Lattice](../checks/below/lattice/Empire-Below.html)
+
 ## On main · The Ninth Mouth
 
 **Source preview · World boss content pack for Courts of Smoke.** Three hunts in 690, 750 and 850 can shift borders and change the emperor. Four seeded chapters include a one-winter succession puzzle with five endings. Press **J** at the title, or start a campaign in 684.

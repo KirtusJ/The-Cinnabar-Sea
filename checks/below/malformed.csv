@@ -1,0 +1,26 @@
+invalid_state,field,attempted_value,accepted
+uncommissioned disease,40,1,0
+deactivated in transit,0,0,0
+future opening,0,2,0
+unknown parcel,3,7,0
+expired active parcel,5,8,0
+route back to origin,2,0,0
+wrong fresh departure,12,5,0
+impossible tunnel count,38,1,0
+stamp overflow,10,31,0
+unsupported assembly,27,1,0
+credit period too long,201,4,0
+nonexistent lender,202,15,0
+impossible load,88,17,0
+unknown freight,139,5,0
+hall before first ride,64,1,0
+overdue credit,201,1,0
+deactivated after receipt,0,0,0
+lost delivered count,13,0,0
+missing receipt,33,0,0
+future receipt,210,3,0
+unknown outcome,215,3,0
+unknown letter,217,3,0
+overpaid post,216,38,0
+impossible receipt heat,219,10,0
+extra correspondence,52,5,0

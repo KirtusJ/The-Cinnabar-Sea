@@ -1,0 +1,35 @@
+use ninthroads
+fn main(raw) {
+    book=books(raw)
+    for k in 0 .. 4 {
+        i=1 g=court(book,i,7431) openingMail(g) vStart(g)
+        for t in 0 .. 200 {
+            if pending(g) {answer(g,i,0)}
+            b=vState(g)
+            if not b[3] {
+                cargo=1
+                if b[10]<3 and not vRoll(g,age(g))[3] or k==2 {cargo=5}
+                else if k==3 {cargo=2}
+                for q in 0 .. 3 {
+                    for u in 0 .. 12 {
+                        z=(u+t)%12
+                        if len(vPath(g,z,0))==1 and vSend(g,z,cargo,0) {break}
+                    }
+                    if b[3] {break}
+                    if cargo==2 {cargo=3} else {cargo=1}
+                }
+            }
+            if k and t%50==49 and not vBack(g,k) {stop("file")}
+            if not intact(g) {stop("before")}
+            if not years(g) {stop("clock")}
+            if not intact(g) {stop("after")}
+            if t%50==49 {
+                r=vRoll(g,t/50)
+                put("petition ",decimal(k)," ",decimal(683+season(g))," votes ",decimal(r[0])," ",decimal(r[1])," ",decimal(r[2])," winner ",decimal(r[4])," current emperor ",title(g,crown(g)),"\n")
+                g=unbind(book,bind(g))
+                if kind(g)!=3 or not intact(g) {stop("load")}
+            }
+        }
+    }
+    return 0
+}

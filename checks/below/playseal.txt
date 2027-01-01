@@ -1,0 +1,37 @@
+use folio
+# Supply 14 synthetic ledgers. Nine v1.3 positions and five Ninth Mouth games.
+# In sentinel mode the temporary validator accepts the deliberately serialized
+# 480-byte pattern and rejects a changed sentinel even with a recomputed fold.
+fn main(src,bundle,mode) {
+    b=books(src)
+    if len(bundle)!=14*SHEET {stop("Need 14 synthetic ledgers")}
+    for j in 0 .. 14 {
+        data_=bundle[j*SHEET:(j+1)*SHEET] g=unbind(b,data_)
+        if kind(g)!=3 or bind(g)!=data_ {stop("Old save round trip ",decimal(j))}
+        if vState(g)!=bytes(480) {stop("New register in old game ",decimal(j))}
+        if mode=="sentinel" {
+            n=32768+15900 r=vState(g)
+            for i in 0 .. 480 {r[i]=i%251}
+            out=bind(g)
+            if len(out)!=SHEET or out[16:n]!=data_[16:n] or out[n+480:SHEET]!=data_[n+480:SHEET] {stop("Outside register")}
+            if out[n:n+480]!=r {stop("Register alias")}
+            z=unbind(b,out)
+            if kind(z)!=3 or vState(z)!=r or bind(z)!=out {stop("New save round trip")}
+            out[n+479]=255 set4(out,8,fold(out))
+            if unbind(b,out) {stop("Bad sentinel passed")}
+        } else {
+            if season(g)<200 {
+                if pending(g) {answer(g,us(g),season(g)%2)}
+                if not years(g) {stop("Cannot play loaded game")}
+                replay_=bind(g) z=unbind(b,replay_)
+                if kind(z)!=3 or bind(z)!=replay_ {stop("Resume failure ",decimal(j))}
+            }
+        }
+    }
+    for i in 0 .. 16 {
+        g=court(b,i,707)
+        if vState(g)!=bytes(480) {stop("Register not empty on startup")}
+    }
+    put("PASS 16 new courts including observer, 9 old and 5 Ninth Mouth ledger imports, 480-byte register ",mode,"\n")
+    return 0
+}

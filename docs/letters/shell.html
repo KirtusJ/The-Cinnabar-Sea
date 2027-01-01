@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
+<title>The Empty Address • Letters from The Empire Below</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="m2 6 10 8L22 6M2 18l7-7m13 7-7-7"/></symbol>
+  <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.4" stroke-width=".7"/><rect x="9" y="9" width="6" height="6"/></symbol>
+  <symbol id="trip" viewBox="0 0 24 24"><path d="M8 4 2 6v15l6-2 8 2 6-2V4l-6 2zM8 4v15m8-13v15"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M19 16H7a3 3 0 0 0 0 6h12m-1-6v6M4 19V5a3 3 0 0 1 3-3h12v14M8 2v14m3-9h5m-5 3h3"/></symbol>
+  <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9c0-4 6-4 6-1 0 3-3 2-3 6m0 2v1"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+  <symbol id="forward" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><path d="M3 10V3h7m4 0h7v7M3 14v7h7m4 0h7v-7"/></symbol>
+  <symbol id="again" viewBox="0 0 24 24"><path d="M4 3v7h7M4 10a9 9 0 1 1 0 6"/></symbol>
+  <symbol id="postmark" viewBox="0 0 52 52">
+    <circle cx="26" cy="26" r="24.6"/><circle cx="26" cy="26" r="21.2" stroke-width=".65"/>
+    <path d="M12 35h28m-25-4h22m-20-3h18M19 26v-5h14v5m-10 0v-5m6 0v5M14 18q4 1 12-7 8 8 12 7-1 2-12 2t-12-2Zm12-6V8m-6 31q6 2 12 0"/>
+  </symbol>
+  <pattern id="fish" width="60" height="30" patternUnits="userSpaceOnUse">
+   <g fill="none" stroke="#9bc2b3" stroke-width=".64">
+    <path d="M0 30A30 30 0 0 1 60 30M5 30A25 25 0 0 1 55 30M10 30A20 20 0 0 1 50 30M15 30A15 15 0 0 1 45 30M20 30A10 10 0 0 1 40 30M25 30A5 5 0 0 1 35 30"/>
+   </g>
+  </pattern>
+  <filter id="fiber"><feTurbulence type="fractalNoise" baseFrequency=".52 .82" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+</svg>
+<svg class="backdrop" width="100%" height="100%" aria-hidden="true"><rect width="100%" height="100%" fill="url(#fish)"/></svg>
+<div class="silk"></div>
+<div class="cabinet">
+<header>
+  <div class="nameplate"><svg class="icon" aria-hidden="true"><use href="#postmark"/></svg><div><span class="cap">The Cinnabar Sea</span><h1>The Empty Address</h1></div></div>
+  <nav aria-label="Postal desk">
+    <button class="nav" aria-label="Route book" data-act="route"><svg class="icon" aria-hidden="true"><use href="#trip"/></svg>Route book</button>
+    <button class="nav" aria-label="Open ledger" data-act="ledger"><svg class="icon" aria-hidden="true"><use href="#book"/></svg><span>Open ledger</span></button>
+    <button class="nav" aria-label="About this companion" title="About this companion" data-act="about"><svg class="icon" aria-hidden="true"><use href="#question"/></svg></button>
+  </nav>
+</header>
+<main>
+ <section id="setting" aria-label="Sorting office">
+  <button class="window" id="window" data-act="gallery" aria-label="Enlarge Blender scene">
+   <img id="scene" alt="">
+   <svg class="corners" viewBox="0 0 600 400" aria-hidden="true">
+    <g id="trace" stroke="currentColor" fill="none">
+     <path d="M2 56V20L20 2H580L598 20V380L580 398H20L2 380V56Z" stroke-width="2"/>
+     <path d="M8 56V22L22 8H578L592 22V378L578 392H22L8 378V56Z"/>
+     <g id="corner"><path d="M9 56V33h18V15h7V8h24M14 49V38h19V27H21V16h22m-8 5v-9h20"/><path fill="currentColor" d="m19 19 5 5-5 5-5-5Z"/></g>
+     <use href="#corner" transform="translate(600 0) scale(-1 1)"/><use href="#corner" transform="translate(600 400) scale(-1 -1)"/><use href="#corner" transform="translate(0 400) scale(1 -1)"/>
+    </g>
+   </svg>
+   <span class="galleryLabel"><span id="location"></span><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg></span>
+  </button>
+  <div class="settingText">
+   <div class="waypoint">
+    <span id="district" class="cap"></span><div class="divider"></div><span id="holder" class="cap"></span>
+   </div>
+   <h2 id="town"></h2>
+   <p id="intro"></p>
+  </div>
+ </section>
+ <section class="delivery" aria-label="Correspondence">
+  <div class="paperPile">
+   <div class="under under2"></div>
+   <div class="under under1"></div>
+   <article id="letter" tabindex="-1">
+    <div id="page"></div>
+    <svg class="fibers" aria-hidden="true"><rect width="100%" height="100%" filter="url(#fiber)"/></svg>
+   </article>
+  </div>
+  <div class="actions" id="actions"></div>
+ </section>
+</main>
+<footer>
+ <div class="counter"><strong id="count">00</strong><div><span class="cap">of 24</span><span>Letters</span></div></div>
+ <div id="stamps" aria-label="Choose a letter" role="group"></div>
+ <div class="totals"><span><b class="dot mint"></b><span id="sent">0</span> delivered</span><span><b class="dot amber"></b><span id="sold">0</span> sold</span></div>
+ <button id="reset" data-act="restart" class="nav" aria-label="Start a new reading" title="Start a new reading"><svg class="icon" aria-hidden="true"><use href="#again"/></svg></button>
+</footer>
+<div class="colophon"><span id="source">A reading companion to <b>The Empire Below</b></span><span id="hint">Choose the fate of each letter. Your court stays unchanged.</span></div>
+</div>
+<dialog id="modal" aria-labelledby="heading"><div class="dialogBody">
+ <button class="nav close" aria-label="Close" data-act="close"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></button>
+ <div id="panel"></div></div>
+</dialog>
+<div id="live" role="status" aria-live="polite" class="sr"></div>
+<template id="license">@@LICENSE@@</template>
+<script>
+'use strict';
+const D=@@DATA@@;
+@@DESIGN@@
+@@JS@@
+</script>
+</body>
+</html>

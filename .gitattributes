@@ -15,3 +15,9 @@ catalog/*.bgra binary
 checks/ninth/*.csv text eol=lf
 docs/atlas/The-Ninth-Mouth.html linguist-generated
 checks/ninth/lattice/*.html linguist-generated
+art/below/**/*.mp4 binary
+checks/below/legacy.dat binary
+checks/below/*.csv text eol=lf
+checks/below/*.sh text eol=lf
+docs/letters/The-Empty-Address.html linguist-generated
+checks/below/lattice/*.html linguist-generated

@@ -1,0 +1,140 @@
+use veinpages
+fn vLinkName(e) {return join(vPortName(vA(e)),"  -  ",vPortName(vB(e)))}
+fn vLawName(k) {return split("Open post|Crown toll|Cordon|Express|Street assembly",124)[k]}
+fn vLaw(g) {
+    b=vState(g)
+    if b[6]==2 {return join("Cordon    /    ",vLinkName(b[7]))}
+    return vLawName(b[6])
+}
+fn vVote(g) {
+    b=vState(g)
+    if b[27] {return split("Waiting|Assembly called for this winter|Your court has returned|The charter has been renewed|The street halls chose you",124)[b[27]]}
+    if not alive(g,us(g)) {return "Come home from exile"}
+    if us(g)==crown(g) {return "Ratify the imperial charter"}
+    return "Claim the imperial lock"
+}
+fn vGoal(g) {
+    b=vState(g) i=us(g)
+    if b[27]==1 {return "The street halls will vote when the year closes. The award depends on your seat then."}
+    if b[27]>1 {return join("Winter ",decimal(683+b[28]),"   /   ",title(g,b[30])," held the throne before the vote. Only one assembly may sit in a campaign.")}
+    if not alive(g,i) {return "Three halls can win back your ancestral seat if its ruler has another district. Red Stair is exempt."}
+    if i==crown(g) {return "Three halls can grant 24 authority, 18 fame and 18 loyalty among your dependents."}
+    return "Seven halls can put you on the throne. Five suffice at 40 authority or less. Be ready to defend Red Stair."
+}
+fn vStatute(ctx,k,y,s) {
+    g=ctx[G] e=ctx[VEDGE] cost=vWritPrice(g,k)
+    ok=not len(vRefuse(g,k,e))
+    id=2360+k q=rect(722,y,679,106)
+    c=EDGE if ok and ctx[HOVER]==id {c=JADE}
+    pane(ctx,q,0x122c32,c)
+    label(ctx,pen(742,y+14,3),vLawName(k),WARM)
+    para(ctx,rect(743,y+45,430,1),s,BONE)
+    price=join(decimal(cost)," stamps")
+    if not cost {price="By right"}
+    if ok {bannerLink(ctx,rect(1195,y+29,188,48),id,price)}
+    else {mid(ctx,pen(1287,y+43,1),price,HAZE)}
+}
+fn vPalace(ctx) {
+    g=ctx[G] b=vState(g) e=ctx[VEDGE]
+    label(ctx,pen(37,119,0),join("IMPERIAL WRIT      /      ",upper(title(g,crown(g))),"      /      ",decimal(g[0][AUTH])," AUTHORITY"),WARM)
+    nFit(ctx,rect(36,153,652,4),vLaw(g),LIGHT)
+    s="The first session is open."
+    if b[8] {s=join(decimal(b[8])," winters left. A change of emperor can end it sooner.")}
+    label(ctx,pen(38,210,1),s,HAZE)
+    rail(ctx,35,253,637)
+    label(ctx,pen(38,275,0),"CHOOSE A CHOKE POINT",JADE)
+    button(ctx,rect(35,302,50,50),2356,"<")
+    mid(ctx,pen(351,316,2),vLinkName(e),BONE)
+    button(ctx,rect(618,302,50,50),2357,">")
+    c=join(wordAt("Post Canal Tunnel",vMode(e)),"     /     Last load   ",decimal(b[88+e]))
+    if b[106+e] {c=join(c,"     /     Express   ",decimal(b[106+e]))}
+    if vBlocked(g,e) {c=join(c,"     /     Closed")}
+    mid(ctx,pen(353,365,1),c,JADE)
+    rail(ctx,35,411,637)
+    label(ctx,pen(38,439,0),"THE STREET ASSEMBLY     /     ONCE PER CAMPAIGN",WARM)
+    nFit(ctx,rect(36,478,631,4),vVote(g),BONE)
+    para(ctx,rect(38,536,617,2),vGoal(g),BONE)
+    label(ctx,pen(39,645,1),"A clinic, a passage or a granary founds a hall on arrival.",HAZE)
+    reason=vRefuse(g,4,e)
+    if not len(reason) {bannerLink(ctx,rect(37,705,616,58),2364,"Convene the assembly     /     6 stamps")}
+    else if not b[27] {mid(ctx,pen(345,723,2),reason,WARM)}
+    label(ctx,pen(723,119,4),"Set the terms",LIGHT)
+    para(ctx,rect(724,175,661,1),"The emperor can issue a law for free. Anyone else can spend three stamps to have it read in the emperor's name.",BONE)
+    vStatute(ctx,0,246,"Reopen every link for six winters. Gain 3 authority.")
+    vStatute(ctx,1,364,"The crown takes 1 silver per public delivery. More patrols. Lose 4 authority.")
+    vStatute(ctx,2,482,"Close this one link for six winters. Every household must find a way around.")
+    vStatute(ctx,3,600,"Also pay 8 silver. A private bypass on this link for twelve winters. No patrols.")
+    s="One writ every three winters. A cordon cancels an express."
+    if b[34]>season(g) {s=join("Next writ in ",decimal(684+b[34]),".")}
+    label(ctx,pen(727,746,1),s,JADE)
+}
+fn vStall(ctx,k,s,t) {
+    g=ctx[G] y=198+130*(k-1) q=rect(682,y,718,117)
+    why=vSaleBlock(g,k)
+    c=EDGE if not len(why) and ctx[HOVER]==2370+k {c=WARM}
+    tone(ctx,q,0x23333b,INK) edgeBox(ctx,q,c)
+    label(ctx,pen(701,y+15,3),s,VLILAC)
+    para(ctx,rect(702,y+50,449,1),t,PAPER)
+    if not len(why) {
+        txt=join(decimal(vBill(g,k))," silver")
+        if k==4 {txt="Take 20 silver"}
+        bannerLink(ctx,rect(1180,y+34,201,46),2370+k,txt)
+    } else {para(ctx,rect(1189,y+32,188,1),why,HAZE)}
+}
+fn vMarket(ctx) {
+    g=ctx[G] b=vState(g) z=b[1]
+    vImage(ctx,3,rect(36,119,600,400))
+    label(ctx,pen(36,551,0),join(upper(vPortName(z)),"     /     ",upper(title(g,vOwner(g,z)))),WARM)
+    label(ctx,pen(35,588,4),g[27][z][1],BONE)
+    para(ctx,rect(37,635,592,1),g[27][z][2],PAPER)
+    nFit(ctx,rect(37,724,590,1),vCallName(z),WARM)
+    why=vSaleBlock(g,5)
+    if len(why) {label(ctx,pen(37,764,1),why,HAZE)}
+    else {bannerLink(ctx,rect(32,751,584,44),2375,"Call the local favor    /    Once")}
+    label(ctx,pen(688,119,4),"The black market",LIGHT)
+    right(ctx,pen(1390,136,1),"One bargain per winter",HAZE)
+    vStall(ctx,1,"A clean coat","Lose up to six heat. Your courier can pass the lamps again.")
+    vStall(ctx,2,"The missing sacks","Take 12 rice from an unlisted consignment. Your trade house loses 3 trust.")
+    vStall(ctx,3,"Stamps cut after midnight","Buy two stamps. Gain 2 heat. The throne loses 2 authority.")
+    vStall(ctx,4,"A name in the debt book","Repay 27 in three winters. Default costs 12 peace, 20 trust and every stamp.")
+    s="The market follows your courier. Each stop sets its own price."
+    if b[203] {s=join("Last debt paid    /    ",decimal(b[204])," of 27 silver")}
+    if b[201] {s=join("Due before delivery in winter ",decimal(683+b[201]),"    /    27 silver")}
+    label(ctx,pen(693,751,1),s,WARM)
+}
+fn vFreightRow(ctx,i) {
+    g=ctx[G] b=vState(g) y=210+37*i c=BONE
+    if i%2 {slab(ctx,rect(37,y-7,1357,36),0x122c32)}
+    if i==us(g) {slab(ctx,rect(37,y-7,1357,36),0x1b4847) c=LIGHT}
+    label(ctx,pen(54,y,1),title(g,i),c)
+    if not alive(g,i) {label(ctx,pen(127,y,0),"EXILE",HOT)}
+    label(ctx,pen(217,y,1),vPortName(b[154+i]),BONE)
+    label(ctx,pen(440,y,1),vPortName(b[169+i]),BONE)
+    m=b[139+i] c=JADE if not m {c=HOT} if m>2 {c=VLILAC}
+    label(ctx,pen(651,y,1),split("Lost|Public|Public via tunnel|Grey|Grey via tunnel",124)[m],c)
+    right(ctx,pen(945,y,1),decimal(b[184+i]),BONE)
+    right(ctx,pen(1093,y,1),decimal(b[124+i]),LIGHT)
+    right(ctx,pen(1229,y,1),decimal(agentTrust(g,i)),BONE)
+    right(ctx,pen(1362,y,1),decimal(g[1][i][VAULT]),BONE)
+}
+fn vLedger(ctx) {
+    g=ctx[G] b=vState(g)
+    label(ctx,pen(38,112,4),"Fifteen contracts",LIGHT)
+    right(ctx,pen(1390,128,1),join("Capital arrivals    ",decimal(b[35]),"       /       Grey deliveries    ",decimal(b[36]),"       /       ",vLaw(g)),WARM)
+    label(ctx,pen(54,167,0),"COURT",HAZE)
+    label(ctx,pen(217,167,0),"DEPARTURE",HAZE)
+    label(ctx,pen(440,167,0),"BUYER",HAZE)
+    label(ctx,pen(651,167,0),"LAST WINTER",HAZE)
+    right(ctx,pen(945,167,0),"RATE",HAZE)
+    right(ctx,pen(1093,167,0),"TOLLS",HAZE)
+    right(ctx,pen(1229,167,0),"TRUST",HAZE)
+    right(ctx,pen(1362,167,0),"SILVER",HAZE)
+    rail(ctx,38,190,1350)
+    if season(g)<b[0] {
+        mid(ctx,pen(720,387,4),"The carriers are still loading.",WARM)
+        mid(ctx,pen(720,466,2),"Return after the first winter to see every trade house, even those in exile.",BONE)
+        return 0
+    }
+    for i in 0 .. 15 {vFreightRow(ctx,i)}
+    mid(ctx,pen(720,775,0),"Rates pay on alternating winters. A toll goes to the lord who holds the station. Silver and trust show current balances.",HAZE)
+}

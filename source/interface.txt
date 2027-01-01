@@ -1,4 +1,4 @@
-use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper,trucepage,workshops,inscription,ninthtrials
+use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper,trucepage,workshops,inscription,ninthtrials,veindesk
 # Dispatch user input against the same rectangular targets we draw.
 # 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
 # 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
@@ -32,7 +32,8 @@ fn loaded(ctx,z) {
     if season(z)==200 {popup(ctx,61)}
 }
 fn views(ctx,which) {
-    if which==NDESK {nDesk(ctx)}
+    if which==VDESK {vDesk(ctx)}
+    else if which==NDESK {nDesk(ctx)}
     else if which==NTRIALS {nTrials(ctx)}
     else if which==74 {trucePage(ctx)}
     else if which==75 {crownPage(ctx)}
@@ -64,7 +65,7 @@ fn holdChrome(ctx,n) {
 fn repaint(ctx) {
     ctx[99]=0
     if ctx[MODAL]==CONTACT {reenact(ctx) return 0}
-    if ctx[DRIFT] and not ctx[MODAL] and not ctx[STAR] and kind(ctx[SAVEHITS])==2 {
+    if ctx[DRIFT] and ctx[MODE]!=5 and not ctx[MODAL] and not ctx[STAR] and kind(ctx[SAVEHITS])==2 {
         ctx[99]=1 ctx[DRIFT]=0 resetFrame(ctx)
         printWorld(ctx) zoomPad(ctx)
         paste(ctx[HITS],12*ctx[NHITS],ctx[SAVEHITS]) ctx[NHITS]+=ctx[SAVENUM]
@@ -124,6 +125,7 @@ fn stepYear(ctx) {
         ctx[TOAST]="The household is home. A new watch guards the doors."
     }
     if not rival and blocAge(g) {ctx[SPEED]=0 ctx[TOAST]="Three petitions challenge the court. Open Mandate and choose Claimants."}
+    if vState(g)[0] {vNotice(ctx)}
     if pending(g) {popup(ctx,60)}
     if season(g)==200 {popup(ctx,61)}
     else {nArrive(ctx)}
@@ -176,7 +178,7 @@ fn zoom(ctx,n,x,y) {
 }
 fn jump(ctx,id) {
     g=ctx[G]
-    if id==8 {ctx[VISIBLE_ROUTE]=0 ctx[MODE]=(ctx[MODE]+1)%(3+2*ctx[STAGE])}
+    if id==8 {ctx[VISIBLE_ROUTE]=0 ctx[MODE]=(ctx[MODE]+1)%(3+2*ctx[STAGE]+(vState(g)[0]>0))}
     if id==9 or id==10 {zoom(ctx,19-2*id,753,560)}
     if id==11 {overview(ctx)}
     if id==76 {
@@ -264,6 +266,15 @@ fn bindChoice(ctx,id) {
 }
 fn action(ctx,id) {
     ctx[111]=0 ctx[DRIFT]=0 g=ctx[G] ctx[READY]=1
+    if ctx[MODAL]==VDESK {return vControl(ctx,id)}
+    if id==2292 and ctx[MODAL]==61 and vState(g)[0] {vOpen(ctx) ctx[PAGE]=9 return 1}
+    if id==2291 and ctx[STAGE] and not ctx[MODAL] and vState(g)[0] {vShowWorld(ctx) return 1}
+    if id>=2380 and id<=2391 and ctx[MODE]==5 and not ctx[MODAL] {
+        vOpen(ctx) ctx[VTO]=id-2380 ctx[VEDGE]=vBusy(vState(g),ctx[VTO])
+        ctx[PAGE]=1 if vState(g)[3] {ctx[PAGE]=2}
+        return 1
+    }
+    if id==2290 and not ctx[MODAL] {vOpen(ctx) return 1}
     if ctx[MODAL]==NDESK {return nControl(ctx,id)}
     if ctx[MODAL]==NTRIALS {
         if id==4 {popup(ctx,0)}
@@ -280,6 +291,7 @@ fn action(ctx,id) {
     if ctx[MODAL]==60 {
         if id==600 or id==601 {
             answer(g,us(g),id-600) ctx[TOAST]=passage(g,entry(g,0)) popup(ctx,0) nArrive(ctx)
+            if vState(g)[0]==1 and not season(g) and not ctx[MODAL] {vOpen(ctx)}
         }
         return 0
     }
@@ -364,6 +376,10 @@ fn track(ctx,x,y) {
 }
 fn commandKey(ctx,k) {
     if k==1073741892 {ctx[QUICK]=37 return 0}
+    if ctx[MODAL]==VDESK {vKey(ctx,k) return 0}
+    if ctx[MODAL]==61 and k==117 and vState(ctx[G])[0] {action(ctx,2292) return 0}
+    if not ctx[MODAL] and k==118 and ctx[STAGE] and vState(ctx[G])[0] {action(ctx,2291) return 0}
+    if not ctx[MODAL] and k==117 {action(ctx,2290) return 0}
     if ctx[MODAL]==NDESK {nKey(ctx,k) return 0}
     if ctx[MODAL]==NTRIALS {
         if k>=49 and k<=52 {action(ctx,2256+k-49)}

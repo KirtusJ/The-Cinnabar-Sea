@@ -258,3 +258,136 @@ fn nProof(ctx,d,m) {
     put("PASS Ninth Mouth. Iro quick start, Win32 click and keyboard, duplicate refusal, at-sea disk restore, locator, first settlement and wake log. Outcome ",decimal(ninth(g)[1]),"\n")
     return 0
 }
+
+# Run inside the actual window's event loop and verify the GDI readback.
+fn vPreviewMode() {
+    a=split("--below-test --below-start --below-chart --below-letter --below-palace --below-market --below-roster --below-receipt --below-guide --below-return --below-take --below-seized --below-road --below-map --below-vote --below-home --below-census --below-law --below-shelf --below-cordon --below-docket --below-end",32)
+    for k in 0 .. len(a) {if winArg(a[k]) {return k+1}}
+    return 0
+}
+fn vTestOpen(ctx,d,k) {
+    repaint(ctx) events(ctx,d)
+    if k==1 {testClick(ctx,d,732,38)}
+    else {testKey(ctx,d,85)}
+    if ctx[MODAL]!=VDESK or ctx[PAGE] {stop("No night entrance")}
+    if k {
+        repaint(ctx)
+        testClick(ctx,d,1152,374+(k-1)*224)
+        if pending(ctx[G]) {testKey(ctx,d,49)}
+        if ctx[MODAL]!=VDESK or ctx[PAGE]!=1 {stop("Post did not open")}
+    }
+}
+fn vTestRide(ctx,d,z,k) {
+    g=ctx[G] b=vState(g)
+    if ctx[PAGE]!=1 {action(ctx,2321)}
+    repaint(ctx) p=vPoint(z)
+    testClick(ctx,d,xp(p)+240,yp(p)+90)
+    if ctx[VTO]!=z {stop("Missed station")}
+    testKey(ctx,d,48+k) testKey(ctx,d,13)
+    if b[3]!=k or b[2]!=z {stop("Bag did not move")}
+    testKey(ctx,d,27) testKey(ctx,d,13)
+    if pending(g) {testKey(ctx,d,49)}
+    if ctx[MODAL]==NDESK {testKey(ctx,d,27)}
+    testKey(ctx,d,85)
+    if b[3] or ctx[PAGE]!=6 {stop("Missing receipt")}
+}
+fn vTestVote(ctx,d,t,mode) {
+    vTestOpen(ctx,d,t)
+    g=ctx[G] b=vState(g)
+    stops="7 11 8 9 10"
+    if t==3 {stops="11 10 9 8 0"}
+    for i in 0 .. 5 {vTestRide(ctx,d,number(wordAt(stops,i)),5)}
+    action(ctx,2323) repaint(ctx)
+    if mode==15 {return 0}
+    testClick(ctx,d,570,822)
+    if b[27]!=1 {stop("No vote")}
+    testKey(ctx,d,27) testKey(ctx,d,13)
+    if pending(g) {testKey(ctx,d,49)}
+    if not alive(g,us(g)) or b[27]!=2*(t-1) or t==3 and crown(g)!=4 {stop("Assembly result")}
+    if not intact(g) or bind(unbind(ctx[10],bind(g)))!=bind(g) {stop("Assembly restore")}
+    if mode!=16 {testKey(ctx,d,85) action(ctx,2323)}
+    return 1
+}
+fn vProof(ctx,d,m) {
+    ctx[PILL]=7431 ctx[G]=court(ctx[10],0,7431) ctx[PICK]=0
+    if m==2 {vTestOpen(ctx,d,0) return previewWin(ctx)}
+    if m==10 or m==11 or m==15 or m==16 {
+        vTestVote(ctx,d,2+(m!=10),m)
+        return previewWin(ctx)
+    }
+    vTestOpen(ctx,d,1)
+    g=ctx[G] b=vState(g)
+    if m==1 {
+        for j in 0 .. 8 {winProof(ctx) testKey(ctx,d,9)}
+        testKey(ctx,d,86)
+        if ctx[MODE]!=5 or ctx[MODAL] {stop("Night view")}
+        winProof(ctx)
+        day=get4(ctx[0],4*(450*1920+596))
+        track(ctx,600,414) repaint(ctx)
+        if day!=get4(ctx[0],4*(450*1920+596)) {stop("Daylight during night hover")}
+        p=vSite(7)
+        testClick(ctx,d,xp(projection(ctx,p)),yp(projection(ctx,p)))
+        if ctx[MODAL]!=VDESK or ctx[VTO]!=7 {stop("Night station")}
+        testKey(ctx,d,86) testKey(ctx,d,85)
+        if ctx[PAGE]!=1 {stop("Tab circuit")}
+        testKey(ctx,d,84) testKey(ctx,d,84)
+        vTestRide(ctx,d,7,1)
+        if vRecord(b,0)[7]!=1 or b[10]!=2 {stop("Wrong post")}
+        winProof(ctx)
+        action(ctx,2322) ctx[VTO]=7 action(ctx,2420) winProof(ctx)
+        if vStored(b,7,0)!=1 {stop("Permanent filing")}
+        action(ctx,2324) repaint(ctx)
+        testClick(ctx,d,1532,734)
+        if not b[201] {stop("Loan")}
+        action(ctx,2321) action(ctx,2310)
+        testKey(ctx,d,51) testKey(ctx,d,13)
+        if not b[3] {stop("No contraband")}
+        frozen=bind(g) testKey(ctx,d,49) testKey(ctx,d,13)
+        if frozen!=bind(g) or not fileSave(g,9) {stop("Duplicated parcel")}
+        z=fileRead(ctx[10],9)
+        if kind(z)!=3 or bind(z)!=frozen {stop("Courier failed to load")}
+        loaded(ctx,z) testKey(ctx,d,85) winProof(ctx)
+        testKey(ctx,d,27) rest(ctx,35)
+        vTestVote(ctx,d,2,m) winProof(ctx)
+        testKey(ctx,d,27) rest(ctx,35)
+        vTestVote(ctx,d,3,m) winProof(ctx)
+        put("PASS native relay, eight tabs, hire, debt, restore, three routes, Tao home and Hei emperor.\n")
+        return 0
+    }
+    if m==17 or m==18 or m==19 or m==21 or m==22 {
+        vTestRide(ctx,d,7,5)
+        action(ctx,2328)
+        if m==17 {return previewWin(ctx)}
+        action(ctx,2412)
+        if vRoll(g,0)[3]!=2 {stop("Census filing")}
+        repeat=49 if m==22 {repeat=199}
+        for t in 0 .. repeat {
+            if pending(g) {answer(g,0,0)}
+            if t%50==1 and t>50 {vBack(g,1+(t/50)%3)}
+            if not b[3] {
+                z=(b[13]+1)%12
+                if z==b[1] {z=(z+1)%12}
+                if not vSend(g,z,5,0) {vSend(g,z,1,0)}
+            }
+            if not years(g) {stop("Census clock")}
+        }
+        if not intact(g) or vRoll(g,0)[4]!=2 {stop("Census vote")}
+        if pending(g) {answer(g,0,0)}
+        vOpen(ctx) action(ctx,2328) action(ctx,2400)
+        if m==19 {action(ctx,2322) ctx[VTO]=0}
+        if m==21 {action(ctx,2325)}
+        if m==22 {popup(ctx,61) testKey(ctx,d,85) if ctx[PAGE]!=9 {stop("No last post")}}
+        return previewWin(ctx)
+    }
+    if m==20 {ctx[VEDGE]=11 action(ctx,2323) action(ctx,2362) action(ctx,2321) action(ctx,2311)}
+    if m==4 {action(ctx,2322)}
+    if m==5 or m==7 or m==8 {vTestRide(ctx,d,7,1)}
+    if m==5 {action(ctx,2323)}
+    if m==6 {action(ctx,2324)}
+    if m==7 {action(ctx,2325)}
+    if m==9 {action(ctx,2327)}
+    if m==12 {vTestRide(ctx,d,7,3) vTestRide(ctx,d,0,3)}
+    if m==13 {action(ctx,2310) action(ctx,2343) action(ctx,2350)}
+    if m==14 {action(ctx,2310) action(ctx,2343) action(ctx,2350) action(ctx,2351) testKey(ctx,d,86)}
+    return previewWin(ctx)
+}

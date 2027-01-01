@@ -1,0 +1,25 @@
+use ninthroads
+# One known start, three cargoes, same destination and orders.
+fn probe(book,k) {
+    g=court(book,0,7431) openingMail(g)
+    if pending(g) {answer(g,0,0)}
+    if not vStart(g) {stop("commission")}
+    for t in 0 .. 3 {
+        if pending(g) {answer(g,0,0)}
+        b=vState(g) z=7*(t!=1)
+        if not vSend(g,z,k,0) {stop("parcel ",decimal(k)," ",decimal(t))}
+        if not years(g) {stop("stalled")}
+        g=unbind(book,bind(g))
+        if kind(g)!=3 {stop("restore")}
+        b=vState(g) h=vRecord(b,0)
+        if h[0]!=t+1 {stop("late close")}
+        put(vCargo(k),",",decimal(stamp(g)-1),",",vPortName(z),",",decimal(h[5]),",",decimal(h[6]),",",decimal(vCost(k)),",",decimal(b[11]))
+        put(",",decimal(g[1][0][VAULT]),",",decimal(g[0][AUTH]),",",decimal(b[47]),",",decimal(g[1][vOwner(g,7)][PEACE]),",",decimal(b[10]),",",decimal(h[7]),"\n")
+    }
+}
+fn main(raw) {
+    book=books(raw)
+    put("cargo,winter,address,loss,paid,spent,heat,vault,authority,reed_mile_harm,holders_peace,stamps,private_letter\n")
+    for k in 1 .. 4 {probe(book,k)}
+    return 0
+}

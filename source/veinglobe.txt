@@ -1,0 +1,74 @@
+use paper,veins
+# The night map is in the globe's own projection. Outposts move with the district.
+fn vTile(ctx) {
+    x=81 y=726 c=COPPER
+    if ctx[HOVER]==2290 {c=LIGHT}
+    q=rect(x,y,292,254) pane(ctx,q,INK,c)
+    lensPart(ctx,ctx[G][28][1],rect(x+8,y+8,0,0),vec3(600,142469,rect(x+8,y+8,276,165)))
+    edgeBox(ctx,rect(x+7,y+7,278,167),c)
+    register(ctx,q,2290)
+    mid(ctx,pen(x+146,y+177,4),"The Empire Below",LIGHT)
+    bannerLink(ctx,rect(x+8,y+211,276,37),2290,"U    /    The night post")
+}
+fn vDarkLine(ctx,e,lit) {
+    a=vSite(vA(e)) z=vSite(vB(e))
+    if not visible(ctx,a) and not visible(ctx,z) {return 0}
+    p=projection(ctx,a) q=projection(ctx,z)
+    dx=xp(q)-xp(p) dy=yp(q)-yp(p) n=hi(mag(dx),mag(dy))
+    c=WARM
+    if vMode(e)==1 {c=0x61d5df}
+    if vMode(e)==2 {c=0xd09cfd}
+    if vBlocked(ctx[G],e) {c=HOT}
+    if lit {c=0xfff280}
+    if n>3400 {return 0}
+    for j in 0 .. n {
+        if vMode(e)==2 and j%15>=9 {continue}
+        t=at(xp(p)+dx*j/n,yp(p)+dy*j/n-65*j*(n-j)/(n*n))
+        gem(ctx,t,1+lit,c)
+        if j%42==16 {gem(ctx,t,4,c)}
+    }
+    if vBlocked(ctx[G],e) {
+        t=at((xp(q)+xp(p))/2,(yp(q)+yp(p))/2-16)
+        circle(ctx,t,13,RUST) ring(ctx,t,12,LIGHT)
+        stroke(ctx,t-at(6,6),t+at(6,6),BONE)
+        stroke(ctx,at(xp(t)-6,yp(t)+6),at(xp(t)+6,yp(t)-6),BONE)
+    }
+}
+fn vDarkPin(ctx,j) {
+    g=ctx[G] b=vState(g) s=vSite(j)
+    if not visible(ctx,s) {return 0}
+    p=projection(ctx,s) x=xp(p) y=yp(p)
+    c=WARM fill=BG
+    if b[64+j] {c=JADE}
+    if b[1]==j {fill=RUST c=PAPER}
+    if ctx[HOVER]==2380+j or b[3] and b[2]==j {fill=0x254c53 c=LIGHT}
+    circle(ctx,p,12,fill) ring(ctx,p,11,c) gem(ctx,p,5,c)
+    if b[1]==j {ring(ctx,p,17,HOT) ring(ctx,p,20,HOT)}
+    register(ctx,rect(x-14,y-14,28,28),2380+j)
+    if y<156 or y>946 or x<82 or x>1420 {return 0}
+    t=vPortName(j) w=extent(ctx,t,1)+28
+    q=rect(x-w/2,y+16,w,26)
+    pane(ctx,q,fill,c)
+    mid(ctx,pen(x,y+20,1),t,c)
+    register(ctx,q,2380+j)
+}
+fn vDark(ctx) {
+    g=ctx[G] b=vState(g)
+    path=bytes(0)
+    if b[3] {path=vPath(g,b[2],b[4])}
+    for e in 0 .. 18 {vDarkLine(ctx,e,count(path,e))}
+    for j in 0 .. 12 {vDarkPin(ctx,j)}
+    tone(ctx,rect(23,151,327,140),0x183b43,INK)
+    edgeBox(ctx,rect(23,151,327,140),WARM)
+    label(ctx,pen(44,171,3),"The night post",LIGHT)
+    label(ctx,pen(44,205,1),join("Courier    /    ",vPortName(b[1])),PAPER)
+    route="Click a station to send a parcel"
+    if b[3] {route=join(vCargo(b[3]),"    /    ",vPortName(b[2]))}
+    label(ctx,pen(44,232,1),route,JADE)
+    button(ctx,rect(42,254,270,31),2291,"Return to daylight    V")
+}
+fn vShowWorld(ctx) {
+    ctx[MODE]=5*(ctx[MODE]!=5) ctx[95]=0
+    if ctx[MODE] {overview(ctx)}
+    ctx[READY]=1
+}

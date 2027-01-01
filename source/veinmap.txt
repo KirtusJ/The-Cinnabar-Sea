@@ -1,0 +1,15 @@
+use base
+# One triplet per station. Subtract 48 for district, x/10 and y/10.
+# Endpoints are station numbers. Routes 0..6 post, 7..12 canals, 13..17 tunnels.
+# Districts 0 17 21 25 29 39 1 9 13 45 51 53
+# Links 1-2 1-5 5-0 3-4 4-7 7-0 11-10 / 2-3 6-0 0-8 9-10 7-11 8-9 / 2-6 6-7 5-8 8-11 9-11
+data V_STOPS = "0O@A:5E?@I5HM;TWR41GG9MS=Z=]eCciPe]S"
+data V_LINKS = "121550344770;:2360089:7;892667588;9;"
+data V_NAMES = "Red Stair|Throat Gate|Coal Lotus|Nacre Steps|White Bowl|Goat Track|Peach Ford|Reed Mile|Chain Mouth|Foldwater|Slack Isle|Root Market"
+fn vSite(i) {return V_STOPS[3*i]-48}
+fn vPortName(i) {return split(V_NAMES,124)[i]}
+fn vX(i) {return (V_STOPS[3*i+1]-48)*10}
+fn vY(i) {return (V_STOPS[3*i+2]-48)*10}
+fn vA(e) {return V_LINKS[e*2]-48}
+fn vB(e) {return V_LINKS[e*2+1]-48}
+fn vMode(e) {return (e>=7)+(e>=13)}

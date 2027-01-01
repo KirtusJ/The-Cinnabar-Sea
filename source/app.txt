@@ -61,6 +61,25 @@ fn selfTest(ctx,d) {
     repaint(ctx)
     if not checkScreen(ctx) {stop("Atlas display mismatch")}
     put("PASS 200 closes, final ledger on disk, private letters, winter 883 atlas readback\n")
+    sendTest(27,0,0) events(ctx,d)
+    rest(ctx,35)
+    ctx[PICK]=0 ctx[PILL]=7431
+    sendTest(117,0,0) events(ctx,d)
+    if ctx[MODAL]!=VDESK {stop("Night post missing")}
+    sendTest(49,0,0) events(ctx,d)
+    if pending(ctx[G]) {sendTest(49,0,0) events(ctx,d)}
+    repaint(ctx)
+    if ctx[PAGE]!=1 or not checkScreen(ctx) {stop("Relay chart readback")}
+    sendTest(13,0,0) events(ctx,d)
+    if vState(ctx[G])[3]!=1 {stop("Missing parcel")}
+    sendTest(27,0,0) events(ctx,d)
+    sendTest(13,0,0) events(ctx,d)
+    if pending(ctx[G]) {sendTest(49,0,0) events(ctx,d)}
+    sendTest(117,0,0) events(ctx,d)
+    repaint(ctx)
+    if ctx[PAGE]!=6 or vStored(vState(ctx[G]),7,0)!=1 or not checkScreen(ctx) {stop("Missing postmark")}
+    if bind(unbind(ctx[10],bind(ctx[G])))!=bind(ctx[G]) {stop("Incomplete postal save")}
+    put("PASS The Empire Below, SDL relay map, delivery, letter receipt, save restore\n")
     return 0
 }
 fn main() {

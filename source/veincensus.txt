@@ -1,0 +1,96 @@
+use veinroads
+# Four public hearings. A filing costs three postal stamps and carries five
+# votes. There is no change to the law in an era without a petition.
+fn vRoll(g,a) {p=450+7*a return vState(g)[p:p+7]}
+fn vParty(k) {return wordAt("None Palace Benches Exchange",k)}
+fn vCause(k) {
+    if k==1 or k==6 {return 1}
+    if k==4 or k==5 {return 2}
+    return 3
+}
+fn vBack(g,k) {
+    b=vState(g) r=vRoll(g,age(g))
+    if not b[0] or season(g)>=200 or pending(g) or k<1 or k>3 or b[10]<3 or r[3] {return 0}
+    b[10]-=3 r[3]=k
+    return 1
+}
+fn vVoice(g,i) {
+    b=vState(g)
+    if not alive(g,i) {return 2}
+    if i==crown(g) {return 1}
+    if b[139+i]>2 or agentTrust(g,i)<42 {return 3}
+    if not b[139+i] or g[1][i][PEACE]<45 {return 2}
+    if status(g,i)!=4 or regard(g,i,crown(g))>=55 {return 1}
+    return 3
+}
+fn vCount(g,a) {
+    r=vRoll(g,a) votes=join(r[0:3])
+    if r[4] or not r[3] and (a<age(g) or season(g)==200) {return votes}
+    for i in 0 .. 15 {votes[vVoice(g,i)-1]+=1}
+    if r[3] {votes[r[3]-1]+=5}
+    return votes
+}
+fn vWinner(votes,lead) {
+    top=hi(1,lead)
+    for k in 1 .. 4 {if votes[k-1]>votes[top-1] {top=k}}
+    return top
+}
+fn vReceiver(g) {
+    # The busiest other landed office, with trust as the tie breaker.
+    b=vState(g) best=-1 winner=crown(g)
+    for i in 0 .. 15 {
+        if not alive(g,i) or i==crown(g) {continue}
+        s=101*b[124+i]+agentTrust(g,i)
+        if s>best {best=s winner=i}
+    }
+    return winner
+}
+fn vHear(g,a) {
+    b=vState(g) r=vRoll(g,a)
+    if not r[3] {return 0}
+    votes=vCount(g,a) k=vWinner(votes,r[3]) r[4]=k
+    paste(r,0,votes) j=crown(g)
+    if k==1 {
+        r[5]=j+1
+        for i in 0 .. 15 {
+            if alive(g,i) and status(g,i)==4 and not atWar(g,i,j) and b[139+i] and b[139+i]<=2 {
+                g[1][i][DUTY]=3 g[1][i][LOYAL]=64 r[6]+=1
+            }
+        }
+        sway(g,18) moveBy(royal(g),FAME,12)
+    }
+    if k==2 {
+        r[5]=nReturn(g)
+        for i in 0 .. 15 {
+            if status(g,i)>0 and status(g,i)<4 {releaseBond(g,i) r[6]+=1}
+            if not alive(g,i) {petitioners(g,i,15)}
+        }
+        for z in 0 .. 12 {b[40+z]=hi(0,b[40+z]-3)}
+    }
+    if k==3 {
+        i=vReceiver(g) r[5]=i+1
+        if i!=j {nAward(g,i,0) r[6]=1}
+        for t in 0 .. 15 {if b[139+t]>2 {moveBy(g[1][t],VAULT,16)}}
+        sway(g,-10)
+    }
+    if k==r[3] {moveBy(g[1][us(g)],FAME,8)}
+    line(g,104,vec3(crown(g),k,a))
+    return 1
+}
+fn vRollOk(g) {
+    b=vState(g) past=0
+    for a in 0 .. 4 {
+        r=vRoll(g,a) end=50*(a+1)
+        n=r[0]+r[1]+r[2]
+        if r[3]>3 or r[4]>3 or r[5]>15 or r[6]>15 {return 0}
+        if (a>age(g) or end<b[0]) and r!=bytes(7) {return 0}
+        if r[4] {
+            if not r[3] or season(g)<end or n<20 or vWinner(r,r[3])!=r[4] {return 0}
+            if r[4]!=2 and not r[5] {return 0}
+            n-=20
+        } else if r[3] and season(g)>=end or r[5] or r[6] {return 0}
+        if n>50 {return 0}
+        past+=n
+    }
+    return past==b[13] and not b[478] and not b[479]
+}

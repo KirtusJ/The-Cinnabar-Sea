@@ -1,0 +1,121 @@
+use veinmap,ninth,ferries
+# Every district has a post station. Shortest ordinary road distance, ties in station order.
+data V_DEPOT = "AGCCAAAFAHGHAIAIIBBBBCBCCDDBDEDEEEEEEFBFFJFJJJIJJKKKKLLLK"
+fn vDepot(p) {return V_DEPOT[p]-65}
+fn vOwner(g,i) {return g[2][vSite(i)]}
+fn vOther(e,i) {return vA(e)+vB(e)-i}
+fn vStart(g) {
+    b=vState(g)
+    if b[0] or season(g)>=200 or us(g)>=15 {return 0}
+    b[0]=season(g)+1 b[1]=vDepot(home(us(g))) b[9]=crown(g)
+    if alive(g,us(g)) {b[1]=vDepot(g[1][us(g)][CITY])}
+    b[10]=1 b[208]=1
+    for i in 0 .. 12 {b[40+i]=roll(g,i,23611)%4 b[76+i]=1+roll(g,i,23511)%5}
+    return 1
+}
+fn vBlocked(g,e) {
+    b=vState(g)
+    return b[6]==2 and b[7]==e and not b[106+e]
+}
+fn vEdgeHeat(g,e) {
+    b=vState(g)
+    if vMode(e)==2 or b[106+e] {return 0}
+    return 1+(vMode(e)==0)+(b[6]==1)+2*(vOwner(g,vA(e))==crown(g) or vOwner(g,vB(e))==crown(g))
+}
+fn vWeights(g,cloak) {
+    b=vState(g) w=bytes(18)
+    for e in 0 .. 18 {
+        if vBlocked(g,e) {continue}
+        i=vOwner(g,vA(e)) j=vOwner(g,vB(e))
+        cost=6+2*(vMode(e)==2)+lo(6,b[88+e])+4*(i!=j and atWar(g,i,j))
+        if b[6]==1 and e<13 {cost+=4}
+        if b[106+e] {cost=3}
+        if cloak {cost+=vEdgeHeat(g,e)*5}
+        w[e]=cost
+    }
+    return w
+}
+# Dijkstra with stable edge ordering. Returns a string of edge IDs.
+fn vWalk(w,o,z) {
+    ds=arr(12,1000) used=bytes(12) prev=bytes(12) ds[o]=0
+    for n in 0 .. 12 {
+        best=1000 x=12
+        for k in 0 .. 12 {if not used[k] and ds[k]<best {x=k best=ds[k]}}
+        if x==12 {return bytes(0)}
+        if x==z {break}
+        used[x]=1
+        for e in 0 .. 18 {
+            if not w[e] or vA(e)!=x and vB(e)!=x {continue}
+            y=vOther(e,x) d=best+w[e]
+            if d<ds[y] {ds[y]=d prev[y]=e}
+        }
+    }
+    out=bytes(12) pos=12
+    while z!=o {pos-=1 out[pos]=prev[z] z=vOther(prev[z],z)}
+    return out[pos:12]
+}
+fn vPath(g,z,k) {return vWalk(vWeights(g,k),vState(g)[1],z)}
+fn vBusy(b,j) {
+    top=-1 e_=0
+    for e in 0 .. 18 {
+        if (vA(e)==j or vB(e)==j) and b[88+e]>top {top=b[88+e] e_=e}
+    }
+    return e_
+}
+fn vFreight(g,i,buf,tolls) {
+    b=vState(g)
+    x=vDepot(home(i))
+    if alive(g,i) {x=vDepot(g[1][i][CITY])}
+    z=vDepot(cargoPort(g,i))
+    if season(g)%3==i%3 and x {z=0}
+    if x==z {z=(z+1+roll(g,i,22277)%11)%12}
+    b[154+i]=x b[169+i]=z
+    hidden=not alive(g,i) or agentTrust(g,i)<42 or (i+season(g))%5==0
+    ways=buf[0] if hidden {ways=buf[1]}
+    route=vWalk(ways,x,z)
+    price=0 tunnel=0
+    for j in 0 .. len(route) {
+        e=route[j] x=vOther(e,x)
+        buf[2][e]+=1 price+=buf[0][e] tunnel+=vMode(e)==2
+        if vMode(e)<2 {tolls[vOwner(g,x)]+=1}
+    }
+    # A long, crowded connection still consumes capacity even if the buyer withdraws.
+    b[139+i]=0 b[184+i]=0
+    if not len(route) or price>34+age(g)*2 {
+        if alive(g,i) {leanOn(g,i,-1)}
+        return 0
+    }
+    b[139+i]=1+(tunnel>0)+2*hidden
+    b[184+i]=1+(len(route)==1)+(b[6]!=1)
+    if not alive(g,i) {petitioners(g,i,1)}
+    if (i+season(g))%2==0 {moveBy(g[1][i],VAULT,b[184+i])}
+    if hidden {
+        b[36]+=1
+        if roll(g,i,23509)%8==0 {b[40+z]=lo(9,b[40+z]+1)}
+    } else {
+        if z==0 {b[35]+=1}
+        if b[6]==1 {moveBy(royal(g),VAULT,1)}
+        if len(route)<3 and (season(g)+i)%4==0 {leanOn(g,i,1)}
+    }
+}
+fn vTraffic(g,loads) {
+    b=vState(g) buf=vec3(vWeights(g,0),vWeights(g,1),loads)
+    tolls=bytes(15) b[35]=0 b[36]=0
+    for i in 0 .. 15 {
+        vFreight(g,i,buf,tolls)
+    }
+    for i in 0 .. 15 {
+        b[124+i]=lo(4,tolls[i]/3)
+        if b[124+i] {moveBy(g[1][i],VAULT,b[124+i])}
+    }
+    if b[35]>=3 {sway(g,1)}
+    if not b[35] or b[36]>8 {sway(g,-1)}
+    for j in 0 .. 12 {
+        if b[40+j]>=5 {
+            calm(g[1][vOwner(g,j)],-1)
+            if j==0 {sway(g,-1)}
+        }
+        if b[40+j] and (season(g)+j)%8==0 {b[40+j]-=1}
+        if (season(g)+j)%4==0 {b[76+j]=lo(9,b[76+j]+1)}
+    }
+}

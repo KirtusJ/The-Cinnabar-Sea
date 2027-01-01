@@ -1,0 +1,117 @@
+use ninthroads
+fn juryNeed(g,ok,msg) {
+    if not ok {stop(msg," ",title(g,us(g))," ",decimal(stamp(g)))}
+}
+fn juryDepart(g,party) {
+    b=vState(g) a=age(g)
+    if not vRoll(g,a)[3] and b[10]>=3 {
+        juryNeed(g,vBack(g,party),"petition")
+        juryNeed(g,not vBack(g,1+party%3),"second petition")
+    }
+    if b[3] {return 0}
+    z=(b[1]+1+(season(g)*7+us(g))%11)%12
+    k=1
+    if party==2 {k=5 if b[40+z] {k=4}}
+    if party==3 and b[10]>=3 {
+        k=3
+        if b[11]>4 {vTrade(g,1)}
+    }
+    if not vSend(g,z,k,party==3) {vSend(g,z,1,0)}
+}
+fn juryTest(book,i,party,opposed) {
+    g=court(book,i,4872+i) openingMail(g)
+    juryNeed(g,vStart(g),"join")
+    for y in 0 .. 200 {
+        if pending(g) {answer(g,i,0)}
+        if opposed {
+            if vState(g)[10]>=3 and not vRoll(g,age(g))[3] {vBack(g,party)}
+            juryDepart(g,party%3+1)
+        } else {juryDepart(g,party)}
+        juryNeed(g,years(g) and intact(g) and validHistory(g),"close")
+        if (y+1)%50==0 {
+            a=y/50 r=vRoll(g,a)
+            juryNeed(g,r[3]==party and r[4]>0,"hearing")
+            juryNeed(g,r[4]!=3 or r[5]==crown(g)+1,"wrong holder")
+            juryNeed(g,r[0]+r[1]+r[2]>=20,"ballots")
+            z=unbind(book,bind(g))
+            juryNeed(g,kind(z)==3 and bind(g)==bind(z),"reload")
+            g=z
+            put(title(g,i),",",decimal(684+y),",",vParty(party),",",vParty(r[4]),",",decimal(r[0]),",",decimal(r[1]),",",decimal(r[2]),",",decimal(r[5]),",",decimal(r[6]),",",title(g,crown(g)),",",decimal(g[0][AUTH]),"\n")
+        }
+    }
+}
+fn juryPair(book,z,version) {
+    # A post and a secret to the same district use exactly the same origin.
+    i=0 if not z {i=1}
+    g=court(book,i,684) openingMail(g)
+    if pending(g) {answer(g,i,0)}
+    vStart(g)
+    if version==2 {
+        x=vState(g)[1]
+        juryNeed(g,vSend(g,z,1,0),"first parcel")
+        while vState(g)[3] {years(g) if pending(g) {answer(g,i,0)}}
+        juryNeed(g,vSend(g,x,1,0),"return")
+        while vState(g)[3] {years(g) if pending(g) {answer(g,i,0)}}
+    }
+    for k in 1 .. 3 {
+        w=unbind(book,bind(g))
+        juryNeed(g,vSend(w,z,k,1),"chosen parcel")
+        while vState(w)[3] {
+            juryNeed(w,years(w),"letter winter")
+            if pending(w) {answer(w,i,0)}
+            if vState(w)[11]>=6 {vTrade(w,1)}
+        }
+        h=vRecord(vState(w),0)
+        juryNeed(w,h[1]==k and h[3]==z and not h[5] and h[7]==version,"wrong letter")
+        juryNeed(w,len(w[27][z][4+3*(version-1)+k])>16,"missing outcome")
+    }
+}
+fn juryFavors(book) {
+    for z in 0 .. 12 {
+        # Synthetic travel endpoints. Exercise the exact market conditions
+        # before a stamp is earned, at use, after loading and the following year.
+        g=court(book,0,7431) openingMail(g)
+        if pending(g) {answer(g,0,0)}
+        vStart(g) b=vState(g) b[1]=z
+        juryNeed(g,not vTrade(g,5),"early favor")
+        if not years(g) {stop("Test close")}
+        if pending(g) {answer(g,0,0)}
+        b[52+z]=1 b[13]=1 b[14]=1 b[32]=1 b[33]=1
+        h=vRecord(b,0) h[0]=1 h[1]=1 h[2]=(z+1)%12 h[3]=z h[7]=1 h[8]=1
+        archive=vRoll(g,0) archive[0]=1
+        b[40+z]=2 b[6]=2 b[11]=6 b[199]=1 b[200]=4 b[201]=3
+        leanOn(g,0,-15)
+        juryNeed(g,intact(g) and vTrade(g,5) and not vTrade(g,5),"favor")
+        w=unbind(book,bind(g))
+        juryNeed(g,kind(w)==3 and years(w),"favor restore")
+        if pending(w) {answer(w,0,0)}
+        juryNeed(g,not vTrade(w,5),"favor repeated")
+    }
+    put("PASS synthetic market fixtures for all 12 favors, including refusal before and after.\n")
+}
+fn main(raw,mode) {
+    book=books(raw)
+    if mode=="archive" {
+        g=court(book,0,7431) openingMail(g) vStart(g)
+        for y in 0 .. 200 {
+            if pending(g) {answer(g,0,0)}
+            b=vState(g)
+            if not b[3] {
+                z=(b[13]+1)%12
+                if b[11]>=4 {vTrade(g,1)}
+                if not vSend(g,z,1+(b[13]%4==1),1) {vSend(g,z,1,1)}
+            }
+            juryNeed(g,years(g) and intact(g),"archive")
+        }
+        put(bind(g)) return 0
+    }
+    if mode=="letters" {
+        juryFavors(book)
+        for z in 0 .. 12 {for n in 1 .. 3 {juryPair(book,z,n)}}
+        put("PASS 12 towns, both generations, 48 private mail settlements.\n")
+        return 0
+    }
+    put("court,winter,pledge,law,palace,benches,exchange,award_one_based,affected,emperor,authority\n")
+    for i in 0 .. 15 {for k in 1 .. 4 {juryTest(book,i,k,mode=="opposed")}}
+    return 0
+}

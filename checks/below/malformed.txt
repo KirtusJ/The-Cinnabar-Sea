@@ -1,0 +1,46 @@
+use ninthroads
+# Change one field on a valid in-memory state, never the supplied ledger.
+fn mvRow(g,field,x,case_) {
+    b=vState(g) old=b[field]
+    if old==x or not intact(g) {stop("Bad baseline ",case_)}
+    b[field]=x
+    accepted=vValid(g) acceptedFull=intact(g)
+    b[field]=old
+    if accepted!=acceptedFull or not intact(g) {stop("Bad integration ",case_)}
+    put(case_,",",decimal(field),",",decimal(x),",",decimal(accepted),"\n")
+}
+fn main(raw) {
+    book=books(raw) g=court(book,0,7431) openingMail(g)
+    if pending(g) {answer(g,0,0)}
+    put("invalid_state,field,attempted_value,accepted\n")
+    mvRow(g,40,1,"uncommissioned disease")
+    if not vStart(g) or not vSend(g,11,1,0) or not vTrade(g,4) {stop("Trial preparation")}
+    mvRow(g,0,0,"deactivated in transit")
+    mvRow(g,0,2,"future opening")
+    mvRow(g,3,7,"unknown parcel")
+    mvRow(g,5,8,"expired active parcel")
+    mvRow(g,2,0,"route back to origin")
+    mvRow(g,12,5,"wrong fresh departure")
+    mvRow(g,38,1,"impossible tunnel count")
+    mvRow(g,10,31,"stamp overflow")
+    mvRow(g,27,1,"unsupported assembly")
+    mvRow(g,201,4,"credit period too long")
+    mvRow(g,202,15,"nonexistent lender")
+    mvRow(g,88,17,"impossible load")
+    mvRow(g,139,5,"unknown freight")
+    mvRow(g,64,1,"hall before first ride")
+    if not years(g) {stop("Stalled")}
+    mvRow(g,201,1,"overdue credit")
+    if pending(g) {answer(g,0,0)}
+    if not years(g) {stop("Stalled")}
+    mvRow(g,0,0,"deactivated after receipt")
+    mvRow(g,13,0,"lost delivered count")
+    mvRow(g,33,0,"missing receipt")
+    mvRow(g,210,3,"future receipt")
+    mvRow(g,215,3,"unknown outcome")
+    mvRow(g,217,3,"unknown letter")
+    mvRow(g,216,38,"overpaid post")
+    mvRow(g,219,10,"impossible receipt heat")
+    mvRow(g,52,5,"extra correspondence")
+    return 0
+}

@@ -1,0 +1,42 @@
+use ninthroads
+# A live courier and a landless household. Reopen each ledger at the decision and the winter close.
+fn mkCopy(book,g) {
+    z=unbind(book,bind(g))
+    if kind(z)!=3 or bind(z)!=bind(g) {stop("Market restore")}
+    return z
+}
+fn mkRun(book,m) {
+    if m<2 {g=court(book,0,7431) openingMail(g)}
+    else {g=nPassage(book,1,7431,31)}
+    if not vStart(g) {stop("Commission")}
+    for y in 0 .. 3 {
+        if pending(g) {answer(g,us(g),0)}
+        deal=0 z=7*(y!=1)
+        if m<2 {
+            if m==1 and y {deal=1}
+            if not vSend(g,z,3,0) {stop("Route")}
+        } else {
+            if not y {deal=4}
+            if m==3 and y {deal=3}
+        }
+        b=vState(g)
+        cost=0
+        if deal {
+            cost=vBill(g,deal)
+            if not vTrade(g,deal) or vTrade(g,2) or vTrade(g,4) {stop("Bargain")}
+        }
+        if m>=2 and y and vTrade(g,4) {stop("Second loan")}
+        g=mkCopy(book,g)
+        if not years(g) {stop("Clock")}
+        g=mkCopy(book,g)
+        i=us(g) r=g[1][i] b=vState(g)
+        put(decimal(m),",",title(g,i),",",decimal(stamp(g)-1),",",decimal(deal),",",decimal(cost),",",decimal(b[13]),",",decimal(b[20]),",",decimal(b[11]))
+        put(",",decimal(b[10]),",",decimal(r[VAULT]),",",decimal(r[PEACE]),",",decimal(agentTrust(g,i)),",",decimal(b[201]>0),",",decimal(b[204]),"\n")
+    }
+}
+fn main(raw) {
+    book=books(raw)
+    put("case,court,winter,bargain,price,deliveries,losses,heat,stamps,vault,peace,trust,open_debt,collected\n")
+    for m in 0 .. 4 {mkRun(book,m)}
+    return 0
+}

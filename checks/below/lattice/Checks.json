@@ -1,0 +1,47 @@
+{
+  "workspace": {
+    "format": "lattice/v1",
+    "generation": 3,
+    "locks": [
+      {
+        "created": "2027-01-01T01:05:55.949Z",
+        "name": "Opening design",
+        "records": 17
+      }
+    ],
+    "name": "The Empire Below",
+    "ok": true,
+    "records": 17,
+    "revisions": 29,
+    "snapshot": "a52cb5169081d177fc3ef30c0a6d7196462af9b09c9f14f8c5026c9ef13f6145"
+  },
+  "packet": {
+    "bytes": 14164,
+    "checked": "source projection + internal consistency",
+    "generation": 3,
+    "id": "verdict",
+    "inputs": 16,
+    "links": 20,
+    "lock": null,
+    "maxDepth": 4,
+    "ok": true,
+    "protocols": 0,
+    "receiptMatched": false,
+    "sha256": "0dffd95c30825ea566696e61f82c726b8dfc7009ef861e05e63ecbc4db881f39",
+    "version": 3,
+    "warnings": 0,
+    "workspace": "The Empire Below"
+  },
+  "diagnostics": {
+    "cycle": [],
+    "direct": [],
+    "indirect": [],
+    "orphan": [],
+    "unsettled": []
+  },
+  "reader": {
+    "sha256": "feff01db2e8eac20ebd761510087e67b986e130423e930c32a2686bec709a97f",
+    "stylesheet": "Lattice frontend/report.css",
+    "renderer": "Windows Lattice, bundled Humboldt report.hb"
+  }
+}

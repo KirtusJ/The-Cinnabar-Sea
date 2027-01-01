@@ -4,7 +4,13 @@
 
 This experimental, standalone VM build combines the [Courts of Smoke campaign at 482c91f](https://github.com/KirtusJ/The-Cinnabar-Sea/commit/482c91f8241b14f00df84e0e47447433b73112ae) with [Tailorbird OS 2.0.0 at 8af8269](https://github.com/KirtusJ/Tailorbird-OS/commit/8af82692479d54d6aa11be3a46fb4cc280439885). It boots straight into the normal Tailorbird desktop. The seal over two waves is the new launcher icon.
 
-The published VM predates [The Ninth Mouth](../docs/Ninth.md). The source build on main packs the three plates and the new hunt. It stores small label banks as read-only system files alongside the game pack. The game still writes its ledgers under the guest notes directory. Use a separate VM disk for the new build.
+The published VM predates [The Ninth Mouth](../docs/Ninth.md) and **The Empire Below**. This expansion build includes both the whale hunt and the night post. It stores small label banks as read-only system files alongside the game pack. The game still writes its ledgers under the guest notes directory. Use a separate VM disk for this build.
+
+## The Empire Below
+
+Press **U** at court selection. Choose **1** for the selected court, **2** for Tao in exile, or **3** for Hei at Reed Mile. Answer any court dispatch first. The post is also available through **U** in a continuing campaign.
+
+For a first delivery, select Yun, press **U** and **1**, and answer the court's opening dispatch. Choose **Reed Mile** and **Post**. Press **Enter** to seal the bag. Press **Esc** and **Enter** to close the winter. After the court's business, press **U** for the receipt. Press **V** on the world map for the courier routes.
 
 ## Play
 
@@ -23,7 +29,7 @@ Use QEMU x86-64 with UEFI. The launcher looks for QEMU on PATH or in Program Fil
 
 The launcher verifies the ISO on first use and creates **Cinnabar-World.img** next to it. This disk holds your campaigns. Back it up while the VM is off. Keep the same disk for the next session. To start a separate world, put the three launch files in a fresh folder. The three manual ledgers live under `/notes/Cinnabar-1.sav` through `/notes/Cinnabar-3.sav`. The decade ledger is `/notes/Cinnabar-0.sav`.
 
-**Use this image as a dedicated VM.** Both the published UEFI file (53,217,280 bytes) and the new source build (56,745,472 bytes) fit the 64 MiB startup partition. Neither leaves enough space for the usual backup and staged update. Keep it separate from an installed system. Booting read-only as a CD or in snapshot mode can discard your saves. This build is meant for a private game disk. It has no bundled AI model or audio.
+**Use this image as a dedicated VM.** The published UEFI file and the expansion both fit the 64 MiB startup partition. Neither leaves enough space for the usual backup and staged update. Keep it separate from an installed system. Booting read-only as a CD or in snapshot mode can discard your saves. This build is meant for a private game disk. It has no bundled AI model or audio.
 
 ## Build from source
 
@@ -38,7 +44,7 @@ The script exports the pinned OS into the output folder, builds the original art
 
 For repeat builds add `-Modules ../Bird-build/os` to reuse the checked pair of Canary modules. The checks and digest pins still apply. Omit that option after changing renderer sources. Use `-Trial` with a different fresh output folder for a separate diagnostic ISO. Boot a copy as a writable raw virtio disk, capture the serial output and launch Cinnabar from the desktop. The trial writes a disposable slot 9. The campaign success line is `CINNABAR PASS 200 winters, completed ledger, letters and atlas`.
 
-The trial on main also plays the Iro succession challenge after comparing the 200-winter ledger. Look for **CINNABAR PASS Iro, Suy and the ninth bell**. For the [cross-platform check](../checks/NinthTrials.md#tailorbird-os), pass a comparison ledger from the Windows verifier built from the same source.
+The expansion trial also plays the Iro succession challenge, starts Yun's post on seed 7431, and saves and reloads a letter in transit and upon arrival. Look for **CINNABAR PASS Iro, Suy and the ninth bell** followed by **CINNABAR PASS night post, Reed Mile and receipt reload**. For the [cross-platform check](../checks/NinthTrials.md#tailorbird-os), pass a comparison ledger from the Windows verifier built from the same source.
 
 ## Verification of the published VM
 

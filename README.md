@@ -2,13 +2,21 @@
 
 # The Cinnabar Sea · Courts of Smoke
 
-[The Ninth Mouth](docs/Ninth.md) · [Download v1.3.0](#play-courts-of-smoke) · [Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Release history](docs/Releases.md)
+[The Empire Below](docs/EmpireBelow.md) · [The Ninth Mouth](docs/Ninth.md) · [Download v1.3.0](#play-courts-of-smoke) · [Play guide](PLAY.md) · [Fifteen courts](docs/Courts.md) · [The long past](design/Past.md) · [Release history](docs/Releases.md)
 
 Two parties arrive to collect the same grain. The mountain garrisons have a warrant. So do the sea captains. Both seals are genuine.
 
 Yun owns a single district, the great lock at Red Stair. Seven vassals, three marches and two tribute ports owe the throne grain, soldiers or silver. The two remaining courts have learned to write very affectionate letters.
 
 Choose a court and carry its seal from spring 684 through winter 883. Exactly two hundred years. One player and fourteen computer rivals. Even if your last garrison falls you can carry on from a borrowed roof.
+
+## The Empire Below · expansion build
+
+[![The night post beneath Red Stair](docs/plates/BelowStation.png)](docs/EmpireBelow.md)
+
+A boatwoman needs a legal address for her daughter. A clerk offers the underside of a bench. Two hundred winters later the same bench decides who may live at the imperial lock.
+
+Press **U** at the title to start the night post. A new charter lets all fifteen houses carry trade across the map, even in exile. [Play the expansion](docs/EmpireBelow.md) · [Build](BUILD.md#the-empire-below) · [Trials](checks/below/README.md) · [The Empty Address](docs/letters/README.md) · [Blender studio](art/below/README.md)
 
 ## The Ninth Mouth · world boss on main
 

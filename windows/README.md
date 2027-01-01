@@ -1,6 +1,14 @@
-# The Cinnabar Sea · Courts of Smoke
+# The Cinnabar Sea · The Empire Below
 
 **Windows x64** · 15 courts · Spring 684 through winter 883
+
+Run **The Cinnabar Sea.exe** from its own writable folder. Press **U** at court selection, then **1** for the selected house, **2** for Tao in exile or **3** for Hei at the sorting room. Use **U** from the map to open the post. **V** toggles the night routes after you have commissioned the post. The original campaign remains available through **Enter**.
+
+The first letter displayed after choosing a court belongs to the ordinary court. Answer it with **1** or **2**. At the post, select a destination and parcel, then press **Enter**. Press **Esc** and close the year with **Enter**. Your courier moves one leg. **U** shows arrival receipts. The in-game Guide covers heat, trade, civic halls and the assembly.
+
+This is a portable expansion build. The previous release links below are for the older base game. Keep its saves in a separate folder. Opening a copy of an existing game and pressing **U**, then **1** commissions the post from that year onward. Save to a new slot.
+
+## Earlier downloads
 
 [Windows installer (.msi)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi) · [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.zip) · [Installer checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.3.0/The-Cinnabar-Sea-windows-x64.msi.sha256)
 

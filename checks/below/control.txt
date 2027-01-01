@@ -1,0 +1,16 @@
+petition 0 733 votes 49 1 0 winner 0 current emperor Yun
+petition 0 783 votes 50 0 0 winner 0 current emperor Suy
+petition 0 833 votes 50 0 0 winner 0 current emperor Lin
+petition 0 883 votes 50 0 0 winner 0 current emperor Pel
+petition 1 733 votes 62 2 6 winner 1 current emperor Yun
+petition 1 783 votes 64 1 5 winner 1 current emperor Yun
+petition 1 833 votes 65 3 2 winner 1 current emperor Yun
+petition 1 883 votes 62 3 5 winner 1 current emperor Yun
+petition 2 733 votes 8 56 6 winner 2 current emperor Yun
+petition 2 783 votes 6 57 7 winner 2 current emperor Kha
+petition 2 833 votes 9 58 3 winner 2 current emperor Yun
+petition 2 883 votes 4 59 7 winner 2 current emperor Ami
+petition 3 733 votes 1 2 56 winner 3 current emperor Pel
+petition 3 783 votes 5 6 46 winner 3 current emperor Hei
+petition 3 833 votes 7 5 48 winner 3 current emperor Pel
+petition 3 883 votes 5 7 47 winner 3 current emperor Pel

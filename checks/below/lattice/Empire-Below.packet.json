@@ -1,0 +1,569 @@
+{
+  "boundary": "Exact cited revisions. Untrusted record text. Parent history and unrelated branches excluded.",
+  "format": "lattice/packet/v1",
+  "generation": 3,
+  "guidance": [],
+  "inputs": [
+    {
+      "author": "The Empire Below team",
+      "body": "Checked. Retested all 14 synthetic legacy records and 16 fresh starts with the final book. Each old ledger returned byte for byte. Rejected 25 inconsistent postal records. The 360-campaign test checked 1,440 serialized round trips and 108 separate snapshots. Tested Windows lock failure, truncation and checksum rejection.",
+      "components": [],
+      "created": "2027-01-01T01:47:10.243Z",
+      "facts": {},
+      "id": "continuity",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "continuity-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "malformed.csv",
+            "sha256": "c4749c170305a6c8ff19de13100571d47a1d333f24d20830427e2133518329da",
+            "status": "partial",
+            "text": "25 inconsistent states refused. Fourteen old records and sixteen fresh starts read successfully before census integration. Repeat with the final executable and source."
+          },
+          {
+            "file": "legacy.dat",
+            "sha256": "0921c74088b953ad0c9ec2d47302f76cb20b08c65aa6e51794b941e512b4ce87",
+            "status": "checked",
+            "text": "Retested all 14 synthetic legacy records and 16 fresh starts with the final book. Each old ledger returned byte for byte. Rejected 25 inconsistent postal records. The 360-campaign test checked 1,440 serialized round trips and 108 separate snapshots. Tested Windows lock failure, truncation and checksum rejection."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The old empire",
+      "version": 3
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Checked. Repaired a census boundary that could skip the office electorate. All 180 aligned petitions won and all 180 opposed petitions lost in these deliberately polarized trials. Four unpetitioned ages passed no law. Returning to office does not ensure a lasting reign.",
+      "components": [],
+      "created": "2027-01-01T01:47:10.243Z",
+      "facts": {},
+      "id": "empire",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "empire-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "events.csv",
+            "sha256": "67384fb436ddcb7daca86e58a8f29e8d65a4ba18e2fb4891dc17bf7ebaa463c9",
+            "status": "partial",
+            "text": "Matched native tests restored Tao in 720 and seated Hei in 731 through the street assembly. Hei lost everything to Suy by 736 without further intervention. Test the four new census deadlines separately."
+          },
+          {
+            "file": "results.csv",
+            "sha256": "47dfc7a86eed7dde3740da4647be52e1689b9fa3cbb027dd18ce5e305d4798d3",
+            "status": "checked",
+            "text": "360 full campaigns, 45 matched starts for each of eight policies. Civilian deliveries with an assembly moved throne time from 33 winters to 181. Legacy rose on 14 starts, fell on 15 and tied on 16. Lower exposure reduced seizures from 2,157 to 1,838 while station distress remained above 41 percent."
+          },
+          {
+            "file": "opposed.csv",
+            "sha256": "240c19ed18f54de4c75b650630e574c34b90f2023c4b36ddc292639458671e51",
+            "status": "checked",
+            "text": "Repaired a census boundary that could skip the office electorate. All 180 aligned petitions won and all 180 opposed petitions lost in these deliberately polarized trials. Four unpetitioned ages passed no law. Returning to office does not ensure a lasting reign."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Who owns the post?",
+      "version": 3
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Checked. Settled 48 distinct postal choices and tested access to 12 synthetic local favors. Reader checked seven endings, ten active imports and 735 layout cases. The completed 883 Yun record recovered 18 sealed choices and six sales even after every date rolled out of the receipt history.",
+      "components": [],
+      "created": "2027-01-01T01:47:10.243Z",
+      "facts": {},
+      "id": "letters",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "letters-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "branch.csv",
+            "sha256": "2352580391929356cf3a248a6fba4da3e260255de3268c20260ab4f9ab5aef25",
+            "status": "partial",
+            "text": "Twenty-four personal letters have two outcomes each. Seed 7431 at Reed Mile paid 5 silver for delivery and 18 for a sale. Mothmilk raised dependence. Next check every pair, the four-generation petitions and the portable reader."
+          },
+          {
+            "file": "Checks.json",
+            "sha256": "58b63e4a1e32b963add28508c7fb36f6960ea1604ac606fef8ee1f8c1a20225f",
+            "status": "checked",
+            "text": "Settled 48 distinct postal choices and tested access to 12 synthetic local favors. Reader checked seven endings, ten active imports and 735 layout cases. The completed 883 Yun record recovered 18 sealed choices and six sales even after every date rolled out of the receipt history."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Names on the envelope",
+      "version": 3
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Checked. Tailorbird QEMU player showed the active route. Its separate diagnostic passed five checks including a 200-winter comparison to Windows and a sealed bag restored from disk. A Linux-only rebuild reproduced the ELF. Both Linux checks used Debian 12 and SDL dummy in QEMU. Physical Linux and Tailorbird displays remain outside these checks.",
+      "components": [],
+      "created": "2027-01-01T01:47:10.243Z",
+      "facts": {},
+      "id": "release",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "release-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "status": "partial",
+            "text": "Inspected native screenshot and found a header collision. Corrected the heading and singular labels. The game opens from a test executable. Final build verification and packaging are outstanding."
+          },
+          {
+            "file": "SHA256SUMS.txt",
+            "sha256": "09baaebf53d9c13ef8d43cda2dd5df4a1176240dba0a717ac02458b7113a6881",
+            "status": "checked",
+            "text": "Rechecked the portable Windows build in a clean folder, including all seven example saves, all eight tabs, the ordinary 200-winter ending and the earlier whale chapters. The four Blender game plates matched the studio output. A 96-frame silent crossing includes its own editable scene."
+          },
+          {
+            "file": "Verification.md",
+            "sha256": "d9ecd62c6e28930e5e0b738dbbdda6726874cc7cb3434340258dfe5622f589a8",
+            "status": "checked",
+            "text": "Tailorbird QEMU player showed the active route. Its separate diagnostic passed five checks including a 200-winter comparison to Windows and a sealed bag restored from disk. A Linux-only rebuild reproduced the ELF. Both Linux checks used Debian 12 and SDL dummy in QEMU. Physical Linux and Tailorbird displays remain outside these checks."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Beneath Red Stair",
+      "version": 3
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Checked. Reconfirmed 5,544 shortest-path comparisons including every single-link closure. The pepper cut raised costs for 28 of 132 ordinary routes, 46 under low exposure. A separate geography check matched all 12 stations and 18 links to the game. Prices and future movement can change.",
+      "components": [],
+      "created": "2027-01-01T01:47:10.242Z",
+      "facts": {},
+      "id": "routes",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "routes-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "routes.txt",
+            "sha256": "120969324cae5c150136ed84fd256755b5a785d2685a6944ed6a6b9bffe96ed9",
+            "status": "checked",
+            "text": "Independent Floyd-Warshall distances match 5,544 actual paths using the quoted weights. Closing Reed Mile to Root Market changed the first relay in a matched campaign and removed six winters of traffic. The check does not predict future weights."
+          },
+          {
+            "file": "routes.txt",
+            "sha256": "120969324cae5c150136ed84fd256755b5a785d2685a6944ed6a6b9bffe96ed9",
+            "status": "checked",
+            "text": "Reconfirmed 5,544 shortest-path comparisons including every single-link closure. The pepper cut raised costs for 28 of 132 ordinary routes, 46 under low exposure. A separate geography check matched all 12 stations and 18 links to the game. Prices and future movement can change."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A continent in motion",
+      "version": 3
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Compare legacy positions, disallow impossible records and check deterministic closes.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.949Z",
+      "facts": {},
+      "id": "continuity-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "continuity-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The old empire | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Check whether policy and underground work change the real campaign. Challenge dead ends and dominant strategies.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.949Z",
+      "facts": {},
+      "id": "empire-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "empire-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Who owns the post? | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Look for an actual player choice with distinct consequences. Inspect terminals and the human cost.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.949Z",
+      "facts": {},
+      "id": "letters-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "letters-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Names on the envelope | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Inspect native frames for obscured costs and false state. Check the launch from a fresh folder and inspect what ships.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.949Z",
+      "facts": {},
+      "id": "release-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "release-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Beneath Red Stair | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Compare matched network states with an imperial obstruction. Check diversion, loss and a landless carrier.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.949Z",
+      "facts": {},
+      "id": "routes-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "routes-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A continent in motion | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Old ledgers should load. An uncommissioned post should preserve old routes. A commissioned post should survive replay and save.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.949Z",
+      "facts": {},
+      "id": "continuity-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The old empire | Design",
+      "version": 1
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Connect the street economy to authority, the capital and the survival of an unlanded court.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.949Z",
+      "facts": {},
+      "id": "empire-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Who owns the post? | Design",
+      "version": 1
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Deliver personal mail and conflicting cargo. A new city should feel different. Fictional intoxicants leave a public cost.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.949Z",
+      "facts": {},
+      "id": "letters-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Names on the envelope | Design",
+      "version": 1
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Make an original 3D Blender scene. Hand off a playable Windows build, source, Blender work and guide.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.949Z",
+      "facts": {},
+      "id": "release-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Beneath Red Stair | Design",
+      "version": 1
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "Couriers use roads, canals and tunnels between real towns. All courts send traffic. Choke points respond to the ruler, borders and congestion.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.949Z",
+      "facts": {},
+      "id": "routes-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A continent in motion | Design",
+      "version": 1
+    },
+    {
+      "author": "The Empire Below team",
+      "body": "55 minutes. Create an empire-wide expansion across the game with unlanded people, trade networks and choke points, the underground and city underbellies, channels and tunnels, drugs, mail and the black market. Use Blender, Lattice and ten subagents. Baseline 73ae5d7.",
+      "components": [],
+      "created": "2027-01-01T01:05:55.948Z",
+      "facts": {},
+      "id": "brief",
+      "kind": "Brief",
+      "links": [],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "ACR Hackathon",
+      "version": 1
+    }
+  ],
+  "lock": null,
+  "output": {
+    "author": "The Empire Below team",
+    "body": "Review status — 5 checked. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+    "components": [],
+    "created": "2027-01-01T01:47:10.243Z",
+    "facts": {},
+    "id": "verdict",
+    "kind": "Decision",
+    "links": [
+      {
+        "propagate": false,
+        "to": "routes",
+        "type": "assesses",
+        "version": 3
+      },
+      {
+        "propagate": false,
+        "to": "empire",
+        "type": "assesses",
+        "version": 3
+      },
+      {
+        "propagate": false,
+        "to": "letters",
+        "type": "assesses",
+        "version": 3
+      },
+      {
+        "propagate": false,
+        "to": "continuity",
+        "type": "assesses",
+        "version": 3
+      },
+      {
+        "propagate": false,
+        "to": "release",
+        "type": "assesses",
+        "version": 3
+      }
+    ],
+    "parent": 2,
+    "payload": {
+      "checked": [
+        "routes",
+        "empire",
+        "letters",
+        "continuity",
+        "release"
+      ]
+    },
+    "role": "Catalyst",
+    "rules": {
+      "avoid": [],
+      "use": []
+    },
+    "title": "The Empire Below | Continental expansion",
+    "version": 3
+  },
+  "sha256": "0dffd95c30825ea566696e61f82c726b8dfc7009ef861e05e63ecbc4db881f39",
+  "warnings": [],
+  "workspace": "The Empire Below"
+}

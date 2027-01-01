@@ -1,4 +1,4 @@
-use orders,brush,contenders,tides,kilns,ninth
+use orders,brush,contenders,tides,kilns,ninth,veins
 # AI uses the same order function and checks as a human ruler.
 # Each office has a style and a local ambition. No dates prescribe war.
 fn construct(g,i,a) {
@@ -230,7 +230,7 @@ fn years(g) {
     g[0][WINTER]=0
     routeYear(g) standingYear(g) warWinter(g)
     for k in 0 .. 15 {i=(a+k)%15 if not alive(g,i) {exileYear(g,i)}}
-    imperialYear(g) contendersYear(g) tideYear(g) kilnYear(g) ninthYear(g)
+    imperialYear(g) contendersYear(g) tideYear(g) kilnYear(g) ninthYear(g) vYear(g)
     for i in 0 .. 15 {if alive(g,i) {schoolYearly(g,i) schoolYear(g,i) checkMandates(g,i)}}
     g[0][SEALS]=seals(g,us(g))
     if season(g)==200 {

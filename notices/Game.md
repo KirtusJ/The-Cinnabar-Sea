@@ -17,3 +17,7 @@ The school story draws on Claude's supplied *Clink* proposal. The district regis
 ## The Ninth Mouth
 
 The [world boss](../docs/Ninth.md), the three vector scenes, the illustrated field atlas and the four challenge histories were developed for this game by Codex and ten specialist agents. All example positions in the atlas come from automated play. The companion embeds Cinzel with its [license](../fonts/Cinzel-OFL.txt). The archived [Lattice report](../checks/ninth/lattice/Ninth-Mouth.html) is accompanied by the [Lattice license](../checks/ninth/lattice/Lattice-LICENSE.txt).
+
+## The Empire Below
+
+Codex and ten specialist agents created this expansion for The Cinnabar Sea. The four plates and the silent ferry shot were made in Blender. The correspondence, the postal network and the campaign positions are original or generated through the game's own simulation. The package contains no personal campaigns. See the accompanying Lattice and font notices for the review and reader.

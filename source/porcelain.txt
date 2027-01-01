@@ -5,7 +5,8 @@ fn letterhead(ctx) {
     stampArt(ctx,at(51,43),30,LIGHT)
     label(ctx,pen(100,12,5),"The Cinnabar Sea",BONE)
     label(ctx,pen(102,58,0),"THE SWEETWATER BASIN      /      FIFTEEN COURTS      /      684 - 883",WARM)
-    bannerLink(ctx,rect(781,19,268,48),2255,"Boss challenges     J")
+    bannerLink(ctx,rect(601,19,252,48),2290,"The Empire Below    U")
+    button(ctx,rect(867,19,197,48),2255,"Boss challenges    J")
     button(ctx,rect(1071,25,96,36),18,"Gallery")
     button(ctx,rect(1176,25,91,36),6,"Almanac")
     button(ctx,rect(1275,25,110,36),5,"Load game")
@@ -40,6 +41,10 @@ fn keyline(ctx) {
         mapChip(ctx,30,0x8c9969,"Lowland") mapChip(ctx,160,0xabc3a6,"Woodland")
         mapChip(ctx,300,0x728c8c,"Peaks") mapChip(ctx,410,0xaab99b,"Coast")
         mapChip(ctx,510,0xd6b268,"Volcanic") mapChip(ctx,635,0xb58a6a,"Steppe")
+    } else if ctx[MODE]==5 {
+        mapChip(ctx,30,WARM,"Post") mapChip(ctx,124,0x61d5df,"Canal") mapChip(ctx,233,0xd09cfd,"Tunnel")
+        mapChip(ctx,346,JADE,"Hall") mapChip(ctx,449,RUST,"Courier")
+        label(ctx,pen(584,98,1),"V    /    Daylight",WARM)
     } else if ctx[MODE]==4 {
         mapChip(ctx,30,crownink(1),"Passing") mapChip(ctx,160,0xc5614c,"Disrupted")
         label(ctx,pen(307,98,1),"Select a district to trace its route.",HAZE)
@@ -58,7 +63,7 @@ fn keyline(ctx) {
         } else {button(ctx,rect(974,92,152,29),1300,peace)}
     } else {button(ctx,rect(839,92,277,29),1401,"A Guide to the Low Water")}
     button(ctx,rect(1138,92,136,28),76,"Orbit    /    O")
-    button(ctx,rect(1285,92,200,28),8,join(wordAt("Allegiance Houses Terrain Treaties Trade",ctx[MODE]),"     /     Tab"))
+    button(ctx,rect(1285,92,200,28),8,join(wordAt("Allegiance Houses Terrain Treaties Trade Night",ctx[MODE]),"     /     Tab"))
 }
 fn zoomPad(ctx) {
     for j in 0 .. 3 {
@@ -127,7 +132,7 @@ fn newGame(ctx) {
     shift(ctx,0,180)
     tone(ctx,rect(0,815,1506,85),0x0d232a,0x09171c)
     slab(ctx,rect(0,815,1506,2),COPPER)
-    mid(ctx,pen(753,832,3),"Enter   /   Spring 684          N   /   Delegate six years to the first bell",LIGHT)
+    mid(ctx,pen(753,832,3),"U   /   The Empire Below           Enter   /   Spring 684           N   /   First bell",LIGHT)
     mid(ctx,pen(753,862,1),"Select a banner or district.  Drag to pan.  Scroll to zoom.",HAZE)
     shift(ctx,480,0) printHero(ctx) residentPanel(ctx) shift(ctx,0,0) holdChrome(ctx,start_)
 }

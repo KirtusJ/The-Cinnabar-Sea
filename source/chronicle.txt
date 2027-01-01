@@ -4,6 +4,10 @@ fn describe(g,i,id) {return note(g,i,id,0)}
 fn passage(g,e) {
     c=e[1] i=get2(e,2) j=get2(e,4) p=get2(e,6)
     a=title(g,i)
+    if c==104 {return join("The night census chose the ",vParty(j),". ",a," holds Red Stair.")}
+    if c==101 {return join("The night post delivered ",vCargo(j)," to ",locale(g,p),".    U    /    Read the receipt")}
+    if c==102 {return join("A parcel for ",locale(g,p)," was lost.    U    /    Night post")}
+    if c==103 {return join("The street assembly voted for ",a,".    U    /    The Empire Below")}
     if c==100 {return join(a," took custody of ",locale(g,p)," from ",title(g,j),".")}
     if c>=96 and c<=99 {return nNews(g,e)}
     if c>=31 and c<=38 {return warLine(g,e)}
@@ -206,9 +210,14 @@ fn lettersBar(ctx) {
         button(ctx,rect(950,816,289,30),id|(3<<16),victoryNote(g,i))
     }
     slab(ctx,rect(23,848,1458,1),0x334444)
-    button(ctx,rect(23,854,103,34),6,"Almanac")
-    button(ctx,rect(134,854,111,34),5,"Save / load")
-    button(ctx,rect(253,854,82,34),7,"Menu")
+    button(ctx,rect(14,854,80,34),6,"Almanac")
+    button(ctx,rect(95,854,101,34),5,"Save / load")
+    button(ctx,rect(196,854,60,34),7,"Menu")
+    post_=vState(g) txt_="Post   U"
+    if post_[3] {txt_="Riding  U"}
+    if post_[33] and vRecord(post_,0)[0]==season(g) {txt_="Mail   U"}
+    if post_[0] {pane(ctx,rect(261,854,81,36),0x5f2521,COPPER)}
+    button(ctx,rect(260,854,85,34),2290,txt_)
     promiseStrip(ctx)
     yearStation(ctx)
 }

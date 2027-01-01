@@ -54,7 +54,7 @@ fn intact(g) {
         for j in 0 .. 15 {if accord(g,i,j)!=accord(g,j,i) or regard(g,i,j)!=regard(g,j,i) {return 0}}
     }
     if not validWars(g) or not validThrones(g) or not validShrines(g) or not validContenders(g) {return 0}
-    return 1
+    return vValid(g)
 }
 fn validHistory(g) {
     h=g[11]

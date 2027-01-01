@@ -1,0 +1,67 @@
+scenario,intervention,winter,court,station,parcel,delivered,canal11,halls,stamps,assembly,land,crown,authority,vault
+0,0,684,Yun,Reed Mile,1,0,2,0,1,0,1,Yun,73,106
+0,0,685,Yun,Root Market,0,1,1,0,2,0,1,Yun,76,106
+0,0,686,Yun,Root Market,0,1,1,0,2,0,1,Yun,78,101
+0,0,687,Yun,Root Market,0,1,2,0,2,0,1,Yun,80,118
+0,0,688,Yun,Root Market,0,1,1,0,2,0,1,Yun,81,125
+0,0,689,Yun,Root Market,0,1,2,0,2,0,1,Yun,82,135
+0,0,690,Yun,Root Market,0,1,2,0,2,0,1,Yun,83,135
+0,0,691,Yun,Root Market,0,1,1,0,2,0,1,Yun,79,136
+0,0,692,Yun,Root Market,0,1,2,0,2,0,1,Yun,80,166
+0,0,693,Yun,Root Market,0,1,1,0,2,0,1,Yun,81,174
+0,0,694,Yun,Root Market,0,1,0,0,2,0,1,Yun,82,179
+0,1,684,Yun,Chain Mouth,1,0,0,0,1,0,1,Yun,73,106
+0,1,685,Yun,Root Market,0,1,0,0,2,0,1,Yun,76,106
+0,1,686,Yun,Root Market,0,1,0,0,2,0,1,Yun,78,102
+0,1,687,Yun,Root Market,0,1,0,0,2,0,1,Yun,80,120
+0,1,688,Yun,Root Market,0,1,0,0,2,0,1,Yun,81,127
+0,1,689,Yun,Root Market,0,1,0,0,2,0,1,Yun,82,137
+0,1,690,Yun,Root Market,0,1,2,0,2,0,1,Yun,83,136
+0,1,691,Yun,Root Market,0,1,1,0,2,0,1,Yun,79,136
+0,1,692,Yun,Root Market,0,1,2,0,2,0,1,Yun,80,166
+0,1,693,Yun,Root Market,0,1,1,0,2,0,1,Yun,81,174
+0,1,694,Yun,Root Market,0,1,0,0,2,0,1,Yun,82,179
+1,0,715,Tao,Reed Mile,0,1,1,1,3,0,0,Lin,45,18
+1,0,716,Tao,Root Market,0,2,3,2,5,0,0,Lin,45,26
+1,0,717,Tao,Chain Mouth,0,3,2,3,7,0,0,Lin,45,31
+1,0,718,Tao,Foldwater,0,4,2,4,9,0,0,Lin,45,39
+1,0,719,Tao,Slack Isle,0,5,1,5,11,0,0,Lin,46,44
+1,0,720,Tao,Slack Isle,0,5,1,5,11,0,0,Lin,45,50
+1,0,721,Tao,Slack Isle,0,5,1,5,11,0,0,Lin,59,53
+1,0,722,Tao,Slack Isle,0,5,1,5,11,0,0,Lin,73,58
+1,0,723,Tao,Slack Isle,0,5,3,5,11,0,0,Lin,72,61
+1,0,724,Tao,Slack Isle,0,5,0,5,11,0,0,Lin,73,64
+1,0,725,Tao,Slack Isle,0,5,2,5,11,0,0,Lin,67,67
+1,1,715,Tao,Reed Mile,0,1,1,1,3,0,0,Lin,45,18
+1,1,716,Tao,Root Market,0,2,3,2,5,0,0,Lin,45,26
+1,1,717,Tao,Chain Mouth,0,3,2,3,7,0,0,Lin,45,31
+1,1,718,Tao,Foldwater,0,4,2,4,9,0,0,Lin,45,39
+1,1,719,Tao,Slack Isle,0,5,1,5,11,0,0,Lin,46,44
+1,1,720,Tao,Slack Isle,0,5,1,5,5,2,1,Lin,45,50
+1,1,721,Tao,Slack Isle,0,5,1,5,5,2,1,Lin,59,37
+1,1,722,Tao,Slack Isle,0,5,1,5,5,2,1,Lin,60,45
+1,1,723,Tao,Slack Isle,0,5,2,5,5,2,1,Lin,63,0
+1,1,724,Tao,Slack Isle,0,5,0,5,5,2,1,Lin,64,20
+1,1,725,Tao,Slack Isle,0,5,2,5,5,2,1,Lin,58,26
+2,0,726,Hei,Root Market,0,1,3,1,3,0,1,Yun,8,38
+2,0,727,Hei,Slack Isle,0,2,0,2,5,0,1,Yun,4,33
+2,0,728,Hei,Foldwater,0,3,3,3,7,0,1,Yun,2,37
+2,0,729,Hei,Chain Mouth,0,4,1,4,9,0,1,Yun,13,48
+2,0,730,Hei,Red Stair,0,5,1,5,11,0,1,Yun,11,59
+2,0,731,Hei,Red Stair,0,5,3,5,11,0,1,Yun,12,54
+2,0,732,Hei,Red Stair,0,5,2,5,11,0,1,Yun,14,58
+2,0,733,Hei,Red Stair,0,5,2,5,11,0,1,Yun,15,67
+2,0,734,Hei,Red Stair,0,5,4,5,11,0,1,Yun,16,64
+2,0,735,Hei,Red Stair,0,5,3,5,11,0,1,Yun,15,73
+2,0,736,Hei,Red Stair,0,5,1,5,11,0,0,Yun,44,49
+2,1,726,Hei,Root Market,0,1,3,1,3,0,1,Yun,8,38
+2,1,727,Hei,Slack Isle,0,2,0,2,5,0,1,Yun,4,33
+2,1,728,Hei,Foldwater,0,3,3,3,7,0,1,Yun,2,37
+2,1,729,Hei,Chain Mouth,0,4,1,4,9,0,1,Yun,13,48
+2,1,730,Hei,Red Stair,0,5,1,5,11,0,1,Yun,11,59
+2,1,731,Hei,Red Stair,0,5,3,5,5,4,2,Hei,14,54
+2,1,732,Hei,Red Stair,0,5,1,5,5,4,2,Hei,11,57
+2,1,733,Hei,Red Stair,0,5,1,5,5,4,2,Hei,8,65
+2,1,734,Hei,Red Stair,0,5,2,5,5,4,2,Hei,5,62
+2,1,735,Hei,Red Stair,0,5,2,5,5,4,2,Hei,1,69
+2,1,736,Hei,Red Stair,0,5,1,5,5,4,0,Suy,34,49

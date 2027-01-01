@@ -1,0 +1,34 @@
+use ninthroads
+# Compute actual quoted edge lists. The separate Python checker has an independent cost oracle.
+fn nwPaths(g,mode) {
+    costs=vWeights(g,mode)
+    for e in 0 .. 18 {
+        if e {put(",")}
+        put(decimal(costs[e]))
+    }
+    put("\n")
+    for x in 0 .. 12 {
+        for y in 0 .. 12 {
+            if x==y {continue}
+            route=vWalk(costs,x,y)
+            for j in 0 .. len(route) {
+                if j {put(",")}
+                put(decimal(route[j]))
+            }
+            put("\n")
+        }
+    }
+}
+fn main(raw) {
+    book=books(raw)
+    for mode in 0 .. 21 {
+        g=court(book,0,7431) openingMail(g)
+        if pending(g) {answer(g,0,0)}
+        if not vStart(g) {stop("Start")}
+        if mode>=1 and mode<=18 and not vWrit(g,2,mode-1) {stop("Closure")}
+        if mode==19 and not vWrit(g,1,0) {stop("Toll")}
+        if mode==20 and not years(g) {stop("Traffic")}
+        nwPaths(g,0) nwPaths(g,1)
+    }
+    return 0
+}

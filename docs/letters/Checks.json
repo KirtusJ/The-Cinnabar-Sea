@@ -1,0 +1,48 @@
+{
+  "errors": [],
+  "viewportWidths": [
+    320,
+    375,
+    390,
+    460,
+    530,
+    600,
+    768,
+    801,
+    900,
+    1024,
+    1100,
+    1280,
+    1366,
+    1440,
+    1920
+  ],
+  "branches": 48,
+  "completions": [
+    "A bench of their own",
+    "The night auction",
+    "The blue coat",
+    "An hour of quiet",
+    "A bowl for the road",
+    "The broker’s almanac",
+    "The other census"
+  ],
+  "imports": 10,
+  "invalid": 8,
+  "picker": true,
+  "legacy": true,
+  "extra": 1,
+  "stations": 12,
+  "screens": 735,
+  "plates": 4,
+  "additional": [
+    {
+      "house": "Yun",
+      "at": "winter 883",
+      "matched": 24,
+      "dated": 0,
+      "delivered": 18,
+      "sold": 6
+    }
+  ]
+}

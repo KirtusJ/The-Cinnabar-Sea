@@ -350,6 +350,13 @@ fn ending(ctx) {
     para(ctx,rect(147,271,525,1),finalRegime(g),BONE)
     finalLegends(ctx) householdEnd(ctx)
     rail(ctx,131,745,1184)
+    if vState(g)[0] {
+        for j_ in 0 .. 6 {
+            a_=number(wordAt("740 13 760 4 2292 35",j_))
+            button(ctx,rect(113+203*j_,774,195,44),a_+131072*(a_==2292),split("Historical atlas|Standings|Court letters|Review the map|The last post   U|New chronicle",124)[j_])
+        }
+        return 0
+    }
     for k in 0 .. 5 {
         a=number(wordAt("740 13 760 4 35",k))
         button(ctx,rect(124+240*k,774,226,44),a+131072*(a==35),split("Historical atlas|Standings|Private letters|Review the map|New chronicle",124)[k])

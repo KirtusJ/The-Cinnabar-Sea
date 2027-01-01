@@ -1,0 +1,209 @@
+use veincourt
+fn vReceipt(ctx) {
+    g=ctx[G] b=vState(g) n=ctx[VROW]
+    vImage(ctx,1,rect(36,115,600,400))
+    label(ctx,pen(37,550,4),"A courier's account",LIGHT)
+    label(ctx,pen(39,612,2),join(decimal(b[13])," delivered      /      ",decimal(b[20])," lost      /      ",quantity(vStampCount(b),"hall")),BONE)
+    for k in 0 .. 6 {
+        label(ctx,pen(42+k%3*186,675+41*(k/3),1),join(vCargo(k+1),"    ",decimal(b[14+k])),vJobInk(k+1))
+    }
+    if not b[33] {
+        label(ctx,pen(709,225,4),"Awaiting a first delivery",LIGHT)
+        para(ctx,rect(710,314,615,2),"Each winter a courier walks one leg. Here you can read the last twenty outcomes, including the reply that came back from a letter.",BONE)
+        bannerLink(ctx,rect(735,504,509,51),2321,"Choose a destination")
+        return 0
+    }
+    h=vRecord(b,n)
+    q="Delivered" if h[5]==1 {q="Seized at the lamps"} if h[5]==2 {q="Time ran out"}
+    label(ctx,pen(688,127,1),join("WINTER ",decimal(683+h[0]),"     /     ",upper(vCargo(h[1])),"     /     ",upper(q)),WARM)
+    nFit(ctx,rect(684,180,692,4),join(vPortName(h[2]),"   -   ",vPortName(h[3])),BONE)
+    label(ctx,pen(689,247,1),join(quantity(h[8],"winter"),"      /      ",quantity(h[10],"tunnel"),"      /      ",quantity(h[11],"canal"),"      /      ",decimal(h[6])," silver taken"),HAZE)
+    tone(ctx,rect(691,298,696,360),PAPER,0xeac990)
+    edgeBox(ctx,rect(702,309,674,338),COPPER)
+    stampArt(ctx,at(1318,364),33,PAPER)
+    if h[7] {
+        a=g[27][h[3]] i=4+3*(h[7]-1)
+        nFit(ctx,rect(731,346,523,3),a[3],RUST)
+        para(ctx,rect(732,409,594,1),a[i],VINK)
+        para(ctx,rect(732,528,594,2),a[i+h[1]],RUST)
+    } else {
+        label(ctx,pen(734,349,3),q,RUST)
+        t=vJobText(h[1])
+        if h[5]==1 {t="The customs clerk takes the parcel. You lose three fame. The crown gains two authority. Your heat is cleared."}
+        if h[5]==2 {t="The bag did not arrive before its eighth winter or before the accounts closed."}
+        para(ctx,rect(734,438,588,2),t,VINK)
+        label(ctx,pen(734,571,1),join("Station held by ",title(g,h[4]),". Heat after the journey   ",decimal(h[9])),VINK)
+    }
+    button(ctx,rect(689,708,176,45),2358,"<    Newer")
+    mid(ctx,pen(1042,722,2),join("Receipt    ",two(n+1)," / ",two(b[33])),WARM)
+    button(ctx,rect(1212,708,176,45),2359,"Older    >")
+}
+fn vRule(ctx,n,s,t) {
+    x=40+n%2*694 y=119+n/2*166
+    label(ctx,pen(x,y,3),s,LIGHT)
+    para(ctx,rect(x+1,y+39,638,1),t,BONE)
+}
+fn vGuide(ctx) {
+    vRule(ctx,0,"01    /    Start with a letter","Pick a town in Routes. Choose Post or read the letter first. Enter sends it. Esc returns to court. Enter there closes a winter. Answer any court dispatch. Press U for the night post.")
+    vRule(ctx,1,"02    /    One leg each winter","A courier moves automatically. The route is recalculated each winter with war, decrees and congestion. Rings show last winter's traffic. A lost contract still used the road. Eight winters is the limit.")
+    vRule(ctx,2,"03    /    The two addresses","Each town has two private letters. Deliver one under seal or sell it as Secrets. A seizure leaves it waiting. Ordinary post continues afterwards. Letters keeps both replies. The last twenty journeys are in Receipts.")
+    vRule(ctx,3,"04    /    The lamps","Secrets and mothmilk attract patrols. At 10 heat the bag is seized. Low profile favors tunnels and express routes. Wait at a station to lose 1 heat a winter or carry lawful goods to lose 3.")
+    vRule(ctx,4,"05    /    The cost of sleep","Mothmilk is a forbidden sleeping draught. Buyers pay more as dependence rises. At 5 or higher the district lord loses peace each winter. In Red Stair the crown loses authority too. Clinics can help.")
+    vRule(ctx,5,"06    /    A place at the table","Passage, Grain and Clinic found a hall at their destination. Multiple visits to the same town count once. Earn six stamps and build enough halls to call one street assembly in Palace.")
+    vRule(ctx,6,"07    /    A state without land","Your post survives conquest. Each lawful delivery earns five supporters in exile. The Palace can grant you your old seat. As a landed outsider five halls can topple a weak emperor, seven a strong one.")
+    vRule(ctx,7,"08    /    Census and market","Fifteen contracts run each winter. Grey carriers favor hidden paths. Try the local favor after a letter. File in Census for three stamps before each age ends to make all fifteen courts vote on a law.")
+}
+fn vOpen(ctx) {
+    popup(ctx,VDESK)
+    g=ctx[G] b=vState(g) ctx[VROW]=0 ctx[VERA]=age(g) ctx[VFILE]=0
+    ctx[VNOTE]=""
+    if ctx[STAGE] and b[0] {
+        ctx[PAGE]=1 ctx[VTO]=7*(b[1]==0) ctx[VJOB]=1 ctx[VWAY]=0
+        if b[3] {ctx[VTO]=b[2] ctx[VJOB]=b[3] ctx[VWAY]=b[4]}
+        else if b[33] and vRecord(b,0)[0]==season(g) {ctx[PAGE]=6}
+        ctx[VEDGE]=vBusy(b,ctx[VTO])
+    }
+}
+fn vScenario(book,k) {
+    if k==1 {return nPassage(book,1,7431,31)}
+    return nPassage(book,4,1027,42)
+}
+fn vInaugurate(ctx,k) {
+    if not ctx[STAGE] {
+        if k==1 {begin(ctx)}
+        else {loaded(ctx,vScenario(ctx[10],k-1))}
+    } else if k!=1 {return 0}
+    if not vStart(ctx[G]) {return 0}
+    if not pending(ctx[G]) {vOpen(ctx)}
+    return 1
+}
+fn vNotice(ctx) {
+    g=ctx[G] b=vState(g)
+    if b[33] and vRecord(b,0)[0]==season(g) {
+        ctx[SPEED]=0
+        if not len(ctx[TOAST]) {ctx[TOAST]=join("Night post    /    ",vPortName(b[2]),"    /    Press U to read the receipt.")}
+    }
+    if season(g)%50==49 and not vRoll(g,age(g))[3] {ctx[TOAST]="Census closes this winter. Open U and file a petition for 3 stamps in Census." ctx[SPEED]=0}
+    if season(g)%50==0 and vRoll(g,season(g)/50-1)[4] {
+        ctx[TOAST]="The census is closed. Open the post and read the verdict under Census." ctx[SPEED]=0
+    }
+    if b[27]>1 and b[28]==season(g) {ctx[TOAST]=join(vVote(g),".   U    /    Palace") ctx[SPEED]=0}
+}
+fn vCodaLine(g) {
+    b=vState(g)
+    if not b[13] {return "The bag came home empty. People have been leaving keys under it. No two keys open the same door."}
+    if b[27]==2 {return "The first dispatch to your restored court was addressed to a boat. The child who brought it asked if you still needed a room."}
+    if b[27]==4 and crown(g)!=us(g) {return "You were the emperor once. In the lock house a clerk keeps your crown under a stack of undelivered letters. It keeps the damp out."}
+    if b[16]>b[17]+b[18] {return "The dream sellers close their books. A woman at the Silk Bank lifts a cup from the map. Under it a town has gone missing."}
+    if b[15]>=6 {return "A broker sends back your own handwriting, priced by the line. You pay to see how you signed your name when you were young."}
+    if b[18]>=9 {return "There are no more empty benches. The boat people built a sorting room out over the water. Today the palace applied for an address."}
+    if crown(g)==us(g) {return "An edict leaves the new emperor's hand. Under the seal the courier has written the price of a ferry. Even the throne must pay."}
+    return "The last boat leaves at dawn. In the dry drawer beneath your seat, a letter waits for the next person who will carry the seal."
+}
+fn vCoda(ctx) {
+    g=ctx[G] b=vState(g) n=0
+    for j in 0 .. 12 {n+=b[52+j]}
+    vImage(ctx,1,rect(36,138,600,400))
+    label(ctx,pen(38,572,0),"THE NIGHT POST     /     WINTER 883",WARM)
+    label(ctx,pen(35,612,4),"A place to send a letter",LIGHT)
+    para(ctx,rect(38,674,594,2),vCodaLine(g),BONE)
+    label(ctx,pen(696,133,4),"The final register",LIGHT)
+    label(ctx,pen(698,196,2),join(decimal(b[13])," delivered     /     ",decimal(b[20])," lost     /     ",quantity(vStampCount(b),"hall")),PAPER)
+    label(ctx,pen(698,239,1),join(decimal(n)," of 24 personal letters    /    ",decimal(b[15])," sold to brokers"),WARM)
+    for k in 0 .. 4 {
+        y=312+100*k
+        rail(ctx,698,y-19,664)
+        label(ctx,pen(701,y,3),join(decimal(733+50*k),"     /     ",vAct(k)),LIGHT)
+        nFit(ctx,rect(703,y+40,660,1),vResult(g,vRoll(g,k)),BONE)
+    }
+    bannerLink(ctx,rect(707,728,641,48),2328,"Read the votes     /     Census")
+}
+fn vDesk(ctx) {
+    t=ctx[PAGE] vHead(ctx,t)
+    if not t {vWelcome(ctx) return 0}
+    if t==1 {vRoutes(ctx)}
+    if t==2 {vLetters(ctx)}
+    if t==3 {vPalace(ctx)}
+    if t==4 {vMarket(ctx)}
+    if t==5 {vLedger(ctx)}
+    if t==6 {vReceipt(ctx)}
+    if t==7 {vGuide(ctx)}
+    if t==8 {vAudience(ctx)}
+    if t==9 {vCoda(ctx)}
+    vFoot(ctx)
+}
+fn vControl(ctx,id) {
+    g=ctx[G] b=vState(g) t=ctx[PAGE]
+    if id==4 {popup(ctx,0) return 1}
+    if id==2291 and t {popup(ctx,0) vShowWorld(ctx) return 1}
+    if not t {
+        if id>=2331 and id<=2333 {return vInaugurate(ctx,id-2330)}
+        return 0
+    }
+    if t==2 and (id==2420 or id==2421) {ctx[VFILE]=id==2420}
+    if id>=2321 and id<=2328 {
+        ctx[VFILE]=0
+        ctx[PAGE]=id-2320 ctx[VNOTE]=""
+        if b[3] and id==2321 {ctx[VTO]=b[2]}
+        return 1
+    }
+    if t==8 and id>=2400 and id<=2403 {ctx[VERA]=id-2400}
+    if t==8 and id>=2411 and id<=2413 and ctx[VERA]==age(g) {
+        if vBack(g,id-2410) {ctx[VNOTE]="The petition has been read into the record. It cannot be withdrawn."}
+    }
+    if id>=2300 and id<=2311 {
+        ctx[VEDGE]=vBusy(b,id-2300)
+        if not b[3] {ctx[VTO]=id-2300}
+        else {ctx[VNOTE]="The courier is riding. Open Palace to manage the chosen town's busiest link."}
+    }
+    if id>=2341 and id<=2346 and not b[3] {ctx[VJOB]=id-2340}
+    if id==2350 {
+        ctx[VWAY]=1-ctx[VWAY]
+        if b[3] {b[4]=ctx[VWAY]}
+        ctx[VNOTE]="Trade route weighs congestion, war and tolls. Low profile also avoids patrols."
+    }
+    if id==2351 and not b[3] {
+        if vSend(g,ctx[VTO],ctx[VJOB],ctx[VWAY]) {
+            ctx[VNOTE]="The bag is sealed. Press Esc, then Enter on the map to close the year."
+        } else {ctx[VNOTE]=vBlock(g,ctx[VTO],ctx[VJOB],ctx[VWAY])}
+    }
+    if id==2352 or id==2353 {ctx[VFILE]=0 ctx[VTO]=(ctx[VTO]+11+2*(id==2353))%12}
+    if id==2354 or id==2355 {
+        ctx[PAGE]=1
+        if b[3] {ctx[VTO]=b[2] ctx[VNOTE]="Finish the current parcel first."}
+        else {ctx[VJOB]=id-2353}
+    }
+    if id==2356 or id==2357 {ctx[VEDGE]=(ctx[VEDGE]+17+2*(id==2357))%18}
+    if (id==2358 or id==2359) and b[33] {ctx[VROW]=(ctx[VROW]+b[33]-1+2*(id==2359))%b[33]}
+    if id>=2360 and id<=2364 {
+        if vWrit(g,id-2360,ctx[VEDGE]) {ctx[VNOTE]=join(vLawName(id-2360),"    /    Writ sealed.")}
+        else {ctx[VNOTE]=vRefuse(g,id-2360,ctx[VEDGE])}
+    }
+    if id>=2371 and id<=2375 {
+        if vTrade(g,id-2370) {ctx[VNOTE]="The broker takes the seal. The market will reopen next winter."}
+        else {ctx[VNOTE]=vSaleBlock(g,id-2370)}
+    }
+    return 1
+}
+fn vKey(ctx,k) {
+    if k==27 or k==117 {action(ctx,4) return 0}
+    t=ctx[PAGE]
+    if not t {
+        if k>=49 and k<=51 {action(ctx,2331+k-49)}
+        return 0
+    }
+    if k==118 {action(ctx,2291)}
+    if k==9 {action(ctx,2321+t%8)}
+    if t==1 {
+        if k>=49 and k<=54 {action(ctx,2341+k-49)}
+        if k==13 {action(ctx,2351)}
+        if k==116 {action(ctx,2350)}
+    }
+    if k==1073741904 or k==1073741903 {
+        d=k==1073741903
+        if t==1 {action(ctx,2300+(ctx[VTO]+11+2*d)%12)}
+        if t==2 {action(ctx,2352+d)}
+        if t==3 {action(ctx,2356+d)}
+        if t==6 {action(ctx,2358+d)}
+    }
+}

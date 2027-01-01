@@ -1,0 +1,71 @@
+use veinpolicy
+fn vAct(a) {
+    return split("The seventh bench|The daughter at the gate|The tax on dreams|A country made of names",124)[a]
+}
+fn vAnnals(a) {
+    if not a {return "They counted roofs. Fen tied a red thread from her boat to the seventh bench. By noon the post office was dragging a whole village up the steps."}
+    if a==1 {return "The daughter of a boatwoman is keeper of the lock. Every empty ferry pays a toll. She sends one through at dawn with a single letter aboard."}
+    if a==2 {return "The factory pays the night hands in little lilac bottles. A clerk takes a bottle to the treasury and asks for change."}
+    return "A hundred thousand names cover the bench. The last postmaster lifts it by the legs. The oldest names are on the underside."
+}
+fn vPetition(ctx,k,a,votes) {
+    y=201+158*(k-1) g=ctx[G] b=vState(g) r=vRoll(g,a)
+    q=rect(692,y,711,145)
+    c=EDGE if r[3]==k {c=WARM} if r[4]==k {c=JADE}
+    pane(ctx,q,0x122e34,c)
+    label(ctx,pen(711,y+15,3),vParty(k),LIGHT)
+    t="Post and Grain"
+    s="Peaceful independent public carriers become tributaries. The throne gains 18 authority."
+    if k==2 {
+        t="Clinic and Passage"
+        s="Free every dependent. Try to bring one exile home. Cut dependence by three everywhere."
+    }
+    if k==3 {
+        t="Secrets and Mothmilk"
+        s="The leading rival toll office takes Red Stair. Grey houses gain 16 silver. Trust breaks ties."
+    }
+    label(ctx,pen(711,y+48,1),t,JADE)
+    para(ctx,rect(711,y+79,468,1),s,BONE)
+    mid(ctx,pen(1292,y+24,2),quantity(votes[k-1],"vote"),PAPER)
+    if r[3] {
+        if r[3]==k {mid(ctx,pen(1292,y+75,1),"Your petition",WARM)}
+        if r[4]==k {mid(ctx,pen(1292,y+103,1),"Ratified",JADE)}
+    } else if a==age(g) and season(g)<200 and b[10]>=3 {
+        bannerLink(ctx,rect(1194,y+69,196,45),2410+k,"File    /    3 stamps")
+    }
+}
+fn vResult(g,r) {
+    if not r[4] {return "No petition was filed. The old law stands."}
+    if r[4]==1 {return join(title(g,r[5]-1)," took tribute from ",quantity(r[6],"new court"),".")}
+    if r[4]==2 {
+        if not r[5] {return "The charters broke. No ancestral seat could be restored."}
+        return join(title(g,r[5]-1)," came home. ",quantity(r[6],"charter")," lifted.")
+    }
+    return join(title(g,r[5]-1)," held the lock after the count.")
+}
+fn vAudience(ctx) {
+    g=ctx[G] a=ctx[VERA] r=vRoll(g,a)
+    label(ctx,pen(38,111,4),"The night census",LIGHT)
+    for j in 0 .. 4 {
+        x=36+155*j
+        tabWash(ctx,rect(x,161,149,39),2400+j,a==j)
+        mid(ctx,pen(x+74,172,1),join("Winter ",decimal(733+50*j)),BONE)
+    }
+    vImage(ctx,a,rect(43,225,600,400))
+    label(ctx,pen(43,646,4),vAct(a),LIGHT)
+    para(ctx,rect(44,697,598,1),vAnnals(a),BONE)
+    if a>age(g) {
+        label(ctx,pen(706,235,4),"An unopened volume",HAZE)
+        return 0
+    }
+    votes=vCount(g,a)
+    if a<age(g) or season(g)==200 {
+        nFit(ctx,rect(694,119,697,2),vResult(g,r),WARM)
+        label(ctx,pen(696,158,1),"A closed session. Without a petition, only courier votes are recorded.",HAZE)
+    } else {
+        nFit(ctx,rect(692,114,700,3),join("Current lead    /    ",vParty(vWinner(votes,r[3]))),WARM)
+        label(ctx,pen(694,157,1),join("File once for 3 stamps. Final vote in winter ",decimal(733+50*a),"."),BONE)
+    }
+    for k in 1 .. 4 {vPetition(ctx,k,a,votes)}
+    para(ctx,rect(696,688,677,1),"Each delivery adds one vote. All fifteen courts vote again at the close of the age. File once to add five votes, win ties and call a binding hearing. A winning petition earns eight fame.",HAZE)
+}

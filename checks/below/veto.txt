@@ -1,0 +1,21 @@
+use ninthroads
+fn main(raw) {
+    book=books(raw) g=court(book,1,7431) openingMail(g)
+    if not vStart(g) {stop("could not start")}
+    put("spring,seat,crown,authority,halls,stamps,assembly,vote_eligible,reason\n")
+    for y in 0 .. 9 {
+        if pending(g) {answer(g,1,0)}
+        b=vState(g) why=vRefuse(g,4,0)
+        put(decimal(stamp(g)),",",title(g,1),",",title(g,crown(g)),",",decimal(g[0][AUTH]),",",decimal(vStampCount(b)),",",decimal(b[10]),",",decimal(b[27]),",",decimal(not len(why)),",",why,"\n")
+        if y<7 {
+            if y>=5 and vWrit(g,4,0) {stop("assembly ignored high authority")}
+            if not vSend(g,number(wordAt("7 11 10 9 8 0 5",y)),5,0) {stop("dispatch ",decimal(y))}
+        }
+        if y==7 and not vWrit(g,4,0) {stop("seventh hall rejected")}
+        if y==8 and (crown(g)!=1 or b[27]!=4) {stop("missing vote")}
+        if not years(g) {stop("stopped")}
+        g=unbind(book,bind(g))
+        if kind(g)!=3 {stop("restore")}
+    }
+    return 0
+}

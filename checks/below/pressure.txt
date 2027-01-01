@@ -1,0 +1,110 @@
+use ninthroads
+# Matched starts, same court policy and all winter closes through the real council.
+fn ptRequire(g,x,msg) {
+    if not x {stop("Seed ",decimal(get4(g[0],YSEED))," in ",decimal(stamp(g)),": ",msg)}
+}
+fn ptClose(g) {
+    ptRequire(g,years(g),"calendar")
+    ptRequire(g,intact(g),"save field")
+}
+fn ptRound(book,g) {
+    z=unbind(book,bind(g))
+    ptRequire(g,kind(z)==3 and bind(z)==bind(g),"ledger restore")
+    return z
+}
+fn ptReady(g) {
+    if pending(g) {ptRequire(g,answer(g,us(g),0),"letter")}
+}
+fn ptDispatch(g,m,s) {
+    b=vState(g)
+    if m==6 and not b[27] {vWrit(g,4,0)}
+    if m<=1 or b[3] {return 0}
+    # Cycle through all twelve intended addresses every twelve completed journeys.
+    z=(5*s[0]+get4(g[0],YSEED))%12
+    if z==b[1] {z=(z+1)%12}
+    k=1 cloak=0
+    if m==3 or m==4 {k=3 cloak=(m==4)}
+    if m==7 {k=2}
+    if m==5 or m==6 {k=5 if b[40+z]>=4 {k=4}}
+    if not vSend(g,z,k,cloak) {
+        if m==3 or m==4 {return 0}
+        if not vSend(g,z,1,0) {return 0}
+    }
+    s[0]+=1 s[1]+=vCost(b[3])
+    return 1
+}
+fn ptMeasure(g,s) {
+    b=vState(g) i=us(g)
+    if b[33] and vRecord(b,0)[0]==season(g) {
+        a=vRecord(b,0)
+        s[2]+=a[6] s[3]+=a[5]==1 s[4]+=a[5]==2
+        s[5]+=a[10] s[6]+=a[11]
+        s[7]+=not alive(g,i) and not a[5]
+    }
+    for j in 0 .. 12 {s[8]+=b[40+j]>=5}
+    s[9]+=g[0][AUTH] s[10]+=crown(g)==i s[11]+=not alive(g,i)
+    s[12]+=g[1][i][VAULT] s[13]+=b[35] s[14]+=b[36]
+    for j in 0 .. 15 {s[15]+=b[139+j]>0}
+    for e in 0 .. 18 {s[16]+=b[88+e]}
+    if b[27]>1 and not s[17] {s[17]=season(g)}
+    if crown(g)!=s[18] {s[19]+=1}
+    s[18]=crown(g)
+}
+fn ptRun(book,seed,m) {
+    i=seed%15 g=court(book,i,seed) openingMail(g) s=arr(20,0)
+    if m {ptRequire(g,vStart(g),"commission")}
+    for y in 0 .. 200 {
+        ptReady(g)
+        ptDispatch(g,m,s)
+        questEconomy(g)
+        ptClose(g)
+        ptMeasure(g,s)
+        if y%50==49 {g=ptRound(book,g)}
+    }
+    ptRequire(g,season(g)==200 and validHistory(g) and not years(g),"history")
+    b=vState(g)
+    ptRequire(g,b[13]+b[20]==s[0] and b[20]==s[3]+s[4],"receipt count")
+    put(decimal(seed),",",title(g,i),",",decimal(m))
+    for j in 0 .. 20 {put(",",decimal(s[j]))}
+    for k in 0 .. 6 {put(",",decimal(b[14+k]))}
+    put(",",decimal(b[27]),",",decimal(vStampCount(b)),",",decimal(legacy(g,i)),",",decimal(alive(g,i)),",",decimal(fold(bind(g))),"\n")
+}
+fn ptEvents(book,k,act,dump) {
+    if k==0 {g=court(book,0,7431) openingMail(g) ptReady(g)}
+    else if k==1 {g=nPassage(book,1,7431,31)}
+    else {g=nPassage(book,4,1027,42)}
+    b=vState(g) i=us(g)
+    ptRequire(g,vStart(g),"start")
+    if dump {put(bind(ptRound(book,g)))}
+    if k==0 {
+        if act {ptRequire(g,vWrit(g,2,11),"close link")}
+        ptRequire(g,vSend(g,11,1,0),"dispatch")
+    }
+    for y in 0 .. 11 {
+        ptReady(g)
+        if k and y<5 {route_="7 11 8 9 10" if k==2 {route_="11 10 9 8 0"} ptRequire(g,vSend(g,number(wordAt(route_,y)),5,0),"assembly ride")}
+        if k and act and y==5 {ptRequire(g,vWrit(g,4,0),"found assembly")}
+        g=ptRound(book,g)
+        b=vState(g)
+        if dump and y<6 {put(bind(g))}
+        ptClose(g)
+        if dump {put(bind(ptRound(book,g))) continue}
+        put(decimal(k),",",decimal(act),",",decimal(stamp(g)-1),",",title(g,i),",",vPortName(b[1]),",",decimal(b[3]),",",decimal(b[13]),",",decimal(b[99]))
+        put(",",decimal(vStampCount(b)),",",decimal(b[10]),",",decimal(b[27]),",",decimal(g[1][i][SIZE]),",",title(g,crown(g)),",",decimal(g[0][AUTH]),",",decimal(g[1][i][VAULT]),"\n")
+    }
+    g=ptRound(book,g)
+}
+fn main(raw,mode,first_,count_) {
+    book=books(raw)
+    if mode=="events" or mode=="saves" {
+        dump=mode=="saves"
+        if not dump {put("scenario,intervention,winter,court,station,parcel,delivered,canal11,halls,stamps,assembly,land,crown,authority,vault\n")}
+        for k in 0 .. 3 {ptEvents(book,k,0,dump) ptEvents(book,k,1,dump)}
+        return 0
+    }
+    put("seed,court,policy,sent,spent,paid,seized,expired,tunnels,canals,exile_deliveries,crisis_station_years,authority_sum,imperial_years,exile_years,vault_sum,public_palace,hidden,freight_completed,links_used,vote_season,final_emperor,crown_changes,post,secrets,mothmilk,clinic,passage,grain,assembly,halls,legacy,landed,ledger_check\n")
+    for step in 0 .. number(count_) {
+        for m in 0 .. 8 {ptRun(book,number(first_)+step,m)}
+    }
+    return 0
+}

@@ -2,6 +2,12 @@
 
 Press **G** in the game. Rotate a miniature with the arrows, choose an age to see its uniform, or switch to the same house's city and ship. **Space** stops the turntable. The portraits, these plates and the miniatures on the world all use the same geometry.
 
+## The Empire Below
+
+[![The canal, bridge and night market under Red Stair](plates/BelowStation.png)](EmpireBelow.md)
+
+The four cameras in the Blender scene look down on the canal, take the view from a ferry, meet the courier and visit the mothmilk counters. In the game, the [night post](EmpireBelow.md) keeps all 24 personal letters and a rolling register of twenty journeys.
+
 ## The Ninth Mouth
 
 The three encounter plates appear at the hunting table. From the title of the source build press **J** to see all three. The [chapter catalogue](Ninth.md) follows four starting positions across three wakes.

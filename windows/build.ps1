@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory)][string]$Humboldt,
     [Parameter(Mandatory)][string]$Out,
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
-    [string]$GamePackHash='99461FA9955436A0475637F3D35ACAC240DA2B90648E4D5076B2D5A79D4875FA'
+    [string]$GamePackHash='6F75769D49AAE597E7B340935239FC42E9ED9B5A2168BC4391355BF95BD18A79'
 )
 $ErrorActionPreference='Stop'
 $homeHB=(Resolve-Path -LiteralPath $Humboldt).Path

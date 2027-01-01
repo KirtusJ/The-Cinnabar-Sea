@@ -1,0 +1,190 @@
+use veinchart
+const VDESK=79
+const VTO=147
+const VJOB=148
+const VWAY=149
+const VEDGE=150
+const VNOTE=151
+const VROW=152
+const VERA=153
+const VFILE=154
+const VINK=0x51392d
+const VLILAC=0xe5afee
+fn vImage(ctx,k,p) {
+    x=xp(p) y=yp(p) w=wide(p) h=tall(p)
+    u=ctx[72]+x v=ctx[73]+y
+    lensPart(ctx,ctx[G][28][k],rect(u,v,0,0),vec3(600,600*65536/w,rect(u,v,w,h)))
+    edgeBox(ctx,rect(x-1,y-1,w+2,h+2),WARM)
+    for j in 0 .. 4 {gem(ctx,at(x-1+j%2*(w+1),y-1+j/2*(h+1)),4,LIGHT)}
+}
+fn vHead(ctx,t) {
+    layer(ctx,rect(0,0,1440,900))
+    if t {label(ctx,pen(32,32,4),"The Empire Below",LIGHT)} else {label(ctx,pen(32,27,5),"The Empire Below",LIGHT)}
+    if t {
+        for k in 0 .. 8 {
+            x=357+115*k
+            tabWash(ctx,rect(x,23,112,48),2321+k,t==k+1)
+            c=BONE if t==k+1 {c=LIGHT}
+            mid(ctx,pen(x+56,37,2),wordAt("Routes Letters Palace Market Traffic Receipts Guide Census",k),c)
+        }
+    } else {label(ctx,pen(529,39,2),"AN EXPANSION FOR THE CINNABAR SEA",WARM)}
+    button(ctx,rect(1284,27,126,42),4,"Close   Esc")
+    rail(ctx,34,88,1372)
+}
+fn vFoot(ctx) {
+    g=ctx[G] b=vState(g) i=us(g) r=g[1][i]
+    rail(ctx,34,810,1372)
+    s=join(upper(title(g,i)),"    /    ",yearText(g))
+    if not alive(g,i) {s=join(s,"     IN EXILE")}
+    label(ctx,pen(36,831,1),s,WARM)
+    label(ctx,pen(321,831,1),join(decimal(r[VAULT])," silver    /    ",decimal(r[RICE])," rice"),BONE)
+    label(ctx,pen(548,831,1),join(quantity(b[10],"stamp"),"    /    ",quantity(vStampCount(b),"hall")),JADE)
+    c=HAZE if b[11]>=6 {c=HOT}
+    label(ctx,pen(775,831,1),join("Heat   ",decimal(b[11])," / 10"),c)
+    button(ctx,rect(910,821,177,39),2291,"Globe    V")
+    info=ctx[VNOTE]
+    if not len(info) {
+        info="Tab changes pages. V switches the globe between daylight and the night post."
+        if ctx[PAGE]==1 {info="Choose a town, select a parcel and press Enter. Close a winter on the world map to move."}
+        if b[3] {info="The bag is sealed. On the map press Enter to close a winter. You can still switch route with T in Routes."}
+        if ctx[PAGE]==8 {info="After each age choose a past winter to read the count. No petition means no change in the law."}
+    }
+    nFit(ctx,rect(36,860,1053,1),info,BONE)
+    bannerLink(ctx,rect(1106,832,298,46),4,"Return to court    Esc")
+}
+fn vChoice(ctx,k,a) {
+    y=116+224*(k-1)
+    q=rect(680,y,722,206)
+    c=EDGE if ctx[HOVER]==2330+k {c=LIGHT}
+    tone(ctx,q,0x19383d,INK) edgeBox(ctx,q,c)
+    register(ctx,q,2330+k)
+    label(ctx,pen(704,y+18,0),a[0],JADE)
+    label(ctx,pen(704,y+47,4),a[1],BONE)
+    para(ctx,rect(705,y+91,661,1),a[2],PAPER)
+    bannerLink(ctx,rect(698,y+149,420,42),2330+k,a[3])
+}
+fn vWelcome(ctx) {
+    g=ctx[G]
+    vImage(ctx,0,rect(37,120,600,400))
+    stampArt(ctx,at(75,577),32,LIGHT)
+    label(ctx,pen(131,549,0),"A LETTER WITH NO HOUSE NUMBER",WARM)
+    label(ctx,pen(130,577,4),"The seventh bench",LIGHT)
+    para(ctx,rect(42,637,590,2),"Beneath the imperial offices there are seven benches. Six have ministries. The seventh belongs to everyone without an address. A boatwoman has left a letter there for you.",BONE)
+    if ctx[STAGE] {
+        if season(g)<200 {
+            vChoice(ctx,1,split("CHARTER THE NIGHT POST|Stay with this court|The new network will run every winter through 883. Keep your present land, wars and letters.|1     /     Charter the post",124))
+        } else {label(ctx,pen(703,185,4),"The accounts are closed",LIGHT)}
+        vImage(ctx,1,rect(768,362,570,380))
+    } else {
+        vChoice(ctx,1,split(join("SPRING 684      /      ",upper(title(g,chosen(ctx))),"      /      SELECTED COURT|A seal on the water|Open the network with your chosen court. Rule the post as Yun or build a rival power beneath the streets.|1     /     Begin with ",title(g,chosen(ctx))),124))
+        vChoice(ctx,2,split("TAO      /      715      /      A COURT IN EXILE|The house without a door|You have thirteen silver and no land. Every letter to Peach Ford bears Yun's stamp. Found three halls and vote your court home.|2     /     Reclaim Peach Ford",124))
+        vChoice(ctx,3,split("HEI      /      726      /      ONE DISTRICT|The last sorting room|Suy took Chain Mouth. Hei sorts the mail at Reed Mile. Yun holds only the throne. Can five halls overthrow an emperor?|3     /     Turn the keys",124))
+    }
+    rail(ctx,34,810,1372)
+    mid(ctx,pen(720,843,2),"One courier across the empire. Answer court letters first. Press U on the world map to return here.",WARM)
+}
+fn vJobText(k) {
+    if k==1 {return "Deliver the sealed letter. +1 stamp, +2 authority and more trust at your trade house."}
+    if k==2 {return "Sell private mail. The emperor loses 6 authority. The local lord loses 8 loyalty."}
+    if k==3 {return "Pay 6 silver for an illegal sedative. +4 dependence, -6 peace and -2 authority."}
+    if k==4 {return "Pay 4 silver to open a clinic. -5 dependence, +6 peace, +2 stamps and a hall."}
+    if k==5 {return "Carry a landless family home. +3 peace, -2 local rice, +2 stamps and a hall."}
+    return "Spend 8 rice to stock a granary. +8 local rice, +1 stamp and a hall."
+}
+fn vJobInk(k) {
+    if vIllegal(k) {return VLILAC}
+    if k==1 {return WARM}
+    return JADE
+}
+fn vParcel(ctx,k) {
+    g=ctx[G] j=ctx[VTO] y=323+54*((k-1)/2) x=911+248*((k-1)%2)
+    q=rect(x,y,238,47)
+    on=ctx[VJOB]==k
+    c=EDGE if on or ctx[HOVER]==2340+k {c=vJobInk(k)}
+    pane(ctx,q,tint(BG,0x2a5855,173*on),c)
+    label(ctx,pen(x+12,y+13,1),join(decimal(k),"    ",vCargo(k)),vJobInk(k))
+    right(ctx,pen(x+225,y+14,1),join("+",decimal(vPrice(g,j,k))),BONE)
+    if not vState(g)[3] {register(ctx,q,2340+k)}
+}
+fn vRisk(g,k,path) {
+    n=vState(g)[11]
+    for j in 0 .. len(path) {n+=vHeat(g,k,path[j])}
+    return n
+}
+fn vRouteRight(ctx,z,path) {
+    g=ctx[G] b=vState(g) k=ctx[VJOB] s=ctx[VWAY]
+    label(ctx,pen(912,118,0),join("FROM    ",upper(vPortName(b[1])),"       /       TO"),WARM)
+    nFit(ctx,rect(910,150,328,5),vPortName(z),BONE)
+    button(ctx,rect(1255,148,145,43),2322,"Read letter")
+    label(ctx,pen(913,211,1),join("Waiting families   ",decimal(b[76+z]),"      /      Dependence   ",decimal(b[40+z])," of 9"),HAZE)
+    if b[64+z] {label(ctx,pen(913,241,1),join("Street hall    /    ",g[27][z][1]),JADE)}
+    else {label(ctx,pen(913,241,1),join("No hall yet    /    ",g[27][z][1]),WARM)}
+    rail(ctx,913,274,480)
+    label(ctx,pen(912,293,0),"PARCEL      /      GROSS SILVER ON ARRIVAL",HAZE)
+    for j in 1 .. 7 {vParcel(ctx,j)}
+    para(ctx,rect(913,499,478,1),vJobText(k),BONE)
+    q="Trade route" if s {q="Low profile"}
+    button(ctx,rect(910,558,220,43),2350,join(q,"     T"))
+    right(ctx,pen(1395,569,1),join(quantity(len(path),"leg"),"   /   heat ",decimal(vRisk(g,k,path))," of 10"),WARM)
+    if len(path) {
+        e=path[0]
+        nFit(ctx,rect(913,618,480,1),join("Next    /    ",vPortName(vOther(e,b[1])),"    /    ",wordAt("Post Canal Tunnel",vMode(e))),JADE)
+    }
+    if vIllegal(k) and vRisk(g,k,path)>=10 {label(ctx,pen(913,650,1),"Likely seizure. Change route or lower heat.",HOT)}
+    t=vBlock(g,z,k,s)
+    if b[3] {t=join("In transit     /     ",vCargo(b[3])," to ",vPortName(b[2]))}
+    if len(t) {
+        pane(ctx,rect(915,685,475,56),LAC,EDGE)
+        mid(ctx,pen(1152,703,1),t,HAZE)
+    } else {
+        bannerLink(ctx,rect(905,685,492,56),2351,join("Send ",vCargo(k),"      /      Enter"))
+    }
+    mid(ctx,pen(1152,764,1),"One leg per winter. Routes and prices can change.",HAZE)
+}
+fn vRoutes(ctx) {
+    g=ctx[G] z=ctx[VTO] path=vPath(g,z,ctx[VWAY])
+    vChart(ctx,z,path)
+    vRouteRight(ctx,z,path)
+}
+fn vSlip(ctx,j,k) {
+    a=ctx[G][27][j]
+    tone(ctx,rect(681,191,717,450),0xfceac8,0xe2c691)
+    edgeBox(ctx,rect(692,202,695,428),COPPER)
+    for m in 0 .. 3 {hair(ctx,at(718,359+75*m),640,0xd9bc89)}
+    label(ctx,pen(722,232,1),join("TO     /     ",upper(vPortName(j))),RUST)
+    label(ctx,pen(721,278,4),a[3],VINK)
+    stampArt(ctx,at(1329,256),34,PAPER)
+    para(ctx,rect(723,355,619,2),a[4+3*k],VINK)
+    right(ctx,pen(1357,577,1),join("LETTER    ",two(k+1),"    /    THE SEVENTH BENCH"),RUST)
+}
+fn vLetters(ctx) {
+    g=ctx[G] z=ctx[VTO] b=vState(g) a=g[27][z] n=b[52+z]
+    vImage(ctx,2,rect(36,115,600,400))
+    label(ctx,pen(42,550,4),a[1],LIGHT)
+    para(ctx,rect(43,610,575,2),a[2],BONE)
+    button(ctx,rect(38,740,144,43),2352,"<    Previous")
+    mid(ctx,pen(335,750,2),vPortName(z),LIGHT)
+    button(ctx,rect(493,740,140,43),2353,"Next    >")
+    label(ctx,pen(683,129,4),"The unaddressed",LIGHT)
+    k=lo(1,n)
+    if ctx[VFILE] and n {k=0}
+    if n {
+        button(ctx,rect(1120,119,124,45),2420,"First letter")
+        button(ctx,rect(1254,119,141,45),2421,"Second letter")
+    }
+    vSlip(ctx,z,k)
+    outcome=vStored(b,z,k)
+    if outcome {
+        mark="SEALED    /    RECEIVED"
+        if outcome==2 {mark="SOLD    /    THE BROKER'S COPY"}
+        label(ctx,pen(692,668,1),mark,WARM)
+        para(ctx,rect(692,711,678,2),a[4+3*k+outcome],PAPER)
+    } else if b[3] {
+        label(ctx,pen(692,694,2),"The courier is busy. This letter can wait.",HAZE)
+        button(ctx,rect(696,739,470,45),2321,"Return to the parcel in transit")
+    } else {
+        label(ctx,pen(689,666,1),"Choose a route to deliver this letter or sell it to a broker.",BONE)
+        bannerLink(ctx,rect(678,727,347,50),2354,"Plan sealed delivery")
+        bannerLink(ctx,rect(1047,727,347,50),2355,"Plan a sale")
+    }
+}

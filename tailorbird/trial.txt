@@ -9,6 +9,25 @@ fn trialRound(ctx) {
     trialNeed(kind(z)==3 and bind(z)==b,"disk round trip")
     return z
 }
+fn trialPost(ctx) {
+    rest(ctx,35)
+    ctx[PILL]=7431 ctx[PICK]=home(0)
+    commandKey(ctx,117) commandKey(ctx,49)
+    if pending(ctx[G]) {commandKey(ctx,49)}
+    trialNeed(ctx[MODAL]==VDESK and ctx[PAGE]==1,"night post")
+    repaint(ctx) trialNeed(flip(ctx),"relay chart")
+    action(ctx,2307) commandKey(ctx,49) commandKey(ctx,13)
+    trialNeed(vState(ctx[G])[3]==1,"sealed post")
+    loaded(ctx,trialRound(ctx))
+    trialNeed(stepYear(ctx),"post winter")
+    if pending(ctx[G]) {commandKey(ctx,49)}
+    loaded(ctx,trialRound(ctx))
+    vOpen(ctx)
+    b=vState(ctx[G])
+    trialNeed(ctx[PAGE]==6 and b[1]==7 and b[13]==1 and vRecord(b,0)[7]==1,"Reed Mile")
+    repaint(ctx) trialNeed(flip(ctx),"receipt")
+    log("CINNABAR PASS night post, Reed Mile and receipt reload\n")
+}
 fn main() {
     ctx=initialize(host(5,12,"sea.pack",0))
     trialNeed(birdOpen(ctx),"window")
@@ -55,6 +74,7 @@ fn main() {
     trialNeed(stepYear(ctx) and crown(ctx[G])==12 and nSeal(ctx[G],1)[0]==1,"Suy succession")
     repaint(ctx) trialNeed(flip(ctx),"settlement")
     log("CINNABAR PASS Iro, Suy and the ninth bell\n")
+    trialPost(ctx)
     delay(2000)
     birdScreen(5,ctx[82][0],nil,nil)
     return 0

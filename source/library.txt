@@ -35,5 +35,11 @@ fn main(a,b,c,d) {
         if kind(art)!=2 or len(art)!=1137120 {stop("Ninth plate must be 690 by 412")}
         writePart(art)
     }
+    writePart(chapter("undercurrent"))
+    for i in 0 .. 4 {
+        frame=read(wordAt("stair.bgra boat.bgra post.bgra market.bgra",i))
+        if kind(frame)!=2 or len(frame)!=960000 {stop("The night post needs three 600 by 400 plates")}
+        writePart(frame)
+    }
     return 0
 }

@@ -8,6 +8,12 @@ Choose a target for **Courts of Smoke**. The ports share the simulation, art and
 | Windows x64 | [Build and verify the native executable](DesktopPorts.md#reproduce) · [Package the MSI](packaging/windows/README.md) |
 | Tailorbird OS | [Build and boot the dedicated VM](tailorbird/README.md#build-from-source) |
 
+## The Empire Below
+
+The new source includes both expansions. Follow the Windows steps below or the Linux and Tailorbird instructions for the desired platform. The game book now includes the correspondence and four Blender plates. The new native game pack SHA-256 is **6F75769D49AAE597E7B340935239FC42E9ED9B5A2168BC4391355BF95BD18A79**. Packaged installers and previously published downloads predate this work.
+
+For [gameplay](docs/EmpireBelow.md) press **U** at the title. Run the [matched campaign checks](checks/below/README.md) to compare ruler policies and the [census checks](checks/Below.md) for all four hearings. Original game assets for the new post are part of this source snapshot. Blender is only needed to rerender them.
+
 ## The Ninth Mouth
 
 The pack is integrated on main. The [chapter catalogue](docs/Ninth.md) and [rules](design/Ninth.md) describe what changed since v1.3.0. Use a fresh build directory. With PowerShell 7.2+ and [Humboldt 32e42db](https://github.com/KirtusJ/Humboldt/tree/32e42db79d6a222f8ee434e8cf417022855d6b6c) in a sibling directory, build and verify the Windows x64 game from this checkout.

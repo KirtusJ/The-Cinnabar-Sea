@@ -8,6 +8,10 @@ A field guide for one player. Change the world seed in Settings before choosing 
 | Linux x86-64 | After installing the Debian package, use the games menu or run `the-cinnabar-sea`. In the portable folder run `./Cinnabar` with SDL2 installed. |
 | Tailorbird OS | From the `Play` folder, run `.\Play.ps1` in PowerShell with QEMU x86-64 and UEFI available. Find **Cinnabar** in the bird menu. |
 
+## The Empire Below
+
+[The new expansion](docs/EmpireBelow.md) runs from **U** at court selection or **U**, then **1** from a continuing game. Back up existing files and use a fresh writable folder. While the post is active, **U** opens the desk and **V** toggles the night globe. Court dispatches still take priority.
+
 ## The Ninth Mouth
 
 **On main, after v1.3.0.** At the title, **Enter** starts the normal campaign. **N** delegates the first six years with your selected court. **J** opens [four challenges](docs/Ninth.md). Press **2** there to play a single winter at Red Stair.
