@@ -1,16 +1,16 @@
 # The Cinnabar Sea for Debian
 
-**The Whole Sea · 1.4.0-1 · amd64**
+**The Empty Chair · 1.5.0-1 · amd64**
 
-This package installs the same Linux game as the v1.4.0 tarball. It adds a launcher, a games menu entry with the court seal, an offline guide and a manual page. You can start it from any working directory.
+This package installs the same Linux game as the v1.5.0 tarball. It adds a launcher, a games menu entry with the court seal, an offline guide and a manual page. You can start it from any working directory.
 
 ## Install and play
 
-Download [the-cinnabar-sea_1.4.0-1_amd64.deb](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/the-cinnabar-sea_1.4.0-1_amd64.deb) and [its SHA-256 file](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/the-cinnabar-sea_1.4.0-1_amd64.deb.sha256) into one folder. From that folder run
+Download [the-cinnabar-sea_1.5.0-1_amd64.deb](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/the-cinnabar-sea_1.5.0-1_amd64.deb) and [its SHA-256 file](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/the-cinnabar-sea_1.5.0-1_amd64.deb.sha256) into one folder. From that folder run
 
 ~~~sh
-sha256sum -c the-cinnabar-sea_1.4.0-1_amd64.deb.sha256
-sudo apt install ./the-cinnabar-sea_1.4.0-1_amd64.deb
+sha256sum -c the-cinnabar-sea_1.5.0-1_amd64.deb.sha256
+sudo apt install ./the-cinnabar-sea_1.5.0-1_amd64.deb
 ~~~
 
 Open **The Cinnabar Sea** in the games menu or run `the-cinnabar-sea` as your normal user. APT resolves SDL2 from your configured repositories. The package adds no repositories or background services. For help, run `man 6 the-cinnabar-sea` or `zless /usr/share/doc/the-cinnabar-sea/PLAY.md.gz`.
@@ -21,11 +21,11 @@ Press **S** to save and wait for confirmation. The installed game stores the thr
 
 The portable version saves in its working directory. To bring over a campaign, start the installed game once, close both games, back up both directories and copy the chosen `Cinnabar-*.sav` files to unoccupied slots. Launch the installed game and press **S** to load. [Save formats](../../PLAY.md#keeping-a-game)
 
-Use `sudo apt remove the-cinnabar-sea` to uninstall. User saves remain in the account's data directory. To upgrade from v1.3.0, back up that directory, download the new package and install the file with APT.
+Use `sudo apt remove the-cinnabar-sea` to uninstall. User saves remain in the account's data directory. To upgrade from v1.3.0 or v1.4.0, back up that directory, download the new package and install the file with APT.
 
 ## Build the package
 
-From the repository root on Debian 12 amd64, first [build the source at the v1.4.0 tag](../../BUILD.md#native-assembly-and-check) or extract the [v1.4.0 Linux tarball](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-linux-x86_64.tar.gz). Use the packaging files from the same revision.
+From the repository root on Debian 12 amd64, first [build the source at the v1.5.0 tag](../../BUILD.md#native-assembly-and-check) or extract the [v1.5.0 Linux tarball](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/The-Cinnabar-Sea-linux-x86_64.tar.gz). Use the packaging files from the same revision.
 
 Use a normal account with Debian's standard shell tools, binutils and dpkg. Install `desktop-file-utils` to enable desktop entry validation at build time. Pick the command that matches the executable you have.
 
@@ -47,4 +47,4 @@ dpkg -V the-cinnabar-sea
 SDL_VIDEODRIVER=dummy the-cinnabar-sea --self-test
 ~~~
 
-The diagnostic writes `cinnabar-selftest.sav` and exercises the campaign through winter 883. [Package review](../../checks/Release140.md)
+The diagnostic writes `cinnabar-selftest.sav` and exercises the campaign through winter 883. [Package review](../../checks/Release150.md)

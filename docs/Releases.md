@@ -1,12 +1,20 @@
 # The Cinnabar Sea · Release catalogue
 
-## v1.5.0 · The Empty Chair
-
-**Source.** There are no packages yet. [Build it](../BUILD.md) for Windows, Linux or Tailorbird OS.
+## [v1.5.0 · The Empty Chair](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.5.0)
 
 [![One empty chair, and the two who may come for it](brand/Falls.webp)](TheFall.md)
 
 The throne at Red Stair can fall empty, and two stories begin there. They were first published apart and now share one campaign, one save file and one seat.
+
+| Platform | Download | Start a campaign |
+| --- | --- | --- |
+| **Windows x64** | [Installer (.msi)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/The-Cinnabar-Sea-windows-x64.msi) · [Portable ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/The-Cinnabar-Sea-windows-x64.zip) | Install and open **The Cinnabar Sea** from Start, or extract the ZIP and run `The Cinnabar Sea.exe`. [Windows guide](../windows/README.md) |
+| **Linux x86-64** | [Debian (.deb)](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/the-cinnabar-sea_1.5.0-1_amd64.deb) · [Portable tar.gz](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/The-Cinnabar-Sea-linux-x86_64.tar.gz) | [Install with APT](../packaging/debian/README.md#install-and-play) or extract the archive and run `./Cinnabar` with SDL2 installed. |
+| **Tailorbird OS** | [QEMU VM ZIP](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/The-Cinnabar-Sea-tailorbird-x86_64.zip) | Run `.\Play.ps1` in the extracted `Play` folder and search for **Cinnabar** in the bird menu. [QEMU and UEFI setup](../tailorbird/README.md) |
+
+[MSI checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/The-Cinnabar-Sea-windows-x64.msi.sha256) · [DEB checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/the-cinnabar-sea_1.5.0-1_amd64.deb.sha256) · [Archive checksums](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/SHA256SUMS)
+
+All five downloads hold the same game, with all seven packs. The Windows installer and the Debian package replace v1.3.0 or v1.4.0 and leave your saves alone. Both Windows downloads are unsigned.
 
 | Pack | Key | Guide | By |
 | --- | --- | --- | --- |
@@ -16,9 +24,20 @@ The throne at Red Stair can fall empty, and two stories begin there. They were f
 - At most one of them takes the chair in a campaign. [Who, and when](TheFall.md#who-gets-the-chair)
 - Saves of v1.3.0 and v1.4.0 open in it. Keep copies. A save that v1.5.0 has written should not go back.
 - Six example saves, three for each. [Where to start](TheFall.md#try-it-in-five-minutes)
-- The Windows build keeps its examples under `Examples`, away from your own slots.
+- The Windows downloads have them under `Examples`, away from your own slots. For Linux take [these three](falls/Three-Winters.zip) and [these three](ash/Three-Ledgers.zip).
+- Tailorbird OS has a new disk. Campaigns stay on the old one.
 
-[How it was tested, and what was not](../checks/TheFall.md) · [How the two were joined](../design/Two-falls.md) · [Both first editions](../timelines/README.md)
+[How it was tested, and what was not](../checks/TheFall.md) · [Installers and upgrades](../checks/Release150.md) · [How the two were joined](../design/Two-falls.md) · [Both first editions](../timelines/README.md)
+
+### v1.5.0 checksums
+
+~~~text
+d47cde4972757e3ce744658607f5c8f3c67b032f1aa67509695fc9f7dc9cf5ca  The-Cinnabar-Sea-windows-x64.msi
+c4eb4908ccf61453d91a8a069678a147254f2846ecbfc10c640a05b43fdf751e  the-cinnabar-sea_1.5.0-1_amd64.deb
+23287794d3501bdfe11863f66b63bd7d1deb98d8b99ee479e945cec7ed838269  The-Cinnabar-Sea-linux-x86_64.tar.gz
+d339fc38273a9f5cd02aa6d4b77f96e8659d821bed91c9d6614569a147bafa9e  The-Cinnabar-Sea-windows-x64.zip
+3c02c7c44e587fdf3b8dc5da85d16abf836bad0762dbf1d7d8c7b41b6a1db6b6  The-Cinnabar-Sea-tailorbird-x86_64.zip
+~~~
 
 ## [v1.4.0 · The Whole Sea](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.4.0)
 
@@ -57,7 +76,7 @@ The planet has a landmark for each of the 57 districts. [How the whole was check
 
 Back up your saves, open the old one and save into a different slot. The old game cannot read a save once the new one has written it. The packs join from the year you open it. Whale wakes that have already passed do not come back. On Tailorbird OS a new disk comes with the download, and campaigns stay on the old one. See [save locations](../PLAY.md#keeping-a-game).
 
-### Checksums
+### v1.4.0 checksums
 
 ~~~text
 cf347cbe5eefc117bc8660647d171a4ccbf71008e8efd444e54c276c522f9fd1  The-Cinnabar-Sea-windows-x64.msi

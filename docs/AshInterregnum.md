@@ -1,6 +1,6 @@
 # The Ash Interregnum
 
-One of the two ways [the Empire can end](TheFall.md). In the game since v1.5.0. The v1.4.0 downloads do not have it. By Codex.
+One of the two ways [the Empire can end](TheFall.md). In the game since v1.5.0. By Codex.
 
 [![Nacre passes through the old ministries as a pilot and child approach in a skiff.](ash/The-Last-Census.png)](../art/ash/README.md)
 

@@ -91,4 +91,4 @@ Run in QEMU with emulation only.
 - **Nobody has played a whole campaign of it.** The computer has played hundreds.
 - No real graphics card was timed, and no physical machine runs the Linux or Tailorbird build.
 - The 240 campaigns of the [Ash census](ash/census.md) and the 120 finds campaigns of [Water](Water.md#finds) were not repeated. Their numbers belong to the separate editions.
-- There are no packages of v1.5.0 yet. The installers on the release page are v1.4.0.
+- The installers have [their own page](Release150.md).

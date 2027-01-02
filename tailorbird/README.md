@@ -1,14 +1,12 @@
 # The Cinnabar Sea on Tailorbird OS
 
-**The Whole Sea** · Spring 684 to winter 883 · Local single player
+**The Empty Chair** · Spring 684 to winter 883 · Local single player
 
-**[Download v1.4.0](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-tailorbird-x86_64.zip)**
+**[Download v1.5.0](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.5.0/The-Cinnabar-Sea-tailorbird-x86_64.zip)** · New: [both ways the Empire can end](../docs/TheFall.md)
 
-**v1.5.0 is in this source and [builds](#build-from-source). The download above is still v1.4.0,** without [the two falls](../docs/TheFall.md).
+This experimental, standalone VM build combines the [v1.5.0 game](../docs/Releases.md) with [Tailorbird OS 2.0.0 at 8af8269](https://github.com/KirtusJ/Tailorbird-OS/commit/8af82692479d54d6aa11be3a46fb4cc280439885). It boots straight into the normal Tailorbird desktop. The seal over two waves is the new launcher icon.
 
-This experimental, standalone VM build combines the [v1.4.0 game](../docs/Releases.md) with [Tailorbird OS 2.0.0 at 8af8269](https://github.com/KirtusJ/Tailorbird-OS/commit/8af82692479d54d6aa11be3a46fb4cc280439885). It boots straight into the normal Tailorbird desktop. The seal over two waves is the new launcher icon.
-
-The v1.4.0 disk has all five packs. It stores small label banks as read-only system files alongside the game pack. The game still writes its ledgers under the guest notes directory. Use a separate VM disk for this build.
+The disk has all seven packs. It stores small label banks as read-only system files alongside the game pack. The game still writes its ledgers under the guest notes directory. Use a separate VM disk for this build.
 
 ## The Empire Below
 
@@ -33,7 +31,7 @@ Use QEMU x86-64 with UEFI. The launcher looks for QEMU on PATH or in Program Fil
 
 The launcher verifies the ISO on first use and creates **Cinnabar-World.img** next to it. This disk holds your campaigns. Back it up while the VM is off. Keep the same disk for the next session. To start a separate world, put the three launch files in a fresh folder. The three manual ledgers live under `/notes/Cinnabar-1.sav` through `/notes/Cinnabar-3.sav`. The decade ledger is `/notes/Cinnabar-0.sav`.
 
-The data of the game is too large for that partition as it is. The build folds it with `source/squeeze.txt` and the game unfolds it at the start. The v1.4.0 disk [boots, plays and keeps a campaign through a restart](../checks/Release140.md), and so does [one built from v1.5.0](../checks/TheFall.md#tailorbird-os).
+The data of the game is too large for that partition as it is. The build folds it with `source/squeeze.txt` and the game unfolds it at the start. The v1.5.0 disk [boots, plays and keeps a campaign through a restart](../checks/Release150.md).
 
 **Use this image as a dedicated VM.** The published UEFI file and the expansion both fit the 64 MiB startup partition. Neither leaves enough space for the usual backup and staged update. Keep it separate from an installed system. Booting read-only as a CD or in snapshot mode can discard your saves. This build is meant for a private game disk. It has no bundled AI model or audio.
 

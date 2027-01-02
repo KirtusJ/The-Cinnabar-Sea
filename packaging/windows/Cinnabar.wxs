@@ -5,7 +5,7 @@
   <Product Id="$(var.ProductCode)" Name="$(var.App)" Language="1033" Version="$(var.Version)"
            Manufacturer="Kirtus Justus" UpgradeCode="75088EF0-B53E-4BD6-9949-954DFE335F5B">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
-             InstallPrivileges="limited" Description="The Cinnabar Sea - The Whole Sea" />
+             InstallPrivileges="limited" Description="The Cinnabar Sea - The Empty Chair" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
     <MajorUpgrade Schedule="afterInstallInitialize"
                   DowngradeErrorMessage="A newer edition of [ProductName] is already installed." />
@@ -33,7 +33,7 @@
             <File Id="Cinnabar" Name="$(var.App).exe" Source="$(var.GameExe)" Checksum="yes" />
             <File Id="GameDigest" Name="SHA256SUMS.txt" Source="$(var.Work)\SHA256SUMS.txt" />
             <File Id="FieldGuide" Source="$(var.Work)\PLAY.md" />
-            <File Id="Instructions" Source="$(var.Repo)\windows\README.md" />
+            <File Id="Instructions" Source="$(var.Work)\README.md" />
             <Shortcut Id="StartGame" Directory="ProgramMenuFolder" Name="$(var.App)"
                       Target="[#Cinnabar]" WorkingDirectory="INSTALLFOLDER"
                       Description="Lead one of fifteen courts through two hundred winters" />
@@ -49,6 +49,17 @@
               <File Id="Canary" Source="$(var.Repo)\notices\Canary-MIT.txt" />
               <File Id="Humboldt" Source="$(var.Repo)\notices\Humboldt-MIT.txt" />
               <RemoveFolder Id="CreditsDirectory" On="uninstall" />
+            </Component>
+          </Directory>
+          <Directory Id="Examples" Name="Examples">
+            <Component Id="ExampleCampaigns" Guid="7D9AE7E1-2B95-482D-8AD6-486F317F780D" Win64="yes">
+              <RegistryValue Root="HKCU" Key="$(var.Key)" Name="Examples" Type="integer"
+                             Value="1" KeyPath="yes" />
+              <!-- Archives, so that no campaign save is ever an installer file. -->
+              <File Id="AshExamples" Name="The Ash Interregnum.zip" Source="$(var.Repo)\docs\ash\Three-Ledgers.zip" />
+              <File Id="WaterExamples" Name="The Water Sits Down.zip" Source="$(var.Repo)\docs\falls\Three-Winters.zip" />
+              <File Id="SixthSeal" Name="The Sixth Seal.html" Source="$(var.Repo)\docs\ash\The-Sixth-Seal.html" />
+              <RemoveFolder Id="ExamplesDirectory" On="uninstall" />
             </Component>
           </Directory>
           <Directory Id="Fonts" Name="fonts">
@@ -67,6 +78,7 @@
       <ComponentRef Id="Game" />
       <ComponentRef Id="Credits" />
       <ComponentRef Id="FontLicenses" />
+      <ComponentRef Id="ExampleCampaigns" />
     </Feature>
     <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
     <WixVariable Id="WixUIDialogBmp" Value="$(var.Work)\Welcome.bmp" />

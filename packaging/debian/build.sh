@@ -10,7 +10,7 @@ out=${2:-"$repo/build"}
 name=the-cinnabar-sea
 version=$(sed -n 's/^Version: //p' "$here/control")
 # The release commit time, overridable by the caller.
-export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1798786800}
+export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1798826400}
 
 if [ "$#" -gt 2 ] || [ ! -f "$exe" ]; then
     echo "Usage: sh $0 [path/to/Cinnabar [output-directory]]" >&2

@@ -1,6 +1,6 @@
 # Building The Cinnabar Sea
 
-This is the source of **v1.5.0**, with [both ways the Empire can end](docs/TheFall.md). The packages on the release page are v1.4.0.
+This is the source of **v1.5.0**, with [both ways the Empire can end](docs/TheFall.md). The [packages](docs/Releases.md) are built from it.
 
 ## The short way
 

@@ -8,7 +8,7 @@ A cub steps off an armored whale at Red Stair carrying a chipped rice bowl. The 
 
 [![Four chapter starts beneath the arrival, the winter crossing and the last invitation](shots/WhaleChapters.webp)](shots/WhaleChapters.webp)
 
-[Download v1.4.0](Releases.md) and press **J** at the title. For a first visit choose **2**. Iro has one winter left, Suy has already sent a ferry and Yun holds Red Stair. The whale has ten life. The fleet can deal nine damage.
+[Download the game](Releases.md) and press **J** at the title. For a first visit choose **2**. Iro has one winter left, Suy has already sent a ferry and Yun holds Red Stair. The whale has ten life. The fleet can deal nine damage.
 
 To try the one-winter decision without the game, [download the standalone atlas](https://raw.githubusercontent.com/KirtusJ/The-Cinnabar-Sea/main/docs/atlas/The-Ninth-Mouth.html), save it as an HTML file, open it locally and choose **Try A Crown for Two**. The atlas contains the results of 43 actual continuations of this position.
 

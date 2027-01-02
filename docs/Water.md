@@ -2,7 +2,7 @@
 
 One of the two ways [the Empire can end](TheFall.md): nobody picks it up, and somebody asks very politely if it is being used.
 
-Press **F** on the map. In the game since v1.5.0. The v1.4.0 downloads do not have it.
+Press **F** on the map. In the game since v1.5.0.
 
 ![A plain red chair in an empty hall. Water has come in at the door.](plates/WaterChair.png)
 

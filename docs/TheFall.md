@@ -36,7 +36,7 @@ Living under either of them is a way to play, not a defeat.
 | **2** · Winter 733 | The water stands at the sill of White Bowl | Kneel, ask for time, move inland, or refuse |
 | **3** · Winter 744 | You knelt. He has come down to your height and asks how much rice you have. It is 28 | Say 14. Say 42 |
 
-[Three more saves](ash/Three-Ledgers.zip) belong to Nacre: Dais in 730, Lin in 714 and Lin in 727. Both archives use the names of your own three slots. **Put them in an empty folder with a copy of the game**, never over your own campaigns. Press **S** to load. On Windows a new build has them under `Examples`.
+[Three more saves](ash/Three-Ledgers.zip) belong to Nacre: Dais in 730, Lin in 714 and Lin in 727. Both archives use the names of your own three slots. **Put them in an empty folder with a copy of the game**, never over your own campaigns. Press **S** to load. The Windows downloads already have them under `Examples`.
 
 [![Winter 724. The chair has been offered round and Dais is asked. I am, or No.](shots/FallOffered724.webp)](Water.md)
 
