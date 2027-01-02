@@ -1,0 +1,60 @@
+Woven playash 7f4d52fd56520a34b41a10e78e095756fb33380ee726f2688aee75a84b881bde
+PASS all three street customs, cooldown, 39 observances through 883
+PASS two residences, two regencies, seat move, vacancy, tribute answer, 10 invalid ledgers and five 12-winter continuation pairs
+PASS legacy 790 through 883 with 10 unchanged reopens
+mode  0  seeds 1500-1504
+mode  0  seeds 1505-1509
+mode  0  seeds 1515-1519
+mode  0  seeds 1510-1514
+mode  0  seeds 1525-1529
+mode  0  seeds 1520-1524
+mode  0  seeds 1530-1534
+mode  0  seeds 1535-1539
+mode  0  seeds 1545-1549
+mode  0  seeds 1540-1544
+mode  0  seeds 1550-1554
+mode  0  seeds 1555-1559
+mode  0  seeds 1560-1564
+mode  0  seeds 1565-1569
+mode  0  seeds 1570-1574
+mode  0  seeds 1575-1579
+mode  0  seeds 1580-1584
+mode  0  seeds 1585-1589
+mode  0  seeds 1590-1594
+mode  0  seeds 1595-1599
+mode  0  seeds 1600-1604
+mode  0  seeds 1605-1609
+mode  0  seeds 1615-1619
+mode  0  seeds 1610-1614
+mode  0  seeds 1620-1624
+mode  0  seeds 1625-1629
+mode  0  seeds 1630-1634
+mode  0  seeds 1635-1639
+mode  0  seeds 1640-1644
+mode  0  seeds 1645-1649
+mode 10  seeds 1500-1504
+mode 10  seeds 1505-1509
+mode 10  seeds 1510-1514
+mode 20  seeds 1500-1504
+mode 20  seeds 1505-1509
+mode 20  seeds 1510-1514
+mode 30  seeds 1500-1504
+mode 30  seeds 1505-1509
+mode 30  seeds 1510-1514
+mode 21  seeds 1500-1504
+mode 21  seeds 1505-1509
+mode 21  seeds 1510-1514
+mode 23  seeds 1500-1504
+mode 23  seeds 1505-1509
+mode 23  seeds 1510-1514
+mode 25  seeds 1500-1504
+mode 25  seeds 1505-1509
+mode 25  seeds 1510-1514
+opening,policy,runs,paper,vacant,arrived,defeated,dragon_at_close,city_of_teeth,player_bound,peak,sum_peaks,tribute_winters,moved,new_dynasty,restored,writs,stories,other_actions,reloads
+0,0,150,147,109,3,0,3,1,1,11,12,97,137,142,0,0,0,0,3277
+1,0,15,5,15,15,11,4,15,14,14,195,1235,6,6,0,0,0,0,1395
+2,0,15,2,15,15,12,3,15,15,14,202,1813,4,4,0,0,0,0,1530
+2,1,15,12,15,15,15,0,0,15,5,65,136,15,15,0,150,164,0,481
+2,3,15,1,15,15,6,9,15,15,14,204,1974,1,1,0,1972,250,0,2506
+2,5,15,11,15,15,15,0,15,15,14,155,432,11,9,4,1967,291,2843,1505
+3,0,15,15,12,0,0,0,0,0,0,0,0,15,14,0,0,0,0,335

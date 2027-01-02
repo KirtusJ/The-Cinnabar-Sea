@@ -1,0 +1,445 @@
+use fallpen,fallrules,falltext,findtext,findshelf
+# The Water Sits Down. Pages 0 Red Stair, 1 The audience, 2 Where it stands,
+# 3 What he holds, 4 How it works, 6 The shelf.
+# Ids 2701..2705 tabs, 2710+k relight, 2720+k carry, 2731 chair, 2741 door,
+# 2751 answers, 2760 dig, 2761 Qiu, 2762 no.
+fn fdB(g) {return g[12][11264:12288]}
+fn fdC(g,i) {p=11328+16*i return g[12][p:p+16]}
+fn fdPhase(g) {return fdB(g)[3]}
+fn fdSunk(g) {
+    if fdPhase(g)!=2 {return 0}
+    return lo(15,fdB(g)[6])
+}
+# The page floods with the courts. At fourteen only the tabs are dry.
+fn fdTide(ctx) {
+    g=ctx[G] p=fdPhase(g) n=fdSunk(g)
+    if p==2 {
+        y=852-46*n
+        tone(ctx,rect(8,y,1424,891-y),0x0e3a43,0x04090d)
+        # The tide mark stays in the margins, clear of the writing.
+        for j in 0 .. 2 {
+            slab(ctx,rect(8+1400*j,y,24,2),0x6fb9b0)
+            for k in 1 .. 4 {slab(ctx,rect(8+1400*j,y+7*k,24-5*k,1),0x2b6468)}
+        }
+    }
+    if p==3 {tone(ctx,rect(8,700,1424,191),0x1b2a2e,0x8d938f)}
+}
+fn fdTabName(g,k) {
+    return split("Red Stair|The audience|Where it stands|What he holds|How it works||The shelf",124)[k]
+}
+fn fdFrame(ctx) {
+    g=ctx[G] b=fdB(g)
+    layer(ctx,rect(0,0,1440,900)) fdTide(ctx)
+    s="The Water Sits Down" if fdPhase(g)<2 {s="The Empty Chair"} if ctx[PAGE]==6 {s="What Came Loose"}
+    label(ctx,pen(35,20,5),s,LIGHT)
+    button(ctx,rect(1276,23,132,42),4,"Close   Esc")
+    n=0
+    for j_ in 0 .. 7 {
+        # The shelf stands second. The rest keeps its order.
+        k=number(wordAt("0 6 1 2 3 4 5",j_))
+        if k>0 and k<4 and fdPhase(g)<2 or k==5 {continue}
+        x=34+198*n n+=1 on=ctx[PAGE]==k id=2701+k
+        tabWash(ctx,rect(x,82,190,38),id,on)
+        ink=HAZE if on or ctx[HOVER]==id {ink=LIGHT}
+        if (k==1 and b[11] or k==6 and fsWaits(g)) and not on {ink=HOT}
+        mid(ctx,pen(x+95,92,2),fdTabName(g,k),ink)
+    }
+    rail(ctx,34,128,1372) rail(ctx,34,826,1372)
+    label(ctx,pen(38,845,2),fwStatus(g),BONE)
+    bannerLink(ctx,rect(1095,840,310,44),4,"Return to the map    Esc")
+}
+fn fdPrint(ctx,k) {
+    plateAt(ctx,at(34,146),k)
+    edgeBox(ctx,rect(33,145,692,414),WARM)
+    for j in 0 .. 4 {gem(ctx,at(33+j%2*691,145+j/2*413),5,LIGHT)}
+}
+fn fdPlateOf(g) {
+    n=fdB(g)[7]
+    if n==4 or n==5 {return 3}
+    if n==6 {return 5}
+    return n
+}
+fn fdPaper(ctx,t,s) {
+    tone(ctx,rect(34,574,690,180),0xffedc4,0xeace96)
+    edgeBox(ctx,rect(39,579,680,170),0xc09250)
+    nFit(ctx,rect(59,594,640,4),t,0x6b2d20)
+    para(ctx,rect(59,642,640,2),s,0x2b2821)
+}
+# One numbered choice. The number is its key.
+fn fdCard(ctx,q,id,a) {
+    g=ctx[G] x=xp(q) y=yp(q) w=wide(q) h=tall(q)
+    can=fdOpen(g,id) bg=0x122f35 edge=0x385156 ink=LIGHT text=BONE
+    if not can {bg=0x102327 ink=HAZE text=0x7d9592}
+    if can {
+        register(ctx,q,id)
+        if ctx[HOVER]==id {bg=0x275152 edge=LIGHT}
+    }
+    tone(ctx,q,bg,tint(bg,INK,75)) edgeBox(ctx,q,edge)
+    slab(ctx,rect(x,y,4,h),WARM)
+    low=6*(h<100) circle(ctx,at(x+33,y+28-low),15,ink)
+    mid(ctx,pen(x+33,y+17-low,2),decimal(a[0]),INK)
+    nFit(ctx,rect(x+61,y+14,w-80,3),a[1],ink)
+    para(ctx,rect(x+25,y+52-7*(h<100),w-45,1),a[2],text)
+}
+fn fdPair(ctx,y,a,b) {
+    label(ctx,pen(753,y,1),a,HAZE)
+    right(ctx,pen(1406,y,1),b,WARM)
+}
+fn fdOffices(ctx) {
+    g=ctx[G] b=fdB(g)
+    nFit(ctx,rect(752,144,654,1),"RED STAIR    /    THE SIX OFFICES",WARM)
+    label(ctx,pen(752,164,4),join(decimal(6-fdShut(g))," of 6 are open"),LIGHT)
+    right(ctx,pen(1406,176,1),join("Authority    ",decimal(g[0][AUTH])," of 100"),BONE)
+    nBar(ctx,rect(752,208,654,10),vec3(g[0][AUTH],100,0),JADE)
+    for k in 0 .. 6 {
+        y=230+91*k shut=(b[0]>>k)&1
+        bg=0x122f35 if shut {bg=0x1b1516}
+        tone(ctx,rect(752,y,654,84),bg,tint(bg,INK,80)) edgeBox(ctx,rect(752,y,654,84),0x385156)
+        c=JADE if shut {c=0x6a3026}
+        circle(ctx,at(778,y+24),9,c) if not shut {circle(ctx,at(778,y+24),4,0xffedb0)}
+        label(ctx,pen(800,y+11,3),fwOffice(k),LIGHT)
+        s=fwOfficeOpen(k) c=BONE
+        if shut {s=fwCause(k) c=HAZE}
+        para(ctx,rect(770,y+44,618,1),s,c)
+        fdKey(ctx,y,k)
+    }
+}
+fn fdKey(ctx,y,k) {
+    g=ctx[G] b=fdB(g) who=b[48+k]
+    if not (b[0]>>k)&1 {
+        if fallCan(g,2,k) {button(ctx,rect(1216,y+6,178,32),2720+k,"Carry it home  +25s")}
+        return 0
+    }
+    t="" if who and who<16 {t=join("Gone to ",title(g,who-1))}
+    s=join(decimal(b[40+k]+683),"    ",t) x=1388
+    if fallCan(g,1,k) {button(ctx,rect(1236,y+6,158,32),2710+k,"Relight  20s 12r") x=1222}
+    right(ctx,pen(x,y+14,1),s,WARM)
+}
+fn fdChair(ctx) {
+    g=ctx[G]
+    nFit(ctx,rect(752,144,654,1),"THE CHAIR HAS BEEN OFFERED ROUND",WARM)
+    label(ctx,pen(752,166,5),"Is anybody using this?",LIGHT)
+    para(ctx,rect(753,236,640,2),fwChair(g),BONE)
+    fdCard(ctx,rect(752,440,654,120),2731,vec3(1,"I am","120 silver. Three offices are lit again. Authority 40. Red Stair is yours to keep."))
+    fdCard(ctx,rect(752,580,654,120),2732,vec3(2,"No","Nobody has to answer for it. The door stays open."))
+    fdShrugs(ctx,720)
+}
+# What the others said when it was offered to them. Three at a time.
+fn fdShrugs(ctx,y) {
+    g=ctx[G] n=0 k=season(g)%15
+    for j in 0 .. 15 {
+        i=(k+j)%15
+        if n>2 or i==us(g) or not alive(g,i) {continue}
+        label(ctx,pen(753,y+30*n,1),title(g,i),WARM) nFit(ctx,rect(838,y+30*n,566,1),fwShrug(i),HAZE) n+=1
+    }
+}
+fn fdDoor(ctx) {
+    g=ctx[G]
+    nFit(ctx,rect(752,144,654,1),"IT HAS COME TO THE GATE AND WAITS TO BE ANNOUNCED",WARM)
+    label(ctx,pen(752,166,4),"The water is at your door",LIGHT)
+    para(ctx,rect(753,214,640,2),fwDoor(g,us(g)),BONE)
+    for k in 1 .. 5 {fdCard(ctx,rect(752,290+114*k-60,654,104),2740+k,vec3(k,fwDoorWord(k),fwDoorDoes(k)))}
+}
+fn fdEnded(ctx) {
+    g=ctx[G] b=fdB(g)
+    nFit(ctx,rect(752,144,654,1),join("WINTER ",decimal(b[9]+684)),WARM)
+    label(ctx,pen(752,166,5),fwEndName(b[8]),LIGHT)
+    para(ctx,rect(753,244,640,2),fwEnd(g,b[8]),BONE)
+    if b[8]==1 {para(ctx,rect(753,430,640,1),fwQiu(g),WARM)}
+    para(ctx,rect(753,560,640,2),fwAfter(g),HAZE)
+}
+fn fdReign(ctx) {
+    g=ctx[G] b=fdB(g) i=us(g)
+    c=fdC(g,lo(i,14))
+    nFit(ctx,rect(752,144,654,1),join("SINCE ",decimal(b[5]+684),"    /    ",upper(fwStageName(b[7]))),WARM)
+    label(ctx,pen(752,166,5),"Gonggong",LIGHT)
+    right(ctx,pen(1406,186,2),join(decimal(b[6])," courts on their knees"),BONE)
+    if i<15 and not alive(g,i) {
+        nFit(ctx,rect(753,236,640,3),"In exile",WARM) para(ctx,rect(753,276,640,1),fwExile(g),HAZE)
+    }
+    if i<15 and alive(g,i) {
+        nFit(ctx,rect(753,236,640,3),fwCourtState(c[0]),JADE)
+        if fallCan(g,4,1) {button(ctx,rect(1186,230,220,34),2741,"Go down and kneel")}
+        para(ctx,rect(753,276,640,1),fwVoice(i,c[0]),HAZE)
+    }
+    para(ctx,rect(753,330,640,2),fwAdvice(g),BONE)
+    fdPair(ctx,420,"Channels cut in secret",join(decimal(b[18])," of 9"))
+    nBar(ctx,rect(752,444,654,8),vec3(lo(9,b[18]),9,0),0x4f9d8b)
+    fdPair(ctx,462,"Courts that said no this winter",join(decimal(b[19])," of 8"))
+    nBar(ctx,rect(752,486,654,8),vec3(lo(8,b[19]),8,0),0xb5573f)
+    fdCard(ctx,rect(752,508,654,92),2760,vec3(1,"Cut a channel in the night","8 silver, or 20 without surveyors. Nine in all and he can be led to the sea. He may ask about it."))
+    fdCard(ctx,rect(752,608,654,92),2762,vec3(2,"Say no","It counts if eight say it in one winter. You cannot say it once you have given it away."))
+    s="There is something he does not know. They would know it on the mountains, if you have ever listened there."
+    if fallCan(g,7,0) {s="You know who answers for her, and since when. Nobody has told him. He is listening."}
+    fdCard(ctx,rect(752,708,654,92),2761,vec3(3,"Tell him what you heard",s))
+}
+fn fdStair(ctx) {
+    g=ctx[G] p=fdPhase(g) b=fdB(g)
+    fdPrint(ctx,fdPlateOf(g))
+    fdPaper(ctx,fwStageName(b[7]),fwStage(b[7]))
+    para(ctx,rect(38,766,684,1),fdHintLine(g),HAZE)
+    if p==0 {fdOffices(ctx)}
+    if p==1 {fdChair(ctx)}
+    if p==3 {fdEnded(ctx)}
+    if p==2 and b[8] {fdEnded(ctx)}
+    if p==2 and not b[8] {
+        if fdAsked(g) {fdDoor(ctx)} else {fdReign(ctx)}
+    }
+}
+fn fdAsked(g) {i=us(g) return fdPhase(g)==2 and i<15 and alive(g,i) and fdC(g,i)[0]==1}
+fn fdHintLine(g) {
+    s=fwWinter(g)
+    if len(s)>1 {return s}
+    n=fdB(g)[14]
+    if fdPhase(g)<2 {return "He has not been seen for a very long time."}
+    if not n {return "Nobody here has spoken with him yet."}
+    return fwHint(g,lo(7,n-1))
+}
+fn fdShut(g) {n=0 for k in 0 .. 6 {n+=(fdB(g)[0]>>k)&1} return n}
+fn fdAudience(ctx) {
+    g=ctx[G] b=fdB(g) q=b[11] n=b[14]
+    fdPrint(ctx,4)
+    if q {
+        fdPaper(ctx,join("Winter ",decimal(stamp(g)),"    /    He asks"),fwQuestion(g,q))
+        nFit(ctx,rect(752,144,654,1),"HE HAS COME DOWN TO YOUR HEIGHT AND IS LISTENING",WARM)
+        for k in 1 .. 4 {fdCard(ctx,rect(752,60+114*k,654,104),2750+k,vec3(k,fwAnswer(g,q,k),fdMoves(g,q,k)))}
+    } else {
+        s="He is not asking anything today." t=" "
+        if n {
+            m=lo(48,n)-1 r=fdRecord(g,m)
+            s=join("Winter ",decimal(r[0]+683)) t=fwReply(g,r[1],r[6])
+        } else if fdPhase(g)==2 {t="He hears each court that kneels, every third winter. He lowers himself. It takes a while."}
+        else {t="The hall is swept every morning. There is nobody to be heard by."}
+        fdPaper(ctx,s,t)
+        nFit(ctx,rect(752,144,654,1),"WHAT HE HAS KEPT OF WHAT YOU SAID",WARM)
+        k=0 if n {para(ctx,rect(753,488,640,1),fwHint(g,lo(7,n-1)),WARM)}
+        if not n {para(ctx,rect(753,190,640,2),"Nothing yet.",HAZE)}
+        if fallCan(g,11,0) {button(ctx,rect(752,440,300,38),2763,"Ask to be heard, once")}
+        while k<lo(3,n) {
+            para(ctx,rect(753,182+100*k,640,1),fwQuote(g,lo(48,n)-1-k),BONE)
+            slab(ctx,rect(753,266+100*k,640,1),0x35504f) k+=1
+        }
+    }
+    fdDry(ctx)
+}
+fn fdDry(ctx) {
+    g=ctx[G] b=fdB(g)
+    # A true run of ten winters without him, made when the audience opened.
+    tone(ctx,rect(752,532,654,270),0x0b1a20,0x060d11) edgeBox(ctx,rect(752,532,654,270),0x6c5b3a)
+    nFit(ctx,rect(775,548,610,1),"THE DRY ROAD    /    TEN WINTERS FROM HERE, WITHOUT HIM",WARM)
+    if not b[30] {para(ctx,rect(775,590,606,2),"When he hears you he looks down the other road, the one where he stayed in the sea. Then he tells you what he saw on it. He has never been wrong.",HAZE) return 0}
+    c=JADE s="Your house is still there." if b[30]==2 {c=HOT s="Your house is not there."}
+    label(ctx,pen(775,578,4),s,c)
+    para(ctx,rect(775,626,606,2),fwDry(g),BONE)
+    label(ctx,pen(775,766,1),join("He looked in ",decimal(b[36]+683),"    /    Districts ",decimal(b[31]),"    /    Wars ",decimal(b[33]),"    /    Silver ",decimal(b[35])),HAZE)
+}
+fn fdRecord(g,n) {p=11264+368+12*n return g[12][p:p+12]}
+fn fdMoves(g,q,k) {
+    if q==8 {return split("He has not been told this before. He remembers who said it.|He remembers that too.|If twelve houses kneel and all of them say so three times running, he is satisfied.",124)[k-1]}
+    if k==1 {return "It is so. Nothing moves, and he remembers."}
+    if k==2 {return "Then it is so. The water takes the difference."}
+    if q<3 {return "Then it is so. He lends the difference, and wants half again in five winters."}
+    return "Then it is so. He will act on it."
+}
+# The fifty-seven districts where they lie, and what stands in them.
+fn fdPoint(g,p) {a=g[9][p] return at(482+a[0]*35/100,470-a[1]*48/100)}
+fn fdChart(ctx) {
+    g=ctx[G] z=fdB(g)
+    tone(ctx,rect(34,146,900,664),0x12262b,0x0a171c) edgeBox(ctx,rect(34,146,900,664),0x6c5b3a)
+    for p in 0 .. 57 {
+        r=g[5][p]
+        for n in 0 .. len(r) {
+            q=r[n]
+            if q<p {continue}
+            c=0x2c4547 if z[304+p]&z[304+q]&1 {c=0x58a9a4}
+            stroke(ctx,fdPoint(g,p),fdPoint(g,q),c)
+        }
+    }
+    for p in 0 .. 57 {fdTown(ctx,p)}
+    if fdPhase(g)>1 {emblem(ctx,fdPoint(g,0),fdPhase(g)==3)}
+}
+fn fdTown(ctx,p) {
+        g=ctx[G] v=fdPoint(g,p) b=fdB(g)[304+p] i=g[2][p]
+        if b&1 {ring(ctx,v,15,0x6fb9b0) circle(ctx,v,13,0x0d3b44)}
+        if b&2 {circle(ctx,v,14,0xe8e6dc)}
+        circle(ctx,v,8,crownink(i)) ring(ctx,v,9,INK)
+        if b&4 and i==us(g) {stroke(ctx,at(xp(v)-12,yp(v)+12),at(xp(v)+12,yp(v)-12),WARM)}
+        if p==g[1][i][CITY] {mid(ctx,pen(xp(v),yp(v)+17,0),title(g,i),BONE)}
+}
+fn fdStands(ctx) {
+    g=ctx[G]
+    fdChart(ctx)
+    label(ctx,pen(958,146,3),"The fifteen houses",LIGHT)
+    for i in 0 .. 15 {fdHouse(ctx,i)}
+    circle(ctx,at(970,700),9,0x0d3b44) ring(ctx,at(970,700),11,0x6fb9b0) label(ctx,pen(990,691,1),"Water stands here",HAZE)
+    circle(ctx,at(970,730),9,0xe8e6dc) label(ctx,pen(990,721,1),"Salt. It does not come back",HAZE)
+    stroke(ctx,at(960,770),at(980,750),WARM) label(ctx,pen(990,751,1),"Your channel. Nobody else can see this mark",HAZE)
+}
+fn fdHouse(ctx,i) {
+        g=ctx[G] k=fdC(g,i)[0] ink=BONE y=188+32*i
+        circle(ctx,at(970,y+9),7,crownink(i))
+        if i==us(g) {ink=LIGHT}
+        s=fwCourtState(k)
+        if fdPhase(g)==2 and fdB(g)[4]==i+1 {s="The chair"}
+        else if not alive(g,i) {s="In exile" ink=HAZE}
+        else if fdPhase(g)<2 {s="Dry"}
+        nFit(ctx,rect(988,y,150,2),title(g,i),ink)
+        t=HAZE if k==3 {t=0x6fb9b0} if k==4 or k==6 {t=HOT} if k==1 {t=WARM}
+        right(ctx,pen(1406,y+2,1),s,t)
+}
+fn fdHolds(ctx) {
+    g=ctx[G] i=us(g) z=fdB(g) n=0
+    label(ctx,pen(84,145,4),"What he holds of yours",LIGHT)
+    if i>14 {para(ctx,rect(84,215,900,2),"You are only watching.",HAZE) return 0}
+    c=fdC(g,i)
+    right(ctx,pen(1356,154,2),join("In the last account    the peace and your finds ",plus(c[3]),"    what he holds ",plus(0-c[4])),WARM)
+    for t in 0 .. 8 {fdThing(ctx,c,t)}
+}
+fn fdThing(ctx,c,t) {
+        g=ctx[G] i=us(g) y=206+74*t given=(c[2]>>t)&1 ink=BONE
+        slab(ctx,rect(84,y+64,1272,1),0x2a4347)
+        when=fdGave(g,t,i)
+        if given {ink=0x6fb9b0}
+        label(ctx,pen(84,y,3),fwThing(t),ink)
+        s="Still yours" if given {s="He has it" if when {s=join("He has it since ",decimal(when+683))}}
+        right(ctx,pen(1356,y+4,1),s,ink)
+        t_=fwThingLoss(t) if when {t_=join(fwThingLoss(t),"    12 legacy.")}
+        if not given {t_="You do this yourselves. Nobody has thought about it for years."}
+        para(ctx,rect(84,y+36,1100,1),t_,HAZE)
+}
+fn fdGave(g,t,i) {
+    z=fdB(g)
+    for n in 0 .. 16 {p=944+4*n if z[p] and z[p+1]==t and z[p+2]==i+1 {return z[p]}}
+    return 0
+}
+fn fdRule(ctx,k,t,s) {
+    x=39+716*(k%2) y=196+152*(k/2)
+    label(ctx,pen(x,y,3),t,LIGHT) para(ctx,rect(x,y+40,630,2),s,BONE)
+}
+fn fdLoose(ctx) {
+    fdRule(ctx,4,"05    /    What came loose","The Empire held many small things in place. They turn up in the country your house comes from, and wherever else you hold a district.")
+    fdRule(ctx,5,"06    /    Keep it or leave it","Keeping costs silver and counts in the last account. Leaving it is remembered. The rarer ones come later, and only after the others.")
+    fdRule(ctx,6,"07    /    The shelf","Use one find each winter. Each works once and stays on the shelf afterward. A few work by themselves, and never stop.")
+    fdRule(ctx,7,"08    /    The empty places","Six places on the shelf are for what is left at Red Stair when it is over. One of them has no neighbor.")
+}
+fn fdHow(ctx) {
+    g=ctx[G]
+    label(ctx,pen(37,146,4),"How an Empire ends",LIGHT)
+    fdRule(ctx,0,"01    /    The six offices","Under 10 authority an office at Red Stair shuts, one in two winters at most. Ten winters at 60 open one again. You may relight one a winter, or carry one home under 25.")
+    fdRule(ctx,1,"02    /    The chair","When all six are shut between 724 and 834 the chair is offered round. Somebody may take it. Usually they look at the debts.")
+    if fdPhase(g)<2 {
+        fdRule(ctx,2,"03    /    The gate","Whoever takes Red Stair chooses once. Move the court there, hold it from home, guard it in the old house's name, or only say so.")
+        fdRule(ctx,3,"04    /    After that","Nobody here has seen it happen. The oldest clerk says the chair has never been empty. She also says it is a very low chair.")
+        fdLoose(ctx) return 0
+    }
+    fdRule(ctx,2,"03    /    He sits","The water goes one road in two winters. At each door a court kneels, stalls, moves inland or refuses. Each can last to 883.")
+    fdRule(ctx,3,"04    /    He believes you","Every third winter he asks one thing your ledger can answer. What you tell him becomes so. Less is taken. More is lent.")
+    fdRule(ctx,4,"05    /    What he takes","Ten rice a winter and peace with all who knelt. Every fifth winter he takes over one thing you did yourselves. Each is 12 legacy in the last account.")
+    fdRule(ctx,5,"06    /    Nine channels","Cut one a winter, at night. Every court may dig. At nine he goes down to the sea. If he asks about it, the truth fills three in.")
+    fdRule(ctx,6,"07    /    Eight times no","If eight courts say it in the same winter he has to answer. If you have lied to him he may answer badly.")
+    fdRule(ctx,7,"08    /    What you were told","Somebody on the mountains knows something he does not. If he has had the truth from you three times, and the last time too, tell him.")
+}
+fn fdPage(ctx) {
+    ctx[PICKED]=ctx[PAGE]>>8 ctx[PAGE]&=255
+    if ctx[PAGE]==5 {ctx[PAGE]=0}
+    p=ctx[PAGE] fdFrame(ctx)
+    if p==0 {fdStair(ctx)}
+    if p==1 {fdAudience(ctx)}
+    if p==2 {fdStands(ctx)}
+    if p==3 {fdHolds(ctx)}
+    if p==4 {fdHow(ctx)}
+    if p==6 {fsPage(ctx)}
+}
+# An id of the page as an order and its number, order * 16 + number.
+fn fdOrder(id) {
+    if id>=2710 and id<2716 {return 16+id-2710}
+    if id>=2720 and id<2726 {return 32+id-2720}
+    if id==2731 or id==2732 {return 48+id-2730}
+    if id>=2741 and id<=2744 {return 64+id-2740}
+    if id>=2751 and id<=2753 {return 80+id-2750}
+    if id==2760 {return 96}
+    if id==2761 {return 112}
+    if id==2762 {return 128}
+    if id==2763 {return 176}
+    if id==2805 or id==2806 {return 192+id-2804}
+    if id>=2780 and id<2804 {return 208+id-2780}
+    return 0
+}
+fn fdOpen(g,id) {
+    v=fdOrder(id)
+    if v>=208 {return fallCan(g,13,v-208)}
+    return v and fallCan(g,v/16,v%16)
+}
+# A click. Number keys arrive as 1..4 and mean the cards of the page.
+fn fdClick(ctx,id) {
+    g=ctx[G] p=ctx[PAGE]&255 z=fdB(g)
+    if id>0 and id<5 {
+        if p==6 {id=2804+id if id>2806 or not fsWaits(g) {return 0}}
+        else if p==1 {id=2750+id}
+        else if p==0 and z[3]==1 {id=2730+id}
+        else if p==0 and fdAsked(g) {id=2740+id}
+        else if p==0 and z[3]==2 {id=number(wordAt("2760 2762 2761 0",id-1))}
+    }
+    if id>=2810 and id<2834 {pageOut(ctx,6+256*(id-2809)) return 1}
+    if id>=2701 and id<=2707 {
+        k=id-2701
+        if k>0 and k<4 and z[3]<2 {k=0 if p==0 {k=4}}
+        pageOut(ctx,k) return 1
+    }
+    v=fdOrder(id) if not v {return 0}
+    q=z[11]
+    if v>=208 {
+        if fallDo(g,13,v-208) {toastOut(ctx,fiDoes(v-208)) return 1}
+        toastOut(ctx,"One find a winter.") return 0
+    }
+    if v/16==12 {
+        k=fsWaits(g)-1
+        if fallDo(g,12,v%16) {pageOut(ctx,6+256*(k+1)) return 1}
+    } else if fallDo(g,v/16,v%16) {v=v} else {toastOut(ctx,"Not now.") return 0}
+    if v/16==5 {toastOut(ctx,fwReply(g,q,v%16))}
+    if v/16==11 {fallDry(g) pageOut(ctx,1)}
+    if v/16==7 {toastOut(ctx,"He puts his bowl down and listens to the end.") pageOut(ctx,0)}
+    return 1
+}
+# Which page a winter opens by itself. Register byte 15 says why.
+fn fdPopup(g) {
+    k=fdB(g)[15]
+    if k==5 {return 1}
+    if k==8 {return 6}
+    return 0
+}
+# The plaque beside the mountains' own, and the disc at Red Stair.
+fn fdMap(ctx,x,y) {
+    g=ctx[G] p=fdPhase(g) b=fdB(g) n=fdShut(g)
+    if not p and not n and not b[1015] {return 0}
+    q=rect(x,y,336,70) bg=0x1c2a2f c=COPPER
+    if p==2 {bg=0x0c343c c=0x6fb9b0} if p==3 {bg=0x59605e c=0xe8e6dc}
+    register(ctx,q,2700)
+    if ctx[HOVER]==2700 {bg=tint(bg,LIGHT,29) c=LIGHT}
+    slab(ctx,rect(x+3,y+3,336,70),BG) tone(ctx,q,bg,INK) edgeBox(ctx,q,c)
+    s="The empty chair" if p>1 {s="The water"} if not p and not n {s="What came loose"}
+    label(ctx,pen(x+72,y+10,3),s,BONE)
+    nFit(ctx,rect(x+72,y+42,252,1),fwStatus(g),LIGHT)
+    for k in 0 .. 6 {
+        v=at(x+18+20*(k%3),y+24+22*(k/3)) c=0xffcf6a if (b[0]>>k)&1 {c=0x3a2422}
+        circle(ctx,v,6,c) ring(ctx,v,7,COPPER)
+    }
+}
+# The left half of the last page in 883, once he has sat in the chair.
+fn fdLast(ctx) {
+    g=ctx[G] z=fdB(g) i=us(g) e=z[8]
+    label(ctx,pen(242,118,4),fwEndName(e),BONE)
+    s=join("GONGGONG    /    IN THE CHAIR SINCE ",decimal(z[5]+684))
+    if e<5 {s=join("GONGGONG    /    ",decimal(z[5]+684)," TO ",decimal(z[9]+684))}
+    label(ctx,pen(147,228,0),s,WARM)
+    para(ctx,rect(147,262,525,1),fwEnd(g,e),BONE)
+    if i<15 {
+        c=fdC(g,i)
+        label(ctx,pen(147,462,0),"YOUR HOUSE AND THE WATER",WARM)
+        fdLine(ctx,486,"The long peace, and your finds",plus(c[3])) fdLine(ctx,511,"What he holds of yours",plus(0-c[4]))
+        fdLine(ctx,536,"What you told him",join(decimal(z[17])," true    /    ",decimal(z[16])," not"))
+        fdLine(ctx,561,"Courts on their knees",decimal(z[6]))
+    }
+    para(ctx,rect(147,598,528,0),fwAfter(g),HAZE)
+}
+fn fdLine(ctx,y,a,b) {label(ctx,pen(147,y,1),a,BONE) right(ctx,pen(664,y,1),b,JADE)}

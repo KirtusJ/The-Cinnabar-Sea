@@ -46,7 +46,16 @@ def unpack(path):
         assert parts[3] == program
         banks = parts[7:]
         width = int(re.search(rb'7\+j/(\d+)', app)[1])
-    assert len(program) <= 262144
+    # The Ash desktop build raises the static HB03 ceiling only in its
+    # two generated stages. Stock builds and Tailorbird keep their limit.
+    ceiling = 0x40000
+    if not (path / "labels.bin").is_file():
+        maker, translator = path / "ashmake.hn", path / "ashcode.hn"
+        if maker.is_file() and translator.is_file():
+            assert b"const LARGEST = 0x60000" in maker.read_bytes()
+            assert b"if len(f) > 0x60000 { return 2 }" in translator.read_bytes()
+            ceiling = 0x60000
+    assert len(program) <= ceiling
     assert int(re.search(rb'i=2\*\(j%(\d+)\)', app)[1]) == width
     return app, banks, width, len(program)
 

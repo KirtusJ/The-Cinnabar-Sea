@@ -1,4 +1,4 @@
-use veinchart
+use plates,veinchart
 const VDESK=79
 const VTO=147
 const VJOB=148
@@ -10,13 +10,6 @@ const VERA=153
 const VFILE=154
 const VINK=0x51392d
 const VLILAC=0xe5afee
-fn vImage(ctx,k,p) {
-    x=xp(p) y=yp(p) w=wide(p) h=tall(p)
-    u=ctx[72]+x v=ctx[73]+y
-    lensPart(ctx,ctx[G][28][k],rect(u,v,0,0),vec3(600,600*65536/w,rect(u,v,w,h)))
-    edgeBox(ctx,rect(x-1,y-1,w+2,h+2),WARM)
-    for j in 0 .. 4 {gem(ctx,at(x-1+j%2*(w+1),y-1+j/2*(h+1)),4,LIGHT)}
-}
 fn vHead(ctx,t) {
     layer(ctx,rect(0,0,1440,900))
     if t {label(ctx,pen(32,33,3),"The night post",LIGHT)} else {label(ctx,pen(32,27,5),"The Empire Below",LIGHT)}

@@ -1,0 +1,122 @@
+use council
+# WHAT CAME LOOSE. Contract: design/Finds.md. Register bytes 1008..1019 of
+# the Fall: three of owned, three of used, the question that waits, the
+# winter of the last one, three of seen, the winter of the last use.
+fn fiZ(g) {return g[12][11264:12288]}
+fn fiBit(g,o,k) {return (fiZ(g)[o+k/8]>>(k%8))&1}
+fn fiSet(g,o,k) {z=fiZ(g) z[o+k/8]|=1<<(k%8)}
+fn fiHas(g,k) {return fiBit(g,1008,k)}
+fn fiUsed(g,k) {return fiBit(g,1011,k)}
+fn fiSeen(g,k) {return fiBit(g,1016,k)}
+fn fiRegion(p) {return lo(4,biome(house(p)))}
+# 0 Regular 1 Uncommon 2 Rare 3 Legendary 4 World boss 5 Mythic
+fn fiKind(k) {
+    if k<15 {return k%3}
+    if k<18 {return 3}
+    return 4+(k==18)
+}
+fn fiWorth(k) {return number(wordAt("3 8 20 15 40 100",fiKind(k)))}
+fn fiPrice(k) {return number(wordAt("10 25 60 30",fiKind(k)))}
+fn fiGive(g,k) {
+    i=us(g)
+    if i>=15 or k>23 or fiHas(g,k) {return 0}
+    fiSet(g,1008,k)
+    n=11264+64+16*i+3 g[12][n]=lo(250,g[12][n]+fiWorth(k))
+    return 1
+}
+fn fiOpen(g,i,r) {
+    # Home is always open. Anywhere else needs a door of our own there.
+    if fiRegion(home(i))==r {return 1}
+    for p in 0 .. 57 {if g[2][p]==i and fiRegion(p)==r {return 1}}
+    return 0
+}
+fn fiDue(g,i) {
+    z=fiZ(g) y=season(g)
+    if not fiSeen(g,15) and z[0]&32 {return 15}
+    if not fiSeen(g,16) and y>30 and g[0][AUTH]<20 {return 16}
+    if not fiSeen(g,17) and (y>=120 or z[3]==2) {return 17}
+    o=roll(g,i,11401)%5
+    # The rare things first, they wait the longest for their turn.
+    for n in 0 .. 3 {
+        t=2-n
+        if y<number(wordAt("8 40 80",t)) {continue}
+        if t==2 and g[1][i][SIZE]<3 and g[1][i][FAME]<50 {continue}
+        for a in 0 .. 5 {
+            k=3*((o+a)%5)+t
+            if fiSeen(g,k) or t and not fiSeen(g,k-1) {continue}
+            if fiOpen(g,i,k/3) {return k}
+        }
+    }
+    return NONE
+}
+fn fiBasin(g,k) {
+    god=fiZ(g)[4]
+    for j in 0 .. 15 {
+        if not alive(g,j) or god==j+1 {continue}
+        if k==15 {calm(g[1][j],-3)}
+        if k==16 {moveBy(g[1][j],RICE,-6)}
+        if k==17 {calm(g[1][j],3)}
+    }
+}
+fn fiMen(g,i,n) {moveBy(g[1][i],HOST,n) settleRoll(g,i)}
+fn fiShelf(g,i) {
+    r=g[1][i]
+    if fiHas(g,18) {r[RICE]=hi(60,r[RICE]) calm(r,3)}
+    if fiHas(g,19) {moveBy(r,RICE,8)}
+    if fiHas(g,20) {moveBy(r,FAME,2) if r[HOST]<60 {fiMen(g,i,2)}}
+    if fiHas(g,21) {moveBy(r,VAULT,8)}
+}
+fn fiYear(g) {
+    i=us(g) z=fiZ(g)
+    if i>=15 or not alive(g,i) or season(g)>=200 {return 0}
+    fiShelf(g,i)
+    if z[15] {return 0}
+    if z[1014] {z[15]=8 return 0}
+    if z[1015] and season(g)+1<z[1015]+5 or season(g)>=199 {return 0}
+    k=fiDue(g,i)
+    if k==NONE or roll(g,i,11400)%5 {return 0}
+    fiSet(g,1016,k) z[1014]=k+1 z[1015]=season(g)+1 z[15]=8
+    if k>14 {fiBasin(g,k)}
+    return 1
+}
+fn fiCan(g,a,k) {
+    i=us(g) z=fiZ(g)
+    if not alive(g,i) {return 0}
+    if a==12 {
+        if not z[1014] {return 0}
+        return k==2 or k==1 and g[1][i][VAULT]>=fiPrice(z[1014]-1)
+    }
+    if k<0 or k>17 {return 0}
+    return fiHas(g,k) and not fiUsed(g,k) and z[1019]!=season(g)+1
+}
+fn fiUse(g,i,k) {
+    # silver, rice, soldiers, peace, fame: the table in the design.
+    r=g[1][i]
+    moveBy(r,VAULT,number(wordAt("0 0 0 0 45 0 0 0 0 30 0 90 0 45 50 0 0 0",k)))
+    moveBy(r,RICE,number(wordAt("30 60 80 0 0 0 0 0 0 0 0 0 0 0 0 0 60 0",k)))
+    n=number(wordAt("0 0 0 0 0 0 8 16 30 0 0 0 8 0 20 0 0 0",k))
+    if n {fiMen(g,i,n)}
+    calm(r,number(wordAt("0 0 15 12 0 30 0 0 0 0 0 0 0 0 0 0 10 40",k)))
+    moveBy(r,FAME,number(wordAt("0 0 0 0 0 15 0 0 10 0 0 0 0 0 0 10 0 0",k)))
+    if k==10 {for j in 0 .. 15 {if j!=i and j+1!=fiZ(g)[4] {warm(g,i,j,6)}}}
+    if k==15 and fiZ(g)[3]<2 {sway(g,10)}
+}
+fn fiDo(g,a,k) {
+    i=us(g) z=fiZ(g) r=g[1][i]
+    if a==13 {fiSet(g,1011,k) z[1019]=season(g)+1 fiUse(g,i,k) return 1}
+    e=z[1014]-1 t=fiKind(e)
+    z[1014]=0 if z[15]==8 {z[15]=0}
+    if k==1 {r[VAULT]-=fiPrice(e) return fiGive(g,e)}
+    if t {moveBy(r,FAME,number(wordAt("0 6 12 10",t)))} else {calm(r,4)}
+    return 1
+}
+fn fiValid(g) {
+    z=fiZ(g) y=season(g) n=0
+    if z[1014]>18 or z[1015]>y+1 or z[1019]>y+1 or z[1018]>3 or z[1013]>3 {return 0}
+    if z[1014] and not fiSeen(g,z[1014]-1) {return 0}
+    for k in 0 .. 18 {
+        if fiUsed(g,k) and not fiHas(g,k) or fiHas(g,k) and not fiSeen(g,k) {return 0}
+    }
+    for k in 18 .. 24 {n+=fiHas(g,k) if fiHas(g,k) and z[8]!=k-17 {return 0}}
+    return n<2
+}

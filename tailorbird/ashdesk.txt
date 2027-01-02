@@ -1,0 +1,59 @@
+use ashkeys,plates,fallboard,vitrine
+# On Tailorbird a program has 256 KiB, so the desks of the Ash are drawn and
+# answered by a third one, pages/seaash.txt. It gets the ledger, what was
+# asked and what the desks remember. It answers the same and a list of strokes.
+data SEA_SLOTS = 0c 0d 10 11 16 17 1c 26 a0 a1 a3 a4 a5 a6 a7 a8 ac ad af 93 94 95 96 98 99 9a 9b
+data SEA_NOTES = a2 a9 ae 97
+fn seaAsk(ctx,what,id) {
+    n=len(SEA_SLOTS) b=bytes(8+4*n) b[0]=what set4(b,4,id)
+    for j in 0 .. n {set4(b,8+4*j,ctx[SEA_SLOTS[j]])}
+    for j in 0 .. 4 {
+        s=ctx[SEA_NOTES[j]] if kind(s)!=2 {s=""}
+        k=bytes(2) set2(k,0,len(s)) b=join(b,k,s)
+    }
+    b=join(b,ctx[1][0:119824])
+    g=ctx[G] r=seaCall("seaash",loose(g),b,g[50])
+    if kind(r)!=2 {ctx[TOAST]="The clerk has dropped the register." return 0}
+    p=4 m=ctx[MODAL] did=get2(r,2)
+    if r[0] {
+        # 2 is a new campaign, 1 the same one after an order.
+        if r[0]==2 {g=court(ctx[10],0,1)}
+        spill(g,r[4:len(r)]) paste(g[12],0,r[32772:57348]) p+=SHEET
+        if r[0]==2 {for i in 0 .. 15 {habits(g,i)} loaded(ctx,g) m=ctx[MODAL]}
+    }
+    if r[1] and get4(r,p+8)!=m {popup(ctx,get4(r,p+8))}
+    for j in 0 .. n*r[1] {
+        v=get4(r,p+4*j)
+        if SEA_SLOTS[j]!=12 and SEA_SLOTS[j]!=13 and SEA_SLOTS[j]!=22 {ctx[SEA_SLOTS[j]]=v}
+    }
+    p+=4*n
+    for j in 0 .. 5 {
+        q=p+2+get2(r,p) s=r[p+2:q]
+        if j<4 {ctx[SEA_NOTES[j]]=s} else if len(s) {ctx[TOAST]=s}
+        p=q
+    }
+    while p<len(r) {
+        q=p+20+get2(r,p+2)
+        seaDraw(ctx,vec3(r[p],get8(r,p+4),r[p+20:q]),get4(r,p+12),get4(r,p+16))
+        p=q
+    }
+    return did
+}
+fn seaDraw(ctx,v,c,d) {
+    k=v[0] a=v[1]
+    if k==25 {azPlate(ctx,c)}
+    else if k==26 {ddPrint(ctx,c)}
+    else if k==27 {vImage(ctx,c,a)}
+    else if k==28 {rImage(ctx,c,a)}
+    else if k==29 {stampArt(ctx,a,a>>32,c)}
+    else if k==30 {impression(ctx,c,a,d)}
+    else if k==31 {fallShow(ctx,c,a)}
+    else {fallDraw(ctx,v,c,d)}
+}
+fn ashDesk(ctx) {seaAsk(ctx,1,0)}
+fn roadsDesk(ctx) {seaAsk(ctx,2,0)}
+fn vaultDesk(ctx) {seaAsk(ctx,3,0)}
+fn skyDesk(ctx) {seaAsk(ctx,4,0)}
+fn ashControl(ctx,id) {return seaAsk(ctx,5,id)}
+fn roadsControl(ctx,id) {return seaAsk(ctx,6,id)}
+fn vaultControl(ctx,id) {return seaAsk(ctx,7,id)}

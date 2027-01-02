@@ -84,7 +84,8 @@ fn rawDefense(g,i,p) {
     if activeArmy(g,j)<3 {s+=powder(g,j)*2}
     if p==r[CITY] {s+=8+craft(g,j,'h')}
     if biome(house(p))==2 or biome(house(p))==4 {s+=4}
-    if p==0 {s+=g[0][AUTH]/7}
+    if p==ashSeat(g) {s+=g[0][AUTH]/7 if ashGod(g) {s+=ash(g)[6]+12*ashStage(g)}}
+    if ashGod(g) and ash(g)[62+j] and not ashMask(g,i) {s+=7+ashStage(g)}
     if r[SIZE]>5 {s-=lo(21,(r[SIZE]-5)*2)}
     return s+lineDefense(g,i,p)+districtSupport(g,j,p)
 }
@@ -123,14 +124,16 @@ fn releaseBond(g,i) {
     return 1
 }
 fn investSeat(g,j,i) {
+    if not ashTake(g,j,i) {return 0}
     for k in 0 .. 15 {
         r=g[1][k]
         if r[DUTY]!=4 {r[DUTY]=4 r[LOYAL]=34}
     }
     z=g[1][i]
-    z[DUTY]=0 z[CITY]=0 z[LOYAL]=100 g[0][AUTH]=32
+    z[DUTY]=0 z[LOYAL]=100 g[0][AUTH]=32
+    if i!=us(g) or not ash(g)[11] or g[2][z[CITY]]!=i {z[CITY]=ashSeat(g)}
     moveBy(z,FAME,34)
-    line(g,6,vec3(j,i,0))
+    line(g,6,vec3(j,i,ashSeat(g)))
     succession(g,j,i)
 }
 fn demise(g,i) {
@@ -152,7 +155,7 @@ fn annex(g,i,p) {
     g[12][CLAIMANT+p]=0
     g[2][p]=i z[SIZE]-=1 r[SIZE]+=1
     g[8][p]=season(g)+4
-    if p==0 {investSeat(g,j,i)}
+    if p==ashSeat(g) {investSeat(g,j,i)}
     if z[SIZE]==0 {demise(g,j)}
     else if z[CITY]==p {
         resettle(g,j)
@@ -317,7 +320,7 @@ fn houseIncome(g,i) {
     if storm==3 {rice+=5 cash+=3}
     if r[PEACE]<50 {cash-=3 rice-=3}
     if r[PEACE]<24 {cash-=2 rice-=2}
-    if i==crown(g) {
+    if ashEmpire(g) and i==crown(g) {
         # The lock earns six in transit fees. The palace costs eight.
         cash+=6-8 rice-=4
         if g[0][AUTH]>=70 {cash+=2}
@@ -326,6 +329,10 @@ fn houseIncome(g,i) {
     if craft(g,i,'e') {cash+=conquests(g,i)*craft(g,i,'e')/2}
     rice+=craft(g,i,'r')+dikes*craft(g,i,'y')/2
     if storm==1 or storm==2 {rice+=lo(7,craft(g,i,'s'))}
+    toll=ashCollect(g,i)
+    cash-=toll rice-=(toll+1)/2
+    if ashWeather(g,i) {rice-=2+ash(g)[5]/25}
+    if ash(g)[0]==2 {cash-=3 rice-=3}
     m=arr(5,0) m[0]=cash m[1]=rice
     return m
 }
@@ -339,7 +346,7 @@ fn due(g,i) {
 }
 fn net(g,i) {
     m=houseIncome(g,i) f=due(g,i)
-    if i==crown(g) {
+    if ashEmpire(g) and i==crown(g) {
         for j in 0 .. 15 {
             levy=due(g,j)
             m[0]+=levy[0] m[1]+=levy[1]

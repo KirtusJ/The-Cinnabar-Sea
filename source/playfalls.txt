@@ -1,0 +1,119 @@
+use fallrules,folio
+# Two falls, one chair. Observer campaigns: one row for each seed with
+# offices dark, first vacancy, Nacre, the water's first winter and the end.
+fn pfHold(g,s) {
+    z=fell(g) a=ash(g)
+    if not intact(g) or not fallValid(g) {stop("Ledger ",decimal(s)," in ",decimal(stamp(g)))}
+    if z[3]>1 and (not ashEmpire(g) or a[7] or a[1] or a[11] or a[14] or crown(g)!=z[4]-1) {stop("Two tenants ",decimal(s)," in ",decimal(stamp(g)))}
+    return 1
+}
+fn pfRun(book,s,who) {
+    g=court(book,0,s) openingMail(g) g[0][PERSON]=who
+    z=fell(g) a=ash(g) k=arr(6,0)
+    for y in 0 .. 200 {
+        if not years(g) {stop("Stalled ",decimal(s))}
+        # A tool has no second program, so the water takes its turn here.
+        fallYear(g) pfHold(g,s)
+        k[0]=hi(k[0],fBits(z[0])) k[5]+=a[0]==1
+        if not ashEmpire(g) {k[1]+=1 if not k[2] {k[2]=stamp(g)}}
+        if a[7] {k[3]=a[7]+684}
+        if z[3]>1 {k[4]=z[5]+684}
+    }
+    put(decimal(s))
+    for j in 0 .. 6 {put(",",decimal(k[j]))}
+    put(",",decimal(a[0]),",",decimal(z[8]),",",decimal(a[10]),"\n")
+    return g
+}
+# The seat both stories share, one promise at a time.
+fn pfSay(c,ok,s) {
+    c[0]+=1 c[1]+=ok==0
+    put(wordAt("PASS FAIL",ok==0)," ",s,"\n")
+}
+fn pfYear(g) {
+    if pending(g) {if not answer(g,us(g),0) {answer(g,us(g),1)}}
+    if not years(g) {stop("Stalled")}
+    fallYear(g) return pfHold(g,0)
+}
+fn pfDark(g) {
+    z=fell(g) z[0]=63 z[2]=season(g)
+    for k in 0 .. 6 {z[40+k]=season(g) z[48+k]=0}
+}
+fn pfSame(book,g) {b=bind(g) h=unbind(book,b) return kind(h)==3 and bind(h)==b}
+fn pfVacant(book,i,s,n) {
+    g=court(book,i,s) openingMail(g)
+    for y in 0 .. n {pfYear(g) r=g[1][i] r[PEACE]=hi(r[PEACE],60)}
+    if not alive(g,i) or ash(g)[7] or fell(g)[3]>1 {return 0}
+    if ashEmpire(g) {ashFall(g)}
+    pfDark(g) a=ash(g) a[15]=0 a[154]=0
+    for j in 0 .. 15 {a[92+j]=0 a[107+j]=0 a[122+j]=0}
+    return g
+}
+fn pfChair(book,c) {
+    g=0 for s in 0 .. 30 {g=pfVacant(book,6,700+s,45) if kind(g)==3 {break}}
+    if kind(g)!=3 {stop("No vacancy")}
+    r=g[1][6] r[VAULT]=170 r[PEACE]=80 r[FAME]=60 z=fell(g) a=ash(g)
+    a[15]=season(g)+5 fallYear(g)
+    pfSay(c,not z[3],"Nobody is offered a vacant seat before Nacre has had his turn")
+    a[15]=0 fallYear(g) pfHold(g,0)
+    pfSay(c,z[3]==1 and not ashEmpire(g) and pfSame(book,g),"With six dark offices a court that can pay is asked")
+    h=unbind(book,bind(g)) fallDo(h,3,2) pfHold(h,0) fsame=fell(h)[3]==2 and crown(h)==fell(h)[4]-1 and not h[0][AUTH]
+    pfSay(c,fsame and ashSovereign(h)=="Gonggong" and pfSame(book,h),"No: he sits down, and the vacancy is over")
+    ok=fallDo(g,3,1) pfHold(g,0)
+    pfSay(c,ok and crown(g)==6 and ashEmpire(g) and a[2]==7 and a[0]==5 and g[0][AUTH]==40 and fallDark(g)==3 and pfSame(book,g),"I am: a new calendar, authority 40 and three lit offices")
+    for y in 0 .. 12 {pfYear(g)}
+    return pfReign(book,h,c)
+}
+fn pfReign(book,g,c) {
+    bad=0 was=bind(g)
+    for k in 0 .. 6 {for p in 0 .. 57 {if not len(ashBlock(g,k,p)) or ashAct(g,k,p) {bad+=1}}}
+    for k in 0 .. 2 {if not len(ashBan(g,k)) or ashAnswer(g,k) {bad+=1}}
+    pfSay(c,not bad and bind(g)==was,"Under him all six orders of the Ash are closed, in every district")
+    for y in 0 .. 60 {if season(g)<200 {pfYear(g)}}
+    a=ash(g)
+    pfSay(c,fell(g)[3]>1 and not a[7] and not a[1] and not a[11] and not a[14],"Sixty winters later Nacre has not come, and the seat has not moved")
+    return pfSame(book,g)
+}
+fn pfMoved(book,c) {
+    g=court(book,6,733) openingMail(g) for y in 0 .. 42 {pfYear(g)}
+    a=ash(g) if not ashEmpire(g) {a[0]=0 a[15]=0 a[154]=0 r=g[1][crown(g)] r[DUTY]=0}
+    a[7]=0 i=crown(g) p=home(i) if not p {p=home(2)}
+    if g[2][p]!=i {annex(g,i,p)}
+    a[1]=p r=g[1][i] r[CITY]=p pfHold(g,0)
+    pfDark(g) for j in 0 .. 15 {r=g[1][j] r[VAULT]=lo(60,r[VAULT])}
+    fallYear(g) pfHold(g,0)
+    pfSay(c,p and fell(g)[3]==2 and not a[1] and crown(g)==fell(g)[4]-1 and pfSame(book,g),"If the court has carried the seal away, he still sits down at Red Stair")
+    for y in 0 .. 20 {pfYear(g)}
+}
+fn pfNacre(book,c) {
+    g=ashStart(book,8,1508,2) a=ash(g) a[27]=0 pfDark(g) bad=0
+    for a_ in 1 .. 4 {for k in 0 .. 7 {if fallCan(g,a_,k) {bad+=1}}}
+    for y in 0 .. 25 {pfYear(g) bad+=fell(g)[3]}
+    pfSay(c,not bad and pfSame(book,g),"Under Nacre nobody offers the chair and no office can be carried home")
+    g=ashStart(book,8,1508,3) bad=0
+    for y in 0 .. 60 {pfYear(g) bad+=fell(g)[0]+fell(g)[3]}
+    pfSay(c,not bad,"The authored openings of the Ash stay as they were written")
+}
+fn pfClaim(book,c) {
+    g=court(book,6,41) openingMail(g) for y in 0 .. 20 {pfYear(g)}
+    a=ash(g) a[0]=1 a[2]=0 a[3]=season(g)-5 a[4]=95 a[7]=0 g[0][AUTH]=5 r=g[1][crown(g)] r[DUTY]=0
+    z=fell(g) z[0]=0 h=unbind(book,bind(g)) pfDark(g) ashPressure(g) z=fell(h) z[0]=3 ashPressure(h)
+    pfSay(c,ashEmpire(g) and not ashEmpire(h),"Three dark offices hold the throne for the water, two do not")
+}
+fn pfOld(book,c) {
+    g=court(book,3,5) a=ash(g) paste(a,0,bytes(160)) n=g[0][HEAD]
+    line(g,127,vec3(3,1,1)) line(g,137,vec3(3,9,0)) line(g,121,vec3(3,0,0))
+    h=unbind(book,bind(g)) b=h[0]
+    pfSay(c,b[65+12*n]==167 and b[77+12*n]==177 and b[89+12*n]==121,"A ledger from the first printing of the water keeps its news")
+}
+fn pfRules(book) {
+    c=arr(2,0) pfClaim(book,c) pfMoved(book,c) pfNacre(book,c) pfOld(book,c) pfChair(book,c)
+    put(decimal(c[0]-c[1])," of ",decimal(c[0])," held.\n")
+    return 0
+}
+# Input 2: rules, or the first seed and then how many.
+fn main(raw,seed,n) {
+    book=books(raw)
+    if seed=="rules" {return pfRules(book)}
+    for t in 0 .. number(n) {pfRun(book,number(seed)+t,15)}
+    return 0
+}

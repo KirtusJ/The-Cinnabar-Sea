@@ -79,7 +79,7 @@ fn detailOrder(g,i,a) {
     if a==DEFEND {if g[1][i][WARD]==1 {return "The watch stands this winter. Renew it for three years."} return g[20][102]}
     if a==REVOKE {return g[20][103]}
     if a==PACT {return g[20][104]}
-    if a==GIFTS and i==crown(g) {return "The recipient also gains 10 loyalty and 5 silver."}
+    if a==GIFTS and ashEmpire(g) and i==crown(g) {return "The recipient also gains 10 loyalty and 5 silver."}
     return join("One seal. ",orderName(a),"   /   ",resultText(g,i,a),".")
 }
 # Ink plates beside a warrant. All marks use the same clipped canvas as type.

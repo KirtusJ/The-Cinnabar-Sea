@@ -57,7 +57,7 @@ fn writCase(g,i) {
         if t[2] and y>=t[3] {return presentWrit(g,i,t[2],k)}
         return 0
     }
-    if not t[1] and crown(g)==i {return presentWrit(g,i,155+(i!=0),0)}
+    if not t[1] and ashEmpire(g) and crown(g)==i {return presentWrit(g,i,155+(i!=0),0)}
     if t[1] and (not t[2] or y<t[3]) {return 0}
     if blocSupport(g,i) and blocAge(g)<5 {return 0}
     k=writTarget(g,i)

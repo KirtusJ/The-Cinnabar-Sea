@@ -1,0 +1,88 @@
+# A second campaign victory. The street calendar keeps a place for
+# the house that served the roads even if it later loses the land.
+fn ashCivic(g) {
+    i=us(g) a=ash(g)
+    return i<15 and a[25]==12 and ashLife(g)[62]>=12 and a[137+i]>=36 and rdSteps(g,5)==2
+}
+fn ashSealGoal(g) {
+    if ashCivic(g) {return "Civic victory    /    The Sixth Seal. Five roads elect your house to keep the people's calendar."}
+    return "Earn the Sixth Seal by hearing 12 petitions, keeping 12 observances, paying 36 winters and signing both road accords. This victory survives exile."
+}
+# A clause from each of the last three petitions can survive both
+# mortal regimes and gods. Consent is recorded once by the people.
+fn ashSealNow(g) {
+    h=ashLife(g)
+    if h[60] {return h[60]-1}
+    return 3
+}
+fn ashSealName(g,k) {
+    h=ashLife(g)
+    if k==0 {if h[15]==2 {return "The fathers' hour"} return "The pillow toll"}
+    if k==1 {if h[19]==2 {return "A missing day"} return "A long wedding"}
+    if h[23]==2 {return "Min's paper republic"}
+    return "Two voices at dawn"
+}
+fn ashSealText(g,k) {
+    h=ashLife(g)
+    if k==0 {
+        if h[15]==2 {return "A father walks in at dusk. Gain 6 peace and 5 resolve. The crews give the lost hour to their families."}
+        return "Every bridge taxes the sleeping river. Gain 12 silver and 6 rice. Each surviving tributary eats 3 rice."
+    }
+    if k==1 {
+        if h[19]==2 {return "One day slips off the tax roll. Lose 12 debt and gain 7 silver. Other tributaries shed 4 debt."}
+        return "The two wives set an extra table. Each pact grants both houses 4 peace and 6 regard. You gain 6 fame."
+    }
+    if h[23]==2 {return "Min takes the play on the road. Every exile gains 7 support. You gain 6 fame and 5 resolve."}
+    return "Two courts share the speaking part. Gain 8 fame. Every tributary gains 6 peace and 2 resolve."
+}
+fn ashSealBan(g,k) {
+    h=ashLife(g)
+    if k<0 or k>2 or us(g)>=15 {return "Unknown custom"}
+    if not h[15+4*k] {return split("Hear Sei at Chain Mouth|Hear Eri at Reed Mile|Hear Min's last performance",124)[k]}
+    if ashSealNow(g)==k {return "In use"}
+    if season(g)>=200 {return "The accounts are closed"}
+    if pending(g) {return "Read the court letter first"}
+    if h[61]>season(g) {return join("The next change is in ",decimal(684+h[61]))}
+    return ""
+}
+fn ashInstall(g,k) {
+    if len(ashSealBan(g,k)) {return 0}
+    h=ashLife(g) h[60]=k+1 h[61]=season(g)+5
+    return 1
+}
+fn ashCustom(g) {
+    h=ashLife(g) a=ash(g) k=ashSealNow(g) i=us(g)
+    if k==3 or i>=15 or season(g)%5 {return 0}
+    r=g[1][i] h[62]+=1
+    if k==0 {
+        if h[15]==2 {calm(r,6) ashShift(a,32+i,5)}
+        else {moveBy(r,VAULT,12) moveBy(r,RICE,6)}
+    }
+    if k==1 {
+        if h[19]==2 {ashShift(a,47+i,-12) moveBy(r,VAULT,7)}
+        else {moveBy(r,FAME,6)}
+    }
+    if k==2 {
+        if h[23]==2 {moveBy(r,FAME,6) ashShift(a,32+i,5)}
+        else {moveBy(r,FAME,8)}
+    }
+    for j in 0 .. 15 {
+        if not alive(g,j) {
+            if k==2 and h[23]==2 {petitioners(g,j,7)}
+            continue
+        }
+        if k==0 and h[15]==1 and a[62+j] {moveBy(g[1][j],RICE,3)}
+        if k==1 and h[19]==2 and a[62+j] and j!=i {ashShift(a,47+j,-4)}
+        if k==1 and h[19]==1 and accord(g,i,j) {warm(g,i,j,6) calm(r,4) calm(g[1][j],4)}
+        if k==2 and h[23]==1 and a[62+j] {calm(g[1][j],6) ashShift(a,32+j,2)}
+    }
+}
+fn ashRank(g,i) {
+    if ashMask(g,i) {return "The god's seat"}
+    if fallWet(g) and i==crown(g) {return "In the chair"}
+    if ashGod(g) and ash(g)[62+i] {return "Bound to Nacre"}
+    if ashGod(g) and ash(g)[14]==i+1 {return "Summoned"}
+    if ashEmpire(g) and crown(g)==i and ash(g)[13] {return "Regency"}
+    if ash(g)[92+i]==3 and i!=crown(g) {return "Rival dynasty"}
+    return lawName(status(g,i))
+}

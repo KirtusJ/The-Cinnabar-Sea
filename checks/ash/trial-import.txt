@@ -1,0 +1,12 @@
+Woven playash 7f4d52fd56520a34b41a10e78e095756fb33380ee726f2688aee75a84b881bde
+PASS all three street customs, cooldown, 39 observances through 883
+PASS two residences, two regencies, seat move, vacancy, tribute answer, 10 invalid ledgers and five 12-winter continuation pairs
+PASS legacy 790 through 883 with 10 unchanged reopens
+Woven playashimport 1b893093d12ef4212bddd4b71c9ba832f2f3de70430ff5696cc7c2ee59ca7786
+PASS 15 legacy starts, 30 immediate replies, 30 tool uses, 6 prior High March replies, seat transfer and oath
+Woven playashentry 0a34c303c7a02fd6b2a80ddf0edac7cf2907261d19736f96d835ea7677f092ee
+PASS 15 ordinary openings, 45 chapter openings, 15 ninth-winter visitations and 15 matched ferry vetoes, 270 winter reloads
+Woven playslots e449a84fbba2298737f673f29105073ed3984bc654080b511cf57dd45bfb8037
+Slot 1. Dais 730. 45 paid, 8 observances, both accords and 12 petitions. First civic win at 749. Held to 883 with letters only.
+Slot 2. Lin 714 ready to ring. Hour won at 726. Same bytes as slot 3.
+Slot 3. Lin 727. 4 wars ended, 1 house restored, 105 pairs checked. Hour remains spent after 15 winters.

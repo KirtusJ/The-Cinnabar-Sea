@@ -2,15 +2,15 @@
 # Bench and words modes are for older interpreter-only UI tools.
 # Supply the matching Ninth.words through --read, never to the desktop.
 # Input 1 is the unmodified output of weave.txt. Input 2 is either =source
-# (write the new Humboldt source) or a completed seven-part desktop archive
+# (write the new Humboldt source) or a completed nine-part desktop archive
 # (append the same strings). The original simulator/test weave stays intact.
-# Banks hold twelve strings each. host(6,13,index) copies a small bank only,
+# Banks hold sixteen strings each. host(6,13,index) copies a small bank only,
 # with no file access, mutable cache or changes to the runtime or save format.
-const PRESS_WIDTH=12
+const PRESS_WIDTH=16
 # The guest has a 400-part system manifest. Group labels in larger
 # read-only files while sharing the desktop offset format.
 const BIRD_WIDTH=64
-const PRESS_CAP=2988
+const PRESS_CAP=3952
 fn pressData(s) {
     n=len(s) first=n chunks=list(8) k=0 p=0
     while p<n {
@@ -36,7 +36,7 @@ fn pressSpan(b,k,a,z) {
         return j-1
     }
     id=b[3]
-    if id>=PRESS_CAP {stop("More than 249 archive banks")}
+    if id>=PRESS_CAP {stop("More than 247 archive banks")}
     set2(b[4],p,id+1) b[2][id]=chunk[a:z] b[3]+=1
     return id
 }
@@ -76,7 +76,7 @@ fn pressBody(s,b,emit) {
     }
     if emit==1 {
         put(s[prev:n],"\nfn wmPress(j) {\n")
-        put("    p=host(6,13,7+j/",decimal(PRESS_WIDTH),") i=2*(j%",decimal(PRESS_WIDTH),")\n")
+        put("    p=host(6,13,9+j/",decimal(PRESS_WIDTH),") i=2*(j%",decimal(PRESS_WIDTH),")\n")
         put("    return p[get2(p,i):get2(p,i+2)]\n}\n")
     }
 }
@@ -87,8 +87,8 @@ fn pressPack(a,b) {
     word=bytes(4)
     if a=="birdwords" {set4(word,0,banks) put(word)}
     else {
-        if len(a)<4 or get4(a,0)!=7 {stop("Expected a seven-part desktop archive")}
-        set4(word,0,7+banks) put(word,a[4:len(a)])
+        if len(a)<4 or get4(a,0)!=9 {stop("Expected a nine-part desktop archive")}
+        set4(word,0,9+banks) put(word,a[4:len(a)])
     }
     for n in 0 .. banks {
         from=n*width count_=total-from

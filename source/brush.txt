@@ -18,7 +18,7 @@ fn schoolLaw(g,i,k) {
     if k==b[TUITION] {return "In force"}
     if b[NEWLAW]>season(g) {return join("Review in ",decimal(b[NEWLAW]+684))}
     if k==3 {
-        if i!=crown(g) {return "Only the holder of Red Stair"}
+        if not ashEmpire(g) or i!=crown(g) {return "Only a reigning court"}
         if examLaw(g,i)!=2 or b[HONEST]<60 {return "Keep the examinations at 60 integrity"}
         if g[0][AUTH]<58 {return "Restore 58 imperial authority"}
         if not b[ACADEMIES] or not knows(g,i,1) {return "Need an exam hall and printing"}

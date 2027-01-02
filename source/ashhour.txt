@@ -1,0 +1,56 @@
+# At the bell's first breath, a hard version of the siege takes effect.
+# Deliberately earned, once per timeline. The bell does not bar civic play.
+fn ashHour(g) {
+    h=ashLife(g)
+    for i in 0 .. 15 {
+        for j in 0 .. i {
+            if atWar(g,i,j) {h[74]+=1}
+            breakCamp(g,i,j) breakCamp(g,j,i)
+            paste(warPair(g,i,j),0,bytes(12))
+            doubleEntry(g,i,j,(450<<8)+hi(season(g)+10,season(g)+truce(g,i,j)))
+        }
+    }
+    for p in 0 .. 57 {g[12][CLAIMANT+p]=0}
+    # Each returning house receives one real ancestral district. No living
+    # court can lose its last hearth, its residence or the imperial seat.
+    for p in 0 .. 57 {
+        i=house(p) j=g[2][p]
+        if alive(g,i) or p==ashSeat(g) or g[1][j][CITY]==p or g[1][j][SIZE]<2 {continue}
+        t=throne(g,i) t[ORDERED]=0 investExile(g,i,p)
+        ashNote(g,22,i,p) h[73]+=1
+    }
+    for i in 0 .. 15 {
+        r=g[1][i] relieveWar(g,i,100) calm(r,55)
+        moveBy(r,RICE,72) moveBy(r,VAULT,32)
+        if not alive(g,i) {petitioners(g,i,35)}
+    }
+    moveBy(g[1][us(g)],FAME,60)
+    g[0][SEALS]=4
+}
+fn ashInvoke(g,k) {
+    if len(ashPrice(g,k)) {return 0}
+    h=ashLife(g) a=ash(g) i=us(g) r=g[1][i]
+    if k==3 {
+        h[65]=season(g)+1 a[6]=100
+        ashShift(a,5,10)
+        return 1
+    }
+    h[70+k]=season(g)+1
+    if not k {
+        for j in 0 .. 15 {
+            if ashMask(g,j) {continue}
+            calm(g[1][j],12) moveBy(g[1][j],RICE,18)
+            if a[62+j] {a[77+j]=hi(a[77+j],season(g)+5) ashShift(a,47+j,-25)}
+            if not alive(g,j) {petitioners(g,j,18)}
+        }
+        ashShift(a,32+i,20)
+    }
+    if k==1 {
+        g[0][SEALS]=4
+        moveBy(r,RICE,40) moveBy(r,FAME,20)
+        if alive(g,i) {moveBy(r,HOST,60) enlist(g,i,42)}
+        else {petitioners(g,i,65)}
+    }
+    if k==2 {ashHour(g)}
+    return 1
+}

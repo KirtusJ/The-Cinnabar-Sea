@@ -1,0 +1,84 @@
+use ledger
+# The pen of the second program. Every stroke becomes a record of 20 bytes and
+# its text. The game draws them with its own brushes. See design/Water.md.
+const OUTB=0
+# Slot 1 is free for the letters. The third program on Tailorbird measures with them.
+const OUTN=3
+const G=11
+const HOVER=17
+const PAGE=23
+const PICKED=5
+const BONE=0xffefd0
+const WARM=0xe9bd73
+const LIGHT=0xffdb94
+const INK=0x0c1f26
+const BG=0x0a171e
+const JADE=0x68d0ad
+const COPPER=0xa78a55
+const HOT=0xf18162
+const HAZE=0xa1bcb7
+const EDGE=0x435e59
+fn fpOpen(g,page,hover) {
+    ctx=list(24) ctx[OUTB]=bytes(90000) ctx[OUTN]=0
+    ctx[G]=g ctx[PAGE]=page ctx[HOVER]=hover
+    return ctx
+}
+fn at(x,y) {return (x&65535)|((y&65535)<<16)}
+fn rect(x,y,w,h) {return at(x,y)|(w<<32)|(h<<48)}
+fn pen(x,y,k) {return at(x,y)|(k<<32)}
+fn xp(p) {return signed(p,16)}
+fn yp(p) {return signed(p>>16,16)}
+fn wide(p) {return (p>>32)&65535}
+fn tall(p) {return p>>48}
+fn tint(a,b,t) {
+    u=256-t
+    return ((((a&0xff00ff)*u+(b&0xff00ff)*t)>>8)&0xff00ff)|
+      ((((a&0x00ff00)*u+(b&0x00ff00)*t)>>8)&0x00ff00)
+}
+fn plus(n) {if n>0 {return join("+",decimal(n))} return decimal(n)}
+fn upper(s) {
+    b=join(s)
+    for i in 0 .. len(b) {if b[i]>='a' and b[i]<='z' {b[i]-=32}}
+    return b
+}
+# A full sheet drops the stroke, it never stops the game.
+fn stampOp(ctx,op,a,c) {
+    b=ctx[OUTB] n=ctx[OUTN]
+    if n+20>len(b) {return 0}
+    b[n]=op set8(b,n+4,a) set4(b,n+12,c)
+    ctx[OUTN]=n+20
+}
+fn stampText(ctx,op,s) {
+    b=ctx[OUTB] n=ctx[OUTN] k=len(s)
+    if n+k>len(b) or n<20 {return 0}
+    set2(b,n-18,k) paste(b,n,s) ctx[OUTN]=n+k
+}
+fn stampMore(ctx,d) {b=ctx[OUTB] if ctx[OUTN]>=20 {set4(b,ctx[OUTN]-4,d)}}
+fn label(ctx,p,s,c) {stampOp(ctx,1,p,c) stampText(ctx,1,s)}
+fn mid(ctx,p,s,c) {stampOp(ctx,2,p,c) stampText(ctx,2,s)}
+fn right(ctx,p,s,c) {stampOp(ctx,3,p,c) stampText(ctx,3,s)}
+fn para(ctx,p,s,c) {stampOp(ctx,4,p,c) stampText(ctx,4,s)}
+fn nFit(ctx,p,s,c) {stampOp(ctx,5,p,c) stampText(ctx,5,s)}
+fn slab(ctx,b,c) {stampOp(ctx,6,b,c)}
+fn tone(ctx,b,c,d) {stampOp(ctx,7,b,c) stampMore(ctx,d)}
+fn edgeBox(ctx,b,c) {stampOp(ctx,8,b,c)}
+fn circle(ctx,p,r,c) {stampOp(ctx,9,p|(r<<32),c)}
+fn ring(ctx,p,r,c) {stampOp(ctx,10,p|(r<<32),c)}
+fn gem(ctx,p,r,c) {stampOp(ctx,11,p|(r<<32),c)}
+fn stroke(ctx,a,b,c) {stampOp(ctx,12,a|(b<<32),c)}
+fn bannerLink(ctx,b,id,s) {stampOp(ctx,13,b,id) stampText(ctx,13,s)}
+fn button(ctx,b,id,s) {stampOp(ctx,14,b,id) stampText(ctx,14,s)}
+fn register(ctx,b,id) {stampOp(ctx,15,b,id)}
+fn plateAt(ctx,p,k) {stampOp(ctx,16,p,k)}
+fn nBar(ctx,q,a,ink) {stampOp(ctx,17,q,(a[0]&65535)|(a[1]<<16)) stampMore(ctx,ink)}
+fn layer(ctx,b) {stampOp(ctx,18,b,0)}
+fn tabWash(ctx,b,id,on) {stampOp(ctx,19,b,id) stampMore(ctx,on)}
+fn emblem(ctx,p,k) {stampOp(ctx,20,p,k)}
+fn iconOut(ctx,p,k) {stampOp(ctx,23,p,k)}
+fn toastOut(ctx,s) {stampOp(ctx,21,0,0) stampText(ctx,21,s)}
+fn pageOut(ctx,k) {stampOp(ctx,22,0,k)}
+fn pane(ctx,b,c,d) {slab(ctx,b,c) edgeBox(ctx,b,d)}
+fn rail(ctx,x,y,w) {
+    slab(ctx,rect(x,y,w,1),0x635d45)
+    gem(ctx,at(x+w/2,y),5,INK) gem(ctx,at(x+w/2,y),3,WARM)
+}

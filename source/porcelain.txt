@@ -5,8 +5,9 @@ fn letterhead(ctx) {
     stampArt(ctx,at(51,43),30,LIGHT)
     label(ctx,pen(100,12,5),"The Cinnabar Sea",BONE)
     label(ctx,pen(102,58,0),"THE SWEETWATER BASIN      /      FIFTEEN COURTS      /      684 - 883",WARM)
-    bannerLink(ctx,rect(601,19,252,48),2290,"The Empire Below    U")
-    button(ctx,rect(867,19,197,48),2255,"Boss challenges    J")
+    bannerLink(ctx,rect(576,19,110,48),2800,"The Fall   X")
+    button(ctx,rect(693,19,179,48),2290,"Empire Below   U")
+    button(ctx,rect(879,19,184,48),2255,"Boss challenges    J")
     button(ctx,rect(1071,25,96,36),18,"Gallery")
     button(ctx,rect(1176,25,91,36),6,"Almanac")
     button(ctx,rect(1275,25,110,36),5,"Load game")
@@ -29,9 +30,26 @@ fn keyline(ctx) {
     slab(ctx,rect(0,86,1508,40),0x10252a)
     slab(ctx,rect(0,125,1508,1),EDGE)
     if not ctx[MODE] {
-        category(ctx,37,0,"Imperial seat") category(ctx,195,1,"Vassal")
-        category(ctx,306,2,"March") category(ctx,414,3,"Tributary")
-        category(ctx,550,4,"Independent")
+        sign_="Imperial seat"
+        if not ashEmpire(ctx[G]) {sign_="Empty seat"}
+        if ashGod(ctx[G]) {sign_="Nacre"}
+        if fallWet(ctx[G]) {sign_="Gonggong"}
+        category(ctx,37,0,sign_)
+        if ashGod(ctx[G]) {
+            pearlMap(ctx,at(154,107),8)
+            label(ctx,pen(171,98,1),"Bound to Nacre",BONE)
+            category(ctx,341,4,"Free")
+            next_=ash(ctx[G])[14]
+            if next_ {nFit(ctx,rect(442,98,226,1),join("Summoned    /    ",title(ctx[G],next_-1)),WARM)}
+            else {label(ctx,pen(442,98,1),"Five Roads    J",WARM)}
+        } else if not ashEmpire(ctx[G]) {
+            category(ctx,195,4,"Independent")
+            label(ctx,pen(384,98,1),"No imperial collectors",HAZE)
+        } else {
+            category(ctx,195,1,"Vassal")
+            category(ctx,306,2,"March") category(ctx,414,3,"Tributary")
+            category(ctx,550,4,"Independent")
+        }
     } else if ctx[MODE]==1 {
         g=ctx[G]
         mapChip(ctx,30,crownink(chosen(ctx)),title(g,chosen(ctx)))
@@ -44,7 +62,7 @@ fn keyline(ctx) {
     } else if ctx[MODE]==5 {
         mapChip(ctx,30,WARM,"Post") mapChip(ctx,124,0x61d5df,"Canal") mapChip(ctx,233,0xd09cfd,"Tunnel")
         mapChip(ctx,346,JADE,"Hall") mapChip(ctx,449,RUST,"Courier")
-        label(ctx,pen(584,98,1),"V    /    Daylight",WARM)
+        label(ctx,pen(571,98,0),"V    /    Daylight",WARM)
     } else if ctx[MODE]==4 {
         mapChip(ctx,30,crownink(1),"Passing") mapChip(ctx,160,0xc5614c,"Disrupted")
         label(ctx,pen(307,98,1),"Select a district to trace its route.",HAZE)
@@ -57,6 +75,13 @@ fn keyline(ctx) {
         g=ctx[G] i=us(g) s="Mandate    C" peace="Peace    P"
         if not alive(g,i) {s="Exile    C"}
         if warCount(g,i) {peace=join("Peace    ",decimal(warCount(g,i)),"    P")}
+        signal_="Ash   X"
+        if ash(g)[11] {signal_="Seat   X"}
+        else if ashGod(g) {signal_="God   X"}
+        else if not ashEmpire(g) {signal_="Fall   X"}
+        else if fallWet(g) {signal_="Water   F"}
+        if ashCase(g)<30 or ash(g)[11] or ashGod(g) and ash(g)[14]==i+1 {pane(ctx,rect(703,91,95,31),0x752f22,WARM)}
+        button(ctx,rect(704,92,93,29),2800,signal_)
         button(ctx,rect(804,92,159,29),1400,s)
         if warCount(g,i) and envoyFront(g,i)!=NONE {
             button(ctx,rect(974,92,152,29),1319|(3<<16),"Peace offer    P")
@@ -132,7 +157,7 @@ fn newGame(ctx) {
     shift(ctx,0,180)
     tone(ctx,rect(0,815,1506,85),0x0d232a,0x09171c)
     slab(ctx,rect(0,815,1506,2),COPPER)
-    mid(ctx,pen(753,832,3),"U   /   The Empire Below           Enter   /   Spring 684           N   /   First bell",LIGHT)
+    mid(ctx,pen(753,832,3),"X   /   Ash Interregnum         U   /   Empire Below         Enter   /   Spring 684         N   /   First bell",LIGHT)
     mid(ctx,pen(753,862,1),"Select a banner or district.  Drag to pan.  Scroll to zoom.",HAZE)
     shift(ctx,480,0) printHero(ctx) residentPanel(ctx) shift(ctx,0,0) holdChrome(ctx,start_)
 }

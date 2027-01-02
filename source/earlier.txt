@@ -19,8 +19,53 @@ fn loadYear(ctx) {
         if season(ctx[G])==200 {r[SIGHT]=2}
         if not r[SIGHT] {r[HOST]=0}
     }
+    # A title and its district can have different histories. The top
+    # two bits mark a vacancy and the irreversible arrival of the god.
     h[0][AUTH]=b[n+117]
+    a=ash(h) live=ash(ctx[G]) mark=b[n+119]
+    a[0]=2*((mark&64)>0) a[1]=mark&63
+    a[7]=0 a[8]=0 a[9]=0 a[152]=0
+    if mark&128 {
+        # The atlas labels winter y as the one that just closed. Only
+        # the age of the landmark needs the completed-year clock.
+        h[0][YEAR]=y
+        a[7]=live[7] a[152]=live[152]
+        if live[8] and live[8]<=y {
+            a[8]=live[8]
+            if a[0]==2 {a[0]=4}
+        } else {
+            a[0]=3 a[9]=h[2][a[1]]+1
+        }
+    }
     return h
+}
+# A masked ruler only bears the creditor's name while the god is alive.
+# Existing deeds must never be renamed retroactively.
+fn pastGod(g,y) {
+    return (g[10][120*y+119]&128) and (not ash(g)[8] or ash(g)[8]>y)
+}
+fn pastName(g,i,y) {
+    n=120*y z=g[12][11264:11274]
+    if z[3]>1 and i==z[4]-1 and y>z[5] and (z[3]==2 or y<=z[9]) {return "Gonggong"}
+    if pastGod(g,y) and i==g[10][n+(g[10][n+119]&63)] {return "Nacre"}
+    if i==us(g) and g[12][14498]==3 and g[12][14499]<=y {return "- - -"}
+    return g[6][i][1]
+}
+fn seatShift(g,y) {
+    if not y {return 0}
+    h=g[10] n=y*120 k=h[n+119]
+    if k!=h[n-1] or ash(g)[8]==y {return 1}
+    return h[n+(k&63)]!=h[n-120+(k&63)]
+}
+fn seekShift(ctx) {
+    g=ctx[G] last=season(g)
+    for n in 0 .. last {
+        y=(ctx[CLOSED]+n)%last+1
+        if seatShift(g,y) {
+            return y
+        }
+    }
+    return 0
 }
 fn yearLegend(ctx) {
     g=ctx[G] y=ctx[CLOSED]
@@ -29,14 +74,16 @@ fn yearLegend(ctx) {
     label(ctx,pen(101,16,4),"The historical atlas",BONE)
     s=join("Winter ",decimal(y+683))
     if y==0 {s="Opening of 684"}
-    label(ctx,pen(103,60,1),join(s,"   /   ",epoch(age(ctx[PAST])),"   /   ",title(g,g[10][y*120+118])," leads"),WARM)
+    label(ctx,pen(103,60,1),join(s,"   /   ",epoch(hi(0,y-1)/50),"   /   ",pastName(g,g[10][y*120+118],y)," leads"),WARM)
+    if seekShift(ctx) {button(ctx,rect(435,26,130,39),748,"Next shift")}
+    else {mid(ctx,pen(500,33,1),"No shifts",HAZE)}
     button(ctx,rect(578,26,135,39),746,wordAt("Allegiance Houses",ctx[MODE]))
     button(ctx,rect(727,26,113,39),747,"Rewind")
     button(ctx,rect(855,26,142,39),4,"Leave atlas")
     slab(ctx,rect(1030,19,1,57),EDGE)
     label(ctx,pen(1060,16,4),locale(g,ctx[PICK]),BONE)
     p=ctx[PICK]
-    label(ctx,pen(1062,60,1),join(title(g,g[10][y*120+p]),"    /    ",custom(p),"    /    ",faith(p)),WARM)
+    label(ctx,pen(1062,60,1),join(pastName(g,g[10][y*120+p],y),"    /    ",custom(p),"    /    ",faith(p)),WARM)
     slab(ctx,rect(0,94,1506,2),COPPER)
 }
 fn colorStack(ctx,y,x) {
@@ -46,14 +93,20 @@ fn colorStack(ctx,y,x) {
         n=count(a,i)
         if not n {continue}
         at_-=n*2
-        slab(ctx,rect(x,at_,4,n*2),crownink(i))
+        dye=crownink(i)
+        if pastGod(ctx[G],y) and i==a[h[y*120+119]&63] {dye=0x185965}
+        slab(ctx,rect(x,at_,4,n*2),dye)
     }
 }
 # Follow a district backwards. The past uses only the ownership register,
 # never the current occupant, live scouts or a district's present works.
 fn lastChange(g,p,y) {
     h=g[10]
-    while y>0 and h[120*y+p]==h[120*(y-1)+p] {y-=1}
+    while y>0 and h[120*y+p]==h[120*(y-1)+p] {
+        # The occupier of a mask can change without moving the border.
+        if ash(g)[152]==p+1 and pastGod(g,y)!=pastGod(g,y-1) {break}
+        y-=1
+    }
     return y
 }
 fn districtPast(ctx) {
@@ -63,13 +116,15 @@ fn districtPast(ctx) {
     for n in 0 .. 4 {
         y=lastChange(g,p,t)
         s="Opening of 684"
-        if y {s=join("Winter ",decimal(y+683),"    /    ",title(g,h[120*(y-1)+p])," to")}
+        if y {s=join("Winter ",decimal(y+683),"    /    ",pastName(g,h[120*(y-1)+p],y-1)," to")}
         i=h[120*y+p] z=751+33*n b=rect(1051,z-5,425,29)
         register(ctx,b,3000+y)
         if ctx[HOVER]==3000+y {slab(ctx,b,EDGE)}
         label(ctx,pen(1061,z,1),s,BONE)
-        gem(ctx,at(1358,z+9),7,crownink(i))
-        label(ctx,pen(1379,z,1),title(g,i),LIGHT)
+        dye=crownink(i)
+        if pastGod(g,y) and ash(g)[152]==p+1 {dye=JADE}
+        gem(ctx,at(1358,z+9),7,dye)
+        label(ctx,pen(1379,z,1),pastName(g,i,y),LIGHT)
         if not y {break}
         t=y-1
     }
@@ -81,7 +136,16 @@ fn dateRibbon(ctx) {
     x=110
     for j in 0 .. last+1 {
         colorStack(ctx,j,x+4*j)
-        slab(ctx,rect(x+4*j,712,4,9),crownink(ctx[G][10][120*j+ctx[PICK]]))
+        m=ctx[G][10][120*j+119]
+        c=crownink(ctx[G][10][120*j+ctx[PICK]])
+        if seatShift(ctx[G],j) {slab(ctx,rect(x+4*j,702,4,3),BONE)}
+        if (m&63)==ctx[PICK] {
+            band=WARM
+            if m&64 {band=0x88685b}
+            if pastGod(ctx[G],j) {band=JADE c=0x185965}
+            slab(ctx,rect(x+4*j,705,4,5),band)
+        }
+        slab(ctx,rect(x+4*j,712,4,9),c)
     }
     for j in 0 .. 5 {
         s=decimal(683+50*j)
@@ -106,7 +170,9 @@ fn atlasTable(ctx) {
     for i in 0 .. 15 {
         y=133+i*39 r=h[1][i]
         if i==us(h) {pane(ctx,rect(1052,y-8,357,35),STILL,EDGE)}
-        gem(ctx,at(1065,y+9),7,crownink(i))
+        dye=crownink(i)
+        if ashMask(h,i) {dye=JADE}
+        gem(ctx,at(1065,y+9),7,dye)
         label(ctx,pen(1085,y,1),title(h,i),BONE)
         if r[DUTY]==0 {label(ctx,pen(1142,y,1),"*",WARM)}
         if alive(h,i) {
@@ -117,8 +183,12 @@ fn atlasTable(ctx) {
         } else {right(ctx,pen(1400,y,0),"Exile",EDGE)}
     }
     rail(ctx,1060,732,345)
-    pairText(ctx,758,"*  Imperial seat",title(h,crown(h)))
-    pairText(ctx,791,"Authority",decimal(h[0][AUTH]))
+    ruler=title(h,crown(h)) text="*  Imperial seat"
+    if not ashEmpire(h) {ruler="No emperor" text="Vacancy"}
+    if ash(h)[0]==3 {ruler="Nacre" text="Tribute court"}
+    pairText(ctx,758,text,ruler)
+    if ashGod(h) {pairText(ctx,791,locale(h,ashSeat(h)),ashStageName(h))}
+    else {pairText(ctx,791,locale(h,ashSeat(h)),join(decimal(h[0][AUTH])," authority"))}
     s="Play history"
     if ctx[CRUISE] {s="Stop replay"}
     button(ctx,rect(1059,833,346,36),744,s)
@@ -156,6 +226,10 @@ fn dateAction(ctx,id) {
         ctx[CRUISE]=1-ctx[CRUISE] return 0
     }
     if id==747 {ctx[CLOSED]=0}
+    if id==748 {
+        y=seekShift(ctx)
+        if y {ctx[CLOSED]=y ctx[PICK]=ctx[G][10][120*y+119]&63}
+    }
     if id>=3000 and id<=3200 {ctx[CLOSED]=lo(last,id-3000)}
     if id>=101 and id<=157 {ctx[PICK]=id-101}
     if id==742 {ctx[CLOSED]=hi(0,ctx[CLOSED]-1)}

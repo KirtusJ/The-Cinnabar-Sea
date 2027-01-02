@@ -1,4 +1,4 @@
-use window,gestures
+use window,gestures,fallgate
 # Game state and presentation are independent of event arrival frequency.
 fn service(ctx) {
     id=ctx[QUICK] ctx[QUICK]=0

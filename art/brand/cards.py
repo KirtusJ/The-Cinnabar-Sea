@@ -1,4 +1,4 @@
-"""The fifteen court cards and the six pack cards, as HTML for a browser to draw.
+"""The fifteen court cards and the eight pack cards, as HTML for a browser to draw.
 python art/brand/cards.py GUARDS CITIES PLANET.png OUTDIR"""
 import sys,pathlib,re
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
@@ -33,7 +33,9 @@ PACKS=[('House Books','A tradition, a rite and three roads each','M',None),
  ('The Ninth Mouth','A whale with a city on its back','N',A/'ninth/ninth.png'),
  ('The Empire Below','The night post and its routes','U',D/'BelowStation.png'),
  ('The Common Table','Households, back rooms, fifteen items','U · P',D/'CommonTable.png'),
- ('Courts of Smoke','Fifteen courts, 684 to 883','Enter',planet)]
+ ('Courts of Smoke','Fifteen courts, 684 to 883','Enter',planet),
+ ('The Water Sits Down','The throne was empty, so he asked','F',A/'fall/fall4.png'),
+ ('The Ash Interregnum','Nobody is emperor, and the debt is due','X',D.parent/'ash/The-Last-Census.png')]
 def pack(i):
     n,line,key,art=PACKS[i]; w,h=560,400; k=f'p{i}'
     s=f'<defs><clipPath id="{k}"><rect width="{w}" height="{h}" rx="12"/></clipPath><linearGradient id="v{k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a171e" stop-opacity="0"/><stop offset=".5" stop-color="#0a171e" stop-opacity=".93"/><stop offset="1" stop-color="#0a171e"/></linearGradient><radialGradient id="r{k}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#d2583a"/><stop offset="1" stop-color="#4a1713"/></radialGradient></defs><g clip-path="url(#{k})"><rect width="{w}" height="{h}" fill="#0d2a34"/>'
@@ -42,12 +44,12 @@ def pack(i):
         for q in(150,164,190,225): s+=f'<circle cx="280" cy="160" r="{q}" fill="none" stroke="{C["light"]}" opacity="{.6 if q==150 else .25}"/>'
         for j,x,z in((8,-52,250),(13,352,250),(3,34,290),(7,236,290),(0,105,350)): s+=f'<image href="{(guards/f"P{j:02d}.png").as_uri()}" x="{x}" y="{318-z}" width="{z}" height="{z}"/>'
     elif i==5: s+=f'<rect width="{w}" height="{h}" fill="#0b2029"/><circle cx="280" cy="206" r="178" fill="#c9452f"/><circle cx="280" cy="206" r="190" fill="none" stroke="{C["warm"]}"/><image href="{art.as_uri()}" x="36" y="-26" width="488" height="488"/>'
-    else: s+=f'<image href="{art.as_uri()}" x="0" y="{0 if i<3 else -24}" width="{w}" height="{335 if i<3 else 374}" preserveAspectRatio="xMidYMid slice"/>'
+    else: s+=f'<image href="{art.as_uri()}" x="0" y="{-24 if 3<=i<5 else 0}" width="{w}" height="{374 if 3<=i<5 else 335}" preserveAspectRatio="xMidYMid slice"/>'
     b=40 if len(key)<2 else 78 if len(key)<5 else 94
     s+=f'<rect y="230" width="{w}" height="170" fill="url(#v{k})"/><path d="{fit(n,39,30,347,w-76-b,track=.6)}" fill="{C["bone"]}"/><path d="{fit(line,20,31,375,w-76-b,track=.2,weight=500)}" fill="{C["light"]}"/>'
     s+=f'<rect x="{w-28-b}" y="332" width="{b}" height="40" rx="7" fill="{C["rust"]}" stroke="{C["light"]}" stroke-width="1.5"/><path d="{fit(key,23,w-28-b/2,360,b-18,anchor="middle",weight=600)}" fill="{C["bone"]}"/></g>'
     return wrap(s+frame(w,h,C['warm']),w,h)
 out.mkdir(parents=True,exist_ok=True)
 for i in range(15): (out/f'court-{COURTS[i][0]}.html').write_text(court(i),encoding='utf8')
-for i in range(6): (out/f'pack-{PACKS[i][0].replace("The ","").replace(" ","")}.html').write_text(pack(i),encoding='utf8')
+for i in range(8): (out/f'pack-{PACKS[i][0].replace("The ","").replace(" ","")}.html').write_text(pack(i),encoding='utf8')
 print(*(c[0] for c in COURTS))

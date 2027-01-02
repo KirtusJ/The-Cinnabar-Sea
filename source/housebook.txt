@@ -241,13 +241,3 @@ fn houseAction(ctx,id) {
     if done {ctx[TOAST]=passage(g,entry(g,0))}
     return done
 }
-fn houseLore(ctx) {
-    g=ctx[G]
-    label(ctx,pen(309,247,3),"Press M for your House Book",WARM)
-    para(ctx,rect(309,282,807,1),g[47][1],BONE)
-    for j in 0 .. 5 {
-        y=347+j*76
-        label(ctx,pen(309,y,1),wordAt("Tradition Keepsake Rite Ideas Roads",j),LIGHT)
-        para(ctx,rect(439,y,677,1),g[47][2+j],BONE)
-    }
-}

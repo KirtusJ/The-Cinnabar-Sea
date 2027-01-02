@@ -1,0 +1,8 @@
+Woven playraid 01acc925debfa109512685321d9dd4a9afc9db9a16b212822ad61c9048b8f967
+civic Cinnabar-1.sav 730 8 b50be846c38a3f3bfffdb4dedb05b80dc9880e8f71154a9141786b6554090fa9
+bell Cinnabar-2.sav 714 2 01c6abe3df6f5f2dc4fe5fb66d327575b6e7c2b496ec03a5aebcef2f276edeb6
+prize Cinnabar-3.sav 727 2 20e01e51a0838763ece2bc6a996d120049ea065c68ac0f48b29448fff1321b59
+0 Hour 13 Fang 15 Reigning 0 Returns 4 Wars ended 54
+1 Hour 0 Fang 1 Reigning 14 Returns 0 Wars ended 0
+2 Hour 0 Fang 0 Reigning 15 Returns 0 Wars ended 0
+PASS named starts and deterministic offers, 9 altered saves, 45 plays, item limits, truces and forward play.

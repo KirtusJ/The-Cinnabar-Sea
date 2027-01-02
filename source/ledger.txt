@@ -1,4 +1,4 @@
-use land,banners,customs,industry,armistice,thrones
+use land,banners,customs,industry,armistice,thrones,ashcore,ashseat,ashcustom,ashrelic,ashroads,ashfront
 # Permanent state is a transparent register. The pack contains immutable
 # tables and studio assets. Nothing in a save can patch those tables.
 const YEAR=0
@@ -69,10 +69,14 @@ fn stamp(g) {return season(g)+684}
 fn age(g) {return lo(3,season(g)/50)}
 fn epoch(a) {if a==3 {return "High Seals"} return wordAt("Sluices Soundings Kilns",a)}
 fn us(g) {return g[0][PERSON]}
-fn crown(g) {return g[2][0]}
+fn crown(g) {return g[2][ashSeat(g)]}
 fn royal(g) {return g[1][crown(g)]}
+# The water sits in a court that had nobody left. See design/Water.md.
+fn fallHis(g,i) {return g[12][11267]==2 and g[12][11268]==i+1}
 fn title(g,i) {
     if i>14 {return "The sea"}
+    if fallHis(g,i) {return "Gonggong"}
+    if ashMask(g,i) {return "Nacre"}
     # Somebody has this name now. See mountainLegacy and dFinish.
     if i==us(g) and g[12][14498]==3 {return "- - -"}
     return g[6][i][1]
@@ -80,6 +84,7 @@ fn title(g,i) {
 fn locale(g,p) {return g[6][house(p)][29+p-home(house(p))]}
 fn prince(g,i) {
     r=g[1][i]
+    if fallHis(g,i) {return title(g,i)}
     if r[NAME]==NONE {return g[6][i][3]}
     return wordAt(THRONES,r[NAME])
 }
@@ -94,7 +99,7 @@ fn settle(r,k,d) {
 }
 fn calm(r,d) {r[PEACE]=lim(r[PEACE]+d,0,100)}
 fn esteem(r,d) {r[LOYAL]=lim(r[LOYAL]+d,0,100)}
-fn sway(g,d) {g[0][AUTH]=lim(g[0][AUTH]+d,0,100)}
+fn sway(g,d) {if not ashEmpire(g) {return 0} g[0][AUTH]=lim(g[0][AUTH]+d,0,100)}
 fn accord(g,i,j) {return g[4][225+i*15+j]}
 fn truce(g,i,j) {return hi(0,g[4][450+i*15+j]-season(g))}
 fn regard(g,i,j) {return g[4][i*15+j]}
@@ -169,6 +174,7 @@ fn imprint(g) {
         b[n+57+j]=r[CITY] b[n+72+j]=r[DUTY] b[n+87+j]=lo(255,totalHost(g,j)) b[n+102+j]=r[FAME]
     }
     b[n+117]=g[0][AUTH] b[n+118]=first(g)
+    b[n+119]=ashSeat(g)+64*(not ashEmpire(g))+128*(ash(g)[7]>0)
     sealHistory(g)
 }
 # The postal register occupies the reserved interval between the last wake
@@ -218,7 +224,7 @@ fn customsValid(g,i) {
     return r[W_KEEP]<=9 and n<=1 and r[W_ROAD]<64
 }
 fn court(book,player,seed) {
-    g=list(48) g[10]=bytes(24120) g[11]=bytes(3800)
+    g=list(51) g[10]=bytes(24120) g[11]=bytes(3800)
     g[12]=bytes(24576) g[13]=book[2][0] g[14]=book[2][1] g[15]=book[2][2]
     g[16]=book[2][3] g[17]=book[2][4] g[18]=book[2][5] g[19]=book[2][6]
     g[20]=book[2][7] g[21]=book[2][8] g[22]=book[2][9] g[23]=book[2][10]
@@ -227,6 +233,7 @@ fn court(book,player,seed) {
     g[29]=g[12][20000:20480] g[30]=book[2][15] g[31]=book[2][16] g[32]=book[2][17] g[33]=book[2][18]
     g[34]=book[2][19] g[35]=book[2][20]
     for k in 36 .. 44 {g[k]=book[2][k-15]}
+    g[48]=book[2][50] g[49]=book[2][51] g[50]=book[2][32]
     g[44]=bytes(390)
     for k in 45 .. 48 {g[k]=book[2][k-16]}
     g[0]=bytes(2048) g[1]=list(15) g[2]=bytes(57) g[3]=bytes(57) g[4]=bytes(675)
@@ -238,7 +245,7 @@ fn court(book,player,seed) {
     for i in 0 .. 15 {g[12][24*i]=number(g[13][i][6]) g[12][24*i+3]=2+roll(g,i,271)%2}
     setupRoutes(g) setupCompanies(g) setupRetinues(g)
     setupWars(g) setupIndustry(g) setupThrones(g)
-    line(g,1,vec3(player,0,0)) imprint(g)
+    ashInit(g) line(g,1,vec3(player,0,0)) imprint(g)
     return g
 }
 fn catalog(src,n,fields) {
@@ -262,7 +269,7 @@ fn books(b) {
     for j in 0 .. 105 {
         if number(tales[j][1])!=j%7 {stop("Bad path")}
     }
-    registries=list(32)
+    registries=list(64)
     registries[0]=groups registries[1]=tales registries[2]=guests
     registries[3]=split(readPart(b,p),10)
     registries[4]=catalog(readPart(b,p),15,7)
@@ -303,6 +310,13 @@ fn books(b) {
         target=number(registries[4][i][1])
         if target>=57 or target<0 or house(target)==i {stop("A claim without a foreign district")}
     }
+    # 32 is the text of this book again, for the second program. Behind it
+    # lie its plates, from 33, and its emblems, from 43. 49 is a sheet
+    # of 24 finds. Nacre's witnesses and plate close the book, 50 and 51.
+    for k in 32 .. 50 {registries[k]=readPart(b,p)}
+    registries[50]=catalog(readPart(b,p),30,9)
+    registries[51]=join(readPart(b,p))
+    if len(registries[51])!=1137120 {stop("Missing Ash plate")}
     return vec3(a,other,registries)
 }
 fn aims(g,i,j) {return g[6][i][10+j]}
@@ -327,9 +341,9 @@ fn ambitions(g,i) {
 }
 fn legacy(g,i) {
     r=g[1][i]
-    if r[SIZE]==0 {return 0}
+    if r[SIZE]==0 or ashMask(g,i) or g[12][11268]==i+1 {return 0}
     return r[SIZE]*10+r[PEACE]+r[FAME]+r[QDONE]*42+r[SIGHT]*18+allyCount(g,i)*16+
-      r[BUILT]*2+r[WON]*2+r[VAULT]/8+r[RICE]/12+(crown(g)==i)*g[0][AUTH]+industryLegacy(g,i)+dynastyLegacy(g,i)+mountainLegacy(g,i)+craft(g,i,'l')
+      r[BUILT]*2+r[WON]*2+r[VAULT]/8+r[RICE]/12+(crown(g)==i)*g[0][AUTH]+industryLegacy(g,i)+dynastyLegacy(g,i)+mountainLegacy(g,i)+craft(g,i,'l')+g[12][11331+16*i]-g[12][11332+16*i]+ashLegacy(g,i)
 }
 fn first(g) {
     id=0

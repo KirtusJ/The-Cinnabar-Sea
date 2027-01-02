@@ -129,12 +129,12 @@ fn vCarry(g,loads) {
 fn vWritPrice(g,k) {
     if k==4 {return 6}
     if k==3 {return 2}
-    if us(g)==crown(g) {return 0}
+    if ashEmpire(g) and us(g)==crown(g) {return 0}
     return 3
 }
 fn vHome(g) {
     i=us(g) p=home(i)
-    if not p or g[1][g[2][p]][SIZE]<2 {return NONE}
+    if p==ashSeat(g) or g[1][g[2][p]][SIZE]<2 {return NONE}
     return p
 }
 fn vRefuse(g,k,e) {
@@ -144,8 +144,8 @@ fn vRefuse(g,k,e) {
     if k==4 {
         if b[27] {return "The assembly has voted"}
         if not alive(g,i) {
-            if vHome(g)==NONE {return "Need a free ancestral seat outside Red Stair"}
-        } else if us(g)!=crown(g) and vStampCount(b)<5 {return "Need halls in five towns"}
+            if vHome(g)==NONE {return "Need a free ancestral seat away from the capital"}
+        } else if (not ashEmpire(g) or us(g)!=crown(g)) and vStampCount(b)<5 {return "Need halls in five towns"}
         if i!=crown(g) and alive(g,i) and vStampCount(b)<7 and g[0][AUTH]>40 {return "Need 7 halls or authority at most 40"}
         if vStampCount(b)<3 {return "Need halls in three towns"}
     }
@@ -177,14 +177,23 @@ fn vAssembly(g) {
         if p==NONE {b[27]=0 b[10]=lo(30,b[10]+6) return 0}
         t=throne(g,i) t[ORDERED]=0 investExile(g,i,p)
         b[27]=2 b[31]=p
-    } else if i==crown(g) {
+    } else if not ashEmpire(g) and vStampCount(b)>=5 {
+        # The street assembly has a mandate even without an emperor.
+        b[27]=4 h=ashLife(g) h[63]=1
+        for q in 0 .. 15 {
+            if not alive(g,q) {continue}
+            calm(g[1][q],8) moveBy(g[1][q],RICE,12)
+        }
+        ashShift(ash(g),32+i,22) moveBy(g[1][i],FAME,18)
+        ashNote(g,30,i,g[1][i][CITY])
+    } else if ashEmpire(g) and i==crown(g) {
         b[27]=3 sway(g,24)
         for j in 0 .. 15 {
             if alive(g,j) and status(g,j)>0 and status(g,j)<4 {esteem(g[1][j],18)}
         }
         moveBy(g[1][i],FAME,18)
     } else if vStampCount(b)>=5 {
-        b[27]=4 nAward(g,i,0) sway(g,-18)
+        b[27]=4 nAward(g,i,ashSeat(g)) sway(g,-18)
     } else {b[27]=0 b[10]=lo(30,b[10]+6) return 0}
     line(g,103,vec3(i,b[30],b[27]))
     b[6]=0 b[8]=6 b[9]=crown(g)

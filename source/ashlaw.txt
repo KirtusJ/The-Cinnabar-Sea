@@ -1,0 +1,336 @@
+use ash,ashhour
+fn ashBand(g) {
+    a=ash(g)
+    if a[8] {return 4}
+    if a[0]==2 {return 1}
+    if a[0]==3 {return 2+(a[62+us(g)]>0)}
+    if a[0]==1 or a[4]>=22 or a[11] {return 0}
+    return 5
+}
+fn ashCase(g) {
+    a=ash(g)
+    if us(g)>=15 or a[21]>season(g) or season(g)>=200 or fallWet(g) {return 30}
+    k=ashBand(g)
+    if k==5 or a[22+k]>=number(wordAt("4 4 4 12 6",k)) {return 30}
+    return number(wordAt("0 4 8 12 24",k))+a[22+k]
+}
+fn ashDelta(g,k,x) {return number(wordAt(g[48][ashCase(g)][7+k],x))-50}
+fn ashPreview(g,k) {
+    s=""
+    for x in 0 .. 8 {
+        n=ashDelta(g,k,x)
+        if not n {continue}
+        if len(s) {s=join(s,"   ")}
+        if n>0 {s=join(s,"+")}
+        s=join(s,decimal(n)," ",wordAt("silver rice peace fame resolve Nacre debt ruin",x))
+    }
+    return s
+}
+fn ashBan(g,k) {
+    if k<0 or k>1 or ashCase(g)>=30 {return "No witness waiting"}
+    if pending(g) {return "Read the court letter first"}
+    r=g[1][us(g)]
+    if r[VAULT]+ashDelta(g,k,0)<0 {return "Short of silver"}
+    if r[RICE]+ashDelta(g,k,1)<0 {return "Short of rice"}
+    return ""
+}
+fn ashAnswer(g,k) {
+    if len(ashBan(g,k)) {return 0}
+    i=us(g) r=g[1][i] a=ash(g) h=ashLife(g)
+    t=ashCase(g) m=ashBand(g)
+    d=arr(8,0)
+    for j in 0 .. 8 {d[j]=ashDelta(g,k,j)}
+    moveBy(r,VAULT,d[0]) moveBy(r,RICE,d[1]) calm(r,d[2]) moveBy(r,FAME,d[3])
+    ashShift(a,32+i,d[4]) ashShift(a,47+i,d[6]) ashShift(a,5,d[7])
+    h[t]=k+1 h[30+t]=season(g)+1
+    if not h[60] and t==15 {ashInstall(g,0)}
+    a[19]=t+1 a[20]=k+1 a[22+m]+=1
+    if t==17 {h[67]=season(g)+1}
+    a[21]=season(g)+2+(m!=3)
+    if m==0 {ashShift(a,4,-d[4])}
+    if ashGod(g) {
+        if d[5]<0 {ashStrike(g,i,-d[5])}
+        else {ashShift(a,6,d[5])}
+    }
+    return 1
+}
+fn ashPath(g) {
+    a=ash(g) i=us(g)
+    if ashGod(g) {return 3+(a[62+i]>0)}
+    if a[11] and i==crown(g) and ashEmpire(g) {return 1}
+    if not ashEmpire(g) {return 2}
+    if i==crown(g) {return 5}
+    return 0
+}
+fn ashKind(g,k) {
+    r=ashPath(g)
+    if r==1 {return 10+k}
+    if r==3 or r==4 {return 20+k+6*(r==4)}
+    if k>=3 and k<5 {return 32+k-3}
+    if k==5 {return 34}
+    if r==5 {return 5+k}
+    if r==2 {return 16+k}
+    return k
+}
+fn ashLabel(g,k,p) {
+    i=us(g) a=ash(g) t=ashKind(g,k)
+    if t<3 {return split("Pay the imperial boatmen|Read out the double warrants|Move the household",124)[t]}
+    if t<8 {return split("Carry the bronze tablets|Guard the child in public|Rule behind the screen",124)[t-5]}
+    if t<16 {return split("Sleep in the conquered palace|Keep our old hearth|Swear to protect the child|Fit the child with a borrowed hand|Carry the whole court home|Let the lamps go out",124)[t-10]}
+    if t<19 {return split("Feed the abandoned watch|Strip the bells for copper|Bind the ferries to no throne",124)[t-16]}
+    if t<26 {return split("Kneel before the tally|Call out the river militia|Strike the drowned treasury|Supply the hidden presses|Cut a neighbour loose|Borrow a mountain name",124)[t-20]}
+    if t<32 {return split("Take the tax boat|Hide a household|Forge a death certificate|Break our chain|Pay another town's arrears|Open the vault from within",124)[t-26]}
+    if t==34 {return "Give the keys back"}
+    if not a[92+i] {
+        if t==32 {return "Carry the old ancestral tablets"}
+        return "Cut a rival calendar"
+    }
+    if a[92+i]==1 {return "Pay the granaries in full"}
+    if a[92+i]==2 {return "Invite the foreign witnesses"}
+    return "The third witness has signed"
+}
+fn ashHint(g,k,p) {
+    t=ashKind(g,k) i=us(g) a=ash(g)
+    if t==0 {return "12 silver   /   -12 strain, +6 authority, +3 fame"}
+    if t==1 {return "8 fame   /   +14 strain, -9 authority, +8 resolve"}
+    if t==2 {return join("18 silver   /   the court sleeps in ",locale(g,p))}
+    if t==5 {return join("25 silver   /   move imperial seat to ",locale(g,p),", -9 authority")}
+    if t==6 {return "15 silver   /   -16 strain, +9 authority. Pay 2 each year."}
+    if t==7 {return "Pocket 20 silver. +16 strain. Then +4 silver, -3 authority yearly."}
+    if t<16 {return split("Make the occupied seat our own household capital.|Return to our last household capital. Keep the emperor here.|Spend 15 silver on the guard. +9 authority, -16 strain.|Pocket 20 silver. Earn 4 each winter as authority decays.|25 silver to move the imperial seat to our former home.|Release all subjects and refuse the crown. The empire ends.",124)[t-10]}
+    if t==18 and a[7] {return "45 resolve, 28 silver. No new bids for 20 winters."}
+    if t<19 {return split("16 rice   /   +14 resolve, +6 peace|Gain 28 silver, lose 9 peace. A permanent scar.|45 resolve, 28 silver. Bar Nacre and close bids for a generation.",124)[t-16]}
+    if t==20 {return "Take 19 rice and 12 peace. Pay tribute starting next winter."}
+    if t==21 {return "14 rice   /   +17 resolve against the next collection"}
+    if t==22 {return join("18 troops, 18 resolve   /   -",decimal(12+2*allyCount(g,i))," Nacre")}
+    if t==23 {return "14 silver   /   +12 resolve and +7 for all paying houses"}
+    if t==24 {return join("22 silver, 14 resolve   /   release ",title(g,g[2][p]),", -7 Nacre")}
+    if t==25 {return "1 mountain ally, 14 fame   /   -16 Nacre, +9 resolve"}
+    if t==26 {return "Collect 20 silver. -18 debt, +6 Nacre. The poorest lose rice."}
+    if t==27 {return "12 rice   /   +13 resolve, +9 debt, +6 peace"}
+    if t==28 {return "12 silver   /   -19 debt, +7 resolve, -3 Nacre"}
+    if t==29 {return "45 resolve   /   break free for six winters. -8 Nacre."}
+    if t==30 {return join("22 silver   /   suspend collections for ",title(g,g[2][p])," for 4 winters")}
+    if t==31 {return "30 resolve and 8 fame   /   -22 Nacre. +22 debt."}
+    if t==34 {return join("Offer ",locale(g,p)," to the exiles of ",title(g,house(p))," under truce")}
+    if not a[92+i] {return join("14 silver   /   install the witnesses at ",locale(g,p))}
+    if a[92+i]==1 {return "24 rice   /   the second witness feeds the district. +5 peace."}
+    return "15 fame   /   dates our laws by the new reign. Rivals may refuse."
+}
+fn ashWitnessLaw(g,t,p) {
+    a=ash(g) i=us(g) r=g[1][i]
+    if a[92+i]>=3 {return "A calendar is already in force"}
+    if a[92+i] and a[122+i]!=t-31 {return "Bound to the other calendar"}
+    if not a[92+i] {
+        if a[0]!=1 and ashEmpire(g) and i!=crown(g) and g[0][AUTH]>=40 {return "Wait for a paper throne or authority below 40"}
+        if g[2][p]!=i or occupiedBy(g,p)!=NONE {return "Select your own settled district on the map"}
+        if r[SIZE]<3 and i!=crown(g) and a[0]!=2 {return "Need three districts or the old seat"}
+        if r[VAULT]<14 {return "Need 14 silver"}
+        if a[156]>season(g) {return "The river assembly has suspended all bids"}
+        if t==32 and not a[17] and a[0]==0 and not a[2] {return "Yun still holds the calendar"}
+        return ""
+    }
+    if not ashLands(g,i) {return "The district is contested"}
+    if a[92+i]==1 {
+        if r[RICE]<24 {return "Need 24 rice"}
+        return ""
+    }
+    if r[PEACE]<48 {return "Need 48 peace"}
+    if r[FAME]<15 {return "Need 15 fame"}
+    if not allyCount(g,i) and r[FAME]<65 and a[32+i]<50 {return "Need a pact, 65 fame or 50 resolve"}
+    return ""
+}
+fn ashBlock(g,k,p) {
+    i=us(g) a=ash(g)
+    if i>=15 or season(g)>=200 or k<0 or k>=6 or p<0 or p>=57 {return "The register is closed"}
+    if pending(g) {return "Read the letter first"}
+    if fallWet(g) {return "The chair is taken. Press F."}
+    t=ashKind(g,k) r=g[1][i] j=g[2][p]
+    if a[18]==season(g)+1 and (t<10 or t>15) {return "Another writ next winter"}
+    if not alive(g,i) and t!=23 and t!=25 and t!=0 and t!=1 {return "A landed court must sign"}
+    if t==32 or t==33 {return ashWitnessLaw(g,t,p)}
+    if t==34 {
+        if j!=i or alive(g,house(p)) or p==a[1] or r[SIZE]<2 {return "Select an exile's old land from your spare districts"}
+        if occupiedBy(g,p)!=NONE {return "End the occupation first"}
+    }
+    if t==0 and r[VAULT]<12 {return "Need 12 silver"}
+    if t==1 and r[FAME]<8 {return "Need 8 fame"}
+    if t==2 or t==5 {
+        if j!=i or occupiedBy(g,p)!=NONE {return "Select your own settled district on the map"}
+        if t==2 and r[CITY]==p or t==5 and a[1]==p {return "Already seated here"}
+        if r[VAULT]<18+7*(t==5) {return "Short of silver"}
+    }
+    if (t==6 or t==12) and r[VAULT]<15 {return "Need 15 silver"}
+    if t==6 and a[13]==1 or t==7 and a[13]==2 {return "Already the policy of this regency"}
+    if t==10 or t==11 {
+        if a[11]!=1 {return "The residence has been chosen"}
+        if t==11 and g[2][a[12]]!=i {return "The old hearth is lost"}
+    }
+    if t==14 {
+        if a[1]==a[12] or g[2][a[12]]!=i or occupiedBy(g,a[12])!=NONE {return "We need our own old capital"}
+        if r[VAULT]<25 {return "Need 25 silver"}
+    }
+    if t==15 and a[4]<35 and g[0][AUTH]>24 {return "Too many loyalists. Need 35 strain or authority at most 24"}
+    if t==16 and r[RICE]<16 {return "Need 16 rice"}
+    if t==17 and a[5]>=85 {return "Nothing left to strip"}
+    if t==18 {
+        if a[156]>season(g) {return "Ferries already bound to the assembly"}
+        if r[VAULT]<28 or a[32+i]<45 {return "Need 28 silver and 45 resolve"}
+    }
+    if t==21 and r[RICE]<14 or t==27 and r[RICE]<12 {return "Short of rice"}
+    if t==22 and (r[HOST]<19 or a[32+i]<18) {return "Need 19 regulars and 18 resolve"}
+    if t==23 and r[VAULT]<14 or t==28 and r[VAULT]<12 {return "Short of silver"}
+    if t==24 or t==30 {
+        if not a[62+j] or i==j {return "Select another tributary on the globe"}
+        if r[VAULT]<22 {return "Need 22 silver"}
+        if t==24 and a[32+i]<14 {return "Need 14 resolve"}
+    }
+    if t==25 and (not dAllied(g,i) or r[FAME]<14) {return "Need 14 fame and an allied mountain dragon"}
+    if t==29 and a[32+i]<45 {return "Need 45 resolve"}
+    if t==31 and (a[32+i]<30 or r[FAME]<8) {return "Need 30 resolve and 8 fame"}
+    return ""
+}
+fn ashRescue(g,i,p) {
+    j=house(p) b=throne(g,j)
+    b[ORDERED]=0 investExile(g,j,p)
+    for k in 0 .. 15 {if k!=j {doubleEntry(g,j,k,(450<<8)+hi(season(g)+10,season(g)+truce(g,j,k)))}}
+    warm(g,i,j,45) moveBy(g[1][i],FAME,11)
+    ashNote(g,22,i,p)
+}
+fn ashAct(g,k,p) {
+    if len(ashBlock(g,k,p)) {return 0}
+    ashInit(g)
+    i=us(g) j=g[2][p] r=g[1][i] a=ash(g) t=ashKind(g,k)
+    if t==10 or t==11 {
+        q=a[1] if t==11 {q=a[12]}
+        ashSettle(g,i,q) a[11]=2 ashNote(g,15-(t==11),i,q)
+        return 1
+    }
+    a[18]=season(g)+1
+    if t==0 {r[VAULT]-=12 ashShift(a,4,-12) sway(g,6) moveBy(r,FAME,3)}
+    if t==1 {r[FAME]-=8 ashShift(a,4,14) sway(g,-9) ashShift(a,32+i,8)}
+    if t==2 {r[VAULT]-=18 ashSettle(g,i,p) ashNote(g,15,i,p)}
+    if t==5 or t==14 {
+        if t==14 {p=a[12]}
+        r[VAULT]-=25 ashMove(g,i,p)
+    }
+    if t==6 or t==12 {
+        r[VAULT]-=15 a[13]=1 a[11]=0 ashShift(a,4,-16) sway(g,9)
+        ashNote(g,9,i,a[1])
+    }
+    if t==7 or t==13 {
+        moveBy(r,VAULT,20) a[13]=2 a[11]=0 ashShift(a,4,16)
+        ashNote(g,10,i,a[1])
+    }
+    if t==15 {a[154]=100 ashFall(g)}
+    if t==16 {r[RICE]-=16 ashShift(a,32+i,14) calm(r,6) ashNote(g,21,i,r[CITY])}
+    if t==17 {moveBy(r,VAULT,28) calm(r,-9) ashShift(a,5,8) ashNote(g,23,i,r[CITY])}
+    if t==18 {
+        r[VAULT]-=28 ashShift(a,32+i,-45) a[154]=0 a[15]=0 a[156]=season(g)+20
+        for q in 0 .. 15 {a[92+q]=0 a[107+q]=0 a[122+q]=0}
+        ashNote(g,24,i,r[CITY])
+    }
+    if t==20 {ashSubmit(g,i)}
+    if t==21 {r[RICE]-=14 ashShift(a,32+i,17)}
+    if t==22 {
+        r[HOST]-=18 ashShift(a,32+i,-18)
+        ashStrike(g,i,12+2*allyCount(g,i))
+    }
+    if t==23 {
+        r[VAULT]-=14 ashShift(a,32+i,12)
+        for q in 0 .. 15 {if a[62+q] {ashShift(a,32+q,7)}}
+        ashNote(g,18,i,r[CITY])
+    }
+    if t==24 {r[VAULT]-=22 ashShift(a,32+i,-14) ashUnbind(g,j) ashStrike(g,i,7)}
+    if t==25 {r[FAME]-=14 ashShift(a,32+i,9) ashStrike(g,i,16)}
+    if t==26 {
+        moveBy(r,VAULT,20) ashShift(a,47+i,-18) ashShift(a,6,6)
+        poorest=i low=251
+        for q in 0 .. 15 {
+            if q!=i and alive(g,q) and g[1][q][RICE]<low {low=g[1][q][RICE] poorest=q}
+        }
+        moveBy(g[1][poorest],RICE,-9) warm(g,i,poorest,-11)
+        a[29]=lo(200,a[29]+1) ashNote(g,28,i,g[1][poorest][CITY])
+    }
+    if t==27 {r[RICE]-=12 ashShift(a,32+i,13) ashShift(a,47+i,9) calm(r,6)}
+    if t==28 {r[VAULT]-=12 ashShift(a,47+i,-19) ashShift(a,32+i,7) ashStrike(g,i,3)}
+    if t==29 {ashUnbind(g,i) ashStrike(g,i,8)}
+    if t==30 {r[VAULT]-=22 a[77+j]=season(g)+4 warm(g,i,j,19) ashNote(g,19,i,p)}
+    if t==31 {
+        ashShift(a,32+i,-30) r[FAME]-=8 ashShift(a,47+i,22)
+        ashNote(g,25,i,a[1]) ashStrike(g,i,22)
+    }
+    if t==32 or t==33 {ashFile(g,i,p,t==32)}
+    if t==34 {ashRescue(g,i,p)}
+    return 1
+}
+# In the same winter a court can lead the histories and its grandchild
+# can still pay the tax. The letter belongs to the family, not the god.
+fn ashFarewell(g) {
+    h=ashLife(g) a=ash(g) i=us(g)
+    if ashCivic(g) and ashGod(g) {return "Today the tax boat came in empty. The god had sent the big boat for us. His five clerks stood so we could sit."}
+    if h[72] {return "I was five at the first sunrise. When it happened again I was seventy. My brother had time to come home."}
+    if h[69] {return "We left the glass unturned. Sometimes a boy in the market puts an ear to it and tells us what might have been."}
+    if not alive(g,i) {
+        if rdSteps(g,5)==2 {return "We carry no key. We have a bed on all five roads and a voice at the meeting. How many emperors could say as much?"}
+        return "I have written our address on the palm of my hand. The ferryman will know where to take us when the ink has gone."
+    }
+    if ashGod(g) {
+        if a[29]>=40 {return "The children wave to our yellow tax boat. They have stopped asking why the men on the other bank turn away."}
+        if rdDone(g)==5 {return "My daughter keeps the high road open. In spring five sorts of strangers sit down at her table and argue about salt."}
+        if h[60] {return join("They still keep our little law, ",ashSealName(g,ashSealNow(g)),". We took a whole day off work for it. Even the assessors came.")}
+        if a[62+i] {return "I taught my son the weight of the tax. Then I taught him the weight of a baby, and he saw what the boats were for."}
+        return "The men at the watchfire can tell a pearl boat from a fishing boat by the silence of the birds. We are still here."
+    }
+    if a[28] {return "A trader brought me a tooth the length of an oar. I told her to build a gate of it and keep the gate open."}
+    if a[8] {return "The well still tastes of salt. Tomorrow I will dig it a little deeper. Tomorrow is ours."}
+    if a[2]==i+1 {return "You put our name on the first day of the year. I have copied it here, in case the year should change its mind."}
+    return "On the empty throne a girl sits braiding her sister's hair. Nobody has thought to ask her to move."
+}
+fn ashEpithet(g) {
+    a=ash(g) h=ashLife(g) i=us(g)
+    if ashCivic(g) {return "Keeper of the Sixth Seal"}
+    if h[69] {return "Bearer of the First Hour"}
+    if rdSteps(g,5)==2 {return "Voice of the Five Roads"}
+    if a[28] {return "Breaker of the last chain"}
+    if a[25]==12 {return "Keeper of twelve promises"}
+    if a[29]>=40 {return "Master of the tax boats"}
+    if a[137+i]>=36 {return "A hearth beneath the tide"}
+    if a[2]==i+1 {return "Founder of a calendar"}
+    if h[63] {return "Host of the open kitchens"}
+    if ashGod(g) {return "A witness to the long tide"}
+    return "A house between reigns"
+}
+fn ashBrief(g) {
+    a=ash(g) i=us(g)
+    if season(g)>=200 {
+        if ashGod(g) {
+            if rdSteps(g,5)==2 {return "Five roads send delegates to the palace. Nacre waits for them to sit before he opens the accounts. Nobody remembers when that became the custom."}
+            if a[25]>=8 {return join("In 883 the god still rules. ",decimal(ashCount(g))," courts wear pearl. In the streets they date the year from the first time your house answered a petition.")}
+            return join("In 883 the god still rules. ",decimal(ashCount(g))," courts wear pearl. The keeper sends every family a little bag of its own teeth.")
+        }
+        if a[8] {return "When the god died the water fell. A street of dry shops came to light. At each door a child sits with a ticket for a father who never came back."}
+        if not ashEmpire(g) {return "The pilots wake to a river without an empire. On the flagpole of every ferry hangs an ordinary clean shirt."}
+    }
+    if a[11] {return "You have the palace. Your household may sleep elsewhere. Decide where to live and whose name the clerks should use. You may leave and return to this audience."}
+    if ashGod(g) {
+        if a[62+i] {
+            return join("Your town pays ",decimal(ashCollect(g,i))," silver and ",decimal((ashCollect(g,i)+1)/2)," rice per winter. At 80 debt the collectors take soldiers. Build 45 resolve to leave, or attack from inside.")
+        }
+        if a[14] {return join("Next levy in ",decimal(hi(0,a[15]-season(g)))," winters at ",title(g,a[14]-1),". Your defense ",decimal(ashWard(g,i))," needs ",decimal(ashForce(g,i))," if called. A victory wounds Nacre. The Roll lists every court.")}
+        return "The god searches for an unprotected court. Drive his power to zero or take the transformed city by force."
+    }
+    if a[156]>season(g) {return join("The river assembly refuses all crowns until ",decimal(684+a[156]),". Freight is light. No foreign seal can collect the lock dues.")}
+    if a[0]==2 and a[154] and not a[7] {
+        return join("An unclaimed throne invites the god in ",decimal(hi(0,a[15]-season(g)))," winters. Secure three witnesses or bind the ferries. Every district pays for the vacancy.")
+    }
+    if not ashEmpire(g) {return "Nobody speaks for the empire. There is no imperial revenue or patronage. Choose a district for a new calendar, carry the old tablets or leave the seat empty."}
+    if a[0]==1 {return "A court in name only. After three paper winters, 90 strain and at most 28 authority can end the office. Pay the boatmen or call witnesses at a settled district."}
+    return "The imperial seat can travel. Select a district on the map before opening this book. A weak court invites rival calendars. Giving a district back protects its exiles for ten years."
+}
+fn ashRules(g,k) {
+    if k==0 {return "Select a district on the map, then press X. A household may sleep away from the imperial seat. Capturing the seat grants custody. Serve the heir, govern through a puppet or leave the office vacant."}
+    if k==1 {return "Register the tablets or a rival calendar. Feed the granaries, then call witnesses. A rival needs a stronger bid and at most 22 authority to displace a paper court. War and losing the district can ruin the bid."}
+    if k==2 {return "The next court has two winters. Its resolve, regulars, peace, allies, watch and mountain friends count against the god. Failure binds it. Tribute buys protection. In arrears, the collector takes nine troops."}
+    return "Silence the god by taking the city or reducing his power to zero. A scarred canal loses rice every sixth winter, even centuries later. Neither a vacancy nor a god cancels the whales and mountains."
+}

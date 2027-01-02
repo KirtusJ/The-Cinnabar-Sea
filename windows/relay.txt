@@ -28,7 +28,7 @@ fn vTestRide(ctx,d,z,k) {
     testKey(ctx,d,27) testKey(ctx,d,13)
     if pending(g) {testKey(ctx,d,49)}
     if ctx[MODAL]==NDESK {testKey(ctx,d,27)}
-    if ctx[MODAL]==DDESK {testKey(ctx,d,27)}
+    if ctx[MODAL]==DDESK or ctx[MODAL]==FDESK {testKey(ctx,d,27)}
     testKey(ctx,d,85)
     if b[3] or ctx[PAGE]!=6 {stop("Missing receipt")}
 }

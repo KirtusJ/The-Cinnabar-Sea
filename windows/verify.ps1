@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory)][string]$Folder,
     [Parameter(Mandatory)][string]$Scratch,
     [string]$Post, [string]$Mouth, [string]$Table,
-    [string]$GuestLedger
+    [string]$GuestLedger, [string]$Ash
 )
 $ErrorActionPreference='Stop'
 if(Test-Path -LiteralPath $Scratch){throw 'Use a new scratch folder.'}
@@ -26,6 +26,7 @@ function Invoke-SeaTrial([string]$Mode,[string]$Tag,[int]$Status=0){
     if($proc.ExitCode -ne $Status){throw "$Tag expected $Status, received $($proc.ExitCode), see $err"}
     Write-Host "$Tag passed with exit $Status"
 }
+if($Ash){Copy-Item (Join-Path $Ash $name) $exe -Force;Invoke-SeaTrial '--ash-test' 'ash'}
 if($Post){Copy-Item (Join-Path $Post $name) $exe -Force;Invoke-SeaTrial '--below-test' 'below'}
 if($Mouth){
     Copy-Item (Join-Path $Mouth $name) $exe -Force
@@ -60,7 +61,7 @@ try{Invoke-SeaTrial '--self-test' 'lock' 13}finally{$guard.Dispose()}
 if((Get-FileHash -LiteralPath $done).Hash -ne $first -or (Test-Path "$done.tmp")){throw 'Failure damaged the previous ledger or left an incomplete write'}
 Invoke-SeaTrial '--preview' 'preview'
 $frame=(Get-FileHash -LiteralPath "$dir/preview.log").Hash
-if($frame -ne 'ABF608F9414695221983C50A66E28D100C2B032E9FDD94C07E7B57DC86B4FBC8'){throw 'Opening frame differs from the reference rendering'}
+if($frame -ne '993CCAE2F4913BF3B99E3C88FB74269A57D227571F698649201A68C912F2C79F'){throw 'Opening frame differs from the reference rendering'}
 [IO.File]::Move("$dir/preview.log","$dir/preview.bmp")
 Write-Host "Verified EXE $expected"
 Write-Host "Final ledger $first"

@@ -41,6 +41,7 @@ fn vResult(g,r) {
         if not r[5] {return "The charters broke. No ancestral seat could be restored."}
         return join(title(g,r[5]-1)," came home. ",quantity(r[6],"charter")," lifted.")
     }
+    if r[4]==3 and not r[6] {return join("The exchange nominated ",title(g,r[5]-1),". The lock stayed where it was.")}
     return join(title(g,r[5]-1)," held the lock after the count.")
 }
 fn vAudience(ctx) {

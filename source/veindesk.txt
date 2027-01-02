@@ -70,9 +70,15 @@ fn vScenario(book,k) {
     return nPassage(book,4,1027,42)
 }
 # A foot of matting. All 197 winters are ordinary game history.
-fn pLast(g) {return us(g)==1 and get4(g[0],YSEED)==7460 and pHouse(g,6)[3]==195}
+# The new weather and dynasties changed the old crossing. Keep the
+# receipt shortcut for earlier saves of this chapter.
+const RAFTS_SEED=7608
+fn pLast(g) {
+    seed=get4(g[0],YSEED)
+    return us(g)==1 and (seed==RAFTS_SEED or seed==7460) and pHouse(g,6)[3]==195
+}
 fn pRafts(book) {
-    g=nPassage(book,1,7460,192) vStart(g)
+    g=nPassage(book,1,RAFTS_SEED,192) vStart(g)
     for y in 0 .. 5 {
         if y==0 or y==2 {pAnswer(g,6,2)}
         years(g)
@@ -110,11 +116,12 @@ fn vCodaLine(g) {
     b=vState(g)
     if not b[13] {return "The bag came home empty. People have been leaving keys under it. No two keys open the same door."}
     if b[27]==2 {return "The first dispatch to your restored court was addressed to a boat. The child who brought it asked if you still needed a room."}
+    if ashLife(g)[63] {return "This year every courier was invited to the river feast. The cook gave each a spoon for here and a spoon to take home."}
     if b[27]==4 and crown(g)!=us(g) {return "You were the emperor once. In the lock house a clerk keeps your crown under a stack of undelivered letters. It keeps the damp out."}
     if b[16]>b[17]+b[18] {return "The dream sellers close their books. A woman at the Silk Bank lifts a cup from the map. Under it a town has gone missing."}
     if b[15]>=6 {return "A broker sends back your own handwriting, priced by the line. You pay to see how you signed your name when you were young."}
     if b[18]>=9 {return "There are no more empty benches. The boat people built a sorting room out over the water. Today the palace applied for an address."}
-    if crown(g)==us(g) {return "An edict leaves the new emperor's hand. Under the seal the courier has written the price of a ferry. Even the throne must pay."}
+    if ashEmpire(g) and crown(g)==us(g) {return "An edict leaves the new emperor's hand. Under the seal the courier has written the price of a ferry. Even the throne must pay."}
     return "The last boat leaves at dawn. In the dry drawer beneath your seat, a letter waits for the next person who will carry the seal."
 }
 fn vCoda(ctx) {

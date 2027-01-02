@@ -1,0 +1,392 @@
+use contenders,dragons
+# THE ASH INTERREGNUM | The office can end. The district never disappears.
+# Only a civil custodian is needed to resolve ordinary terrain arithmetic.
+# A dead dynasty cannot sign charters, collect tolls, levy or vote.
+fn ashPetitionsClose(g) {
+    q=stools(g)
+    for k in 0 .. 7 {q[k]=0}
+    q[12]=0 q[13]=0
+    for i in 0 .. 15 {b=throne(g,i) b[40]=0}
+}
+fn ashRuin(g,n) {
+    a=ash(g) ashShift(a,5,n)
+    for j in 0 .. 15 {
+        if not alive(g,j) {continue}
+        r=g[1][j] calm(r,-(n/3+2)) moveBy(r,RICE,-n) moveBy(r,VAULT,-n/2)
+    }
+}
+fn ashFall(g) {
+    a=ash(g)
+    a[0]=2 a[3]=season(g) a[13]=0 a[11]=0 a[4]=100 a[21]=season(g)
+    if not a[17] {a[17]=season(g)+1}
+    a[15]=season(g)+9 a[2]=0
+    ashPetitionsClose(g) ashRelease(g)
+    ashRuin(g,13)
+    for j in 0 .. 15 {
+        b=throne(g,j) b[CROWNED]=0
+        if alive(g,j) and warCount(g,j)>0 {ashShift(a,5,1)}
+    }
+    ashNote(g,1,crown(g),a[1])
+}
+fn ashMove(g,i,p) {
+    a=ash(g) prev=a[1]
+    if prev==p or g[2][p]!=i {return 0}
+    a[1]=p a[12]=prev a[11]=0
+    # The register and the household can go together, but the residents
+    # of the old capital remember paying the cost of moving the barges.
+    ashSettle(g,i,p) ashShift(a,4,8) sway(g,-9)
+    ashNote(g,6,i,p)
+    return 1
+}
+fn ashBid(g,i) {
+    a=ash(g) r=g[1][i]
+    return 6*lo(12,r[SIZE])+r[PEACE]/3+r[FAME]/5+allyCount(g,i)*7+a[32+i]/3-7*warCount(g,i)+18*(i==crown(g))
+}
+# A new calendar is read out in all six offices, so somebody has to be there.
+fn fallOpens(g) {
+    z=g[12][11264:11328] z[0]=0 z[2]=0
+    for k in 0 .. 6 {z[40+k]=0 z[48+k]=0}
+    for j in 0 .. 15 {g[12][11339+16*j]=0}
+}
+fn ashAccede(g,i) {
+    a=ash(g) p=a[107+i]-1 j=crown(g)
+    ashRelease(g) ashPetitionsClose(g) fallOpens(g)
+    if j!=i {succession(g,j,i)}
+    a[1]=p a[3]=season(g) a[11]=0 a[13]=0 a[4]=16 a[15]=0 a[21]=season(g)
+    r=g[1][i] r[DUTY]=0 r[LOYAL]=100
+    ashSettle(g,i,p) moveBy(r,FAME,18)
+    g[0][AUTH]=lim(29+allyCount(g,i)*6+a[32+i]/4-a[5]/5,19,72)
+    b=throne(g,i) b[CROWNED]=season(g)
+    if a[122+i]==1 {
+        a[0]=0 a[2]=0 a[13]=1 ashNote(g,8,i,p)
+    } else {ashAnnounce(g,i)}
+    for j_ in 0 .. 15 {
+        if i==j_ or not alive(g,j_) {continue}
+        if a[92+j_]>=2 {warm(g,i,j_,-24) continue}
+        if accord(g,i,j_) and not atWar(g,i,j_) and regard(g,i,j_)>=64 {
+            g[1][j_][DUTY]=3 g[1][j_][LOYAL]=68
+        }
+    }
+}
+fn ashFile(g,i,p,old) {
+    a=ash(g) r=g[1][i]
+    if not a[92+i] {
+        a[107+i]=p+1 a[122+i]=1+(not old) a[92+i]=1
+        moveBy(r,VAULT,-14) ashNote(g,13,i,p)
+    } else if a[92+i]==1 {
+        moveBy(r,RICE,-24) calm(r,5) a[92+i]=2
+    } else {
+        moveBy(r,FAME,-15) a[92+i]=3
+        ashNote(g,26,i,a[107+i]-1)
+        if ashEmpire(g) and i!=crown(g) {
+            if status(g,i)<4 {releaseBond(g,i)}
+            sway(g,-12) warm(g,i,crown(g),-34) ashShift(a,4,14)
+        }
+    }
+}
+fn ashLands(g,i) {
+    a=ash(g)
+    return a[107+i] and g[2][a[107+i]-1]==i and occupiedBy(g,a[107+i]-1)==NONE
+}
+fn ashWants(g,i) {
+    a=ash(g) r=g[1][i]
+    if not alive(g,i) or a[62+i] or r[PEACE]<48 {return 0}
+    if a[92+i]==3 {return 1}
+    if not a[92+i] {return r[SIZE]>=4 and r[VAULT]>=14 and (r[FAME]>=30 or allyCount(g,i))}
+    if not ashLands(g,i) {return 0}
+    if a[92+i]==1 {return r[RICE]>=24}
+    return r[FAME]>=15 and (allyCount(g,i)>0 or r[FAME]>=65 or a[32+i]>=50)
+}
+fn ashRivals(g) {
+    a=ash(g) high=-1 best=NONE rival=0
+    for i in 0 .. 15 {
+        r=g[1][i]
+        if a[92+i] and not ashLands(g,i) {
+            ashNote(g,27,i,a[107+i]-1)
+            a[92+i]=0 a[107+i]=0 a[122+i]=0
+        }
+        if not alive(g,i) or ashGod(g) {continue}
+        if ashEmpire(g) and i==crown(g) and a[2]==i+1 and a[0]==5 {continue}
+        if i!=us(g) and a[92+i]<3 and ashWants(g,i) and not warCount(g,i) {
+            chance=0
+            if a[0]==1 and g[0][AUTH]<31 and r[SIZE]>=6 {chance=12+9*(i==8)}
+            if a[0]==2 {chance=18+9*(i==8)+8*(r[SIZE]>=7)}
+            if a[0]==4 and season(g)>a[3]+9 {chance=5}
+            if a[27]==1 and a[0]==2 and not a[7] {chance=0}
+            if a[27]==2 and a[0]==2 {chance=0}
+            if roll(g,i,31888)%100<chance {
+                ashFile(g,i,r[CITY],i==0 or a[13]==1 and crown(g)==i)
+            }
+        }
+        if a[92+i]!=3 {continue}
+        # An acclamation can survive as a rival calendar. A prosperous
+        # capital cannot be wished away by paying for three ceremonies.
+        if ashEmpire(g) and i!=crown(g) {rival+=1}
+        if not ashWants(g,i) {continue}
+        if ashEmpire(g) and i!=crown(g) and (a[0]!=1 or g[0][AUTH]>22 or ashBid(g,i)<=ashBid(g,crown(g))) {continue}
+        if ashEmpire(g) and i==crown(g) and a[122+i]==1 and a[0]==0 {continue}
+        v=ashBid(g,i)
+        if v>high {high=v best=i}
+    }
+    if best!=NONE {ashAccede(g,best) return 1}
+    if rival {ashShift(a,4,lo(7,rival*2))}
+    return 0
+}
+fn ashPressure(g) {
+    a=ash(g) h=crown(g) power=g[0][AUTH] w=0 lost=0
+    for j in 0 .. 15 {
+        if not alive(g,j) {lost+=1}
+        w+=warCount(g,j)
+    }
+    # Authority, wars on the trade arteries and mass displacement push
+    # against a recognized government. Each change of hands carries strain.
+    n=-3+2*(power<55)+3*(power<36)+4*(power<18)+2*(w>=10)+2*(lost>=5)
+    n+=3*(royal(g)[PEACE]<38)+5*(occupiedBy(g,a[1])!=NONE)+2*(a[13]==2)-2*(a[13]==1)
+    if power>=70 {n-=3}
+    if power>=55 and a[13]!=2 {n=lo(n,-1)}
+    if a[13]==2 {
+        moveBy(royal(g),VAULT,4) sway(g,-3)
+        if season(g)%3==0 {calm(royal(g),-4)}
+    }
+    if a[13]==1 {moveBy(royal(g),VAULT,-2) sway(g,1)}
+    ashShift(a,4,n)
+    if a[0]!=1 and (a[4]>=43 or power<=9) {
+        a[0]=1 a[3]=season(g) a[21]=season(g) ashNote(g,0,h,a[1])
+    }
+    if a[0]!=1 {return 0}
+    if a[4]<=22 and power>=55 {
+        a[0]=5 if not a[2] {a[0]=0}
+        a[3]=season(g) ashNote(g,11,h,a[1]) return 0
+    }
+    if a[4]>=90 and power<=28 and season(g)>=a[3]+3 and not fallClaims(g) {
+        a[154]=lo(46,3+2*lost+w/2+4*(power<10))
+        ashFall(g)
+    }
+}
+
+# A god borrows the empty name of a real court. The territorial matrix
+# therefore still has fifteen columns. The host is never the player's court.
+fn ashTarget(g) {
+    a=ash(g) best=NONE high=-1
+    for i in 0 .. 15 {
+        if not alive(g,i) or a[9]==i+1 or a[62+i] or a[77+i]>season(g) {continue}
+        r=g[1][i]
+        v=roll(g,i,31903)%50+a[47+i]+warCount(g,i)*6+hi(0,80-r[PEACE])/3+11*bordering(g,i,a[1])
+        if v>high {high=v best=i}
+    }
+    a[14]=0 a[15]=season(g)+2
+    if best==NONE {return 0}
+    a[14]=best+1 ashNote(g,17,best,g[1][best][CITY])
+}
+fn ashVessel(g) {
+    j=NONE min_=1000
+    for i in 0 .. 15 {
+        if i==us(g) or i==crown(g) {continue}
+        cost=10*g[1][i][SIZE]+roll(g,i,31889)%10
+        if cost<min_ {j=i min_=cost}
+    }
+    return j
+}
+fn ashArrival(g) {
+    a=ash(g) i=ashVessel(g) p=a[1] r=g[1][i]
+    a[0]=3 a[7]=season(g) a[152]=p+1 a[9]=i+1 a[6]=89 a[3]=season(g)
+    a[21]=season(g) a[11]=0
+    if not alive(g,i) {
+        t=throne(g,i) t[ORDERED]=0 investExile(g,i,p)
+    } else {annex(g,i,p)}
+    # The local seals and armies remain in the name of the vessel.
+    # Nacre has no vote, treaty or imperial authority, only possession.
+    r[CITY]=p r[HOST]=96 r[PEACE]=96 r[VAULT]=175 r[RICE]=153
+    command_=staff(g,i,0) command_[CO_SEAT]=p
+    for j in 0 .. 15 {
+        doubleEntry(g,i,j,225<<8)
+        a[92+j]=0 a[107+j]=0 a[122+j]=0
+    }
+    ashRelease(g) ashRuin(g,16) ashNote(g,2,i,p)
+    ashTarget(g)
+}
+fn ashSubmit(g,i) {
+    a=ash(g) r=g[1][i]
+    if a[62+i] or not ashGod(g) or ashMask(g,i) {return 0}
+    a[62+i]=season(g) a[16]=i+1 a[77+i]=0
+    a[47+i]=hi(28,a[47+i])
+    ashShift(a,32+i,-9)
+    moveBy(r,RICE,19) calm(r,12)
+    ashShift(a,6,3) ashNote(g,3,i,r[CITY])
+    if i==us(g) {a[21]=season(g)}
+    if a[14]==i+1 {a[14]=0 a[15]=season(g)+1}
+    return 1
+}
+fn ashWard(g,i) {
+    a=ash(g) r=g[1][i]
+    friends=allyCount(g,i)
+    if ashGod(g) and accord(g,i,crown(g)) {friends-=1}
+    return a[32+i]+lo(32,totalHost(g,i)/3)+r[PEACE]/5+9*friends+14*dAllied(g,i)+9*r[WARD]-warCount(g,i)*6
+}
+fn ashForce(g,i) {
+    a=ash(g)
+    return 54+14*ashBell(g)+ashStage(g)*6+a[6]/3+ashCount(g)+a[47+i]/4
+}
+fn ashShake(g,i) {
+    a=ash(g) r=g[1][i]
+    # A fully warded court never loses to a hidden die.
+    if ashWard(g,i)>=ashForce(g,i) {
+        a[77+i]=season(g)+6
+        ashShift(a,6,-5) ashShift(a,32+i,-12)
+        moveBy(r,HOST,-7) moveBy(r,FAME,8)
+        ashNote(g,4,i,r[CITY])
+    } else {
+        moveBy(r,HOST,-13) moveBy(r,VAULT,-20) calm(r,-16)
+        g[12][SACKED+r[CITY]]=season(g)+3
+        ashSubmit(g,i)
+    }
+}
+fn ashStrike(g,i,n) {
+    a=ash(g) killer_=i
+    ashDamage(g,i,lo(n,a[6]))
+    ashShift(a,6,-n)
+    if a[6] {return 0}
+    if not alive(g,i) or ashMask(g,i) {
+        high=-1
+        for j in 0 .. 15 {
+            if not alive(g,j) or ashMask(g,j) {continue}
+            if ashBid(g,j)>high {high=ashBid(g,j) i=j}
+        }
+    }
+    # If the whole planet really is one province, even the priesthood
+    # inherits a broken canal. No second conqueror is manufactured.
+    if i==crown(g) or not alive(g,i) {ashEnd(g,crown(g))}
+    else {annex(g,i,a[1])}
+    # The regent inherits the ground. An exile who struck from a ship
+    # still earns a place on the roll and the same spoils as a prince.
+    if killer_==us(g) and not a[28] {
+        a[155]=killer_+1 a[28]=1 ashDrop(g)
+        moveBy(g[1][killer_],FAME,34)
+    }
+    return 1
+}
+fn ashUnbind(g,i) {
+    a=ash(g) a[62+i]=0 a[47+i]=12 a[77+i]=season(g)+6
+    ashShift(a,32+i,-28)
+    ashNote(g,16,i,g[1][i][CITY])
+}
+fn ashTerror(g) {
+    a=ash(g) y=season(g) p=a[1] m=a[9]-1
+    z=g[1][m]
+    # The Keeper rules with a census, not a campaigning army.
+    if z[HOST]<74 {moveBy(z,HOST,9)}
+    z[RICE]=hi(94,z[RICE]) z[VAULT]=hi(87,z[VAULT]) calm(z,6)
+    if y-a[7]==5 or y-a[7]==12 {
+        ashShift(a,5,9) ashShift(a,6,9)
+        ashNote(g,12,m,p)
+        if y-a[7]==5 {g[3][p]|=TOWER}
+        else {g[3][p]|=BAZAAR}
+    }
+    if (y-a[7])%4==0 {
+        ashShift(a,5,1)
+        # The god buys arrears in the market. A busy post can put false
+        # names on his lists, but there is always a trail of heat.
+        b=vState(g)
+        if b[0] {b[11]=lo(9,b[11]+2)}
+    }
+    for i in 0 .. 15 {
+        if i==m {continue}
+        r=g[1][i]
+        if not alive(g,i) {a[62+i]=0 continue}
+        if a[62+i] {
+            if a[77+i]<y {
+                a[137+i]=lo(200,a[137+i]+1)
+                ashShift(a,47+i,3+4*ashBell(g)+4*(r[VAULT]<8)+5*(r[RICE]<8))
+                if a[47+i]>=80 {
+                    # The price of missing a payment is service in kind.
+                    moveBy(r,HOST,-9) calm(r,-9) a[47+i]=42 ashShift(a,5,2)
+                    ashShift(a,32+i,7)
+                } else if a[47+i]<42 {calm(r,2)}
+            }
+            if i==us(g) {continue}
+            if r[VAULT]>=38 and a[47+i]>=50 and roll(g,i,31907)%3 {
+                moveBy(r,VAULT,-12) ashShift(a,47+i,-21) ashShift(a,32+i,1)
+            }
+            if roll(g,i,31911)%100<10+8*warCount(g,i)+5*(a[47+i]>55) {ashShift(a,32+i,5)}
+            if not warCount(g,i) and r[PEACE]>68 and a[47+i]<45 and y%3==0 {ashShift(a,32+i,-2)}
+            if a[32+i]>=58 and roll(g,i,31919)%100<26 {
+                ashUnbind(g,i)
+                if ashStrike(g,i,5+dAllied(g,i)*3) {return 1}
+            }
+        } else if i!=us(g) and a[32+i]<60 and roll(g,i,31913)%4==0 {ashShift(a,32+i,3)}
+    }
+    if ashCount(g)>=4 and y%2==0 {ashShift(a,6,1)}
+    if ashCount(g)>=8 and ashStage(g)==3 {ashShift(a,6,1)}
+    a[153]=hi(a[153],ashCount(g))
+    if a[14] and (not alive(g,a[14]-1) or a[62+a[14]-1]) {a[14]=0}
+    if a[14] and y>=a[15] {
+        i=a[14]-1
+        if ashWard(g,i)>=ashForce(g,i) and a[6]<=5 {
+            ashNote(g,4,i,g[1][i][CITY]) ashStrike(g,i,5) return 1
+        }
+        ashShake(g,i) a[14]=0
+    }
+    if not a[14] {ashTarget(g)}
+}
+fn ashYear(g) {
+    ashInit(g) ashCustom(g) ashRoadsYear(g) ashFrontYear(g)
+    a=ash(g)
+    # He has the chair. There is no regent, no heir and no summons.
+    if fallWet(g) {a[11]=0 a[13]=0 a[14]=0 return 0}
+    if not ashEmpire(g) {ashRelease(g)}
+    if ashGod(g) {ashTerror(g) return 1}
+    if season(g)>=200 {return 0}
+    if a[156]<=season(g) and ashRivals(g) {return 1}
+    if ashEmpire(g) {
+        ashPressure(g)
+        # A threatened AI keeper may carry the court home instead of
+        # leaving the dynasty at a sacked and undefended lock.
+        i=crown(g) r=g[1][i]
+        if ashEmpire(g) and i!=us(g) and a[0]==1 and r[SIZE]>=3 and r[VAULT]>=35 and (sacked(g,a[1]) or threats(g,i)) {
+            if g[2][home(i)]==i and home(i)!=a[1] and occupiedBy(g,home(i))==NONE and roll(g,i,31891)%3==0 {
+                r[VAULT]-=25 ashMove(g,i,home(i))
+            }
+        }
+    } else if a[0]==2 {
+        ashShift(a,5,1)
+        if season(g)%3==0 {
+            for i in 0 .. 15 {if alive(g,i) {calm(g[1][i],-2)}}
+        }
+        if season(g)>=a[15] and not a[7] and a[154]>0 {
+            # A rival calendar is already a claim even if not yet
+            # powerful enough to win acclamation at the old capital.
+            for j in 0 .. 15 {if a[92+j]==3 and alive(g,j) {return 0}}
+            if roll(g,0,31899)%100<a[154] {ashArrival(g)}
+            else {a[154]=0 a[15]=0}
+        }
+    }
+}
+# Three doorways to exceptional positions. All use the ordinary campaign
+# and save functions, not isolated puzzles or preordained endings.
+fn ashStart(book,i,seed,k) {
+    g=court(book,i,seed) a=ash(g) a[27]=k
+    if k==3 {
+        if i==0 {annex(g,8,0) investExile(g,0,0)}
+        else {annex(g,i,0)}
+        a[4]=54 a[0]=1
+        if i==0 {annex(g,0,home(1)+2) a[12]=home(1)+2}
+    } else {
+        ashFall(g) a[154]=100
+        # Force the regency off the lock. Give the old player a refuge
+        # upstream when they are carrying Yun's seal.
+        if i==0 {annex(g,0,home(1)+2)}
+        if i!=0 {annex(g,8,0)}
+        if k==2 {
+            years(g)
+            ashArrival(g)
+            ashSubmit(g,i)
+            a[21]=season(g) a[47+i]=37 a[32+i]=25
+            if not a[14] {ashTarget(g)}
+            if pending(g) {answer(g,i,0)}
+        }
+    }
+    g[1][i][VAULT]=hi(64,g[1][i][VAULT])
+    g[1][i][RICE]=hi(76,g[1][i][RICE])
+    imprint(g)
+    return g
+}

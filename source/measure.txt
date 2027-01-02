@@ -1,0 +1,34 @@
+# The widths of the three hands. The format is described in letters.txt.
+fn typeOpen(atlas) {
+    if len(atlas)<119824 or atlas[0:8]!="SEATYPE1" or get4(atlas,8)!=len(atlas) {
+        stop("Expected SEATYPE1 atlas")
+    }
+    return atlas
+}
+fn ftIndex(c) {
+    if c<32 or c>126 {return 31}
+    return c-32
+}
+# Keep a leading serif or the hook of j inside the caller's left margin.
+fn ftInset(a,base,text) {
+    if len(text)==0 {return 0}
+    bearing=signed(a[base+ftIndex(text[0])*208+6],8)
+    if bearing<0 {return -64*bearing}
+    return 0
+}
+fn extent(ctx,text,fontindex) {
+    a=ctx[1] base=16+fontindex*19968 prev=base+19760
+    x=ftInset(a,base,text) right=0
+    for i in 0 .. len(text) {
+        k=ftIndex(text[i])
+        x+=signed(get2(a,prev+16+k*2),16)
+        prev=base+k*208
+        p=(x+8)>>4
+        end=(p>>2)+a[prev+10+(p&3)]
+        if end>right {right=end}
+        x+=get2(a,prev+4)
+    }
+    x=(x+32)>>6
+    if x>right {return x}
+    return right
+}

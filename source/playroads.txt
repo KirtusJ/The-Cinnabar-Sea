@@ -1,0 +1,67 @@
+use playdragonskit,ashroads
+fn rdProofYear(g) {
+    ptMail(g)
+    if nActive(g) {nSend(g,ninth(g)[8])}
+    ptHome(g) ptVisit(g,6)
+    if not years(g) {stop("Stopped")}
+    if not ashRoadsValid(g) or not intact(g) {stop("Invalid at ",decimal(season(g)))}
+}
+fn rdProofReload(g,b) {
+    if not ashRoadsValid(g) {stop("Roads invalid at ",decimal(season(g)))}
+    z=bind(g) q=unbind(b,z)
+    if kind(q)!=3 or bind(q)!=z {stop("Reload failed")}
+    return q
+}
+fn rdProof(b,i,n) {
+    g=court(b,i,1000+i) openingMail(g) ptMail(g)
+    if not rdAnswer(g,rdHome(i),0) {stop("Home letter ",decimal(i))}
+    if not rdUse(g,rdHome(i)) {stop("First tool ",decimal(i))}
+    if rdUse(g,rdHome(i)) {stop("Tool twice")}
+    h=ashRoads(g) a=ashLife(g)
+    a[70]=h[44+rdHome(i)]
+    if ashRoadsValid(g) {stop("Duplicate tool and vault item")}
+    a[70]=0
+    g[29][139]=h[44+rdHome(i)]
+    if ashRoadsValid(g) {stop("Duplicate tool and market item")}
+    g[29][139]=0
+    g=rdProofReload(g,b)
+    for y in 0 .. 4 {rdProofYear(g)}
+    ptMail(g)
+    for j in 0 .. 6 {if rdAnswer(g,j,0) {stop("No divine precondition")}}
+    g=ashStart(b,i,700+i,2)
+    used=0 signed_=0
+    while season(g)<n {
+        ptMail(g)
+        for j in 0 .. 6 {
+            k=(rdHome(i)+j)%6
+            c=(i+rdSteps(g,k))%2
+            if rdAnswer(g,k,c) or rdAnswer(g,k,1-c) {signed_+=1}
+            if k<5 and rdUse(g,k) {
+                used+=1
+                if not ashRoadsUsed(g) or rdUse(g,k) {stop("No cooldown")}
+            }
+        }
+        if not ashRoadsValid(g) {stop("Invalid use ",decimal(i)," ",decimal(season(g)))}
+        if season(g)%3==0 {g=rdProofReload(g,b)}
+        rdProofYear(g)
+    }
+    g=rdProofReload(g,b)
+    if signed_!=22 or rdDone(g)!=5 or ashRoadsLegacy(g)!=23 or used!=(n+3)/5 {stop("Missing letter or tool ",decimal(signed_)," ",decimal(used))}
+    h=ashRoads(g)
+    if h[49]!=season(g)/10-(h[42]-1)/10 {stop("No common decade")}
+    h[49]+=1
+    if ashRoadsValid(g) {stop("Forged decade")}
+    h[49]-=1
+    h[20]=0
+    if ashRoadsValid(g) {stop("Missing meeting accepted")}
+    h[20]=1
+    h[0]=3
+    if ashRoadsValid(g) {stop("Illegal answer accepted")}
+    h[0]=1 h[22]=0
+    if ashRoadsValid(g) {stop("Orphan date accepted")}
+    put("PASS ",decimal(i)," road ",decimal(rdHome(i))," through ",decimal(n)," winters. 22 replies, ",decimal(used)," tools, 5 rare, 23 legacy.\n")
+}
+fn main(raw,n,st,c) {
+    b=books(raw)
+    for i in number(st) .. number(st)+number(c) {rdProof(b,i,number(n))}
+}

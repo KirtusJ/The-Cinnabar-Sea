@@ -1,0 +1,13 @@
+# Run the second program, archive parts 6 and 7, in the next cell. It has
+# 256 KiB of its own and no powers: inputs in, output out, nothing kept.
+# Limits: 256 MiB, 1000 calls deep, 512 MiB of output, 2^30 steps.
+# a, b and c are bytes, or nil for empty ones. Answers its output, or nil if it stopped.
+data FALL_LIMITS = 00 00 00 10 00 00 00 00 e8 03 00 00 00 00 00 00 f0 ff ff 1f 00 00 00 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00 00
+fn fallCall(a,b,c) {
+    host(6,6,FALL_LIMITS)
+    if kind(a)==2 {host(6,0,a)}
+    if kind(b)==2 {host(6,1,b)}
+    if kind(c)==2 {host(6,2,c)}
+    if host(6,7,6) {log(host(6,10)) return nil}
+    return host(6,10)
+}

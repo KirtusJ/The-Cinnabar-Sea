@@ -1,9 +1,6 @@
-use backroom
-fn rImage(ctx,k,p) {
-    u=ctx[72]+xp(p) v=ctx[73]+yp(p) w=wide(p)
-    lensPart(ctx,ctx[G][35][65536*k:65536*(1+k)],rect(u,v,0,0),vec3(128,8388608/w,rect(u,v,w,w)))
-}
+use plates,backroom
 fn rColor(t) {
+    if t==5 {return 0x97f4fc}
     if t==4 {return 0xff8764}
     if t==3 {return WARM}
     if t==2 {return VLILAC}
@@ -23,6 +20,7 @@ fn rGrid(ctx,k,h,g) {
         if h[124+j] {gem(ctx,at(x+105,y+105),8,JADE)}
     }
     label(ctx,pen(42,668,1),"A jade diamond marks an item you own.",JADE)
+    button(ctx,rect(446,659,238,43),2900,"Relics of Nacre    I")
     button(ctx,rect(38,725,143,42),2480+(k+14)%15,"<    Previous")
     button(ctx,rect(194,725,330,42),2324,"Back to the market")
     button(ctx,rect(540,725,143,42),2480+(k+1)%15,"Next    >")

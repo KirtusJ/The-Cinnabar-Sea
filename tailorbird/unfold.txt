@@ -1,6 +1,12 @@
 # The pack made by source/squeeze.txt, as it was.
 fn unfold(s) {
-    b=bytes(get8(s,0)+8) i=8 o=0
+    full=get8(s,0) m=full/1024 i=16+m
+    b=longer(s,i,get8(s,8))
+    if kind(b)!=2 {return nil}
+    return dressed(b,s[16:i],full)
+}
+fn longer(s,i,all) {
+    b=bytes(all+8) o=0
     while i<len(s) {
         a=s[i]>>4 n=s[i]&15 i+=1
         if a==15 {a=get2(s,i) i+=2}
@@ -12,6 +18,25 @@ fn unfold(s) {
             paste(b,o,b[o-k:o-k+n]) o+=n
         }
     }
-    if o!=get8(s,0) {return nil}
-    return b[0:o]
+    if o!=all {return nil}
+    return b
+}
+# Pictures get their alpha back.
+fn dressed(b,marks,full) {
+    w=bytes(full) i=0 o=0
+    for k in 0 .. len(marks) {
+        if not marks[k] {paste(w,o,b[i:i+1024]) i+=1024 o+=1024 continue}
+        o=clothed(w,o,b[i:i+772],8*(marks[k]-1)) i+=768
+    }
+    if len(b)-8-i!=full-o {return nil}
+    paste(w,o,b[i:len(b)-8])
+    return w
+}
+fn clothed(w,o,b,q) {
+    low=(1<<q)-1 on=255<<q up=q+8 i=0
+    for j in 0 .. 256 {
+        x=get4(b,i) y=((x>>q)<<up)|on
+        set4(w,o,(y|(x&low))&0xffffffff) i+=3 o+=4
+    }
+    return o
 }

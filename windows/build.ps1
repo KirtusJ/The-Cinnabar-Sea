@@ -4,9 +4,9 @@
 param(
     [Parameter(Mandatory)][string]$Humboldt,
     [Parameter(Mandatory)][string]$Out,
-    [ValidateSet('play','table','mouth','post')][string]$Suite='play',
+    [ValidateSet('play','table','mouth','post','fall','ash')][string]$Suite='play',
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
-    [string]$GamePackHash='036E666ACDA9E05824568E78F6D6D60739D7C2FDB47D14C80A8BEE47AAE4EAAE'
+    [string]$GamePackHash='6DFC9F56269757C27F72DE20DF4C04E99312D8BDD381592BDF0341D2C8334763'
 )
 $ErrorActionPreference='Stop'
 $homeHB=(Resolve-Path -LiteralPath $Humboldt).Path
@@ -43,19 +43,24 @@ try{
     Test-SeaInput "$dest/game.pack" $GamePackHash
     Copy-Item source/*.txt $set
     Copy-Item windows/native.txt,windows/checkwin.txt,windows/window.txt,windows/deskwords.txt $set -Force
-    Copy-Item windows/relay.txt $set
+    Copy-Item windows/relay.txt,engine/fallgate.txt $set -Force
     Copy-Item "windows/${Suite}proof.txt" "$set/proof.txt"
-    # Keep the checked HB03 program below 256 KiB. The same woven source
+    # Build the static desktop game with the extended size profile. The same woven source
     # supplies both the text lookup indices and the read-only bank payload.
     Invoke-Cinnabar run source/weave.txt =native --read $set --output "$dest/woven.txt" @limits
     Invoke-Cinnabar run source/pressbanks.txt "$dest/woven.txt" =source --output "$dest/pressed.txt" @limits
     # The busiest functions go first: HB03 calls those in fewer bytes.
     Invoke-Cinnabar run source/busiest.txt "$dest/pressed.txt" --output "$dest/app.txt" @limits
-    Invoke-Cinnabar make "$dest/app.txt" --output "$dest/app.hb"
-    Invoke-Cinnabar code "$dest/app.hb" "$dest/app.eh"
-    $ok=Invoke-Cinnabar run "$src/eh02.hb" "$dest/app.eh"
-    if($ok -ne '1'){throw 'Emperor refused the application'}
-    Invoke-Cinnabar run engine/archive.txt "$dest/app.eh" "$dest/app.hb" "$dest/game.pack" --read art --allow programs --output "$dest/base.arc" @limits
+    & "$game/engine/ashbuild.ps1" -Humboldt $homeHB -Out $dest
+    # The second program: 256 KiB of its own, started by the game through its gate.
+    Invoke-Cinnabar run source/weave.txt =fall --read source --output "$dest/fall.woven" @limits
+    Invoke-Cinnabar run source/busiest.txt "$dest/fall.woven" --output "$dest/fall.txt" @limits
+    Invoke-Cinnabar make "$dest/fall.txt" --output "$dest/fall.hb"
+    Invoke-Cinnabar code "$dest/fall.hb" "$dest/fall.eh"
+    $ok=Invoke-Cinnabar run "$src/eh02.hb" "$dest/fall.eh"
+    if($ok -ne '1'){throw 'Emperor refused the second program'}
+    Invoke-Cinnabar run engine/pair.txt "$dest/fall.eh" "$dest/fall.hb" --output "$dest/fall.pair"
+    Invoke-Cinnabar run engine/archive.txt "$dest/app.eh" "$dest/app.hb" "$dest/game.pack" "$dest/fall.pair" --read art --allow programs --output "$dest/base.arc" @limits
     Invoke-Cinnabar run source/pressbanks.txt "$dest/woven.txt" "$dest/base.arc" --output "$dest/app.arc" @limits
     Invoke-Cinnabar run windows/icons.txt art/signet.bgra --output "$dest/icons"
     Invoke-Cinnabar run windows/prep.txt "$src/gate.s" =gate --output "$dest/gate.s"
@@ -63,6 +68,14 @@ try{
     Invoke-Cinnabar run windows/bindings.txt windows/calls.map =windows --output "$dest/bindings.s"
     Copy-Item windows/pe.ld $dest
     Copy-Item fonts/*OFL.txt $play
+    $licenses=New-Item -ItemType Directory -Path "$play/fonts"
+    Copy-Item fonts/*OFL.txt $licenses.FullName
+    Copy-Item notices "$play/notices" -Recurse
+    Copy-Item 'docs/ash/The-Sixth-Seal.html' "$play/The Sixth Seal.html"
+    # Never beside the program: these carry the names of a player's own three slots.
+    Expand-Archive -LiteralPath 'docs/ash/Three-Ledgers.zip' -DestinationPath "$play/Examples/The Ash Interregnum"
+    Expand-Archive -LiteralPath 'docs/falls/Three-Winters.zip' -DestinationPath "$play/Examples/The Water Sits Down"
+    Copy-Item PLAY.md $play
     Copy-Item windows/README.md $play
     Set-Location $dest
     Invoke-Cinnabar run "$src/as.hb" =gate.s =pe.ld =WINDOWS =.text --read . --output gate.bin @limits

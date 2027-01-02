@@ -36,7 +36,7 @@ fn councilRules(ctx) {
     if treatyLaw(g,0,UNION,p)!="Subject limit is 6 districts" {stop("Wrong subject limit")}
     if districtInk(ctx,home(0))!=85 {stop("Initial throne")}
     b[DUTY]=0 r[DUTY]=4
-    if districtInk(ctx,home(0))!=93 or districtInk(ctx,p)!=85 {stop("Two reds")}
+    if districtInk(ctx,home(0))!=93 or districtInk(ctx,p)!=71 {stop("Crown without its own colour")}
     ctx[MODE]=1
     if districtInk(ctx,home(0))!=70 or districtInk(ctx,p)!=71 {stop("House colors lost")}
     put("Union. Clear 11 and 6, refuse 12 and 7 separately. Imperial red, Yun violet, inherited tints passed.\n")

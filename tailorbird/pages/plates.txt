@@ -1,0 +1,8 @@
+use seapen
+# The plates as requests. The game has the pictures and prints them.
+fn azPlate(ctx,top) {stampOp(ctx,25,0,top)}
+fn ddPrint(ctx,k) {stampOp(ctx,26,0,k)}
+fn vImage(ctx,k,p) {stampOp(ctx,27,p,k)}
+fn rImage(ctx,k,p) {stampOp(ctx,28,p,k)}
+fn stampArt(ctx,p,k,c) {stampOp(ctx,29,p|(k<<32),c)}
+fn impression(ctx,k,q,size) {stampOp(ctx,30,q,k) stampMore(ctx,size)}

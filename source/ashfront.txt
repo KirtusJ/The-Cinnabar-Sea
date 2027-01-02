@@ -1,0 +1,53 @@
+# A circuit of five weather fronts starts at the imperial district.
+# Lands determine exposure. The pilots' old roads continue, even in exile.
+fn ashFront(g,y) {
+    a=ash(g)
+    if not a[7] {return 5}
+    return (rdHome(house(a[152]-1))+y-a[7])%5
+}
+fn ashFloodName(k) {
+    return split("Brine at the well|The climbing snow|Milk of bronze|The numbered fruit|The standing wave",124)[k]
+}
+fn ashFrontYear(g) {
+    a=ash(g)
+    if not a[7] {return 0}
+    k=ashFront(g,season(g))
+    # When the sea leaves the steps, only the scars act on their fifth year.
+    for i in 0 .. 15 {
+        if ashMask(g,i) {continue}
+        if not alive(g,i) {
+            if rdHome(i)==k {petitioners(g,i,3+5*(rdSteps(g,k)==4))}
+            continue
+        }
+        r=g[1][i] p=r[CITY]
+        if rdHome(house(p))!=k {continue}
+        safe=rdSteps(g,k)==4
+        # A city's ruler acquires its problems as well as its trade.
+        if not ashGod(g) {
+            if safe {calm(r,3)}
+            else {moveBy(r,RICE,-2)}
+            continue
+        }
+        s=ashStage(g)
+        if not k {
+            if safe or g[3][p]&IRRIGATE {moveBy(r,RICE,4)}
+            else {moveBy(r,RICE,-3*s)}
+        }
+        if k==1 {
+            if safe or r[WARD] {ashShift(a,32+i,5)}
+            else {moveBy(r,HOST,-2*s)}
+        }
+        if k==2 {
+            moveBy(r,VAULT,4*s)
+            if not safe and not (g[3][p]&TOWER) {calm(r,-2*s)}
+        }
+        if k==3 {
+            if safe or a[62+i] {moveBy(r,RICE,7)}
+            else {moveBy(r,RICE,-2*s) ashShift(a,32+i,5)}
+        }
+        if k==4 {
+            if safe or allyCount(g,i) {moveBy(r,VAULT,9)}
+            else {moveBy(r,VAULT,-3*s)}
+        }
+    }
+}

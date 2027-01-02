@@ -1,0 +1,31 @@
+# One page for every window of the game.
+fn views(ctx,which) {
+    if which==ASHVAULT {vaultDesk(ctx)}
+    else if which==ROADDESK {roadsDesk(ctx)}
+    else if which==ASHSKY {skyDesk(ctx)}
+    else if which==ASHDESK {ashDesk(ctx)}
+    else if which==VDESK {vDesk(ctx)}
+    else if which==DDESK {ddDesk(ctx)}
+    else if which==NDESK {nDesk(ctx)}
+    else if which==NTRIALS {nTrials(ctx)}
+    else if which==74 {trucePage(ctx)}
+    else if which==75 {crownPage(ctx)}
+    else if which==76 {waterPage(ctx)}
+    else if which==70 {supperPage(ctx)}
+    else if which==ROADS {roadPage(ctx)}
+    else if which==REPORTS {returns(ctx)}
+    else if which==WAR {warPage(ctx)}
+    else if which==CASES {recordPage(ctx)}
+    else if which==STUDIO {museum(ctx)}
+    else if which==5 {storage(ctx)}
+    else if which==6 {fallShow(ctx,6,0)}
+    else if which==FDESK {fallShow(ctx,2,0)}
+    else if which==7 {gameMenu(ctx)}
+    else if which==12 {bookPage(ctx)}
+    else if which==13 {scoreBoard(ctx)}
+    else if which==14 {houseBook(ctx)}
+    else if which==19 {industryPage(ctx)}
+    else if which==60 {decision(ctx)}
+    else if which==61 {ending(ctx)}
+    else if which==62 {ask(ctx)}
+}

@@ -1,0 +1,427 @@
+use ashdesk
+# The Five Roads | the back of a pilgrim's coat, sewn into a map.
+const RD_LAPIS=0x0c252c
+const RD_CREAM=0xf8ebcb
+const RD_INK=0x2b2922
+const RD_BRICK=0x8d3425
+const RD_VIOLET=0xceb0ef
+# title | letter | two possible replies | two consequences
+fn rdLetter(g,t) {
+    if t%4==2 and t/4==rdHome(us(g)) and us(g)<15 {return rdVocation(us(g))}
+    if t==0 {return "A debt in clear water|Yun's last honest sluice keeper sends a cup drawn at Peach Ford. The tea tastes of the sea. He has hung his brass dipper outside the gate so anyone can test the next lockful.|Pay for a second dipper|Charge a copper a taste|The cups meet at dawn. Their owners argue over tea.|Even the thirsty remember what a copper buys."}
+    if t==1 {return "Six feet of ocean|Salt follows the first pearl warrant up the Sweetwater. It stops at a floor scratched with the height of a child. The new survey asks Tao to name the owner of six feet of ocean.|Feed the crews who move the house|Rent the new salt bed for grain|They carry the boards away with the marks intact.|The child grows past six feet. There is no clause for this."}
+    if t==2 {return "The last clean lock|The families of Chain Mouth have made a narrow lock entirely of bamboo. It holds one day's fresh water. A seal boat offers to carry the invention all the way to the palace.|Launch it under our flag|Give out the plans with each meal|Your colors reach the palace. A dozen villages watch them pass.|The next convoy is a fleet of floating bamboo kitchens."}
+    if t==3 {return "The right to drink|A blind smith can tell good water by the pitch of the dipper. She will hammer out more. One question troubles her. Who may call the people to the clean lock when the bell sounds?|Keep the master note at court|Leave the pitch with each lock|Your palace servants hear the purest note on the river.|The poorest child can now ring the village dry."}
+    if t==4 {return "A mitten full of spring|A porter comes down Bell Crag carrying a dripping mitten. Everything below his wrist is summer. The watch captain at Throat Gate wants the warm road all to herself until her foals are steady.|Sell her the first passage|Pay a second watch to guide travelers|The yearlings arrive before the first tea leaves.|A hundred travelers step out of winter in single file."}
+    if t==5 {return "The uphill avalanche|When the palace grew its first tooth, the snow at Rime Hall climbed back up the mountain. It took the grain house with it. A lad ringing a dinner bell can still make the drift pause.|Buy food for the stranded villages|Send the bell boy up alone|Nar feeds each guest twice. The warm night lasts a week.|There is a new constellation in the shape of a little bell."}
+    if t==6 {return "An hour of hooves|Orun's mares run level with the snow. A rider can reach the buried roofs for one hour before the bells sound again. Families lower empty bags from the eaves. The riders have hungry children too.|Feed the riders for the climb|Bring down the march stores|Old mares carry a night's bread into the white sky.|The riders come home in pairs, each leading a tired packhorse."}
+    if t==7 {return "A bell the size of a seed|A mare returns with a sliver of singing bronze in her mane. It stills the snow for three breaths. The smith can cast a single great stirrup or shoe every mare in the March with a nail of it.|Keep the stair in our saddle|Shoe every mare|No snow dares overtake the new court courier.|The high road opens to the step of a pony."}
+    if t==8 {return "The furnace coughs|At Coal Lotus the boys draw a thread of white glass from a broken furnace. One winds it round a salt spoon. Someone deep below the floor begins to knock in time with his paw.|Buy the night shift a holiday|Sell the next length to the jewelers|At dawn both boys have learned to knock back.|At dusk every fashionable wrist ticks like a clock."}
+    if t==9 {return "A reef in the mine|The god's claim runs right through the rock. The bronze teeth of the furnaces have become pearl. Salt miners from White Bowl put their ears to the wall and hear the sea breathing.|Feed a rescue gang|Barter the pearl for rice|Divers come inland carrying ropes marked in breaths.|Pearl buys food on both sides of the mine wall."}
+    if t==10 {return "One knot for the living|Miro sends divers into the hot black gallery. Far below the salt, they see a shift of miners at supper. One taps the glass. In his other paw he holds an empty spoon.|Send supper down the rope|Ring for the court painters|A rope comes up with thirteen neatly washed bowls.|The first picture of the seabed shows a family eating."}
+    if t==11 {return "A little air of our own|The salt spoon has acquired a bowl of clear air. One breath taken here can be carried anywhere. A delegation climbs out of the flooded mine to ask whose voices will be allowed through.|Keep the spoon for our envoys|Let the swimmers take turns|Your orders now carry across a mile of black water.|A child at Nacre Steps hears her father's awful singing."}
+    if t==12 {return "An extra plum|Pel's cook empties six baskets. One plum remains in the seventh. Each time she names it aloud a cold breeze passes and she must sweep a little pile of black skin into the yard.|Feed the orchard hands in silence|Take the fruit offered on credit|The first silent kitchen opens on the south road.|The cook keeps the last stone in a bag marked interest."}
+    if t==13 {return "Counting blight|Nacre's first census reaches the Orchards. The harvest rots as each fruit is counted. A spice factor at Root Market will weigh a load by the depth of the dents it leaves in a pillow.|Auction the pillow scales|Pay for a public weighing house|The factor sleeps standing up for a month.|The pillow cases hang on the riverbank like flags."}
+    if t==14 {return "The wedding with no guests|A father at Reed Mile begs his daughter's friends to stay home. The soup will spoil as soon as he knows how many bowls to set out. One musician has come with a wedding drum and a blindfold.|Pay for a feast behind curtains|Let the drummer lead a public fast|The bride's mother collects the empty dishes with her eyes shut.|A great procession winds past the empty tables."}
+    if t==15 {return "A stone in each pocket|An orchard grows from the cook's forgotten plum stones. The fruit survives its first weighing. Only the seeds must stay uncounted, so the last planter asks you to turn your back.|Seal a private orchard|Let each guest carry a pocketful|Your gatekeeper burns the key to the orchard register.|The fruit spreads as far as a hungry guest can walk."}
+    if t==16 {return "The wave on the dress|A bolt of Foldwater silk dries in the shape of a wave. No iron can press it flat. A pilot offers two baskets of fish if she can take it home before the tide turns.|Take the pilot's offer|Feed a crew to sound the deep|The fish arrive wrapped in a map of the shoals.|The lead drops a hundred fathoms beside the quay."}
+    if t==17 {return "High water at noon|At Adze Haven the wave stops halfway through breaking. The palace warrant says it may descend once each shipwright pays for the pine left to a cub. Below the crest a ship is still launching.|Pay for braces under the keel|Sell berths above the spray|The boat hangs in its cradle like a sleeping cub.|Vel's richest passengers sleep to the ticking of spray."}
+    if t==18 {return "The long way down|The Iro pilots can walk along the standing wave. A whale lies sleeping just beneath the surface. The line of its back leads past the toll cranes to a village that has had no mail for a year.|Name the path for our house|Send the letters in rice sacks|The name appears on a chart of waters nobody can sail.|A new father gets the news and a bag of grain together."}
+    if t==19 {return "The drowned hem|The silk now unfolds into a ladder of blue water. A pilot on the lowest rung tells the shipwrights she can make it wide enough for every family on the quay if she cuts it into ribbons.|Keep the whole ladder|Cut a sash for every crew|The palace acquires a private stair to high water.|At every ebb the shipwrights climb up to tuck in the fleet."}
+    if t==20 {return "The meeting of three roads|Three roads have sent delegates to a boat moored between districts. The table rocks. A cook folds a pearl warrant under its short leg. The delegates agree to meet each tenth winter.|Soak the warrants into pulp|Keep the names as a watch roll|The paper mill buys its first vat with a canceled debt.|A name on the roll entitles its bearer to a dry bed."}
+    return "A table with no head|All five roads have come. The delegate of a vanished house is standing on the bank holding a bowl. Inside the boat every place is taken. The cook offers her stool.|Seat the living districts by lot|Give first place to the homeless|Each district now hosts the meeting in turn.|The boat comes ashore wherever a stranger waves a bowl."
+}
+# Each home court keeps a different half of the story.
+fn rdVoice(i) {
+    return split("The sluice keeper is your mother's younger brother.|A reed worker recognizes the rings on the dipper.|The shrine has paid for a dry pair of mittens.|Your grain porters have already stopped counting.|Your pilots can smell the tide in the tea.|The mares wear your court's second brand.|The furnace boys still owe you a day of work.|Your divers know the sound of a warning knock.|The spoon bears the initials of your salt master.|The cook once baked a plum cake for your court.|Your last passenger left his scarf on the high road.|Your cubs have carved their names in the cradle.|The dyer swears she used water from your own bank.|Your pilot has been away from home for a year.|Your factors are pricing fruit by the armful.",124)[i]
+}
+fn rdHouses(k) {
+    return split("YUN    /    TAO    /    HEI|LIN    /    NAR    /    ORUN|KHA    /    MIRO    /    DAIS|SEN    /    PEL    /    AMI|SUY    /    VEL    /    IRO|ALL FIFTEEN HOUSES",124)[k]
+}
+fn rdPrice(g,t,b) {
+    e=rdEffect(g,t,b)
+    if e==17 {return "Living courts +10 peace (+4 each decade). You gain 9 fame."}
+    if e==18 {return "Exiles +24 support (+8 each decade). You gain 28 rice."}
+    return split("+12 silver     -3 peace|-9 silver     +7 peace|+11 rice     +4 debt|-10 rice     +10 resolve|+7 fame     -4 peace|-9 silver    +4 fame    Local houses +8 rice or exile support|+8 silver    -10 debt    -6 local regard    Double your tool|+7 fame    +6 resolve    +6 local regard    Share your tool|All houses lose 16 debt now and 5 each decade.|All houses gain 9 resolve now and 3 each decade.",124)[e]
+}
+# Inlaid cartography. Dyes correspond to the five regional fronts.
+fn rdHue(k) {
+    if k==0 {return 0x79d7c1}
+    if k==1 {return 0xa9d4ef}
+    if k==2 {return 0xfb9667}
+    if k==3 {return 0xeac065}
+    if k==4 {return 0xbcb1f4}
+    return WARM
+}
+fn rdPoint(k) {
+    if not k {return at(337,353)}
+    if k==1 {return at(337,180)}
+    if k==2 {return at(134,353)}
+    if k==3 {return at(337,521)}
+    return at(540,353)
+}
+fn rdStitch(ctx,p,q,c) {
+    x=xp(p) y=yp(p) a=xp(q)-x b=yp(q)-y
+    stroke(ctx,p,q,tint(c,RD_LAPIS,133))
+    for n in 1 .. 16 {
+        m=at(x+a*n/16,y+b*n/16)
+        gem(ctx,m,1+(n%4==0),c)
+    }
+}
+# Hand-cut seals in the same frame as the cabinet shelf.
+fn rdSign(ctx,p,k,c) {
+    x=xp(p) y=yp(p)
+    circle(ctx,p,35,INK) ring(ctx,p,35,c) ring(ctx,p,32,tint(c,INK,107))
+    circle(ctx,p,29,tint(c,INK,198))
+    if k==0 {
+        for j in 0 .. 4 {slab(ctx,rect(x-16+j*10,y-11,3,21),c)}
+        for j in 0 .. 2 {
+            slab(ctx,rect(x-19+j*4,y-14-j*4,39-j*8,2),RD_CREAM)
+            slab(ctx,rect(x-19+j*5,y+13+j*4,39-j*10,2),c)
+        }
+        gem(ctx,p,6,INK) gem(ctx,p,4,LIGHT)
+    }
+    if k==1 {
+        circle(ctx,at(x+8,y-10),7,LIGHT)
+        for j in 0 .. 3 {
+            s=x+j*10-10 r=y+11-7*(j==1)
+            for n in 0 .. 15 {
+                slab(ctx,rect(s-14+n,r+5-2*n,29-n*2,2),INK)
+                if n>=10 {slab(ctx,rect(s-14+n,r+5-2*n,29-n*2,2),RD_CREAM)}
+            }
+            stroke(ctx,at(s-14,r+5),at(s,r-23),c)
+            stroke(ctx,at(s+14,r+5),at(s,r-23),c)
+        }
+    }
+    if k==2 {
+        for j in 0 .. 3 {
+            slab(ctx,rect(x-14+j*11,y-13-4*(j==1),7,16),c)
+            gem(ctx,at(x-11+j*11,y-18-4*(j==1)),2,RD_CREAM)
+        }
+        slab(ctx,rect(x-19,y-5,39,5),c)
+        for j in 0 .. 2 {slab(ctx,rect(x-17+26*j,y,9,14),c)}
+        circle(ctx,at(x,y+9),5,RD_CREAM) slab(ctx,rect(x-14,y+17,29,2),c)
+    }
+    if k==3 {
+        stroke(ctx,at(x-19,y-11),at(x+14,y-6),RD_CREAM)
+        stroke(ctx,at(x-19,y-12),at(x+14,y-7),c)
+        for j in 0 .. 3 {
+            s=x-12+12*j r=y+5+8*(j==1)
+            stroke(ctx,at(s,y-8),at(s,r),c)
+            circle(ctx,at(s,r),6,c) gem(ctx,at(s-2,r-2),2,RD_CREAM)
+        }
+        gem(ctx,at(x+5,y-15),6,JADE)
+        stroke(ctx,at(x+11,y-7),at(x+1,y-18),INK)
+    }
+    if k==4 {
+        for j in 0 .. 4 {
+            s=at(x-5,y+1)
+            ring(ctx,s,19-j,c) circle(ctx,at(x-12,y+1),18-j,tint(c,INK,198))
+        }
+        for j in 0 .. 3 {slab(ctx,rect(x-19+5*j,y+9+j*4,38-j*8,2),RD_CREAM)}
+        gem(ctx,at(x-9,y-11),4,LIGHT) gem(ctx,at(x-2,y-5),2,LIGHT)
+    }
+    if k==5 {
+        ring(ctx,p,16,c) ring(ctx,p,21,c)
+        for j in 0 .. 4 {gem(ctx,at(x-12+j%2*24,y-12+j/2*24),5,RD_CREAM)}
+        gem(ctx,p,7,WARM)
+    }
+}
+fn rdIsland(ctx,k) {
+    g=ctx[G] p=rdPoint(k) x=xp(p) y=yp(p) n=rdSteps(g,k)
+    on=ctx[RD_K]==k or ctx[HOVER]==3000+k
+    c=rdHue(k) q=rdRegion(k)
+    if not rdConnected(g,k,season(g)+1) {c=HAZE}
+    if on {ring(ctx,p,39,c) ring(ctx,p,42,tint(c,INK,76))}
+    register(ctx,rect(x-88,y-44,176,126),3000+k)
+    rdSign(ctx,p,k,c)
+    if not len(rdWait(g,k)) {
+        gem(ctx,at(x+27,y-26),9,INK)
+        gem(ctx,at(x+27,y-26),6,HOT)
+        gem(ctx,at(x+27,y-26),2,RD_CREAM)
+    }
+    if rdHome(us(g))==k {
+        circle(ctx,at(x-27,y-26),8,INK)
+        gem(ctx,at(x-27,y-26),6,crownink(us(g)))
+        gem(ctx,at(x-27,y-26),2,LIGHT)
+    }
+    w=extent(ctx,q,1)+20
+    slab(ctx,rect(x-w/2,y+47,w,24),RD_LAPIS)
+    if on {slab(ctx,rect(x-w/2,y+47,w,24),tint(c,INK,192))}
+    mid(ctx,pen(x,y+49,1),q,RD_CREAM)
+    for j in 0 .. 4 {
+        m=at(x-21+14*j,y+78)
+        gem(ctx,m,6,RD_LAPIS)
+        if j<n {gem(ctx,m,4,c)}
+        else {gem(ctx,m,3,EDGE) gem(ctx,m,1,INK)}
+    }
+}
+fn rdMap(ctx) {
+    g=ctx[G] b=rect(35,106,605,572)
+    tone(ctx,b,0x153039,RD_LAPIS)
+    edgeBox(ctx,b,EDGE)
+    edgeBox(ctx,rect(42,113,591,558),0x33504b)
+    for j in 0 .. 4 {gem(ctx,at(42+590*(j%2),113+557*(j/2)),5,COPPER)}
+    for j in 0 .. 3 {ring(ctx,at(337,353),147+12*j,0x29413f)}
+    for j in 0 .. 15 {
+        for k in 0 .. 16 {
+            s=at(59+k*36,134+j*32)
+            z=noise(k,j,362)%83
+            if z<13 {gem(ctx,s,2,0x476765)}
+            if z>=13 and z<45 {
+                for n in 0 .. 3 {slab(ctx,rect(xp(s)-7+3*n,yp(s)+3*n,15-6*n,1),0x284749)}
+            }
+        }
+    }
+    for j in 0 .. 5 {
+        for k in 0 .. j {
+            if not rdNear(j,k) {continue}
+            c=0x53716c
+            if rdSteps(g,j)>=2 or rdSteps(g,k)>=2 {c=WARM}
+            rdStitch(ctx,rdPoint(j),rdPoint(k),c)
+        }
+    }
+    label(ctx,pen(62,137,0),"HOME ROAD",HAZE)
+    nFit(ctx,rect(62,160,195,2),rdRegion(rdHome(us(g))),WARM)
+    right(ctx,pen(612,137,0),"COMPLETED",HAZE)
+    right(ctx,pen(612,160,2),join(decimal(rdDone(g)),"  /  5"),WARM)
+    for k in 0 .. 5 {rdIsland(ctx,k)}
+    nFit(ctx,rect(62,563,154,1),"Letters ready",HAZE)
+    waiting=0
+    for j in 0 .. 6 {if not len(rdWait(g,j)) {waiting+=1}}
+    if waiting {gem(ctx,at(70,594),5,HOT)}
+    else {gem(ctx,at(70,594),4,EDGE)}
+    label(ctx,pen(84,585,1),decimal(waiting),RD_CREAM)
+    right(ctx,pen(608,564,1),"Legacy",HAZE)
+    right(ctx,pen(608,585,1),join("+",decimal(ashRoadsLegacy(g))),WARM)
+    hot(ctx,rect(60,615,555,45),3005,ctx[RD_K]==5)
+    mid(ctx,pen(337,626,2),join("The meeting of roads     /     ",decimal(rdSteps(g,5))," of 2"),RD_CREAM)
+    if not len(rdWait(g,5)) {gem(ctx,at(112,637),6,HOT)}
+}
+fn rdInTune(g,k) {
+    if ashFront(g,season(g)+1)!=k or rdSteps(g,k)!=4 {return 0}
+    h=ashLife(g)
+    for j in 0 .. ashChimes(g) {if ashFront(g,h[75+j])==k {return 0}}
+    return 1
+}
+fn rdTool(g,k) {
+    t=ashRoads(g)[k*4+3]
+    if t==1 {return split("The master's pitch|Sky stirrup|The minister's breath|The sealed garden|Blue stair",124)[k]}
+    if t==2 {return split("The little bells|Snow nails|The fathers' spoon|Walker's plum|A sailor's sash",124)[k]}
+    return split("Brass dipper|Mare bell|Salt spoon|Plum stone|Silk ladder",124)[k]
+}
+fn rdToolText(g,k) {
+    t=ashRoads(g)[k*4+3]
+    if t==1 {return split("+16 silver|+12 resolve|-18 debt and +6 fame|+20 rice|+10 peace and +8 troops",124)[k]}
+    s=split("+8 silver|+6 resolve|-9 debt and +3 fame|+10 rice|+5 peace and +4 troops",124)[k]
+    if t==2 {s=join(s,". Local houses gain 5 peace or 8 exile support and 4 regard.")}
+    return s
+}
+fn rdShelf(ctx,k) {
+    g=ctx[G] h=ashRoads(g)
+    b=rect(35,696,1370,123)
+    tone(ctx,b,tint(rdHue(k),INK,224),0x0e2029)
+    slab(ctx,rect(35,696,4,123),rdHue(k))
+    rdSign(ctx,at(105,757),k,rdHue(k))
+    if k==5 {
+        label(ctx,pen(167,715,1),"THE COMMON CHARTER",WARM)
+        a="Three roads call an assembly. Five settle the last question."
+        if h[20]==1 {a="All houses lose 5 debt."}
+        if h[20]==2 {a="All houses gain 3 resolve."}
+        if h[21]==1 {a=join(a," Every living house gains 4 peace.")}
+        if h[21]==2 {a=join(a," Every exile gains 8 support.")}
+        nFit(ctx,rect(165,752,910,2),a,BONE)
+        right(ctx,pen(1370,719,1),"EACH TENTH WINTER",HAZE)
+        right(ctx,pen(1370,754,2),join(decimal(h[49])," meetings"),WARM)
+        return 0
+    }
+    c=RD_CREAM q="REGULAR" level=rdSteps(g,k)
+    if not level {q="FIRST REPLY" c=HAZE}
+    if level==4 {q="RARE" c=RD_VIOLET}
+    label(ctx,pen(166,718,1),q,c)
+    nFit(ctx,rect(166,753,334,4),rdTool(g,k),c)
+    if ashBell(g) {
+        z=join("Bell    ",decimal(ashChimes(g))," / 3       Tide    ",rdRegion(ashFront(g,season(g)+1)))
+        nFit(ctx,rect(517,718,572,1),z,WARM)
+    } else {label(ctx,pen(517,718,1),"ONE TOOL EVERY FIVE WINTERS",HAZE)}
+    para(ctx,rect(517,753,574,1),rdToolText(g,k),RD_CREAM)
+    s=rdToolBan(g,k)
+    if not len(s) {
+        name_="Use tool     U"
+        if ashBell(g) and ashChimes(g)<3 {
+            name_="Off pitch     U"
+            if ctx[RD_CONFIRM] {name_="Use anyway     U"}
+            if rdInTune(g,k) {name_="Sound the bell     U"}
+        }
+        bannerLink(ctx,rect(1114,730,254,55),3030,name_)
+    }
+    else {para(ctx,rect(1120,740,252,1),s,WARM)}
+}
+fn rdChoice(ctx,t,row,b) {
+    g=ctx[G] y=451+103*b id=3020+b
+    q=rect(682,y,701,93)
+    z=rdBan(g,t/4,b) c=JADE bg=0x1f3a3c
+    if len(z) {c=HAZE bg=0x10262e}
+    register(ctx,q,id)
+    if ctx[HOVER]==id {bg=tint(bg,rdHue(t/4),32)}
+    tone(ctx,q,bg,tint(bg,INK,114))
+    slab(ctx,rect(682,y,4,93),c)
+    azNumber(ctx,at(719,y+45),b+1,c)
+    nFit(ctx,rect(756,y+13,606,2),row[2+b],RD_CREAM)
+    s=rdPrice(g,t,b)
+    if len(z) {s=join(s,"     /     ",z)}
+    nFit(ctx,rect(756,y+52,604,1),s,c)
+}
+fn rdMargin(ctx,k,n) {
+    g=ctx[G] u=rdSteps(g,k) h=ashRoads(g)
+    nFit(ctx,rect(706,135,367,1),rdHouses(k),RD_BRICK)
+    for j in 0 .. 4-2*(k==5) {
+        x=1162+57*j
+        c=0xa08564
+        if j<=u and (not j or ash(g)[7]) {
+            register(ctx,rect(x-24,119,48,49),3010+j)
+            c=RD_INK
+            if ctx[HOVER]==3010+j {c=0xac6426}
+        }
+        if h[4*k+j] {c=RD_BRICK}
+        if n==j {circle(ctx,at(x,144),20,RD_BRICK) c=RD_CREAM}
+        else {ring(ctx,at(x,144),19,c)}
+        mid(ctx,pen(x,134,2),wordAt("I II III IV",j),c)
+    }
+    slab(ctx,rect(704,180,646,1),0xc59d6b)
+}
+fn rdPostmark(ctx,t,row) {
+    g=ctx[G] k=t/4 h=ashRoads(g) b=h[t]-1
+    nFit(ctx,rect(705,395,646,1),join("SIGNED     /     ",decimal(683+h[t+22]),"          ",row[2+b]),RD_BRICK)
+    slab(ctx,rect(705,435,646,1),0xc59d6b)
+    para(ctx,rect(704,459,640,2),row[4+b],RD_INK)
+    nFit(ctx,rect(705,522,645,1),rdPrice(g,t,b),RD_BRICK)
+    s=rdWait(g,k)
+    if not len(s) {s="Another letter has come. Read it now."}
+    if t%4==3 {s="Road kept. The next tide will spare these districts."}
+    if t==21 {s="The boat leaves its mooring every tenth winter."}
+    nFit(ctx,rect(705,573,635,1),s,RD_INK)
+    if ashBell(g) and (t%4==3 or t==21) {bannerLink(ctx,rect(705,607,641,44),2900,"Review the ordeal    I")}
+    else if t%4==3 or t==21 {
+        if h[21] {bannerLink(ctx,rect(705,607,641,44),2997,"Review the tides    T")}
+        else {bannerLink(ctx,rect(705,607,641,44),3031,"Look for another road    N")}
+    }
+    else {bannerLink(ctx,rect(705,607,641,44),3011+t%4,"Turn the page    >")}
+}
+fn rdPage(ctx,k,n) {
+    g=ctx[G] t=4*k+n h=ashRoads(g) b=rdWait(g,k)
+    azPaper(ctx,rect(660,106,744,572))
+    rdMargin(ctx,k,n)
+    if not h[t] and len(b) and (not ash(g)[7] or (k==5 and rdDone(g)<3+2*n) or (k<5 and not rdConnected(g,k,season(g)+1)) or (n and h[21+t]+1>season(g))) {
+        nFit(ctx,rect(704,210,642,4),rdRegion(k),RD_INK)
+        para(ctx,rect(705,280,630,2),b,RD_BRICK)
+        s="A second reply opens the neighboring roads marked in gold. Finish a road to shelter the districts in its path."
+        if not ash(g)[7] {s="Only a letter from home can reach you yet. If a god takes the seat, these roads carry news of five unnatural seasons."}
+        if k==5 {s="Every tenth winter a boat puts in at the place where the roads meet. A common charter can outlive a god."}
+        para(ctx,rect(705,361,627,2),s,RD_INK)
+        bannerLink(ctx,rect(705,588,641,56),3031,"Look for a waiting letter    N")
+        return 0
+    }
+    row=split(rdLetter(g,t),124)
+    nFit(ctx,rect(704,198,647,4),row[0],RD_INK)
+    s="A letter from the road"
+    if rdHome(us(g))==k and not n {s=rdVoice(us(g))}
+    if n {s=split(rdLetter(g,t-1),124)[3+h[t-1]]}
+    nFit(ctx,rect(705,252,647,1),s,RD_BRICK)
+    para(ctx,rect(705,292,644,1),row[1],RD_INK)
+    if h[t] {rdPostmark(ctx,t,row) return 0}
+    z="Send a reply."
+    if not n {z="A first reply earns a tool. A second opens nearby roads."}
+    if n==3 {z="Finish the road. Shelter the region and choose a rare tool."}
+    if k==5 {z="This charter will bind all fifteen houses."}
+    if len(b) {z=b}
+    nFit(ctx,rect(705,399,640,1),z,RD_BRICK)
+    rdChoice(ctx,t,row,0) rdChoice(ctx,t,row,1)
+}
+fn roadsDesk(ctx) {
+    g=ctx[G] k=ctx[RD_K] i=us(g)
+    if i>=15 {return 0}
+    layer(ctx,rect(0,0,1440,900))
+    azSign(ctx,at(66,51))
+    label(ctx,pen(113,27,5),"The Five Roads",AZ_PEARL)
+    nFit(ctx,rect(487,30,384,1),join(title(g,i),"    /    ",decimal(lo(883,stamp(g))),"    /    ",ashPhase(g)),WARM)
+    r=g[1][i]
+    nFit(ctx,rect(487,56,383,1),join(decimal(r[VAULT])," silver   ",decimal(r[RICE])," rice   ",decimal(r[PEACE])," peace"),BONE)
+    button(ctx,rect(913,30,160,42),2997,"Tides    T")
+    button(ctx,rect(1084,30,153,42),2900,"Relics    I")
+    button(ctx,rect(1248,30,153,42),2998,"Close    Esc")
+    azVein(ctx,at(38,89),1364)
+    rdMap(ctx) rdPage(ctx,k,ctx[RD_N]) rdShelf(ctx,k)
+    z=ctx[RD_MSG]
+    if not len(z) and ashBell(g) and ashChimes(g)<3 {
+        z="Sound a rare tool on three different incoming tides. Leave six winters between chimes."
+    }
+    if not len(z) and ashRoads(g)[21] {z="The roads are kept. Select any seal to use its tool or turn back the pages."}
+    if not len(z) {z="Click a seal to travel. Left and right change roads. Up and down turn pages. One reply a winter."}
+    nFit(ctx,rect(42,851,1033,1),z,BONE)
+    if ashRoads(g)[21] {button(ctx,rect(1094,836,308,44),3005,"View the charter")}
+    else {button(ctx,rect(1094,836,308,44),3031,"Find a letter    N")}
+}
+fn roadsControl(ctx,id) {
+    g=ctx[G] k=ctx[RD_K] n=ctx[RD_N] ctx[RD_MSG]=""
+    if id!=3030 {ctx[RD_CONFIRM]=0}
+    if id>=3000 and id<=3005 {rdGoto(ctx,id-3000) return 1}
+    if id>=3010 and id<=3013 {
+        if id-3010<=lo(3-2*(k==5),rdSteps(g,k)) {ctx[RD_N]=id-3010}
+        return 1
+    }
+    if id==3031 {
+        for j in 1 .. 7 {
+            u=(k+j)%6
+            if not len(rdWait(g,u)) {rdGoto(ctx,u) return 1}
+        }
+        if ashRoads(g)[21] {rdGoto(ctx,5) return 1}
+        ctx[RD_MSG]="No courier is waiting. Review the roads or check Tides."
+    }
+    if id==3020 or id==3021 {
+        if n!=rdSteps(g,k) {ctx[RD_MSG]="This page is signed." return 0}
+        why=rdBan(g,k,id-3020)
+        if len(why) {ctx[RD_MSG]=why return 0}
+        if rdAnswer(g,k,id-3020) {
+            ctx[RD_MSG]="Letter sent. Your reply is kept on this page."
+            if k==5 and ashCivic(g) {ctx[RD_MSG]="Civic victory. The five roads have elected you Keeper of the Sixth Seal."}
+        }
+    }
+    if id==3030 and k<5 {
+        why=rdToolBan(g,k)
+        if len(why) {ctx[RD_MSG]=why return 0}
+        rings=ashChimes(g)
+        if ashBell(g) and rings<3 and not rdInTune(g,k) and not ctx[RD_CONFIRM] {
+            ctx[RD_CONFIRM]=1
+            ctx[RD_MSG]="This tool will give no chime and cost five winters. Use it again to confirm."
+            return 0
+        }
+        ctx[RD_CONFIRM]=0
+        if rdUse(g,k) {
+            ctx[RD_MSG]=join(rdTool(g,k),"    /    ",rdToolText(g,k))
+            if ashChimes(g)>rings {
+                ctx[RD_MSG]=join("A chime from ",rdRegion(k)," rings under the sea.    ",decimal(ashChimes(g))," / 3    ",rdTool(g,k)," used.")
+            }
+        }
+    }
+    return 1
+}
+# Only the neighbors at home come to your back door. A visiting court
+# encounters a different letter on the same road, with different stakes.
+fn rdVocation(i) {
+    if i==0 {return "A seal cut in half|The sluice keeper puts down an old Yun seal. It leaves two marks on the table. The first orders a lock opened. The second admits he was the one who closed it when the water went bad.|Publish his confession|Buy out the toll and send clean rice|The keeper's name enters every schoolbook.|The two halves close neatly around the handle of a rice scoop."}
+    if i==1 {return "Split cane in the throat|A matron from Peach Ford brings a roof down to the shore. Each hollow cane holds a night's rain. The elders of Tao have declared it the first boat ever built above a kitchen.|Feed the crews to raise more roofs|Rent a roof to the grain boats|Children make a game of raising the rafters at dawn.|A boat comes in flying an old kitchen apron."}
+    if i==2 {return "The unwritten verse|On Bell Crag every bell has started singing the names of people still alive. Your tea porters climb with their ears stuffed full of leaves. At the summit a cub asks to hear the last verse.|Feed the porters to carry her|Take the grain offered for her song|The last verse is a list of everyone born this morning.|The tea leaves in her pocket hum all the way down."}
+    if i==3 {return "The widow's spare wheel|Sen's high road is safe so long as the toll collector never counts a wheel. Widow Ren rides up and down with a spare tied to her back. The tally is always one short or one over.|Give Ren a kitchen and a staff|Put her wheel on the public seal|Drivers leave a bowl beside Ren's extra wheel.|A wheel with no cart rolls across the new coinage."}
+    if i==4 {return "A passage through the lock|At Chain Mouth a laborer shows you a hairline crack in the salt. Through it one family can draw a cup of clear water each hour. Her sister arrives with a very small toll chain.|Lease the chain to the sisters|Pay two keepers to mind the line|The sisters accept buttons from children.|The queue at Hei now begins with whoever was last yesterday."}
+    if i==5 {return "The third brand|Orun's last yearling has an extra brand on her flank, the outline of a buried house. The owner of that house recognizes it. She asks to ride the horse back to her door.|Pay her for the first map of the snow|Rent the mount to a search party|The first map of a mountain is drawn on the side of a mare.|A mare comes home with the smell of tea on her breath."}
+    if i==6 {return "The iron lunch pail|A pail stamped Coal Lotus rises through the pavement in your own courtyard. Inside, a shift boss has chalked the number of mouths beneath the furnace. Three numbers are crossed out.|Pay for twice the number of meals|Set the pail beside the war drum|The pail goes down full, then comes back for more.|By dawn there is a line of old shift bosses at your gate."}
+    if i==7 {return "A diver's inheritance|A Miro diver ties a knot for a son still living. She lost him in the flooded mine yesterday. This morning he sent a new knot up the rope. The night market offers grain for the pattern.|Sell a copy to the market|Feed her crew for another descent|Every fish seller has learned to tie the word home.|She brings him up still holding one end of the cord."}
+    if i==8 {return "The letters turn white|Your salt porters leave a packet on the arm of the chair at White Bowl. Imperial orders Dais sent back unopened now rattle with pearls. One bears an unmistakable impression of your paw.|Auction the unopened orders|Pay a reader to break the seals|The youngest porter wins a bid with a fistful of salt.|The order tells your predecessor to open every letter."}
+    if i==9 {return "A tree wide enough for a ferry|The oldest tree in Pel wears fruit on only one side. Your ferryman proposes sawing it down the middle so nobody ever sees the whole crop. An aunt has already sewn a curtain to save it.|Pay for the curtain|Sell the bare half to the boatyard|Someone embroiders a door in the curtain for the bees.|A new ferry at Bough drifts beautifully sideways."}
+    if i==10 {return "The thawing house|A family of strangers has thawed out at Rime Hall. Nar's old law feeds them until the high road opens again. One traveler has already been here for nine winters and calls you cousin.|Pay for their next nine suppers|Read their welcome from the watch|The tenth year's soup is made by the guests.|A stranger becomes a cousin by decree of the watch."}
+    if i==11 {return "The pine on its side|At Adze Haven a pine floats upright in the hanging wave. No one wants to fell it. Its young owner has built a little room among the roots and is accepting visitors by appointment.|Feed the carpenters to build a stair|Accept rent in fish and grain|There is a waiting list for breakfast among the roots.|The pine pays enough rent to keep a second cub in shoes."}
+    if i==12 {return "Rent on the sky|A Foldwater surveyor unrolls a land deed up the face of the wave. The weavers' island has turned on its side. They owe tax on both banks and can reach neither one.|Read their protest from the roof|Pay their rent with the winter rice|For one hour the rooftops of Suy become a parliament.|The assessor signs his receipt against a passing fish."}
+    if i==13 {return "The whale's ear|A shadow moves behind the wave at Keel Bowl. A pilot presses her cheek to the surface. She hears the old whales turning west and the voices of apprentices who followed them last year.|Sell places at the listening post|Pay to keep the post open at night|Each visitor buys a minute of news from the deep.|An apprentice sends directions home by tapping a spoon."}
+    return "A clove for a name|Under Root Market the spice factors have filled a jar with cloves, one for each porter lost to the blight. A merchant offers to hold the harvest in trust if he may weigh the jar.|Take the merchant's grain|Feed a watch over the unopened jar|The merchant's hands smell of cloves for the rest of his life.|Each night a porter comes by to whisper into the jar."
+}

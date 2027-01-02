@@ -138,6 +138,18 @@ fn rulingPage(ctx) {
     if not len(writLaw(g,i,2)) {agenda(ctx,1412,rect(162,610,480,42),"Appoint the magistrates")}
     label(ctx,pen(138,688,0),"42 SILVER TO REFORM     /     18 YEARS BETWEEN CHANGES",WARM)
     slab(ctx,rect(715,196,1,535),EDGE)
+    if not ashEmpire(g) {
+        label(ctx,pen(775,199,3),ashPhase(g),WARM)
+        ribbonRule(ctx,locale(g,ashSeat(g)),title(g,j),252)
+        ribbonRule(ctx,"Tributaries of Nacre",decimal(ashCount(g)),290)
+        para(ctx,rect(775,349,521,1),ashBrief(g),BONE)
+        rail(ctx,775,477,515)
+        label(ctx,pen(775,500,3),"Shelter a defeated house",WARM)
+        para(ctx,rect(775,551,522,1),g[20][82],BONE)
+        writLink(ctx,1415,649,asylumLaw(g,i,p))
+        label(ctx,pen(775,759,1),"Close and press X to visit the travelling court.",WARM)
+        return 0
+    }
     label(ctx,pen(775,199,3),"The imperial seal",WARM)
     ribbonRule(ctx,styleName(g,j),join(decimal(g[0][AUTH])," authority"),252)
     ribbonRule(ctx,"Subject courts",decimal(investiture(g,j)),290)

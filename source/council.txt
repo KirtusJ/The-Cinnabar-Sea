@@ -1,4 +1,4 @@
-use orders,brush,contenders,tides,kilns,ninth,veins,dragons,houseways
+use orders,brush,contenders,tides,kilns,ninth,veins,dragons,houseways,ash,ashlaw,fallhook
 # AI uses the same order function and checks as a human ruler.
 # Each office has a style and a local ambition. No dates prescribe war.
 fn construct(g,i,a) {
@@ -45,7 +45,7 @@ fn rivalBid(g,i) {
         if j==i or bound(g,i,j) or accord(g,i,j)>0 or truce(g,i,j) {continue}
         if not bordering(g,i,p) {continue}
         selectArmy(g,j,guardFor(g,j,p))
-        base=21*(foe(g,i)==j)+25*(house(p)==i)+13*(p==0)+7*(g[1][j][SIZE]>7)
+        base=21*(foe(g,i)==j)+25*(house(p)==i)+13*(p==ashSeat(g))+7*(g[1][j][SIZE]>7)
         base+=roll(g,i,50+p)%19-regard(g,i,j)/3+warBid(g,i,p)
         base+=13*(p==heirloom(g,i))+12*affront(g,i,j)+blocBid(g,i,p)
         for m in 0 .. 3 {
@@ -172,7 +172,7 @@ fn deliberate(g,i,k) {
     if w<16+9*(r[INTENT]==1)+3*skill(r,'W')+33*marching(g,i) and freeSupport(g,i)>=20 and r[VAULT]>=22 and r[RICE]>=19 {
         if rivalBid(g,i) {return 1}
     }
-    if r[DUTY]==4 and w==15 and r[SIZE]<=4 and r[HOST]<royal(g)[HOST] and g[0][AUTH]>=46 and order(g,i,SUBMIT,0) {return 1}
+    if r[DUTY]==4 and w==15 and r[SIZE]<=4 and r[HOST]<royal(g)[HOST] and g[0][AUTH]>=46 and order(g,i,SUBMIT,ashSeat(g)) {return 1}
     if w>=17 and w<27+5*(r[INTENT]==3) and bargain(g,i,u) {return 1}
     if w>=27 and w<37+7*(r[INTENT]==4) and order(g,i,CHART,0) {return 1}
     if w>=37 and w<51 and construct(g,i,TRADE+(u%2)) {return 1}
@@ -209,7 +209,7 @@ fn years(g) {
     if us(g)<15 and alive(g,us(g)) and g[0][SEALS] {industryDelegation(g,us(g),g[0][SEALS])}
     for k in 0 .. 15 {
         i=(k+a)%15
-        if not alive(g,i) or i==us(g) or committed(g,i) {continue}
+        if not alive(g,i) or i==us(g) or committed(g,i) or ashMask(g,i) {continue}
         policyYear(g,i)
     }
     escortCouncil(g)
@@ -230,7 +230,10 @@ fn years(g) {
     g[0][WINTER]=0
     routeYear(g) standingYear(g) warWinter(g)
     for k in 0 .. 15 {i=(a+k)%15 if not alive(g,i) {exileYear(g,i)}}
-    imperialYear(g) contendersYear(g) tideYear(g) kilnYear(g) ninthYear(g) vYear(g) dragonYear(g) customsYear(g)
+    if ashEmpire(g) {imperialYear(g) contendersYear(g)}
+    tideYear(g) kilnYear(g) ninthYear(g) vYear(g) dragonYear(g) customsYear(g)
+    # Both stories watch the same office. See design/Two-falls.md.
+    ashYear(g) fallWinter(g)
     for i in 0 .. 15 {if alive(g,i) {schoolYearly(g,i) schoolYear(g,i) checkMandates(g,i)}}
     g[0][SEALS]=seals(g,us(g))
     if season(g)==200 {

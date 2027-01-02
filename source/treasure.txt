@@ -19,7 +19,7 @@ fn rBlock(g,k) {
             if number(g[34][k][1])<3 {return "Used    /    Kept for its history"}
             if t<h[139+k]+25 {return join("Ready again in ",decimal(708+h[139+k]))}
         }
-        for i in 0 .. 15 {if h[139+i]==t {return "Use one item per winter"}}
+        if ashSpent(g) {return "Use one item per winter"}
         return ""
     }
     if k>=12 {

@@ -1,0 +1,47 @@
+use ashdesk,veindesk,inscription,ashroadsdesk,ashvault,ashsky,folio
+# The third program on Tailorbird: the desks of the Ash, the post below, the
+# dragons and the crown, from the same source
+# files as on the desktop, with a pen in place of the screen. See ../ashdesk.txt.
+data SEA_SLOTS = 0c 0d 10 11 16 17 1c 26 a0 a1 a3 a4 a5 a6 a7 a8 ac ad af 93 94 95 96 98 99 9a 9b
+data SEA_NOTES = a2 a9 ae 97
+fn noteOut(s) {
+    if kind(s)!=2 {s=""}
+    k=bytes(2) set2(k,0,len(s)) put(k,s)
+}
+fn main(a,b,c) {
+    what=b[0] id=get4(b,4) n=len(SEA_SLOTS)
+    ctx=arr(177,0) ctx[OUTB]=bytes(400000) ctx[10]=fallBook(c) ctx[TOAST]=""
+    g=court(ctx[10],0,1) spill(g,a) paste(g[12],0,a[32768:SHEET])
+    for i in 0 .. 15 {habits(g,i)}
+    ctx[G]=g
+    for j in 0 .. n {ctx[SEA_SLOTS[j]]=get4(b,8+4*j)}
+    p=8+4*n
+    for j in 0 .. 4 {q=p+2+get2(b,p) ctx[SEA_NOTES[j]]=b[p+2:q] p=q}
+    # The widths of the letters, so that lines break as they do in the game.
+    ctx[1]=b[p:len(b)]
+    did=0
+    if what==1 {ashDesk(ctx)}
+    if what==2 {roadsDesk(ctx)}
+    if what==3 {vaultDesk(ctx)}
+    if what==4 {skyDesk(ctx)}
+    if what==5 {did=ashControl(ctx,id)}
+    if what==6 {did=roadsControl(ctx,id)}
+    if what==7 {did=vaultControl(ctx,id)}
+    if what==8 {vDesk(ctx)}
+    if what==9 {ddDesk(ctx)}
+    if what==10 {crownPage(ctx)}
+    if what==11 {waterPage(ctx)}
+    head=bytes(4) z=""
+    if what>4 and what<8 {
+        z=loose(ctx[G]) head[1]=1
+        if z[16:SHEET]!=a[16:SHEET] {head[0]=1}
+        if get4(b,8)==0 and ctx[STAGE] {head[0]=2}
+        set2(head,2,did!=0)
+    }
+    put(head) if head[0] {put(z)}
+    k=bytes(4)
+    for j in 0 .. n {set4(k,0,ctx[SEA_SLOTS[j]]) put(k)}
+    for j in 0 .. 4 {noteOut(ctx[SEA_NOTES[j]])}
+    noteOut(ctx[TOAST]) put(ctx[OUTB][0:ctx[OUTN]])
+    return 0
+}

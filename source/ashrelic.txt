@@ -1,0 +1,96 @@
+# A cabinet outside the post. It shares the winter's item use with the
+# market and the provincial kits. Dates use season + 1, including the bell.
+# 64 personal wounds, 65 bell, 66 wounds since bell, 67..69 acquisitions,
+# 70..72 uses, 73 courts returned, 74 wars ended. 75..77 bell replies, 78..79 reserved.
+fn ashBell(g) {
+    h=ashLife(g)
+    return ashGod(g) and h[65] and season(g)+1<h[65]+14
+}
+fn ashDamage(g,i,n) {
+    if i!=us(g) {return 0}
+    h=ashLife(g)
+    h[64]=lo(250,h[64]+n)
+    if ashBell(g) {h[66]=lo(250,h[66]+n)}
+}
+fn ashChimes(g) {
+    h=ashLife(g)
+    return (h[75]>0)+(h[76]>0)+(h[77]>0)
+}
+fn ashTune(g,k) {
+    if not ashBell(g) or rdSteps(g,k)<4 or ashFront(g,season(g)+1)!=k {return 0}
+    h=ashLife(g) n=ashChimes(g)
+    if n==3 {return 0}
+    for j in 0 .. n {if ashFront(g,h[75+j])==k {return 0}}
+    h[75+n]=season(g)+1
+    return 1
+}
+fn ashFirst(g) {
+    a=ash(g) h=ashLife(g)
+    return a[28]==1 and h[65]>0 and a[8]+1>=h[65] and a[8]+1<h[65]+14 and h[66]>=50 and ashChimes(g)==3
+}
+fn ashDrop(g) {
+    a=ash(g) h=ashLife(g)
+    if a[28] or h[64]>=35 {h[68]=season(g)+1}
+    if ashFirst(g) {h[69]=season(g)+1}
+}
+fn ashSpent(g) {
+    t=season(g)+1 h=ashLife(g)
+    for k in 0 .. 3 {if h[70+k]==t {return 1}}
+    for k in 0 .. 15 {if g[29][139+k]==t {return 1}}
+    return ashRoadsUsed(g)
+}
+fn ashLootValid(g) {
+    h=ashLife(g) a=ash(g) t=season(g)+1
+    if h[65] and (not a[7] or h[65]>t or h[65]<a[7]+13 or a[153]<8 or h[65]>200) {return 0}
+    if h[66]>h[64] or h[66] and not h[65] or h[64] and not a[7] {return 0}
+    for j in 0 .. 3 {
+        d=h[75+j]
+        if not d {continue}
+        if not h[65] or d<h[65] or d>=h[65]+14 or d>t or (a[8] and d>a[8]+1) {return 0}
+        if j and (not h[74+j] or d<h[74+j]+6) {return 0}
+        k=ashFront(g,d)
+        if rdSteps(g,k)!=4 or ashRoads(g)[25+4*k]>d or ashRoads(g)[44+k]<d {return 0}
+    }
+    if h[67]!=h[47] or h[73]>=15 or h[74]>105 or (h[73] or h[74]) and not h[72] {return 0}
+    if a[28] and (not a[8] or a[155]!=us(g)+1) {return 0}
+    if (h[68]>0)!=(a[8]>0 and (a[28]>0 or h[64]>=35)) or (h[69]>0)!=ashFirst(g) {return 0}
+    for k in 0 .. 3 {
+        d=h[67+k] u=h[70+k]
+        if d>t or d and k and d!=a[8]+1 {return 0}
+        if u {
+            if not d or u<d or u>200 or u>t {return 0}
+            for j in 0 .. k {if u==h[70+j] {return 0}}
+            for j in 0 .. 15 {if u==g[29][139+j] {return 0}}
+        }
+    }
+    return 1
+}
+fn ashJewel(k) {return split("The Widow's Shuttle|The Last Fang|The First Hour",124)[k]}
+fn ashJewels(g) {
+    h=ashLife(g)
+    if h[69] {return 3}
+    return (h[68]>0)*2+(h[68]==0 and h[67]>0)
+}
+fn ashPrice(g,k) {
+    a=ash(g) h=ashLife(g) t=season(g)+1
+    if t>200 {return "The last winter is sealed"}
+    if us(g)>=15 or pending(g) {return "Read the court letter first"}
+    if k==3 {
+        if h[65] {return "The bell rings only once"}
+        if not ashGod(g) {return "Requires a living Nacre"}
+        if ashStage(g)<3 {return "Reach the City of Teeth"}
+        if a[153]<8 {return "Eight courts must pay together once"}
+        if t>187 {return "Too few winters left for a siege"}
+        if rdDone(g)<3 {return "Prepare three rare tools on J"}
+        if rdLast(g) and rdLast(g)+4>season(g)+1 {return "Let your tools recover first"}
+        if not alive(g,us(g)) {return "First find a district for your court"}
+        return ""
+    }
+    if k<0 or k>2 or not h[67+k] {return "Unclaimed"}
+    if h[70+k] {
+        if k==2 {return "There was only one first hour"}
+        if t<h[70+k]+15 {return join("Ready in winter ",decimal(698+h[70+k]))}
+    }
+    if ashSpent(g) {return "One item per winter"}
+    return ""
+}

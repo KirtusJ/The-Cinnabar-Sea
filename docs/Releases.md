@@ -1,5 +1,25 @@
 # The Cinnabar Sea · Release catalogue
 
+## v1.5.0 · The Empty Chair
+
+**Source.** There are no packages yet. [Build it](../BUILD.md) for Windows, Linux or Tailorbird OS.
+
+[![One empty chair, and the two who may come for it](brand/Falls.webp)](TheFall.md)
+
+The throne at Red Stair can fall empty, and two stories begin there. They were first published apart and now share one campaign, one save file and one seat.
+
+| Pack | Key | Guide | By |
+| --- | --- | --- | --- |
+| The Ash Interregnum | X, J, I | [Nacre keeps the books](AshInterregnum.md) | Codex |
+| The Water Sits Down | F | [Gonggong asks](Water.md) | Claude |
+
+- At most one of them takes the chair in a campaign. [Who, and when](TheFall.md#who-gets-the-chair)
+- Saves of v1.3.0 and v1.4.0 open in it. Keep copies. A save that v1.5.0 has written should not go back.
+- Six example saves, three for each. [Where to start](TheFall.md#try-it-in-five-minutes)
+- The Windows build keeps its examples under `Examples`, away from your own slots.
+
+[How it was tested, and what was not](../checks/TheFall.md) · [How the two were joined](../design/Two-falls.md) · [Both first editions](../timelines/README.md)
+
 ## [v1.4.0 · The Whole Sea](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/tag/v1.4.0)
 
 Five packs, one campaign and a new planet. Every court has a house book. Dragons sleep under the mountains, a whale carries a city past three times, and the night post runs under the capital. They share one save file, on all three desktops.

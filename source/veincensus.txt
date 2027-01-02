@@ -53,7 +53,7 @@ fn vHear(g,a) {
     if k==1 {
         r[5]=j+1
         for i in 0 .. 15 {
-            if alive(g,i) and status(g,i)==4 and not atWar(g,i,j) and b[139+i] and b[139+i]<=2 {
+            if ashEmpire(g) and alive(g,i) and status(g,i)==4 and not atWar(g,i,j) and b[139+i] and b[139+i]<=2 {
                 g[1][i][DUTY]=3 g[1][i][LOYAL]=64 r[6]+=1
             }
         }
@@ -69,7 +69,7 @@ fn vHear(g,a) {
     }
     if k==3 {
         i=vReceiver(g) r[5]=i+1
-        if i!=j {nAward(g,i,0) r[6]=1}
+        if i!=j and ashEmpire(g) {nAward(g,i,ashSeat(g)) r[6]=1}
         for t in 0 .. 15 {if b[139+t]>2 {moveBy(g[1][t],VAULT,16)}}
         sway(g,-10)
     }

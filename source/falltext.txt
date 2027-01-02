@@ -1,0 +1,751 @@
+use ledger
+# The Water Sits Down. Every word he says and every word said about him.
+# Register: g[12][11264..12288], see design/Water.md. Text only, nothing here changes g.
+fn fwAt(g,k) {return g[12][11264+k]}
+fn fwAt2(g,k) {return get2(g[12],11264+k)}
+fn fwCt(g,i,k) {return g[12][11328+16*i+k]}
+fn fwWho(g,i) {if i==us(g) {return "We"} return title(g,i)}
+fn fwYear(s) {return decimal(683+s)}
+fn fwMany(n,a,b) {if n==1 {return join("1 ",a)} return join(decimal(n)," ",b)}
+
+# The six offices
+fn fwOffice(k) {return wordAt("Couriers Grain Salt Rites Law Calendar",k)}
+fn fwDesk(k) {
+    if k==0 {return "The Couriers' office"}
+    return join("The ",fwOffice(k)," office")
+}
+fn fwCause(k) {
+    if k==0 {return "Three wars ran at once. The riders went out with letters for all sides, and no side sent them back."}
+    if k==1 {return "The keeper of Red Stair had under twenty rice. The clerks weighed the empty scale twice, to be sure."}
+    if k==2 {return "An embargo closed the salt road. The office had nothing to stamp, so it stamped the door."}
+    if k==3 {return "Red Stair changed hands again. The bell ringers asked whose ancestors they were ringing for."}
+    if k==4 {return "A house left its bond and nobody rode after it. The judge read the sentence to an empty bench."}
+    return "Nobody had asked the Empire what day it was for some time."
+}
+fn fwWhy(k) {
+    if k==0 {return "Three wars, and no rider came back."}
+    if k==1 {return "The keeper's own bins were empty."}
+    if k==2 {return "No salt came past the embargo."}
+    if k==3 {return "The gate changed hands once too often."}
+    if k==4 {return "A house walked out of its bond."}
+    return "Nobody asked what day it was."
+}
+fn fwPart(k) {
+    if k==0 {return "the horses"}
+    if k==1 {return "the scales"}
+    if k==2 {return "the salt keys"}
+    if k==3 {return "the bells"}
+    if k==4 {return "the case files"}
+    return "the water clock"
+}
+fn fwOfficeOpen(k) {
+    if k==0 {return "A letter from Red Stair reaches the coast in nine days."}
+    if k==1 {return "One sack in ten is weighed here, so the other nine are honest."}
+    if k==2 {return "Salt costs the same on both banks of the river."}
+    if k==3 {return "Somebody rings for the dead of every house, including yours."}
+    if k==4 {return "Two courts can hate each other here at a fixed price per page."}
+    return "All fifteen courts agree what year it is."
+}
+
+# News
+fn fwNews(g,e) {
+    c=e[1] i=get2(e,2) a=get2(e,4) b=get2(e,6) w="Nobody"
+    if i<15 {w=fwWho(g,i)}
+    if c==167 {
+        # Only an order of ours puts our own name here.
+        if i==us(g) {return join("We carried ",fwPart(a)," home from Red Stair. ",join(fwDesk(a)," is shut."))}
+        s=fwWhy(a) if not b {s="Nobody came to work."}
+        if i>14 {return join(s," ",fwDesk(a)," is shut.")}
+        return join(s," ",fwDesk(a),join(" is shut. ",w," took ",join(fwPart(a)," home.")))
+    }
+    if c==168 {return join(w," lit the lamps again. ",fwDesk(a)," is open. A clerk came out of a cupboard.")}
+    if c==169 {return "The chair at Red Stair was empty. Somebody asked if anybody was using it, and sat down."}
+    if c==170 {return join("The water has come to ",locale(g,b),join(". It stopped at the sill and is asking for ",title(g,i),"."))}
+    if c==171 {return fwKneel(g,i)}
+    if c==172 {return join(w," gave the water twenty sacks and asked for three winters. It said that was no trouble.")}
+    if c==173 {return join(w," moved the court inland. The beds went first, then the files, then the graves.")}
+    if c==174 {
+        if b>56 {return join(w," said no. The water has gone round.")}
+        return join(w," said no. ",locale(g,b)," is under water, and the water is salt.")
+    }
+    if c==175 {return join(w," gave him ",fwThing(a),". It was done before supper.")}
+    if c==176 {return fwGone(a)}
+    if c==177 {return fwTook(g,i,a)}
+    return " "
+}
+fn fwGone(e) {
+    if e==1 {return "He got up from the table and went north on foot. He took six bowls."}
+    if e==2 {return "The river at Red Stair is running the other way, and he has gone with it."}
+    if e==3 {return "Eight courts said no in one winter. The chair at Red Stair is empty. It is wet."}
+    if e==4 {return "Everybody has told him he was right. He thanked them and left. The water did not."}
+    if e==5 {return "On Buzhou somebody said two hundred, and opened her eyes."}
+    return "The account is closed. He is still in the chair."
+}
+fn fwTook(g,i,a) {
+    w=fwWho(g,i)
+    return join(w," said: I am. The chair at Red Stair has somebody in it. Three offices have lamps.")
+}
+# How each house goes down on its knees.
+fn fwKneel(g,i) {
+    if i==us(g) {return "We knelt. The water was warm. He asked if the floor was hard, and raised it a little."}
+    if i==0 {return "Yun knelt in its own old hall. It knew where the floor was level."}
+    if i==1 {return "Tao knelt under the peach trees. They flowered the same week, in the wrong month."}
+    if i==2 {return "Lin rang nine for the water and then knelt. There is no number for what it is now."}
+    if i==3 {return "Sen knelt on the causeway, the last dry mile. He had it mended while they were down there."}
+    if i==4 {return "Hei opened all seven locks and knelt. He asked what the locks had been for."}
+    if i==5 {return "Orun knelt. Its mares had been drinking from him since autumn."}
+    if i==6 {return "Kha let one furnace go out and knelt beside it. He apologized for the steam."}
+    if i==7 {return "Miro knelt under water, out of politeness, and stayed down for one breath."}
+    if i==8 {return "Dais sent a letter of devotion, as it always has. This time he opened it, and came."}
+    if i==9 {return "Pel knelt with a basket of fruit. He ate the rotten one and said nothing."}
+    if i==10 {return "Nar knelt, and laid a place for him. He was the first stranded traveler to come uphill."}
+    if i==11 {return "Vel knelt on a new deck. He has asked for no fleet. They do not know what to do with the pines."}
+    if i==12 {return "Suy knelt. The river has promised to stay where it is, and the weavers have unpacked."}
+    if i==13 {return "Iro sent him a jar of sand from a new shoal. He said he remembered it as a hill."}
+    return "Ami toasted him at the ebb. At flood it went to haul up the stairs, and he was on them."
+}
+
+# Red Stair, stage by stage
+fn fwStageName(s) {
+    if s==0 {return "Red Stair"}
+    if s==1 {return "The sill is wet"}
+    if s==2 {return "The river takes the stairs"}
+    if s==3 {return "Lamps under water"}
+    if s==4 {return "Standing water"}
+    if s==5 {return "The lower sky"}
+    return "Salt"
+}
+fn fwStage(s) {
+    if s==0 {return "Ninety-nine steps, a gate, and a chair at the top. The steps are painted every spring by a family that has never been let in."}
+    if s==1 {return "The sill of the great hall is wet. Somebody mops it every morning and it is wet again by noon. He has asked them not to trouble."}
+    if s==2 {return "The river comes up the stairs now, one step a week, and turns left at the top for the kitchens. It does not spill. Clerks walk beside it with their shoes on."}
+    if s==3 {return "The lower town is under water and its lamps are lit. Someone goes round at dusk to do it. From the wall you can see tables laid, and a cat on a windowsill, looking up at the boats."}
+    if s==4 {return "The river stands up on both sides of the street, as high as the gate towers. You may put your hand in. Carp go by at the level of your face. Nobody has been splashed."}
+    if s==5 {return "There is water over the city as well. It has a tide and a few stars, and they are not ours. Mothers tell their children not to point. The chair is the only dry thing in Red Stair."}
+    return "White ground from the gate to the hills. The stairs are still there, all ninety-nine. At the top is a chair with a tide mark at the height of a person's knees."
+}
+
+# The things he borrows
+fn fwThing(t) {
+    if t==0 {return "the dyke crews"}
+    if t==1 {return "the locksmiths"}
+    if t==2 {return "the night watch"}
+    if t==3 {return "the seed keepers"}
+    if t==4 {return "the ferrymen"}
+    if t==5 {return "the surveyors"}
+    if t==6 {return "the midwives' register"}
+    return "the right to say no"
+}
+fn fwThingLoss(t) {
+    if t==0 {return "The river has not moved in years. Nobody under forty has held a shovel in the rain."}
+    if t==1 {return "Every door is open. It was pleasant until somebody wanted to shut one."}
+    if t==2 {return "Everybody sleeps. Nobody could say afterward what time it began."}
+    if t==3 {return "The seed comes down the river in spring, already sorted. It does not say what it is."}
+    if t==4 {return "The water carries you across if you ask it. It wants to know why you are going."}
+    if t==5 {return "Nobody can say where our land ends. He knows. He is happy to tell us."}
+    if t==6 {return "He knows all the children's names. We have to ask him."}
+    return "He put a question to the council. They waited to hear what they thought."
+}
+fn fwReceipt(g,n) {
+    p=944+4*n s=fwAt(g,p)
+    if not s {return " "}
+    i=fwAt(g,p+2)-1 w="Somebody"
+    if i>=0 and i<15 {w=fwWho(g,i)}
+    return join("Winter ",fwYear(s),join("    ",w," lent him "),join(fwThing(fwAt(g,p+1)),"."))
+}
+
+# The audience
+fn fwTrue(g) {return fwAt2(g,12)}
+# What the less and more buttons say. The rules use the same two numbers.
+fn fwTold(q,v,k) {
+    if k==1 {return v}
+    if q==7 {if k==2 {return hi(1,v-10)} return v+10}
+    if k==2 {return v/2}
+    if q<3 {return v+hi(10,v/2)}
+    return v+hi(1,v/2)
+}
+# He has asked most of these before. What he says changes with how often.
+fn fwTimes(g,q) {n=0 for j in 0 .. lo(48,fwAt(g,14)) {if fwAt(g,369+12*j)==q {n+=1}} return n}
+fn fwAgain(q,n) {
+    if q==1 {if n==1 {return "It was a wet autumn. That was me, and I am sorry. How much rice came in?"} return "The cook says that I should eat something first. Then I thought of yours. How much rice have you?"}
+    if q==2 {if n==1 {return "One of yours fell asleep on watch last night. I did not wake him. How many of you are there?"} return "I have been mending boots, and I should like to get the number right. How many soldiers have you?"}
+    if q==7 {if n==1 {return "It was a still night, and I lost my place. What number is she on?"} return "I had the window open, but the wind was from the wrong side. What has she got to?"}
+    if q==8 {if n==1 {return "It is late, and you have always been polite to me. Was I right?"} return "I have mended the roads, and the roof over your granary. I do not know if it makes a difference. Was I right?"}
+    return " "
+}
+fn fwAnew(q,k,n) {
+    if q==1 and k==1 {if n==1 {return "Yes. I had it to the last sack. I only wanted to hear it in your voice."} return "It is just what you say it is. Do you know how seldom that happens to me?"}
+    if q==1 and k==2 {if n==1 {return "As little as that. Then somebody has been putting it in your barn by mistake. I will take it away."} return "You never complain. I like that in you. It will be so by morning."}
+    if q==1 and k==3 {if n==1 {return "How nice for you. It will be there when you get home. We can settle in five winters."} return "I was sure that there was less. I will go and make room in your barn. In five winters, then, and the half."}
+    if q==2 and k==1 {if n==1 {return "That is all of them, then. I thought that one had gone home. He only walks softly."} return "Good. I will have that many bowls put out."}
+    if q==2 and k==2 {if n==1 {return "I have been feeding too many, then. I will let the rest go home tonight."} return "So few. You must feel very safe. I am glad."}
+    if q==2 and k==3 {if n==1 {return "Then I have missed some. They will be on your road tonight. In five winters I will need them back, and a few more."} return "That many. You will want more bowls. I will send them along with the soldiers."}
+    if q==7 and k==1 {if n==1 {return "Then she has left nothing out. She used to skip the one after sixty, when she was small."} return "Thank you. I had it one lower. I must have dropped off."}
+    if q==7 and k==2 {if n==1 {return "No further? She will be tired. I will leave you alone for a while, and listen."} return "Then I was counting too fast. It is a thing I do. It may be longer before I ask for you again."}
+    if q==7 and k==3 {if n==1 {return "As much as that? I have been slow. I will send up for something of yours in the morning."} return "Then there is less time than I had. I must ask you for something sooner. I am sorry to hurry you."}
+    if q==8 and k==1 {if n==1 {return "He nodded for some time. He said that it was kind of you not to shout."} return "He asked if you would like to sit down. Then he asked if you knew how many. You did not. He did."}
+    if q==8 and k==2 {if n==1 {return "He said: no, of course. He said that nobody ever is."} return "He said that he had hoped, this time, to meet somebody who was."}
+    if q==8 and k==3 {if n==1 {return "He thanked you. He asked which part of it, exactly. You had not thought that he would ask."} return "He wrote it down. He has a great many of those now. He keeps them somewhere dry."}
+    return " "
+}
+fn fwQuestion(g,q) {
+    late=fwAt(g,14)>3 n=fwTimes(g,q)%4
+    if (n==1 or n==2) and (q<3 or q>6) {return fwAgain(q,n)}
+    if q==1 {
+        if late {return "Rice again. I like to hear you say it. How much have you?"}
+        return "I have been looking into your barns from below, and one sees only the floor. How much rice have you?"
+    }
+    if q==2 {return "You have soldiers. I hear them on the bridges, out of step. How many, so that I can tell the bridges?"}
+    if q==3 {return "Somebody is digging. I feel it, as you would feel a hair in your mouth. How many of your districts is it?"}
+    if q==4 {return "There were six offices here and someone took them home. I am not cross. How many did you carry?"}
+    if q==5 {return "There are people you gave your word to and left. I have some of them downstairs. How many should I have?"}
+    if q==6 {
+        if late {return "When it was dry, did you ask my children for rain? How many times? They never could say no."}
+        return "When it was dry, did you go up the mountains and ask for rain? How many times?"
+    }
+    if q==7 {return "You have people near Buzhou. They hear her at night. What number has she reached?"}
+    if late {return "I asked you this before, or I meant to. There was a pillar, and I was angry. Was I right?"}
+    return "I stood for the world once, and they chose the other one. You have seen how I keep house. Was I right?"
+}
+fn fwAnswer(g,q,k) {
+    if q==8 {
+        if k==1 {return "No. You drowned them."}
+        if k==2 {return "I was not there."}
+        return "Yes. You were right."
+    }
+    v=fwTrue(g) n=fwTold(q,v,k) s=decimal(n)
+    if q==1 {return join(s," rice")}
+    if q==2 {return fwMany(n,"soldier","soldiers")}
+    if q==3 {if not n {return "Nobody is digging"} return fwMany(n,"district","districts")}
+    if q==4 {if not n {return "I carried nothing"} return fwMany(n,"office","offices")}
+    if q==5 {if not n {return "I left nobody"} return fwMany(n,"broken promise","broken promises")}
+    if q==6 {if not n {return "I never asked"} return fwMany(n,"time","times")}
+    return join("She has reached ",s)
+}
+fn fwReply(g,q,k) {
+    # The answer is already in the register when this is read.
+    n=hi(0,fwTimes(g,q)-1)%3
+    if n and (q<3 or q>6) {return fwAnew(q,k,n)}
+    if q==1 {
+        if k==1 {return "Yes. That is what I thought it was. You have no idea how restful that is."}
+        if k==2 {return "So little. I must have counted wrong. I will put it right tonight, so that you are not embarrassed."}
+        return "Good. I will see that it is there. You can let me have the difference in five winters."
+    }
+    if q==2 {
+        if k==1 {return "Then I will tell the bridges. They have been worrying."}
+        if k==2 {return "Only those? Then the others must be lost. I will send them home to whoever is missing them."}
+        return "I had not heard so many. They will be at your gate in the morning. They are quiet. Do not ask them their names."
+    }
+    if q==3 {
+        if k==1 {return "Thank you. I have filled a few of them in. Somebody could have fallen."}
+        if k==2 {return "Then it is moles. I am glad. I would have been hurt if it was you."}
+        return "So many. Then it is so. I felt the last ones open while you were speaking. It is good work."
+    }
+    if q==4 {
+        if k==1 {return "You said that very quickly. Most people look at the floor. Keep them. I have no use for a desk."}
+        if k==2 {return "Then the rest is not yours. I have taken its silver back downstairs, until somebody remembers."}
+        return "Then you should have the silver for it. It is in your yard. I have told your people how you came by it."
+    }
+    if q==5 {
+        if k==1 {return "Yes. They said the same number. They asked how you were."}
+        if k==2 {return "Then they are mistaken. I have told them so. They think better of you already."}
+        return "More than came to me. I have told all the houses. They were surprised. They did not say so."
+    }
+    if q==6 {
+        if k==1 {return "And it rained. Of course it did. Did any of them look well?"}
+        if k==2 {return "That was considerate. They tire easily. Some of your people remember it otherwise, and it upsets them."}
+        return "So often. Then they have had company, at least. Your people had no idea. They are not sleeping."
+    }
+    if q==7 {
+        if k==1 {return "As far as that. She always did count evenly. I have some things to put right first."}
+        if k==2 {return "Then there is time. Thank you. I will not trouble you again so soon."}
+        return "Already. Then I am later than I thought. There is something of yours I had meant to borrow next year."
+    }
+    if k==1 {return "He looked at the floor for some time. It is a good floor. He said: you are the second person to tell me that."}
+    if k==2 {return "No. You would have been very small. Nobody who was there has ever wanted to talk about it."}
+    return "He did not smile. He asked you to say it once more, a little slower, and he moved his lips with yours."
+}
+# Audience n, given back to the one who gave it.
+fn fwQuote(g,n) {
+    p=368+12*n s=fwAt(g,p)
+    if not s or n>47 {return " "}
+    q=fwAt(g,p+1) k=fwAt(g,p+6) y=fwYear(s) v=decimal(fwAt2(g,p+4)) t=fwMany(fwAt2(g,p+4),"time","times")
+    if q==8 {
+        if k==3 {return join("In ",y," you told me I was right. I had it cut over the door, on the inside.")}
+        if k==1 {return join("In ",y," you said that I drowned them. I have thought about it every day. Go on, please.")}
+        return join("In ",y," you said you were not there. I have asked everybody else. Nor were they.")
+    }
+    if q==1 {return join("In ",y,join(" you told me ",v," rice."),fwProof(q,k))}
+    if q==2 {return join("In ",y,join(" you told me ",v," soldiers."),fwProof(q,k))}
+    if q==3 {return join("In ",y,join(" you said ",v," of your districts were digging."),fwProof(q,k))}
+    if q==4 {return join("In ",y,join(" you said you took ",v," of the offices home."),fwProof(q,k))}
+    if q==5 {return join("In ",y,join(" you said you broke your word ",t,"."),fwProof(q,k))}
+    if q==6 {return join("In ",y,join(" you said you asked for rain ",t,"."),fwProof(q,k))}
+    return join("In ",y,join(" you told me she had reached ",v,"."),fwProof(q,k))
+}
+fn fwProof(q,k) {
+    if q==3 and k==2 {return " I have not looked. I did not like to."}
+    if k==1 {return " It was so. I have told that to several people."}
+    if k==2 {return " So I made it that. I hope I got it right."}
+    return " I made up the rest myself. It was no trouble."
+}
+# He has looked: the winters as they would go without him.
+fn fwDry(g) {
+    if not fwAt(g,36) {return "He has not looked at the dry road for you yet."}
+    n=fwAt(g,31) t=fwAt(g,32) p=fwAt(g,34) w=fwAt(g,33)
+    k=fwAt(g,14)%4 a="I looked down the dry road, ten winters, without me. "
+    if k==1 {a="I went and looked again. Ten winters, and I was not in them. "}
+    if k==2 {a="There is the other road, where I stayed in the sea. I walked ten winters of it. "}
+    if k==3 {a="It was a quiet evening, so I looked at how you would do without me. "}
+    if fwAt(g,30)==2 {
+        b="Your house is not on it." if t and t<16 {b=join("Your house is not on it. ",title(g,t-1)," has your bowls.")}
+        if p and p<58 {b=join(b," It began at ",locale(g,p-1),".")}
+        return join(a,b," I thought you would want to know.")
+    }
+    b=join("You live. You have ",fwMany(n,"district","districts")," and ",join(decimal(fwAt(g,35))," silver."))
+    if p and p<58 {
+        b=join(b," You lose ",locale(g,p-1)," first")
+        if t and t<16 {b=join(b,", to ",title(g,t-1))}
+        b=join(b,".")
+    }
+    c=" There is no war in it. I looked twice." if k&1 {c=" It is quiet there too."}
+    if w {c=join(" I counted ",fwMany(w,"war","wars"),".")}
+    return join(a,b,c)
+}
+
+# The water at a door
+fn fwWet(g,i) {
+    c=g[1][i][CITY]
+    if g[12][11568+c]&1 {return c}
+    for p in 0 .. 57 {if g[2][p]==i and g[12][11568+p]&1 {return p}}
+    return c
+}
+fn fwKind(n) {if n==1 {return "one of our neighbors has"} return join(decimal(n)," of our neighbors have")}
+fn fwDoor(g,i) {
+    p=locale(g,fwWet(g,i)) n=fwAt(g,6)
+    if fwCt(g,i,9) {return join("The water is back at ",p,". It has been round us for twelve winters and has learned the way. It has not mentioned last time. It asks how we have been, and then it asks again.")}
+    if fwCt(g,i,8) {return join("Three winters are over and the water is at ",p,", on the day it said. It has brought the empty sacks back, folded. It asks if we have had time to think.")}
+    if n>7 {return join("The water has come to ",p,join(". ",decimal(n)," courts are on their knees and none of them has written to complain. It waits at the sill until someone comes. It asks if we are the last, because it does not like anyone to be last."))}
+    if n {return join("The water has come to ",p,join(" and stopped at the sill. It is the height of a person, out of courtesy. It says ",fwKind(n)," been very kind. It asks if it may come in, and wipes its feet, which does not help."))}
+    return join("The water has come to ",p," and stopped at the sill. Nobody saw it on the road. The dog went out and lay down in it. It asks, in a low voice, who lives here, and whether they would mind.")
+}
+fn fwDoorWord(k) {
+    if k==1 {return "Kneel"}
+    if k==2 {return "Ask for three winters"}
+    if k==3 {return "Move the court inland"}
+    return "No"
+}
+fn fwDoorDoes(k) {
+    if k==1 {return "+10 rice and +1 peace a winter, no war with others who knelt. Every fifth winter he borrows one thing."}
+    if k==2 {return "20 rice. He asks again in three winters. He can be put off twice."}
+    if k==3 {return "-15 peace. Each wet district costs 4 rice a winter. Free while you own a dry one."}
+    return "A third of your soldiers and one wet district, for good. Fame +8. He asks again in 12 winters, and then never."
+}
+fn fwCourtState(s) {
+    if s==0 {return "Dry"}
+    if s==1 {return "The water is at the door"}
+    if s==2 {return "Has asked for time"}
+    if s==3 {return "On its knees"}
+    if s==4 {return "Said no"}
+    if s==5 {return "Moved inland"}
+    return "Left alone"
+}
+
+# The chair
+fn fwCarried(g,i) {
+    for k in 0 .. 6 {if fwAt(g,48+k)==i+1 {return k}}
+    return NONE
+}
+fn fwChair(g) {
+    k=fwCarried(g,us(g)) s="The other courts have looked at the floor, and then at you."
+    if k<6 {s=join("The other courts were asked. They looked at you, because you have ",fwPart(k),".")}
+    return join("Six offices are shut and the chair at Red Stair is empty. It is a plain chair. ",s," A voice from the back of the hall, very low, asks if anybody is using it.")
+}
+
+# What he has not been told
+fn fwQiu(g) {
+    return "You told him about Qiu. You said she was dead, and for how long, and who has been answering for her so that nobody would be sad. He asked if the little one was doing it well. You said nobody had noticed for three hundred years. He nodded. He moved one bowl from the table to the shelf."
+}
+fn fwHint(g,n) {
+    if n==0 {return "There are six bowls on his table, and they are small. He eats from none of them. They are washed every day."}
+    if n==1 {return "He asks every envoy from the north the same question: what number. He thanks them as if they had brought money."}
+    if n==2 {return "He could have sat anywhere. On a still night, from the chair at Red Stair and from nowhere else, you can hear the counting."}
+    if n==3 {return "He knows the dragons by other names, short ones, the kind you call across a yard."}
+    if n==4 {return "He will not go near Buzhou. He said: she was told not to look until it was gone. He looked at his hands. They were dripping."}
+    if n==5 {return "There was a house where the lake is. He was away, standing for the world. He lost, and was angry, and broke something. It was downhill from there to his own door."}
+    if n==6 {return "He is mending it. The roads, the rice, the quiet. It is to be finished by two hundred, so that when she looks there will be something to see."}
+    return "He asked after them one at a time. At Qiu he said: she never writes. Somebody ought to tell him. It would have to be somebody he believes."
+}
+
+# Endings
+fn fwEndName(e) {
+    if e==1 {return "Supper"}
+    if e==2 {return "Nine Channels"}
+    if e==3 {return "No"}
+    if e==4 {return "Agreed"}
+    if e==5 {return "Two Hundred"}
+    if e==6 {return "He Was Right"}
+    return " "
+}
+fn fwEnd(g,e) {
+    if e==1 {return "He asked who else knew. You said: she does. He sat a while with that. Then he put six bowls in a cloth and took the north road on foot, no taller than anyone, and the puddles he left were only puddles. The goatherds under Buzhou say the counting stopped that night, for about as long as a meal takes. Then it went on from the same number. There were two voices."}
+    if e==2 {return "It took nine ditches and nobody announced them. One morning the river at Red Stair was running the other way. He walked along beside it, looking at the cuts, and asked who had taught you that. Nobody had. He seemed pleased. He went down into the sea the way other people go to bed. In the nine districts they have kept the shovels. They hang by the door, where the locks used to be."}
+    if e==3 {
+        if fwAt(g,20) {return "Eight letters came in one winter, and each said no. He read them twice. He had been lied to before, so he asked if this was true as well. Then he went out to the north gate, chose a pillar, and put his forehead to it. Every wet district was gone within the hour. He stood in it to the chest and said that he was sorry. He was. He has always been sorry."}
+        return "Eight letters came in one winter, in eight hands, and each said no. He read them twice. He said: you could have told me. Several people had. He got up, and thanked the cook, and the walls of water waited until he had gone by. He shut the gate behind him, carefully, like a guest who has stayed too long. Then there was nobody holding the water up."
+    }
+    if e==4 {return "Everybody told him he was right, and then told him again, and then again. He had waited longer than there have been courts. He asked for it in writing, folded it small, and left the same night, like a person who has found his hat. The lamps are still burning under the water. Nobody knows who lit them or how they are put out. We thought of asking him."}
+    knelt=fwCt(g,us(g),0)==3
+    if e==5 and knelt {return "She had been told not to look until the water was gone. In the winter of 883 she said two hundred, and opened her eyes, and it was sitting in a chair with a bowl on its knees. It said: there you are. She looked at it for a long time. It was her father. It was also the water. Then she looked at us, kneeling in it, and asked him who we were. He told her. She shut her eyes again, and we all heard her say: one."}
+    if e==6 and not knelt {return join("The last account is closed. His balances, and ours does not. ",fwMany(hi(1,season(g)-fwAt(g,5)),"winter","winters")," of him, and we are thin, and the roof leaks, and every cub in the house can dig. At night we see the lamps under the water and hear no one quarreling. One of the cubs asked if he was right. We left a line empty for that. She may fill it in herself. She has learned to write.")}
+    if e==5 {return "She had been told not to look until the water was gone. In the winter of 883 she said two hundred, and opened her eyes, and it was sitting in a chair with a bowl on its knees. It had been practicing what to say. It said: there you are. She looked at it for a long time. It was her father. It was also the water. Then she shut her eyes again, and we all heard her say: one."}
+    if e==6 {return join("The last account is closed, and it balances. ",fwMany(hi(1,season(g)-fwAt(g,5)),"winter","winters")," of him. Nobody who knelt has lost a son to a war or a winter. The roads are level. The children are fat. We looked for the entry that would say what was wrong. There is a line in our own hand where somebody began to write it, and stopped, and went to ask him how it is spelled.")}
+    return " "
+}
+# He is still there in 883. The last thing a player reads about a life.
+fn fwStayed(g,e) {
+    n=get4(g[0],YSEED)&1 i=us(g)
+    if i<15 and not alive(g,i) {return "He found us a room with a window, and then he found the view it used to have. People from home come on the seventh day and talk too loudly. We are in nobody's account. We have the key to one door, and he knocks."}
+    if fwCt(g,i%15,0)==3 {
+        if e==6 and n {return "Grandmother died this winter at ninety-one, in her own bed, with the door open. She had not been hungry since she was a girl. He came himself and held the lamp. She told him it had been a good life. He asked if she was sure. She was."}
+        if e==6 {return "The cubs went down to the water this morning to say good day. He knew what each of them had dreamed. Nobody here can mend a lock, and nobody has had to. They will call it the long peace. It was long, and it was peace, and we were in it."}
+        if n {return "She is counting again, very evenly. He listens with his head on one side, and so do we. There is supper, and it is warm. We lent him a great deal for it. It was ours to lend. We have put out a chair for anyone who would like to wait with us."}
+        return "The cubs have learned to count from her. They cannot read a map or lock a door. They are kind, and they sleep through the night. One of them asked him what comes after two hundred. He said: one. They thought that was very funny, and so did he."
+    }
+    if e==6 and n {return "There was a wedding in the top field and it rained on everybody. The barn roof came off, and forty people put it back, arguing. From up there you could see his lamps, all lit. Somebody raised a cup to them. It was quite a good party."}
+    if e==6 {return "We never stayed down. It cost more than we tell the cubs. They have sore hands, and opinions. In autumn he sends up to ask if we need anything, and we send him down a basket of pears. It has gone on for years. You could call it being neighbors."}
+    if n {return "Somebody took a pot of soup down to the edge of the water and left it there, because he had looked tired. In the morning it was back, washed. We have a leaking roof, a field of our own and two hundred winters. We have started with the roof."}
+    return "We heard the number from up here. Then we went back to the ditch, because it was going to rain. The cubs count along with her when they dig. It makes the work go faster. Below us the lamps are lit. There is a path down. We keep it clear."
+}
+# A court with no land, under him.
+fn fwExile(g) {
+    n=season(g)%8
+    if n==0 {return "He has found us a room. It is on the dry side. He asked three times if the bed was too short."}
+    if n==1 {return "He brings the guest register up himself, and waits while we sign. Under Occupation he had written: court. We left it."}
+    if n==2 {return "There is a second bowl on our table this winter. We did not ask for it. He says that somebody may come by."}
+    if n==3 {return "Somebody from home was at the door with a jar of our own pickles. He had told them the street, the stair and the time we eat."}
+    if n==4 {return "He asked what we could see from the old window. We told him. It is there now. The hills are a little too close together."}
+    if n==5 {return "We tried to pay for the room. He took the coin and looked at both sides. It was on the pillow in the evening, polished."}
+    if n==6 {return "The cubs were born here. They say we when they mean the street. He corrected them, gently, and told them where they are from."}
+    return "We hold council on the stairs. There are four of us and a cat. He sits two steps lower, so as not to be in the minutes."
+}
+fn fwAfter(g) {
+    if fwAt(g,8)>4 {return fwStayed(g,fwAt(g,8))}
+    n=season(g)-fwAt(g,9)
+    if n<4 {return "Nothing grows on the plain of Red Stair. From the hills it looks like snow. Every winter some child from upriver runs down to it with a sled."}
+    if n<12 {return "People come with baskets and take the salt away. It is good salt. They do not use it at home."}
+    if n<25 {return "A locksmith has opened a shop on the river road. He learned it from a book. The locks are very large, and people buy them to look at."}
+    if n<50 {return "Somebody at the inn says there is an Emperor again. Somebody else asks what of. They both want to know, and neither gets up."}
+    return "Children play a game with a chair. One sits and the others bring things. The one who sits has to say thank you. Nobody remembers who made the rules."
+}
+
+
+# The map and the page
+fn fwShut(g) {n=0 for k in 0 .. 6 {n+=(fwAt(g,0)>>k)&1} return n}
+fn fwStatus(g) {
+    a=fwAt(g,3) n=fwAt(g,6)
+    if fallRests(g) {return "Something else has asked for the chair. Press X for the seat."}
+    if a==1 {return "Is anybody using this?"}
+    if a==2 {
+        if not n {return "He is in the chair. Nobody has knelt."}
+        if n==1 {return "He is in the chair. One court has knelt."}
+        return join("He is in the chair. ",decimal(n)," courts have knelt.")
+    }
+    if a==3 {return "The chair is empty. The ground is salt."}
+    n=fwShut(g)
+    if not n {return "Six offices are open at Red Stair."}
+    if n==6 {return "All six offices are shut."}
+    if n==5 {return "One of six offices is open at Red Stair."}
+    return join(decimal(6-n)," of six offices are open at Red Stair.")
+}
+fn fwAdvice(g) {
+    a=fwAt(g,3) s=fwCt(g,us(g),0)
+    if a==1 {return "120 silver buys the chair and three lit offices. If nobody takes it, somebody will."}
+    if a==3 {return "What was lent stays lent, and what is salt stays salt. The Empire can be spoken of. It rules what it stands on."}
+    if a==0 {
+        if not fwShut(g) {return "An office shuts when imperial authority is under 10. Wars, embargoes and broken bonds decide which."}
+        return "Once a winter you may relight an office for 20 silver and 12 rice. Under 25 authority you may carry one home instead, and be paid 25. It is written down who did."
+    }
+    if us(g)<15 and not alive(g,us(g)) {return "You have no land for the water to come to. Win back a district and he will call there too, in his own time."}
+    if s==3 {return "Nobody on their knees is at war, and every second winter of it counts in the last account. You can stay to the end. He asks every third winter, and what you tell him becomes so."}
+    if s==1 {return "Any of the four can be lived with until 883. If you say nothing for three winters, he takes it for a yes. After two refusals he leaves you alone."}
+    if s==4 or s==6 {return "You said no, and he heard you. You can live beside him to the last account. If you should ever want him gone, it takes eight courts or nine ditches."}
+    if s==5 {return "You are free for as long as you own a dry district. Your wet ones go on paying for it. The water goes one road further every two winters."}
+    return "The water goes one road step every two winters and no more than one court kneels in a winter. Count the steps to your own door."
+}
+# What people say in each house when a stranger asks about him.
+fn fwVoice(i,state) {
+    k=0 if state==3 {k=1} if state>3 {k=2}
+    if i==0 {
+        if k==0 {return "The palace is his. We kept the keys, out of habit. They are wet."}
+        if k==1 {return "He let Grandfather keep his old seat at table. Grandfather says the food is better."}
+        return "We used to own that chair. None of us remembers it being comfortable."
+    }
+    if i==1 {
+        if k==0 {return "Our deeds are to every stalk. I would like to see him read them."}
+        if k==1 {return "He roofed every house in Peach Ford in one night. We are not allowed to thank him."}
+        return "Grandmother said no. She had a deed. He read all of it, and then he drowned the lower grove."
+    }
+    if i==2 {
+        if k==0 {return "We rang for fog, and for riders. Somebody has asked what we ring for a river."}
+        if k==1 {return "The bells are dry. He likes to hear them. He asks who it is for, and nods."}
+        return "From up here you can see where the water stops. It looks back."
+    }
+    if i==3 {
+        if k==0 {return "We built the high road for this. Not for this, my brother says, but for water."}
+        if k==1 {return "He took the dyke crews and was very polite. My son asks what a dyke was."}
+        return "Everyone is walking on the causeway again. Nobody has had to, for years."
+    }
+    if i==4 {
+        if k==0 {return "Seven locks. We charge him at each one. He pays, and it is the right money."}
+        if k==1 {return "He went up all seven locks without opening one. The pilots have started to fish."}
+        return "We hung a rope across below the seventh lock. The widow showed us how."
+    }
+    if i==5 {
+        if k==0 {return "The mares will not drink from the lower spring. They stand and look at it."}
+        if k==1 {return "No well has failed since he came. We have forgotten which ones used to."}
+        return "Dry wells, every one. We are very proud of them."
+    }
+    if i==6 {
+        if k==0 {return "Steam comes up in the yard at night. The furnaces are higher than that. I measured."}
+        if k==1 {return "We cast no more sluice teeth. He said he would hold it himself."}
+        return "We keep nine fires. He came as far as the snow, and sat down, and went away."
+    }
+    if i==7 {
+        if k==0 {return "We have a second cord, with a knot for each of ours. He asked if he could see it."}
+        if k==1 {return "No diver has drowned since. My mother keeps the cord and has nothing to tie."}
+        return "We said no, and we dived. Somebody held the boat steady. We do not say who."
+    }
+    if i==8 {
+        if k==0 {return "We sent him a letter of devotion. It costs us nothing, and we return his unopened."}
+        if k==1 {return "No child here has seen a famine. No child here has seen a shovel, either."}
+        return "Salt in the water, and water in the salt. We have sold him worse."
+    }
+    if i==9 {
+        if k==0 {return "One rotten basket used to cost a family its boat. I have asked what he does. He eats it."}
+        if k==1 {return "The trees stand in running water and it is always the same height. The fruit tastes of nothing."}
+        return "We have pulled the boats up. You can eat an orchard for quite a long time."
+    }
+    if i==10 {
+        if k==0 {return "The watch has seen him from the glacier. They have put out an extra spoon."}
+        if k==1 {return "The ice has not cracked since he came. The watch still sits up. It is mostly cards now."}
+        return "We feed whoever gets up here. He has not. We kept it warm for a week."
+    }
+    if i==11 {
+        if k==0 {return "The pine I inherited is as old as he is, I tell the cubs. It is not true."}
+        if k==1 {return "He needs no ships. We build one each year and he says that it is very good."}
+        return "We built eleven hulls and told him they were cradles. He said he was glad for us."
+    }
+    if i==12 {
+        if k==0 {return "My rent is for a stretch of river. I have written to ask him if he is the landlord."}
+        if k==1 {return "The river stays in its bed now. We wove that, once. I cannot remember why we stopped."}
+        return "We moved the looms to the hill. There is no rent on a hill. We had not known that."
+    }
+    if i==13 {
+        if k==0 {return "The pilots say there is a new current. It goes toward Red Stair, and it is in no hurry."}
+        if k==1 {return "He told us where all the shoals are. The pilots said thank you and went home."}
+        return "We have been leaving at every tide. It is the only thing we know how to do to a sea."
+    }
+    if i==14 {
+        if k==0 {return "We drink to him at the ebb. We have drunk to worse, and they paid."}
+        if k==1 {return "The stairs are down at every tide. He asked us what they were for, and we could not say."}
+        return "At flood we haul up the stairs. He waits at the bottom. He has never once knocked."
+    }
+    return " "
+}
+# One line for this winter. Eleven to a stage, and eleven winters before one comes back.
+# @ is a court that has knelt.
+fn fwScene(s,n) {
+    if s==0 {
+        if n==0 {return "The clerk with the umbrella came to work. His office is shut. He sat on the step until dusk and then went home."}
+        if n==1 {return "The family that paints the stair asked who pays them now. Nobody knew. They painted it anyway, as far as the sixtieth step."}
+        if n==2 {return "A letter to the Emperor came back. Somebody had written on it, in a neat hand: try next door."}
+        if n==3 {return "The palace cat has moved into the Grain office. It is the first winter that nobody has asked it to leave."}
+        if n==4 {return "Two offices used to argue about one corridor. Both are quiet now. The corridor is very clean."}
+        if n==5 {return "A widow came nine days on foot with a petition. The cook read it, and cried, and gave her soup."}
+        if n==6 {return "Somebody has been watering the plants in the shut offices. The gate guard says it is not him. It is him."}
+        if n==7 {return "The clerk with the umbrella has started to stamp his own letters. He sends them to himself. They arrive."}
+        if n==8 {return "The bell for the evening meal was rung twice, in case the first time had been for something else."}
+        if n==9 {return "Cubs play audience in the great hall. The chair is out of bounds. No one has told them so."}
+        return "A painter's daughter asked what is at the top of the stair. Her father said that he had never liked to look."
+    }
+    if s==1 {
+        if n==0 {return "The clerk with the umbrella mops the sill each morning. He has been told not to trouble. He says it is no trouble."}
+        if n==1 {return "The painters came for the spring coat. He asked them in. They are the first of their family to see the hall. It was smaller."}
+        if n==2 {return "The cook sent up a fish by mistake. He thanked her and asked its name. She has not cooked one since."}
+        if n==3 {return "He asked where the Emperor used to put his feet. They showed him. He puts his feet somewhere else."}
+        if n==4 {return "The palace cat sat down in front of him and looked. He looked too. After an hour they both seemed satisfied."}
+        if n==5 {return "All the wells in Red Stair are full to the brim. You do not need a rope. The rope maker has asked for other work."}
+        if n==6 {return "He heard a cub coughing, three streets off. In the morning there was no cough in that street. They miss it a little."}
+        if n==7 {return "The petitions were read, every one, back to the year 611. Most of the people were dead. He did what they asked."}
+        if n==8 {return "It rained for one hour, at night, when nobody had washing out. It has done that each week since."}
+        if n==9 {return "The guards asked what they should guard. He thought it over. He said: you could sit down."}
+        return "He learned the painters' names, and the names of their dead. He asks after both in the same voice."
+    }
+    if s==2 {
+        if n==0 {return "The river has reached the fortieth step. The painters have begun to use blue below it, so as not to be in the way."}
+        if n==1 {return "The clerk with the umbrella walks to work beside the river. When it splashed him once, it stopped and waited."}
+        if n==2 {return "@ knelt, and has had three harvests in one year. They have built a barn for the barn."}
+        if n==3 {return "A boat came up the stairs with flour for the kitchens. The boatman did not row. He says he only thought about it."}
+        if n==4 {return "The dyke crews of Red Stair were given a dinner and a pension. They went out to look at the dyke. It was not there."}
+        if n==5 {return "A cub in the lower town fell in the river. It put her back, with her shoes tied."}
+        if n==6 {return "The palace cat has caught a carp. It put it back. Nobody had ever seen it do that."}
+        if n==7 {return "A farmer asked him to move the river two fields over. He did it while they were talking. They went on talking."}
+        if n==8 {return "A court that hated @ for sixty years has sent a cake. They had to ask what @ likes to eat."}
+        if n==9 {return "The locksmith has gone to the palace. His wife says he is well. The door was open, so we could see that he was not in."}
+        return "A painter's son dropped his brush from the thirtieth step. It was on the doorstep when he got home, washed."
+    }
+    if s==3 {
+        if n==0 {return "The lamps in the lower town were lit at dusk. We counted them. There are more lamps than there were houses."}
+        if n==1 {return "The clerk with the umbrella lives on Tanner Street. Tanner Street is under water. He was on time. He was dry."}
+        if n==2 {return "The palace cat is at the window of a house on the river bed. Someone has put out a saucer. It is upside down, and it is full."}
+        if n==3 {return "The painters do the lower steps holding their breath. He told them there was no need. They found that there was not."}
+        if n==4 {return "A cub from @ was shown a shovel in the palace store. She thought it was for serving rice."}
+        if n==5 {return "A wedding was held in the lower town. We watched it from the boats. The bride waved. Her veil went up, and stayed up."}
+        if n==6 {return "Somebody in @ tried to lock a door and could not remember which way one turns it."}
+        if n==7 {return "He had the drowned market opened again. Things cost what they did before. The change is always wet."}
+        if n==8 {return "A man rowed out to call for his brother. His brother came to the window and called back. He was not wet, and he had no news."}
+        if n==9 {return "There was no night watch. In the morning each bed had been tucked in, on both sides."}
+        return "The graves on the low ground are under water. He has read the stones. He told one family that theirs was spelled wrong."
+    }
+    if s==4 {
+        if n==0 {return "Carp pass the schoolroom at the height of the blackboard. The teacher has stopped taking names. The carp are always the same ones."}
+        if n==1 {return "The clerk with the umbrella opened it in the street today, and looked up, and closed it. He apologized to somebody."}
+        if n==2 {return "The painters have finished the stair. They have begun on the water. It is holding the color very well."}
+        if n==3 {return "The palace cat walks along the wall of the river, on the side of it. It stops halfway up to wash."}
+        if n==4 {return "In @ they held a debate on the new canal. Everybody was for it. Somebody tried to be against it and had to lie down."}
+        if n==5 {return "A cub put his arm into the wall up to the shoulder. Somebody on the other side shook his hand."}
+        if n==6 {return "The midwives of @ sent to ask what the baby is called. The answer came back before the baby did."}
+        if n==7 {return "He lowers the walls for funerals, to let the sun in. He asked if that was the custom. We could not remember."}
+        if n==8 {return "An old digger from @ showed the cubs how he used to stand. They laughed. He stood there for some time."}
+        if n==9 {return "It was windy for a day. The walls of the street leaned a little, like people at a door, listening."}
+        return "Two carts met in the narrow street. Neither driver would say who should back up. They are both still there. He feeds them."
+    }
+    if s==5 {
+        if n==0 {return "The tide over the city went out at noon. Nobody had told the birds. They walked about on it until it came back."}
+        if n==1 {return "The clerk with the umbrella has retired. He left it with a cub and told her: you will not need this. She holds it every day."}
+        if n==2 {return "The painters asked what color the lower sky should be. He said: what was it before? None of them wanted to be the one to say."}
+        if n==3 {return "The palace cat is thirty this winter, or it is another cat. He said that it had asked him not to go into it."}
+        if n==4 {return "A star fell into the fish market. It was round and cold, and somebody had counted it. The number was cut on the back."}
+        if n==5 {return "A cub from @ saw the real sky from a hill. She was frightened. She asked who was holding it up."}
+        if n==6 {return "They have a game in @. One of them says something, and the others agree. It goes on until supper."}
+        if n==7 {return "He does not sleep. He sits with his head on one side. He is listening to something to the north, and his lips move."}
+        if n==8 {return "Somebody in @ dug a hole. Nobody could say what for. People came to see it. By morning it had been filled in, with flowers on it."}
+        if n==9 {return "We asked the oldest painter what the stair was like when it was dry. She said: loud."}
+        return "He set six places again. He moved one of the bowls a little nearer to the fire, and then moved it back."
+    }
+    if s==6 {
+        if n==0 {return "The clerk's umbrella is in the sand by the gate, open. Someone stands it up again after each storm."}
+        if n==1 {return "One of the painters has come back to the stair. She started at the bottom, with white. It is hard to tell how far she has got."}
+        if n==2 {return "There is a cat on the ninetieth step. It is thin and it does not like to be spoken to. We were very glad to see it."}
+        if n==3 {return "A man who sells water sets up at the gate. He has no customers there. He says his father's shop was on this street."}
+        if n==4 {return "The cubs of @ were given shovels. They hung them round their necks. They are learning."}
+        if n==5 {return "We found a street of lamps under the salt, all out. One of them was warm. We covered it again."}
+        if n==6 {return "A bell rang under the plain at the hour of the evening meal. People who should have known better went to wash their hands."}
+        if n==7 {return "In @ somebody said no to somebody. They were both so surprised that they shook hands."}
+        if n==8 {return "It rained on market day, hard, sideways, on everybody's washing. People stood in the road and let it."}
+        if n==9 {return "A letter came for the clerk with the umbrella, stamped by himself, forty years ago. It said: nothing to report."}
+        return "The low bowl of ground beneath the chair fills when it rains. By evening it is dry. People time their walks to miss it."
+    }
+    return " "
+}
+# The second eleven, for the stages that can last a lifetime.
+fn fwLater(s,n) {
+    if s==3 {
+        if n==0 {return "The bakery in the lower town has reopened. The bread comes up on a string. It is dry, and it is still warm."}
+        if n==1 {return "The clerk with the umbrella has been given a desk again. It faces the window. He says good morning to a pike."}
+        if n==2 {return "He asked the cook from @ for the recipe. She said there was none. He had written it down by the evening, and it was right."}
+        if n==3 {return "The night soil cart has nothing to do. The driver goes round anyway, and people give him cake."}
+        if n==4 {return "An old couple moved back to their house under the river. They had missed the stairs. They wave when the post boat passes."}
+        if n==5 {return "The cat had kittens in the archive. He had the year 702 moved to another shelf."}
+        if n==6 {return "A cub asked him what he was for. He thought about it all winter. In spring he sent her a kite."}
+        if n==7 {return "The seed from the river came up in @. It is taller than last year. Nobody has found out what it is. It is delicious."}
+        if n==8 {return "A thief in the lower town gave himself up. There was no one to give himself up to. He has gone back to baking."}
+        if n==9 {return "The painters' youngest can paint and breathe at once down there. Her mother has asked her not to do it at table."}
+        return "The moon was in the river twice. He apologized, and one of them went out."
+    }
+    if s==4 {
+        if n==0 {return "He holds the street open for market day. The fish sellers call out the price, and some of the fish look round."}
+        if n==1 {return "A swing has been hung from the gate tower. At the top of it your feet go through the wall. The cubs come back with wet shoes."}
+        if n==2 {return "The clerk with the umbrella was asked for directions by someone in the wall. He gave them. They were correct."}
+        if n==3 {return "The painters signed the stair. It is the first time. They had to ask him how the grandfather wrote his name."}
+        if n==4 {return "In @ they have taken down the gate. It had been open so long that a pear tree was using it."}
+        if n==5 {return "The cat and a carp sit on each side of the wall every evening. They are both getting old."}
+        if n==6 {return "There was an argument in @ about a goat. He sent a second goat. It is exactly the same goat."}
+        if n==7 {return "Old soldiers from @ come to look at the walls of water. They say it is like standing in line. They seem to like it."}
+        if n==8 {return "A lamp went out on the river bed. By the time we had found someone to tell, it was lit, and the wick had been trimmed."}
+        if n==9 {return "He asked the teacher if he might sit at the back. He knows a good deal of history. He puts up his hand."}
+        return "It snowed on the walls. It lay on the side of them, all the way up. Cubs have been sent out to play on it."
+    }
+    if s==5 {
+        if n==0 {return "It rained upward for a minute at noon, and everyone took in their washing. He had wanted to see if they would."}
+        if n==1 {return "A boat from @ came in overhead. We could see the barnacles, and somebody leaning over to wave."}
+        if n==2 {return "The cub with the umbrella is a clerk now. She has an office. It is hers because she was the one who sat in it."}
+        if n==3 {return "The painters have begun to teach. The first lesson is how to clean a brush in a room with no edge to the water."}
+        if n==4 {return "We hear the fish at night, going over. The old people in @ say that it used to be geese."}
+        if n==5 {return "A cub drew the sun with a line across it, halfway up. The teacher did not correct her. That is where it is."}
+        if n==6 {return "He told a story at the winter table about six cubs and a very small house. He stopped before the end and asked about the soup."}
+        if n==7 {return "The well in the square gives water from the top. You hold the bucket over your head. You get used to it."}
+        if n==8 {return "Somebody in @ has made a map with nothing on it that belongs to anyone. They hung it in the hall. He came to look at it twice."}
+        if n==9 {return "The cat has chosen his lap. He did not move for two days. The petitions were brought to him one at a time, on tiptoe."}
+        return "All the lamps were put out for an hour, so that the cubs could see the dark. They were very good about it."
+    }
+    if s==6 {
+        if n==0 {return "A family has built a house on the white ground. They wanted the view. There is none. They say that is what they meant."}
+        if n==1 {return "The locksmiths of @ meet once a year and try each other's doors. Nobody has been let in yet."}
+        if n==2 {return "Somebody has painted a blue line on the stair at the fortieth step. People stop there and then go on."}
+        if n==3 {return "A cub dug down and found a saucer, upside down. She turned it over and some water ran out. It was not salt."}
+        if n==4 {return "The bakers say that bread from the white ground needs nothing added. They do not sell it. They send it to @."}
+        if n==5 {return "One wet morning the gate looked as it used to. Several people combed their hair."}
+        if n==6 {return "An old woman comes each year to the street of lamps and says good evening. She waits about as long as it takes to answer."}
+        if n==7 {return "There is grass at the foot of the stair. It is four blades. Somebody has put a fence round it, with a lock."}
+        if n==8 {return "In @ the river came over the bank, and everybody ran out with shovels, shouting. They were up all night. They were so happy."}
+        if n==9 {return "The goats will not cross the plain. One did, and came back, and has been very polite since."}
+        return "Somebody has put six bowls on the bottom step. In the morning there was rain in them, all to the same height."
+    }
+    return fwScene(s,n)
+}
+fn fwKnelt(g,n) {
+    for j in 0 .. 15 {
+        i=(n+j)%15
+        if i!=us(g) and fwCt(g,i,0)==3 {return i}
+    }
+    return NONE
+}
+fn fwWinter(g) {
+    a=fwAt(g,3) s=0
+    if a==0 or a==1 {if not fwShut(g) {return " "}}
+    if a==2 {s=lim(fwAt(g,7),1,5)}
+    if a==3 {s=6}
+    n=(season(g)*4+get4(g[0],YSEED)%11)%11 i=fwKnelt(g,season(g)*7) t=fwScene(s,n)
+    # Turn about: eleven winters of the first, eleven of the second.
+    if s>2 and (season(g)/11)&1 {t=fwLater(s,n)}
+    # Before and after him, any house will do that is still there.
+    if i==NONE and s==6 {
+        for j in 0 .. 15 {if j!=us(g) and alive(g,j) {i=j}}
+    }
+    w="a court" if i<15 {w=title(g,i)}
+    q=find(t,'@',0)
+    while q<len(t) {t=join(t[0:q],w,t[q+1:len(t)]) q=find(t,'@',0)}
+    if t[0]=='a' {t=join(t) t[0]='A'}
+    return t
+}
+# Why nobody took the chair.
+fn fwShrug(i) {
+    if i==0 {return "We have sat in it. It is bad for the back."}
+    if i==1 {return "We have a roof now. Ask somebody who is still cold."}
+    if i==2 {return "We ring when somebody takes it. We do not take it."}
+    if i==3 {return "We build roads to it. We have seen who comes back."}
+    if i==4 {return "Why own the boat when you hold the lock?"}
+    if i==5 {return "No mare has ever been up ninety-nine steps. They are wise."}
+    if i==6 {return "We cast the gate. We know how thick it is."}
+    if i==7 {return "We went down for a pearl once and found a chair. We left it."}
+    if i==8 {return "We are devoted to the throne. That is why we live here."}
+    if i==9 {return "One rotten basket and it is your fault. No, thank you."}
+    if i==10 {return "It is a long way from the stove."}
+    if i==11 {return "It is a good chair. Somebody cut a good tree for it."}
+    if i==12 {return "The cushion is ours. It was never paid for."}
+    if i==13 {return "There is no tide in that room. How do you leave?"}
+    if i==14 {return "We asked what it costs. Then we asked what it earns."}
+    return " "
+}

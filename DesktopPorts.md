@@ -2,7 +2,7 @@
 
 31 December 2026 · Courts of Smoke · 684–883
 
-> This review describes the v1.3.0 builds. The [v1.4.0 packages](checks/Release140.md) have their own checks. For The Empire Below, The Common Table and The Ninth Mouth see the [source build](BUILD.md#the-common-table), [current platform checks](checks/CommonTable.md) and [boss trials](checks/NinthTrials.md). The hashes and measurements below remain historical.
+> This review describes the v1.3.0 builds. For the present source see [the joined game](checks/TheFall.md). The [v1.4.0 packages](checks/Release140.md) have their own checks. For The Empire Below, The Common Table and The Ninth Mouth see the [source build](BUILD.md#the-common-table), [current platform checks](checks/CommonTable.md) and [boss trials](checks/NinthTrials.md). The hashes and measurements below remain historical.
 
 **Verdict** — The native Windows x64 build is playable on the tested machine. The existing Tailorbird image runs under QEMU, and its game accepts the same campaign bytes. I would keep the only copy of a long campaign on a reliable drive with a separate backup. The USB drive briefly disappeared several times during this review.
 

@@ -19,7 +19,7 @@ A focused adversarial self-review of the request to package the Linux game and p
 | Can a campaign survive replacement? | APT upgraded a provisional `1.3.0-1~test1` fixture to `1.3.0-1`. The original manual save remained unchanged and the loaded copy compared equal. This exercised package replacement with the same game format. |
 | Does removal leave player data alone? | A fresh guest installed the final local file with APT, saved, purged, verified the launcher, executable and desktop entry were gone, and reinstalled. Ledger 1 reopened and saved into Ledger 2. Both ledgers hashed to `57c4056ef50fe0c793c59e0492751207c849d6e334359aa55b8a4a13c4f27715`. `dpkg -V` and `apt-get check` passed. |
 
-The final package SHA-256 is `c2adb6ee3c08f61088f5d800d6469c5bcd2f3d7d1fa1c53e05d668cf515fd42c`. The original Linux tarball and Windows and Tailorbird archives retain their own [checksums](../docs/Releases.md#published-archive-checksums).
+The final package SHA-256 is `c2adb6ee3c08f61088f5d800d6469c5bcd2f3d7d1fa1c53e05d668cf515fd42c`. The original Linux tarball and Windows and Tailorbird archives retain their own [checksums](../docs/Releases.md#checksums).
 
 ## Boundaries
 

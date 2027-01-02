@@ -15,12 +15,24 @@ Every pack runs in the same campaign on the same map. You can answer one, two or
 | Pack | Key | When it speaks up |
 | --- | --- | --- |
 | [Your house book](#your-house-book) | M | From the first spring |
+| [The Ash Interregnum](#when-the-empire-ends) | X, or X at the title for three openings | When the throne falls vacant |
+| [The Water Sits Down](#when-the-empire-ends) | F | When the first office at Red Stair shuts |
 | [The Ninth Mouth](#the-ninth-mouth) | N on the map, J at the title | 690, 750 and 850 |
 | [The Mountains Are Counting](#the-mountains-are-counting) | D | The first dragon wakes in 716 |
 | [The Empire Below](#the-empire-below) | U, then V for the night map | When you charter the post |
 | [The Common Table](#the-common-table) | U, then P, B or I | While the post is running |
 
 The written openings under **U** and the chapters under **J** keep their original figures. Dragons and house books sleep through the years that lead up to them. Both wake when you take the seal, except in the last opening, which begins in 881.
+
+## When the Empire ends
+
+Since v1.5.0 the throne can fall empty. [The guide](docs/TheFall.md) has the order in which things happen and six saves to start from.
+
+**X** is the register of [The Ash Interregnum](docs/AshInterregnum.md). **S** shows the seat with one order a winter, **W** the witnesses, **R** the roll of courts, **H** the timeline and **F** the field notes. From the map **J** opens the Five Roads and **I** the relics. **T** inside those pages forecasts five winters. Select a district on the map before you press **X** if an order needs one.
+
+**F** is the page of [The Water Sits Down](docs/Water.md). While there is an Empire it shows the six offices. You may relight one for 20 silver and 12 rice, or carry one home. Things that come loose wait on the shelf. If he comes, the same page has his questions, where the water stands and what he holds of yours. The numbers on the page are the keys.
+
+At most one of the two takes the chair in a campaign. Once the water has it, **X** opens his page too.
 
 ## The Empire Below
 
@@ -234,6 +246,8 @@ The private archive covers the campaign. The public chronicle retains 160 entrie
 | Answer a dispatch | 1 or 2, or click a ruling |
 | House book, chronicle, private letters, atlas | M, L, B, Y |
 | Dragons, night post, night map | D, U, V |
+| The seat and its vacancy, the six offices and the water | X, F |
+| The Five Roads, relics, and the forecast inside them | J, I, then T |
 | Models, cities and ship | G or click the court portrait |
 | Turn a model, browse letters or winters | Left and right |
 | Toggle a model's rotation or play history | Space in that view |
@@ -251,6 +265,8 @@ Press **S** to open the strongbox. You have three manual slots, `Cinnabar-1.sav`
 | Windows | Beside `The Cinnabar Sea.exe`. The MSI defaults to `%LOCALAPPDATA%\The Cinnabar Sea`. The ZIP uses its own extracted folder. |
 | Linux | Debian uses `~/.local/share/the-cinnabar-sea/` or `$XDG_DATA_HOME/the-cinnabar-sea/` with an absolute data path. The portable game uses the working directory where you ran `./Cinnabar`. |
 | Tailorbird OS | Under `/notes` in the guest. Shut down the VM before copying `Play/Cinnabar-World.img` to back up the entire world. |
+
+v1.5.0 opens ledgers of v1.3.0 and v1.4.0. Both falls can begin from the year you open it. Older games cannot read a save once the new one has written it.
 
 v1.4.0 opens v1.3.0 ledgers. Only future wakes begin. A plain ledger already in 690 will next encounter the whale in 750. One already in 850 gets no retroactive hunt. Return to the original file when going back to the older game.
 

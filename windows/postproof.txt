@@ -11,7 +11,10 @@ fn vTestVote(ctx,d,t,mode) {
     if b[27]!=1 {stop("No vote")}
     testKey(ctx,d,27) testKey(ctx,d,13)
     if pending(g) {testKey(ctx,d,49)}
-    if not alive(g,us(g)) or b[27]!=2*(t-1) or t==3 and crown(g)!=4 {stop("Assembly result")}
+    if not alive(g,us(g)) or b[27]!=2*(t-1) {stop("Assembly result ",decimal(t)," ",decimal(b[27]))}
+    if t==3 {
+        if not ashLife(g)[63] or vStampCount(b)<5 or ash(g)[32+us(g)]<22 {stop("River kitchens")}
+    }
     if not intact(g) or bind(unbind(ctx[10],bind(g)))!=bind(g) {stop("Assembly restore")}
     if mode!=16 {testKey(ctx,d,85) action(ctx,2323)}
     return 1
@@ -59,7 +62,7 @@ fn vProof(ctx,d,m) {
         vTestVote(ctx,d,2,m) winProof(ctx)
         testKey(ctx,d,27) rest(ctx,35)
         vTestVote(ctx,d,3,m) winProof(ctx)
-        put("PASS native relay, nine tabs, hire, debt, restore, three routes, Tao home and Hei emperor.\n")
+        put("PASS native relay, nine tabs, hire, debt, restore, three routes, Tao home and Hei feeding the river kitchens.\n")
         return 0
     }
     if m==17 or m==18 or m==19 or m==21 or m==22 {

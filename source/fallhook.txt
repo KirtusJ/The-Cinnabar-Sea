@@ -1,0 +1,17 @@
+use folio,fallgate
+# The second program, source/fall.txt, works on the ledger as a save file:
+# it gets loose(g), 32 bytes that say what to do, and the text of the book.
+# It answers a length, 0 or SHEET, the changed ledger and something more.
+# The command: byte 0 what (1 winter, 2 page, 3 order, 4 map, 5 news), and
+# numbers of 4 bytes at 4 page, 8 hover, 12 id or berth, 16 district.
+fn fallAsk(g,b) {
+    r=fallCall(loose(g),b,g[50])
+    if kind(r)!=2 {return ""}
+    if get4(r,0) {
+        spill(g,r[4:len(r)]) paste(g[12],0,r[32772:57348])
+        return r[57348:len(r)]
+    }
+    return r[4:len(r)]
+}
+fn fallWinter(g) {b=bytes(32) b[0]=1 fallAsk(g,b)}
+fn fallNews(g,e) {b=bytes(32) b[0]=5 paste(b,20,e) return fallAsk(g,b)}

@@ -1,0 +1,37 @@
+use falldesk,fallpages,fallbook
+# The second program of the game. See design/Water.md and fallhook.txt.
+# a is the ledger as bind writes it, b the command, c the text of the book.
+fn fallSend(g,done,t) {
+    n=bytes(4)
+    if done {set4(n,0,SHEET) put(n,loose(g))} else {put(n)}
+    put(t)
+    return 0
+}
+fn main(a,b,c) {
+    what=b[0] g=fallOpen(a,c,what)
+    if what==1 {
+        fallYear(g)
+        if g[12][11279]==5 and g[12][11300]!=season(g)+1 {fallDry(g)}
+        return fallSend(g,1,"")
+    }
+    if what==5 {
+        return fallSend(g,0,fwNews(g,b[20:32]))
+    }
+    ctx=fpOpen(g,get4(b,4),get4(b,8)) done=0
+    if what==2 {fdPage(ctx)}
+    if what==3 {
+        id=get4(b,12)
+        if id {done=fdClick(ctx,id)}
+        else {pageOut(ctx,fdPopup(g)) g[12][11279]=0 done=1}
+    }
+    if what==4 {
+        p=get4(b,12) fdMap(ctx,xp(p),yp(p))
+        if fdPhase(g)>1 {emblem(ctx,0,fdPhase(g)==3) stampMore(ctx,1)}
+    }
+    if what==6 {how(ctx)}
+    if what==7 {ddRules(ctx)}
+    if what==8 {nHow(ctx)}
+    if what==9 {nQuietPage(ctx)}
+    if what==10 {fdLast(ctx)}
+    return fallSend(g,done,ctx[OUTB][0:ctx[OUTN]])
+}

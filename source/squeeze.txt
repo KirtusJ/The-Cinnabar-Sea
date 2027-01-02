@@ -1,8 +1,12 @@
 # A shorter asset pack for Tailorbird OS, whose startup partition is small.
-# Each step is a byte with two counts, then their longer forms, new bytes and
+# First the pictures lose their full alpha, block by block: a block is CUT
+# bytes, and its mark is 0, or 1 and the place of the alpha in each pixel.
+# Then each step is a byte with two counts, their longer forms, new bytes and
 # the distance back to an earlier copy. tailorbird/unfold.txt undoes it.
 const SPAN=16777215
 const TABLE=4194304
+const CUT=1024
+const WAYS=16
 fn mark4(s,i) {return ((get4(s,i)*506832829)&0xffffffff)>>10}
 fn same(s,a,b) {
     n=0 most=65540 if len(s)-b<most {most=len(s)-b}
@@ -10,21 +14,55 @@ fn same(s,a,b) {
     while n<most and s[a+n]==s[b+n] {n+=1}
     return n
 }
+fn alpha(s,i) {
+    both=0xffffffff
+    for j in 0 .. CUT/4 {both=both&get4(s,i+4*j) if not both {return 0}}
+    for p in 0 .. 4 {if ((both>>8*p)&255)==255 {return 1+p}}
+    return 0
+}
+fn bare(s,marks) {
+    b=bytes(len(s)+8) o=0
+    for k in 0 .. len(marks) {
+        i=k*CUT p=alpha(s,i) marks[k]=p
+        if not p {paste(b,o,s[i:i+CUT]) o+=CUT continue}
+        q=8*(p-1) low=(1<<q)-1
+        for j in 0 .. CUT/4 {x=get4(s,i+4*j) set4(b,o,(x&low)|(x>>q+8<<q)) o+=3}
+    }
+    i=len(marks)*CUT paste(b,o,s[i:len(s)])
+    return b[0:o+len(s)-i]
+}
+# The longest of the last WAYS places that looked the same: place << 32 | length.
+fn near(s,table,i) {
+    h=4*WAYS*mark4(s,i) n=0 j=0
+    for w in 0 .. WAYS {
+        a=get4(table,h+4*w) if not a {break}
+        if i-a>=SPAN {break}
+        if n and s[a-1+n]!=s[i+n] {continue}
+        m=same(s,a-1,i) if m>n {n=m j=a}
+    }
+    note(table,h,i)
+    return j<<32|n
+}
+fn note(table,h,i) {
+    paste(table,h+4,table[h:h+4*WAYS-4]) set4(table,h,i+1)
+}
 fn main(s) {
-    out=bytes(len(s)+len(s)/64+64) table=bytes(4*TABLE) set8(out,0,len(s)) o=8 i=0 kept=0 last=len(s)-8
+    marks=bytes(len(s)/CUT) t=bare(s,marks)
+    out=bytes(len(t)+len(t)/64+64+len(marks)) set8(out,0,len(s)) set8(out,8,len(t)) paste(out,16,marks)
+    put(out[0:pack(t,out,16+len(marks))]) return 0
+}
+fn pack(s,out,o) {
+    table=bytes(4*WAYS*TABLE) i=0 kept=0 last=len(s)-8
     while i<last {
-        h=mark4(s,i) j=get4(table,4*h) set4(table,4*h,i+1) n=0
-        if j and i-j<SPAN {n=same(s,j-1,i)}
+        j=near(s,table,i) n=j&0xffffffff j=j>>32
         if n<6 {i+=1+(i-kept>>7) continue}
-        h=mark4(s,i+1) k=get4(table,4*h) set4(table,4*h,i+2)
-        if k and i+1-k<SPAN {m=same(s,k-1,i+1) if m>n+1 {i+=1 j=k n=m}}
+        if i+1<last {k=near(s,table,i+1) m=k&0xffffffff if m>n+1 {i+=1 j=k>>32 n=m}}
         o=step(out,o,s[kept:i],n) set4(out,o,i+1-j) o+=3
         z=i+n if z>last {z=last}
-        q=i+2 while q<z {set4(table,4*mark4(s,q),q+1) q+=1+(n>64)*6}
+        q=i+2 while q<z {note(table,4*WAYS*mark4(s,q),q) q+=1+(n>64)*6}
         i+=n kept=i
     }
-    o=step(out,o,s[kept:len(s)],0)
-    put(out[0:o]) return 0
+    return step(out,o,s[kept:len(s)],0)
 }
 fn step(out,o,w,n) {
     while len(w)>65535 {o=step(out,o,w[0:65535],0) w=w[65535:len(w)]}

@@ -1,0 +1,46 @@
+use paper
+# The printed plates of the desks. On Tailorbird a page asks for one by
+# number, because its third program has no pictures. See tailorbird/pages.
+# The plate of the Ash, 690 by 412, with its frame.
+fn azPlate(ctx,top) {
+    img=ctx[G][49] x=38+ctx[72] y=top+ctx[73]
+    for j in 0 .. 412 {paste(ctx[0],4*((y+j)*1920+x),img[j*2760:(j+1)*2760])}
+    edgeBox(ctx,rect(37,top-1,692,414),COPPER)
+    for j in 0 .. 4 {
+        p=at(37+j%2*691,top-1+j/2*413)
+        gem(ctx,p,7,INK) gem(ctx,p,5,WARM) gem(ctx,p,2,0xf6ebd6)
+    }
+}
+fn vImage(ctx,k,p) {
+    x=xp(p) y=yp(p) w=wide(p) h=tall(p)
+    u=ctx[72]+x v=ctx[73]+y
+    lensPart(ctx,ctx[G][28][k],rect(u,v,0,0),vec3(600,600*65536/w,rect(u,v,w,h)))
+    edgeBox(ctx,rect(x-1,y-1,w+2,h+2),WARM)
+    for j in 0 .. 4 {gem(ctx,at(x-1+j%2*(w+1),y-1+j/2*(h+1)),4,LIGHT)}
+}
+fn rImage(ctx,k,p) {
+    u=ctx[72]+xp(p) v=ctx[73]+yp(p) w=wide(p)
+    lensPart(ctx,ctx[G][35][65536*k:65536*(1+k)],rect(u,v,0,0),vec3(128,8388608/w,rect(u,v,w,w)))
+}
+# Nobody from this court has looked closely yet.
+fn ddVeil(ctx,x,y) {
+    b=ctx[0]
+    for j in y .. y+412 {
+        q=4*(j*1920+x)
+        for i in 0 .. 690 {c=get4(b,q+i*4) set4(b,q+i*4,((c>>3)&0x1f1f1f)+0x040a0e)}
+    }
+    mid(ctx,pen(379,330,3),"Nobody has looked closely.",HAZE)
+}
+fn ddPrint(ctx,k) {
+    img=ctx[G][37+k]
+    # Her eyes are shut for as long as she counts.
+    if k==5 and (stamp(ctx[G])>=880 and not dEnd(ctx[G]) or dEnd(ctx[G])==2 or dEnd(ctx[G])==4) {img=ctx[G][43]}
+    x=34+ctx[72] y=146+ctx[73]
+    if kind(img)==2 {
+        for j in 0 .. 412 {paste(ctx[0],4*((y+j)*1920+x),img[j*2760:(j+1)*2760])}
+    }
+    g=ctx[G]
+    if k>3 and not dLeaves(g,k) and not ddWar(g,k) and dMood(g,k)<4 {ddVeil(ctx,x,y)}
+    edgeBox(ctx,rect(33,145,692,414),WARM)
+    for j in 0 .. 4 {gem(ctx,at(33+j%2*691,145+j/2*413),5,LIGHT)}
+}

@@ -4,6 +4,8 @@
 
 **[Download v1.4.0](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-tailorbird-x86_64.zip)**
 
+**v1.5.0 is in this source and [builds](#build-from-source). The download above is still v1.4.0,** without [the two falls](../docs/TheFall.md).
+
 This experimental, standalone VM build combines the [v1.4.0 game](../docs/Releases.md) with [Tailorbird OS 2.0.0 at 8af8269](https://github.com/KirtusJ/Tailorbird-OS/commit/8af82692479d54d6aa11be3a46fb4cc280439885). It boots straight into the normal Tailorbird desktop. The seal over two waves is the new launcher icon.
 
 The v1.4.0 disk has all five packs. It stores small label banks as read-only system files alongside the game pack. The game still writes its ledgers under the guest notes directory. Use a separate VM disk for this build.
@@ -31,7 +33,7 @@ Use QEMU x86-64 with UEFI. The launcher looks for QEMU on PATH or in Program Fil
 
 The launcher verifies the ISO on first use and creates **Cinnabar-World.img** next to it. This disk holds your campaigns. Back it up while the VM is off. Keep the same disk for the next session. To start a separate world, put the three launch files in a fresh folder. The three manual ledgers live under `/notes/Cinnabar-1.sav` through `/notes/Cinnabar-3.sav`. The decade ledger is `/notes/Cinnabar-0.sav`.
 
-The data of the present source is 62 MB and would not fit that partition as it is. The build folds it to 36 MB with `source/squeeze.txt` and the game unfolds it at the start. The finished disk [boots, plays and keeps a campaign through a restart](../checks/Release140.md).
+The data of the game is too large for that partition as it is. The build folds it with `source/squeeze.txt` and the game unfolds it at the start. The v1.4.0 disk [boots, plays and keeps a campaign through a restart](../checks/Release140.md), and so does [one built from v1.5.0](../checks/TheFall.md#tailorbird-os).
 
 **Use this image as a dedicated VM.** The published UEFI file and the expansion both fit the 64 MiB startup partition. Neither leaves enough space for the usual backup and staged update. Keep it separate from an installed system. Booting read-only as a CD or in snapshot mode can discard your saves. This build is meant for a private game disk. It has no bundled AI model or audio.
 
@@ -49,6 +51,12 @@ The script exports the pinned OS into the output folder, builds the original art
 For repeat builds add `-Modules ../Bird-build/os` to reuse the checked pair of Canary modules. The checks and digest pins still apply. Omit that option after changing renderer sources. Use `-Trial` with a different fresh output folder for a separate diagnostic ISO. Boot a copy as a writable raw virtio disk, capture the serial output and launch Cinnabar from the desktop. The trial writes a disposable slot 9. The campaign success line is `CINNABAR PASS 200 winters, completed ledger, letters and atlas`.
 
 The expansion trial also plays the Iro succession challenge, starts Yun's post on seed 7431, and saves and reloads a letter in transit and upon arrival. Look for **CINNABAR PASS Iro, Suy and the ninth bell** followed by **CINNABAR PASS night post, Reed Mile and receipt reload**. For the [cross-platform check](../checks/NinthTrials.md#tailorbird-os), pass a comparison ledger from the Windows verifier built from the same source.
+
+## Three programs in v1.5.0
+
+The maker of Tailorbird OS takes programs of up to 262,144 bytes. On this system the game is therefore three. `cinnabar` is the game. `seafall` is The Water Sits Down. `seaash` draws and answers the pages of The Ash Interregnum, the night post, the dragons, the crown and the guide. The game starts the other two through the system's own maker, hands them the ledger and gets back the new ledger and a list of strokes. `source/` has the rules once, for all three. [Sizes and times](../checks/TheFall.md#tailorbird-os)
+
+`-Trial` takes two more ledgers, `-TrialWater` with the water in the chair and `-TrialAsh` with a vacant or taken throne, and then opens every page of both. Look for **CINNABAR PASS the pages of the water** and **CINNABAR PASS the pages and the openings of the Ash**.
 
 ## Verification of the v1.3.0 VM
 

@@ -1,4 +1,4 @@
-use surface,dragons
+use plates,surface,dragons
 # The Mountains Are Counting. Pages 0..5 mountains, 6 The names (+10 per sheet), 7 How it works.
 fn ddInk(k) {
     if k==0 {return 0xd8442f}
@@ -46,28 +46,6 @@ fn ddFrame(ctx) {
         label(ctx,pen(58+extent(ctx,s,5),856,1),t,HAZE)
     }
     bannerLink(ctx,rect(1095,840,310,44),4,"Return to the map    Esc")
-}
-# Nobody from this court has looked closely yet.
-fn ddVeil(ctx,x,y) {
-    b=ctx[0]
-    for j in y .. y+412 {
-        q=4*(j*1920+x)
-        for i in 0 .. 690 {c=get4(b,q+i*4) set4(b,q+i*4,((c>>3)&0x1f1f1f)+0x040a0e)}
-    }
-    mid(ctx,pen(379,330,3),"Nobody has looked closely.",HAZE)
-}
-fn ddPrint(ctx,k) {
-    img=ctx[G][37+k]
-    # Her eyes are shut for as long as she counts.
-    if k==5 and (stamp(ctx[G])>=880 and not dEnd(ctx[G]) or dEnd(ctx[G])==2 or dEnd(ctx[G])==4) {img=ctx[G][43]}
-    x=34+ctx[72] y=146+ctx[73]
-    if kind(img)==2 {
-        for j in 0 .. 412 {paste(ctx[0],4*((y+j)*1920+x),img[j*2760:(j+1)*2760])}
-    }
-    g=ctx[G]
-    if k>3 and not dLeaves(g,k) and not ddWar(g,k) and dMood(g,k)<4 {ddVeil(ctx,x,y)}
-    edgeBox(ctx,rect(33,145,692,414),WARM)
-    for j in 0 .. 4 {gem(ctx,at(33+j%2*691,145+j/2*413),5,LIGHT)}
 }
 # What was heard this year stays on the table until the winter closes.
 fn ddRow(g,k) {
@@ -231,24 +209,12 @@ fn ddNames(ctx) {
         if (p+1)*12<n {button(ctx,rect(810,842,130,40),2621,"Later")}
     }
 }
-fn ddRules(ctx) {
-    g=ctx[G]
-    label(ctx,pen(37,146,4),"How to climb a mountain",LIGHT)
-    s="The mountain gives 24 rice and 4 peace. It costs nothing."
-    if dKnown(g) {s="The mountain gives 24 rice and 4 peace. It costs a name. The names page keeps them."}
-    nPara(ctx,rect(39,216,630,0),vec3("01    /    Ask for rain",s,0))
-    nPara(ctx,rect(39,400,630,0),vec3("02    /    Stay and listen","Bring 10 silver and 8 rice and sit down. Each mountain has three things to say, and trusts you 15 more for each. Then it is quiet for six years. In exile you pay what you have.",0))
-    nPara(ctx,rect(39,600,630,0),vec3("03    /    Make a compact","At 30 trust a dragon may give its word. Each one wants something different from a court. You get a gift every year, 15 legacy and help later. It ends when you stop being what it trusted.",0))
-    nPara(ctx,rect(755,216,630,0),vec3("04    /    When one wakes","From 716 on they begin to wake. A dragon that is sworn, or has told you everything, turns over and sleeps. Any other is five winters of trouble for the whole basin.",0))
-    nPara(ctx,rect(755,400,630,0),vec3("05    /    Read the sign","Ward the village, take the pearl or touch the scale. The sign tells you which one counters. The other courts help. Killing a dragon pays well. It is heard on the other mountains.",0))
-    nPara(ctx,rect(755,600,630,0),vec3("06    /    Buzhou","The sixth mountain matters from 870 to 883. What you heard on the other five will help you there. One visit to any mountain a year, and never a seal.",0))
-}
 fn ddDesk(ctx) {
     p=ctx[PAGE]%10
     ddFrame(ctx)
     if p<6 {ddMountain(ctx,p)}
     else if p==6 {ddNames(ctx)}
-    else {ddRules(ctx)}
+    else {fallShow(ctx,7,0)}
 }
 fn ddToast(g,k,a) {
     if a==1 {

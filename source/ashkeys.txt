@@ -1,0 +1,109 @@
+use ashroads,ashrelic,ashcustom
+# The keys and doors of the Ash desks, and what they remember. Kept apart
+# from the pages, because Tailorbird draws those with its third program.
+const ASHDESK=94
+const AZ_TAB=160
+const AZ_SCROLL=161
+const AZ_NOTE=162
+const AZ_HOUSE=163
+const AZ_RECEIPT=164
+const AZ_RETURN=165
+const ASHVAULT=95
+const AV_RETURN=166
+const AV_SHEET=167
+const AV_CONFIRM=168
+const AV_NOTE=169
+const ROADDESK=96
+const RD_K=172
+const RD_N=173
+const RD_MSG=174
+const RD_CONFIRM=175
+const ASHSKY=97
+# Keep modal source for a graceful return to the final verdict.
+fn ashOpen(ctx) {
+    ctx[AZ_RETURN]=ctx[MODAL]
+    ctx[AZ_TAB]=0 ctx[AZ_SCROLL]=0 ctx[AZ_NOTE]="" ctx[AZ_RECEIPT]=0
+    if not ctx[STAGE] {ctx[AZ_HOUSE]=chosen(ctx)}
+    popup(ctx,ASHDESK)
+    return 1
+}
+fn ashKey(ctx,k) {
+    if k==27 or k=='x' {action(ctx,2899) return 0}
+    if not ctx[STAGE] {
+        if k>=49 and k<=51 {action(ctx,2811+k-49)}
+        if k==1073741904 {action(ctx,2820)}
+        if k==1073741903 {action(ctx,2821)}
+        return 0
+    }
+    t=ctx[AZ_TAB]
+    if k==9 or k==1073741903 {action(ctx,2801+(t+1)%5)}
+    if k==1073741904 {action(ctx,2801+(t+4)%5)}
+    if k==1073741906 {action(ctx,2870)}
+    if k==1073741905 {action(ctx,2871)}
+    if k>=97 and k<=122 {
+        n=find("swrhf",k,0)
+        if n<5 {action(ctx,2801+n)}
+    }
+    if k=='i' {action(ctx,2900) return 0}
+    if k=='l' {action(ctx,2863)}
+    if t==1 and k=='b' {action(ctx,2862)}
+    if t==3 and k=='[' {action(ctx,2880)}
+    if t==3 and k==']' {action(ctx,2881)}
+    if t==0 and k>=49 and k<=54 {action(ctx,2850+k-49)}
+    if t==1 and ctx[AZ_RECEIPT]==31 and k>=49 and k<=51 {action(ctx,2883+k-49) return 0}
+    if t==1 and k>=49 and k<=50 {action(ctx,2860+k-49)}
+}
+fn ashVisit(ctx,id) {
+    m=ctx[MODAL] nested=m==ROADDESK or m==ASHVAULT or m==ASHSKY
+    if id==2998 {
+        if not nested {return 0}
+        popup(ctx,ctx[AV_RETURN]) ctx[PAGE]=ctx[AV_SHEET]
+        return 1
+    }
+    if not nested {
+        if m and m!=61 and m!=ASHDESK and m!=VDESK {return 0}
+        ctx[AV_RETURN]=m ctx[AV_SHEET]=ctx[PAGE]
+    }
+    ctx[AV_CONFIRM]=0 ctx[AV_NOTE]=""
+    if id==2900 {popup(ctx,ASHVAULT)}
+    if id==2997 {popup(ctx,ASHSKY)}
+    if id==2999 {popup(ctx,ROADDESK) roadsOpen(ctx)}
+    return 1
+}
+fn ashVisitKey(ctx,k) {
+    m=ctx[MODAL] nested=m==ROADDESK or m==ASHVAULT or m==ASHSKY
+    if nested and (k==27 or m==ASHVAULT and k=='i' or m==ASHSKY and k=='t') {return action(ctx,2998)}
+    if (not m or m==61 or m==ASHDESK or nested) and m!=ASHVAULT and k=='i' {return action(ctx,2900)}
+    if (not m or m==61 or m==ASHDESK or m==ASHVAULT or m==ASHSKY) and k=='j' {return action(ctx,2999)}
+    if (m==ASHDESK or m==ROADDESK or m==ASHVAULT) and k=='t' {return action(ctx,2997)}
+    if m==ROADDESK {roadsKey(ctx,k) return 1}
+    if m==ASHVAULT {
+        if k>='1' and k<='3' {action(ctx,2901+k-49)}
+        if k=='b' {action(ctx,2904)}
+    }
+    return nested
+}
+fn rdGoto(ctx,k) {
+    ctx[RD_CONFIRM]=0 ctx[RD_K]=k ctx[RD_N]=lo(3-2*(k==5),rdSteps(ctx[G],k))
+    ctx[RD_MSG]=""
+}
+fn roadsOpen(ctx) {
+    g=ctx[G] k=rdHome(us(g))
+    if ashBell(g) and ashChimes(g)<3 {
+        rdGoto(ctx,ashFront(g,season(g)+1))
+        return 1
+    }
+    rdGoto(ctx,k)
+    if not len(rdWait(g,k)) {return 1}
+    for j in 0 .. 6 {if not len(rdWait(g,j)) {rdGoto(ctx,j) return 1}}
+}
+fn roadsKey(ctx,key) {
+    if key==27 or key=='j' {return action(ctx,2998)}
+    if key=='u' {return action(ctx,3030)}
+    if key=='n' {return action(ctx,3031)}
+    if key=='1' or key=='2' {return action(ctx,3020+key-49)}
+    if key==1073741903 or key==9 {return action(ctx,3000+(ctx[RD_K]+1)%6)}
+    if key==1073741904 {return action(ctx,3000+(ctx[RD_K]+5)%6)}
+    if key==1073741905 and ctx[RD_N]<3 {return action(ctx,3011+ctx[RD_N])}
+    if key==1073741906 and ctx[RD_N] {return action(ctx,3009+ctx[RD_N])}
+}

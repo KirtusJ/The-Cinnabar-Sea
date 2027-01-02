@@ -1,0 +1,4 @@
+# The quiet gate. Tests, tools and the guest system have no second program:
+# the call answers nil and the game goes on without it. The desktop builds
+# replace this file with engine/fallgate.txt, trials with checks/fall/fallgate.txt.
+fn fallCall(a,b,c) {return nil}

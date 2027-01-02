@@ -40,7 +40,7 @@ fn display(test) {
         if not host(7,17,"") {return 0}
     } else if not host(7,1,room()) {return 0}
     host(7,27,"")
-    if host(7,20,host(6,13,6)) {host(7,21,"") host(7,22,"")}
+    if host(7,20,host(6,13,8)) {host(7,21,"") host(7,22,"")}
     return host(7,47,"")
 }
 fn gone() {host(7,13,"") host(7,14,"")}

@@ -275,7 +275,15 @@ fn ask(ctx) {
     button(ctx,rect(727,508,254,50),40|(2<<16),"Confirm")
 }
 fn sealEnd(g) {
-    i=crown(g)
+    a=ash(g) i=crown(g)
+    if ashGod(g) {return "Nacre, Keeper of Arrears"}
+    if not ashEmpire(g) {return "The throne stands empty"}
+    if a[0]==1 {return "A throne of paper"}
+    if a[0]==5 {return join("The ",ashSovereign(g))}
+    if a[17] {return "The tablets return to the hall"}
+    if a[13]==1 {return join(title(g,i)," keeps the old seal")}
+    if a[13]==2 {return "A child behind a screen"}
+    if a[1] {return join("The court at ",locale(g,a[1]))}
     if i {
         if restored(g,i) {return join("The new dynasty of ",styleName(g,i))}
         if occupiedBy(g,0)!=NONE {return join(title(g,i)," holds Red Stair by force")}
@@ -291,7 +299,11 @@ fn sealEnd(g) {
     return "The unbroken line of Yun"
 }
 fn finalRegime(g) {
-    i=crown(g) b=throne(g,i)
+    i=crown(g) b=throne(g,i) a=ash(g)
+    if a[7] or not ashEmpire(g) {return ashBrief(g)}
+    if a[0]==1 {return "The capital prints a calendar every spring. Outside the walls it is sold by the pound for wrapping tea."}
+    if a[13]==2 {return "A little hand still comes through a slit in the screen to sign the order. It has belonged to five different children."}
+    if a[1] {return join("The court moved to ",locale(g,a[1]),". The old ferry still calls out the names of the ministers who once rode it.")}
     if occupiedBy(g,0)!=NONE {return "The troops have the keys. The other seal on the deed is still wet. No envoy has agreed where to draw the line."}
     if collegeDecree(g,i) {return join("At Red Stair they paste the results on the outer wall before anyone is allowed to unseal the names. ",decimal(b[SERVANTS]),"% of posts went by examination.")}
     if b[WRIT]==2 {return "For the first time, the palace copy is the law in every district. On the road home the magistrates have an armed escort."}
@@ -299,8 +311,34 @@ fn finalRegime(g) {
     if not investiture(g,i) {return "Nobody brings tribute. In the long hall a servant lays just one place for the winter feast."}
     return "They carried the old register down to the quay. Each house sent a boat to learn how much it owed under the new account."
 }
+fn ashFinalRoll(ctx) {
+    g=ctx[G] a=ash(g) h=ashLife(g) i=us(g)
+    n=season(g)-a[7]
+    if a[8] {n=a[8]-a[7]}
+    label(ctx,pen(147,395,0),"WHAT THE RIVER KEPT",WARM)
+    right(ctx,pen(664,395,0),join(decimal(n)," WINTERS OF NACRE"),WARM)
+    label(ctx,pen(147,437,1),"Under the pearl seal",PAPER)
+    right(ctx,pen(664,437,1),join(decimal(a[153])," courts at its height"),HOT)
+    label(ctx,pen(147,473,1),"Your house",PAPER)
+    right(ctx,pen(664,473,1),join(decimal(a[137+i])," winters paid     /     ",decimal(a[25])," replies"),JADE)
+    label(ctx,pen(147,509,1),"The Five Roads",PAPER)
+    right(ctx,pen(664,509,1),join(decimal(rdDone(g))," kept     /     ",decimal(rdSteps(g,5))," accords"),JADE)
+    label(ctx,pen(147,545,1),"A law of the street",PAPER)
+    s="None adopted"
+    if h[60] {s=ashSealName(g,h[60]-1)}
+    right(ctx,pen(664,545,1),s,BONE)
+    label(ctx,pen(147,581,1),"In the cabinet",PAPER)
+    s="No relics claimed"
+    if ashJewels(g) {s=ashJewel(ashJewels(g)-1)}
+    right(ctx,pen(664,581,1),s,BONE)
+    s="The mountain shrines are silent."
+    if dEnd(g) {s=g[36][41+dEnd(g)][2]}
+    else if blocCount(g) {s=join(decimal(blocCount(g))," earlier settlements. ",blocTitle(blocMemory(g,0)[1]))}
+    para(ctx,rect(147,633,524,0),s,HAZE)
+}
 fn finalLegends(ctx) {
     g=ctx[G]
+    if ash(g)[7] {ashFinalRoll(ctx) return 0}
     label(ctx,pen(147,395,0),"THE STRUGGLE FOR THE SEAL",WARM)
     if not blocCount(g) {para(ctx,rect(147,448,472,1),"No delegation secured a settlement under the three petitions.",HAZE)}
     for n in 0 .. lo(5,blocCount(g)) {
@@ -314,8 +352,6 @@ fn finalLegends(ctx) {
     if blocResult(g) {s=blocTerm(g)}
     if blocAge(g) {s="A fresh contest remains unsettled. The delegates kept their rooms."}
     para(ctx,rect(147,y,528,0),s,HAZE)
-    # Whatever happened on Buzhou is told here, last of all.
-    if dEnd(g) {para(ctx,rect(147,672,528,0),g[36][41+dEnd(g)][2],WARM)}
 }
 fn householdEnd(ctx) {
     g=ctx[G] i=us(g) r=g[1][i] b=throne(g,i)
@@ -325,7 +361,10 @@ fn householdEnd(ctx) {
     stampArt(ctx,at(1230,295),36,0xf5e3b5)
     label(ctx,pen(788,269,0),"THE LAST LETTER FROM",0x923d2c)
     label(ctx,pen(786,300,4),styleName(g,i),0x293126)
-    para(ctx,rect(788,367,471,2),g[20][40+i+15*(not alive(g,i))],0x292926)
+    tale=g[20][40+i+15*(not alive(g,i))]
+    a=ash(g)
+    if a[7] or not ashEmpire(g) or a[2]==i+1 {tale=ashFarewell(g)}
+    para(ctx,rect(788,367,471,2),tale,0x292926)
     s=join(quantity(r[SIZE],"district"),"    /    ",quantity(r[WON],"battle")," won    /    ",decimal(legacy(g,i))," legacy")
     if not alive(g,i) {s=join("In exile    /    ",decimal(exileSupport(g,i))," support    /    The seal travels on")}
     label(ctx,pen(788,518,1),s,0x923d2c)
@@ -338,22 +377,37 @@ fn householdEnd(ctx) {
     label(ctx,pen(788,595,1),s,0x343531)
     s=join(quantity(r[SAIL],"voyage"),"    /    ",decimal(r[SIGHT])," charts")
     if tideEnding(g,i) {s=join(s,"    /    ",tideEndingName(tideEnding(g,i)))}
-    label(ctx,pen(788,634,1),s,0x343531)
+    nFit(ctx,rect(788,634,480,1),s,0x343531)
+    if a[7] or not ashEmpire(g) or a[2]==i+1 {
+        s=join(ashEpithet(g),"    /    ",decimal(ashLegacy(g,i))," legacy    /    J    I")
+        if not alive(g,i) {s=join(ashEpithet(g),"    /    In exile    /    J    I")}
+        nFit(ctx,rect(788,671,480,1),s,0x923d2c)
+    }
 }
 fn ending(ctx) {
     g=ctx[G] i=us(g) j=first(g)
     layer(ctx,rect(76,37,1288,824))
     stampArt(ctx,at(165,117),46,LIGHT)
     label(ctx,pen(244,81,0),"AFTER TWO HUNDRED HARVESTS    /    WINTER 883",WARM)
-    label(ctx,pen(242,118,4),sealEnd(g),BONE)
+    wet=g[12][11267]>1
+    if not wet {label(ctx,pen(242,118,4),sealEnd(g),BONE)}
     s=join(title(g,j)," leads the histories")
     if i==j {s="Your house leads the histories"}
-    right(ctx,pen(1296,85,2),s,JADE)
-    right(ctx,pen(1296,128,1),join(decimal(legacy(g,j))," legacy"),PAPER)
+    if ashCivic(g) {
+        right(ctx,pen(1296,85,2),"Civic victory    /    The Sixth Seal",JADE)
+        right(ctx,pen(1296,128,1),join(s,"    /    ",decimal(legacy(g,j))," legacy"),PAPER)
+    } else {
+        right(ctx,pen(1296,85,2),s,JADE)
+        right(ctx,pen(1296,128,1),join(decimal(legacy(g,j))," legacy"),PAPER)
+    }
     rail(ctx,129,183,1180)
-    label(ctx,pen(147,228,0),join(upper(title(g,crown(g))),"    /    ",decimal(g[0][AUTH])," AUTHORITY    /    ",upper(quantity(investiture(g,crown(g)),"subject"))),WARM)
+    if wet {fallShow(ctx,10,0)}
+    else {nFit(ctx,rect(147,227,524,0),join(upper(ashSovereign(g)),"    /    ",upper(locale(g,ashSeat(g))),"    /    ",decimal(ash(g)[5])," SCARS    /    X"),WARM)
     para(ctx,rect(147,271,525,1),finalRegime(g),BONE)
-    finalLegends(ctx) householdEnd(ctx)
+    finalLegends(ctx)}
+    # Whatever happened on Buzhou is told here, last of all.
+    if dEnd(g) {para(ctx,rect(147,672,528,0),g[36][41+dEnd(g)][2],WARM)}
+    householdEnd(ctx)
     rail(ctx,131,745,1184)
     if vState(g)[0] {
         for j_ in 0 .. 6 {
@@ -366,45 +420,4 @@ fn ending(ctx) {
         a=number(wordAt("740 13 760 4 35",k))
         button(ctx,rect(124+240*k,774,226,44),a+131072*(a==35),split("Historical atlas|Standings|Private letters|Review the map|New chronicle",124)[k])
     }
-}
-fn how(ctx) {
-    modalWindow(ctx,rect(261,80,918,740),"The lock keeper's almanac")
-    n=ctx[PAGE]
-    for j in 0 .. 5 {button(ctx,rect(294+j*172,172,162,40),(650+j)|((n==j)<<16),wordAt("First-steps History Charters Strategy House-Book",j))}
-    x=309
-    if n==0 {
-        label(ctx,pen(x,255,3),"Seal or delegate",WARM)
-        para(ctx,rect(x,294,807,1),ctx[G][20][30],BONE)
-        label(ctx,pen(x,399,3),"Move over the basin",WARM)
-        para(ctx,rect(x,440,807,1),ctx[G][20][31],BONE)
-        label(ctx,pen(x,552,3),"Keep a record",WARM)
-        para(ctx,rect(x,595,807,1),ctx[G][20][32],BONE)
-    } else if n==1 {
-        label(ctx,pen(x,253,3),"Two warrants",WARM)
-        para(ctx,rect(x,290,807,1),ctx[G][20][33],BONE)
-        label(ctx,pen(x,394,3),"Four ages, each at its own pace",WARM)
-        for j in 0 .. 4 {
-            y=443+j*63
-            label(ctx,pen(x,y,1),join(decimal(684+50*j),"   ",epoch(j)),LIGHT)
-            para(ctx,rect(x+202,y,600,1),split(ctx[G][20][34],124)[j],BONE)
-        }
-    } else if n==2 {
-        label(ctx,pen(x,253,3),"What the seal commands",WARM)
-        for j in 0 .. 5 {
-            y=311+j*63
-            label(ctx,pen(x,y,1),wordAt("Empire Vassal March Tributary Independent",j),LIGHT)
-            para(ctx,rect(x+157,y,640,1),split(ctx[G][20][35],124)[j],BONE)
-        }
-        para(ctx,rect(x,652,807,1),ctx[G][20][36],JADE)
-    } else if n==4 {houseLore(ctx)}
-    else {
-        label(ctx,pen(x,254,3),"Enduring rule",WARM)
-        para(ctx,rect(x,293,810,1),ctx[G][20][37],BONE)
-        label(ctx,pen(x,413,3),"War in the pass",WARM)
-        para(ctx,rect(x,454,808,1),ctx[G][20][38],BONE)
-        label(ctx,pen(x,571,3),"A house may outlive its capital",WARM)
-        para(ctx,rect(x,613,808,1),ctx[G][20][39],BONE)
-    }
-    rail(ctx,307,737,827)
-    mid(ctx,pen(720,765,0),"THE CINNABAR SEA    /    OFFICE OF WEIGHTS AND PASSAGES",WARM)
 }

@@ -29,3 +29,9 @@ docs/table/*.html linguist-generated
 docs/table/Campaigns.zip binary
 docs/reports/*.pdf binary
 docs/reports/*.webp binary
+*.hg binary
+*.webp binary
+checks/ash/*.csv text eol=lf
+checks/ash/lattice/*.html linguist-generated
+docs/ash/*.html linguist-generated
+*.zip binary

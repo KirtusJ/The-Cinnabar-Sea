@@ -8,18 +8,22 @@ fn vLaw(g) {
 }
 fn vVote(g) {
     b=vState(g)
+    if ashLife(g)[63] {return "The river kitchens opened"}
     if b[27] {return split("Waiting|Assembly called for this winter|Your court has returned|The charter has been renewed|The street halls chose you",124)[b[27]]}
     if not alive(g,us(g)) {return "Come home from exile"}
+    if not ashEmpire(g) {return "Establish public kitchens"}
     if us(g)==crown(g) {return "Ratify the imperial charter"}
     return "Claim the imperial lock"
 }
 fn vGoal(g) {
     b=vState(g) i=us(g)
     if b[27]==1 {return "The street halls will vote when the year closes. The award depends on your seat then."}
+    if ashLife(g)[63] {return "The halls fed every court. They still name that winter after the longest table in the city."}
     if b[27]>1 {return join("Winter ",decimal(683+b[28]),"   /   ",title(g,b[30])," held the throne before the vote. Only one assembly may sit in a campaign.")}
-    if not alive(g,i) {return "Three halls can win back your ancestral seat if its ruler has another district. Red Stair is exempt."}
+    if not alive(g,i) {return "Three halls can win back your ancestral seat if its ruler has another district. The capital is exempt."}
+    if not ashEmpire(g) {return "Five halls can feed every landed court. Gain 22 resolve and 18 fame."}
     if i==crown(g) {return "Three halls can grant 24 authority, 18 fame and 18 loyalty among your dependents."}
-    return "Seven halls can put you on the throne. Five suffice at 40 authority or less. Be ready to defend Red Stair."
+    return "Seven halls can put you on the throne. Five suffice at 40 authority or less. Defend the seat."
 }
 fn vStatute(ctx,k,y,s) {
     g=ctx[G] e=ctx[VEDGE] cost=vWritPrice(g,k)
@@ -36,7 +40,7 @@ fn vStatute(ctx,k,y,s) {
 }
 fn vPalace(ctx) {
     g=ctx[G] b=vState(g) e=ctx[VEDGE]
-    label(ctx,pen(37,119,0),join("IMPERIAL WRIT      /      ",upper(title(g,crown(g))),"      /      ",decimal(g[0][AUTH])," AUTHORITY"),WARM)
+    label(ctx,pen(37,119,0),join("POSTAL WRIT      /      ",upper(ashSovereign(g)),"      /      ",decimal(g[0][AUTH])," AUTHORITY"),WARM)
     nFit(ctx,rect(36,153,652,4),vLaw(g),LIGHT)
     s="The first session is open."
     if b[8] {s=join(quantity(b[8],"winter")," left. A change of emperor can end it sooner.")}

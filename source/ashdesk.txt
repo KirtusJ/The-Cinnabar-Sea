@@ -1,0 +1,602 @@
+use ashkeys,plates,dragondesk,ninthdesk
+# The Ash Interregnum. The desk holds no simulation state. All decisions go
+# through the same public order functions as the court and winter tests.
+const AZ_PEARL=0xf6ebd6
+const AZ_SEA=0x172f36
+const AZ_MINT=0x83d7bd
+const AZ_RUBY=0xd46038
+const AZ_ASH=0x9fb2af
+const AZ_LINE=0x5b5950
+
+fn azVein(ctx,p,w) {
+    x=xp(p) y=yp(p)
+    slab(ctx,rect(x,y,w,1),AZ_LINE)
+    for j in 0 .. 3 {
+        t=at(x+w/2-13+13*j,y)
+        gem(ctx,t,6,INK)
+        gem(ctx,t,2+2*(j==1),WARM)
+    }
+}
+# Broken stair in a dark sun. Each missed tread is strung on a wire.
+fn azSign(ctx,p) {
+    x=xp(p) y=yp(p)
+    circle(ctx,p,29,0x79251f) ring(ctx,p,29,WARM)
+    ring(ctx,p,25,AZ_RUBY)
+    for j in 0 .. 3 {
+        slab(ctx,rect(x-15+9*j,y+7-10*j,11,3),LIGHT)
+        circle(ctx,at(x+11-9*j,y+9-10*j),2,AZ_PEARL)
+    }
+    stroke(ctx,at(x-5,y+22),at(x+6,y-22),0x481e1b)
+}
+fn azHead(ctx) {
+    g=ctx[G]
+    layer(ctx,rect(0,0,1440,900))
+    tone(ctx,rect(10,10,1420,115),0x213439,INK)
+    azSign(ctx,at(66,51))
+    label(ctx,pen(113,27,5),"The Ash Interregnum",AZ_PEARL)
+    button(ctx,rect(1270,30,136,42),2899,"Close    Esc")
+    if not ctx[STAGE] {
+        right(ctx,pen(1225,41,1),"A TIMELINE OF THE FALL",WARM)
+        azVein(ctx,at(38,100),1364)
+        return 0
+    }
+    i=us(g) r=g[1][i]
+    nFit(ctx,rect(677,35,283,3),join(title(g,i),"    /    ",decimal(lo(883,stamp(g)))),WARM)
+    right(ctx,pen(1221,39,1),join(decimal(r[VAULT])," silver      ",decimal(r[RICE])," rice      ",decimal(r[PEACE])," peace"),BONE)
+    tabs=split("The seat    S|Witnesses    W|The roll    R|Timeline    H|Field notes    F",124)
+    for z in 0 .. 5 {
+        x=38+z*274 on=ctx[AZ_TAB]==z
+        tabWash(ctx,rect(x,91,268,44),2801+z,on)
+        c=HAZE if on or ctx[HOVER]==2801+z {c=LIGHT}
+        mid(ctx,pen(x+134,102,2),tabs[z],c)
+        if z==1 and ashCase(g)<30 {gem(ctx,at(x+33,113),5,HOT)}
+    }
+    slab(ctx,rect(37,140,1366,1),AZ_LINE)
+}
+fn azNumber(ctx,p,n,c) {
+    circle(ctx,p,17,INK) ring(ctx,p,17,c)
+    mid(ctx,pen(xp(p),yp(p)-10,2),decimal(n),c)
+}
+fn azStartRow(ctx,k) {
+    y=176+210*k id=2811+k
+    b=rect(763,y,639,193)
+    register(ctx,b,id)
+    c=WARM bg=0x193139
+    if k==1 {c=HOT bg=0x492c2b}
+    if k==2 {c=AZ_MINT}
+    if ctx[HOVER]==id {bg=tint(bg,c,50)}
+    tone(ctx,b,bg,tint(bg,INK,161)) edgeBox(ctx,b,tint(c,INK,123))
+    slab(ctx,rect(763,y,4,193),c)
+    azNumber(ctx,at(806,y+40),k+1,c)
+    label(ctx,pen(840,y+27,4),split("The Empty Granary|The Last Witness|Borrowed Robes",124)[k],AZ_PEARL)
+    s="The guards are owed three winters of pay. One by one the envoys take back their gifts. A water carrier locks the palace."
+    t="Keep a god out of the empty seat"
+    if k==1 {
+        s="The Dragon brings your seal back between his teeth. In the villages his clerks pay off debts older than your house."
+        t="Live under tribute or risk a revolt"
+    }
+    if k==2 {
+        s="Your army came to save the throne. At the palace a tailor is lowering the hem of the emperor's robe. He asks you to stand still."
+        t="Decide where the new court sleeps"
+    }
+    para(ctx,rect(792,y+70,579,2),s,BONE)
+    label(ctx,pen(792,y+152,1),t,c)
+    right(ctx,pen(1375,y+152,1),"Begin   >",c)
+}
+fn azChoose(ctx) {
+    g=ctx[G] i=ctx[AZ_HOUSE]
+    label(ctx,pen(38,130,1),"NACRE    /    KEEPER OF ARREARS",WARM)
+    right(ctx,pen(728,130,1),join("Seed ",decimal(ctx[PILL])),HAZE)
+    azPlate(ctx,177)
+    label(ctx,pen(41,620,1),"CARRY THE SEAL OF",WARM)
+    label(ctx,pen(42,655,5),title(g,i),AZ_PEARL)
+    nFit(ctx,rect(216,673,393,2),g[6][i][5],BONE)
+    button(ctx,rect(610,651,53,50),2820,"<")
+    button(ctx,rect(674,651,53,50),2821,">")
+    for j in 0 .. 15 {
+        x=40+46*j
+        register(ctx,rect(x,713,44,54),2830+j)
+        if i==j or ctx[HOVER]==2830+j {ring(ctx,at(x+21,739),19,LIGHT)}
+        gem(ctx,at(x+21,739),14,crownink(j))
+        if i==j {gem(ctx,at(x+21,739),5,AZ_PEARL)}
+    }
+    nFit(ctx,rect(40,777,680,1),join("Home    /    ",locale(g,home(i)),"         Ruler    /    ",prince(g,i)),HAZE)
+    label(ctx,pen(764,130,1),"CHOOSE A STARTING POINT",WARM)
+    for k in 0 .. 3 {azStartRow(ctx,k)}
+    azVein(ctx,at(38,823),1364)
+    label(ctx,pen(38,849,1),"Arrows change house. Pick a numbered opening or return to the title to play the ordinary campaign.",BONE)
+    right(ctx,pen(1403,849,1),"X    /    Back to title",WARM)
+}
+fn azScale(ctx,b,n,c) {
+    x=xp(b) y=yp(b) w=wide(b)
+    slab(ctx,b,0x0b171d)
+    if n {slab(ctx,rect(x,y,w*lo(n,100)/100,tall(b)),c)}
+    for z in 1 .. 10 {slab(ctx,rect(x+w*z/10,y,2,tall(b)),INK)}
+}
+fn azMetric(ctx,k,n) {
+    x=39+k*174 c=WARM
+    if k==0 {c=AZ_MINT}
+    if k==1 or k==3 {c=HOT}
+    label(ctx,pen(x,760,1),wordAt("Resolve Debt Strain Scars",k),HAZE)
+    right(ctx,pen(x+149,759,2),decimal(n),c)
+    azScale(ctx,rect(x,790,149,9),n,c)
+}
+fn azSeat(ctx) {
+    g=ctx[G] a=ash(g) i=us(g)
+    azPlate(ctx,162)
+    nFit(ctx,rect(38,593,423,4),ashPhase(g),LIGHT)
+    desc=ashSovereign(g)
+    if a[0]==3 {desc=azStatus(g,i)}
+    if ashSealNow(g)<3 {
+        register(ctx,rect(452,589,277,40),2863)
+        ddCost(ctx,rect(458,600,268,1),join(ashSealName(g,ashSealNow(g)),"    L"),AZ_MINT)
+    } else {ddCost(ctx,rect(468,600,258,1),desc,BONE)}
+    brief=ashBrief(g)
+    para(ctx,rect(39,636,687,1+(len(brief)<=173)),brief,AZ_PEARL)
+    if a[0]==3 {
+        s=join(ashStageName(g),"     /     ",decimal(ashCount(g))," under tribute")
+        nFit(ctx,rect(39,723,515,1),s,HOT)
+        right(ctx,pen(726,723,1),join("Nacre    ",decimal(a[6])," / 100"),HOT)
+    } else {
+        nFit(ctx,rect(39,723,683,1),join("Seat    /    ",locale(g,ashSeat(g)),"      Holder    /    ",title(g,crown(g)),"      Authority    /    ",decimal(g[0][AUTH])),WARM)
+    }
+    azMetric(ctx,0,a[32+i]) azMetric(ctx,1,a[47+i]) azMetric(ctx,2,a[4]) azMetric(ctx,3,a[5])
+    label(ctx,pen(766,163,1),"ORDERS",WARM)
+    ddCost(ctx,rect(895,163,505,1),join("Map selection     /     ",locale(g,ctx[PICK]),"    (",title(g,chosen(ctx)),")"),HAZE)
+    for k in 0 .. 6 {azOrder(ctx,k)}
+}
+fn azPermit(g,k) {
+    t=ashKind(g,k) a=ash(g)
+    if t==10 {return join("FREE    /    RESIDE AT    ",locale(g,a[1]))}
+    if t==11 {return join("FREE    /    RESIDE AT    ",locale(g,a[12]))}
+    if t==14 {return join("MOVE THE COURT TO    ",locale(g,a[12]))}
+    if t<3 {return split("THE IMPERIAL PAYROLL|A PUBLIC CHALLENGE|YOUR HOUSEHOLD",124)[t]}
+    if t==5 {return "THE IMPERIAL HOUSEHOLD"}
+    if t==6 or t==12 {return "REGENCY    /    2 SILVER EACH WINTER"}
+    if t==7 or t==13 {return "REGENCY    /    +4 SILVER, -3 AUTHORITY EACH WINTER"}
+    if t<19 {return split("DISSOLVE THE EMPIRE|FEED THE WATCH|A SCAR THAT WILL NOT HEAL|SUSPEND BIDS FOR 20 WINTERS",124)[t-15]}
+    if t<26 {return split("JOIN THE TRIBUTARIES|DEFEND YOUR HOUSE|ATTACK WITH YOUR ALLIES|PRINT THE FORBIDDEN NAMES|RESCUE A TRIBUTARY|CALL YOUR MOUNTAIN ALLY",124)[t-20]}
+    if t<32 {return split("COLLECT FOR THE DRAGON|SHELTER THE HUNTED|ALTER THE REGISTER|LEAVE THE TRIBUTARIES|SHELTER A TRIBUTARY|STRIKE AT THE DRAGON",124)[t-26]}
+    if t==34 {return "RESTORE A HOUSE UNDER TRUCE"}
+    return join("WITNESS    ",decimal(a[92+us(g)]+1)," / 3")
+}
+fn azOrder(ctx,k) {
+    g=ctx[G] p=ctx[PICK] y=201+k*102 id=2850+k
+    block=ashBlock(g,k,p) b=rect(763,y,639,94)
+    ink=AZ_MINT bg=0x1b383c
+    if len(block) {ink=HAZE bg=0x14282e}
+    register(ctx,b,id)
+    if ctx[HOVER]==id {ink=LIGHT bg=tint(bg,ink,22)}
+    tone(ctx,b,bg,tint(bg,INK,97))
+    slab(ctx,rect(763,y,3,94),ink)
+    azNumber(ctx,at(798,y+46),k+1,ink)
+    nFit(ctx,rect(836,y+10,546,2),ashLabel(g,k,p),AZ_PEARL)
+    nFit(ctx,rect(836,y+39,546,1),ashHint(g,k,p),HAZE)
+    if len(block) {nFit(ctx,rect(836,y+65,546,1),block,HOT)}
+    else {nFit(ctx,rect(836,y+65,546,0),azPermit(g,k),ink)}
+}
+# Witness petitions. The answer stays on the desk after the phase changes.
+fn azPaper(ctx,b) {
+    tone(ctx,b,0xf9ebc6,0xe7c996)
+    edgeBox(ctx,rect(xp(b)+6,yp(b)+6,wide(b)-12,tall(b)-12),0xb9854f)
+}
+fn azArchive(ctx) {
+    g=ctx[G] a=ash(g)
+    button(ctx,rect(930,602,226,37),2863,"Seals of the street    L")
+    if not a[19] {
+        label(ctx,pen(767,652,4),"The blank leaf",WARM)
+        para(ctx,rect(768,705,596,2),"The clerk dips a brush in the last of the tea. When you answer a witness she will copy the reply here.",HAZE)
+        return 0
+    }
+    row=g[48][a[19]-1]
+    label(ctx,pen(768,614,1),"LAST TESTIMONY",WARM)
+    button(ctx,rect(1165,602,238,37),2862,"Read past replies    B")
+    nFit(ctx,rect(767,646,634,4),row[1],BONE)
+    nFit(ctx,rect(768,693,634,2),row[2+a[20]],AZ_MINT)
+    para(ctx,rect(769,736,607,2),row[4+a[20]],AZ_PEARL)
+}
+fn azReply(ctx,row,k) {
+    g=ctx[G] y=219+189*k id=2860+k b=rect(763,y,639,172)
+    ink=LIGHT bg=0x213c3d
+    reason=ashBan(g,k)
+    if len(reason) {ink=HAZE bg=AZ_SEA}
+    register(ctx,b,id)
+    if ctx[HOVER]==id {bg=tint(bg,ink,27)}
+    tone(ctx,b,bg,tint(INK,bg,109)) edgeBox(ctx,b,tint(ink,INK,151))
+    azNumber(ctx,at(800,y+41),k+1,ink)
+    nFit(ctx,rect(838,y+27,544,4),row[3+k],BONE)
+    para(ctx,rect(791,y+78,581,1),ashPreview(g,k),AZ_PEARL)
+    if len(reason) {nFit(ctx,rect(792,y+133,575,1),reason,HOT)}
+    else {label(ctx,pen(792,y+133,1),"Give this answer   >",AZ_MINT)}
+}
+# A response survives the short public chronicle. The reader steps through
+# the player's own dated answers, never the unseen branch of a decision.
+fn azNeighbour(g,r,d) {
+    life=ashLife(g) at_=32*life[29+r]+r best=0 delta=10000
+    for j in 0 .. 30 {
+        if not life[j] {continue}
+        dx=(32*life[j+30]+j+1-at_)*d
+        if dx>0 and dx<delta {best=j+1 delta=dx}
+    }
+    return best
+}
+fn azRead(ctx) {
+    g=ctx[G] r=ctx[AZ_RECEIPT] j=r-1 life=ashLife(g)
+    row=g[48][j] answer_=life[j]
+    azPlate(ctx,162)
+    azPaper(ctx,rect(38,591,690,219))
+    label(ctx,pen(65,616,1),"YOUR REPLY",0x6a271e)
+    nFit(ctx,rect(64,655,631,4),row[2+answer_],0x462523)
+    para(ctx,rect(65,714,635,2),row[4+answer_],0x2c271e)
+    label(ctx,pen(768,182,1),"THE BOOK OF REPLIES",WARM)
+    right(ctx,pen(1400,182,1),join("Year ",decimal(683+life[30+j])),LIGHT)
+    nFit(ctx,rect(765,239,619,5),row[1],BONE)
+    para(ctx,rect(770,327,594,2),row[2],AZ_PEARL)
+    azVein(ctx,at(769,485),624)
+    if azNeighbour(g,r,-1) {button(ctx,rect(768,525,169,50),2870,"<   Earlier")}
+    if azNeighbour(g,r,1) {button(ctx,rect(1228,525,169,50),2871,"Later   >")}
+    mid(ctx,pen(1085,541,1),"Read only",HAZE)
+    nFit(ctx,rect(773,635,615,1),"Use the up and down arrows to read adjacent replies.",HAZE)
+    bannerLink(ctx,rect(770,712,395,55),2802,"Return to witnesses    W")
+}
+# Seals protect one custom at a time. Keep the dates of the petitioners'
+# actual replies on the cards so the reader can go straight to the record.
+fn azCustomCard(ctx,k) {
+    g=ctx[G] h=ashLife(g) z=15+4*k
+    y=225+197*k b=rect(763,y,639,181) id=2883+k
+    active=ashSealNow(g)==k
+    bg=AZ_SEA ink=HAZE
+    name_=split("Sei of Chain Mouth|Eri of Reed Mile|Min on the road",124)[k]
+    about=split("The bridge crews would like to know what an hour costs. The river can feed a town or let the workers go home.|A wedding has two dates. Can a household live on credit from the calendar? The wives ask you to choose their day.|Two courts rehearse a play for the new god. Some of the actors have already lost their homes.",124)[k]
+    if h[z] {
+        name_=ashSealName(g,k) about=ashSealText(g,k) ink=WARM
+        if active {bg=0x1c4641 ink=AZ_MINT}
+    }
+    register(ctx,b,id)
+    if ctx[HOVER]==id {bg=tint(bg,ink,18)}
+    tone(ctx,b,bg,tint(INK,bg,131))
+    slab(ctx,rect(763,y,4,181),ink)
+    azNumber(ctx,at(800,y+36),k+1,ink)
+    nFit(ctx,rect(837,y+21,542,4),name_,ink)
+    para(ctx,rect(790,y+67,585,1),about,AZ_PEARL)
+    ban=ashSealBan(g,k)
+    if not len(ban) {ban="Keep this custom   >"}
+    nFit(ctx,rect(791,y+139,355,1),ban,ink)
+    if h[z] {
+        button(ctx,rect(1163,y+128,213,39),2886+k,join("Reply of ",decimal(683+h[30+z]),"   >"))
+    } else {
+        right(ctx,pen(1375,y+139,1),join(decimal(lim(ash(g)[25]-4*k,0,4))," / 4"),HAZE)
+    }
+}
+fn azCustoms(ctx) {
+    g=ctx[G] n=ashSealNow(g)
+    azPlate(ctx,162)
+    azPaper(ctx,rect(38,591,690,219))
+    title_="A place in the almanac"
+    if n<3 {title_=ashSealName(g,n)}
+    nFit(ctx,rect(64,611,634,4),title_,0x6a271e)
+    para(ctx,rect(66,662,630,2),"Even if Nacre falls, every fifth winter the town keeps one custom. Change it once in five winters.",0x30251a)
+    s="Under tribute, hear four replies to learn a custom."
+    if n<3 {s=join("Observances    /    ",decimal(ashLife(g)[62]),"        Winters paid    /    ",decimal(ash(g)[137+us(g)]))}
+    nFit(ctx,rect(66,753,630,1),s,0x6a271e)
+    label(ctx,pen(764,170,4),"Seals of the street",WARM)
+    button(ctx,rect(1182,163,220,43),2802,"Witnesses    W")
+    for k in 0 .. 3 {azCustomCard(ctx,k)}
+}
+fn azWitness(ctx) {
+    if ctx[AZ_RECEIPT]==31 {azCustoms(ctx) return 0}
+    if ctx[AZ_RECEIPT] {azRead(ctx) return 0}
+    g=ctx[G] a=ash(g) t=ashCase(g)
+    azPlate(ctx,162)
+    azPaper(ctx,rect(38,591,690,219))
+    if t<30 {
+        row=g[48][t]
+        nFit(ctx,rect(64,616,633,4),row[1],0x6a271e)
+        para(ctx,rect(66,669,632,2),row[2],0x30251a)
+        label(ctx,pen(764,168,3),"Two replies",WARM)
+        right(ctx,pen(1402,169,1),"Independent of your orders",HAZE)
+        for k in 0 .. 2 {azReply(ctx,row,k)}
+    } else {
+        label(ctx,pen(64,615,4),"The waiting room",0x6a271e)
+        s="The benches are empty. During a crisis the people who cannot reach the throne bring their complaints here."
+        if a[21]>season(g) {s=join("The clerk will hear no new testimony before ",decimal(684+a[21]),". She has a long walk home and ink to buy.")}
+        if season(g)>=200 {s="In the last winter the clerk took her tea out to the steps. Nobody came to call her back."}
+        para(ctx,rect(66,669,628,2),s,0x30251a)
+        label(ctx,pen(766,207,4),"No one at the door",LIGHT)
+        para(ctx,rect(769,277,609,2),ashBrief(g),BONE)
+        bannerLink(ctx,rect(769,439,407,53),2801,"Go to the seat    S")
+    }
+    azVein(ctx,at(764,595),638)
+    azArchive(ctx)
+}
+fn azStatus(g,i) {
+    a=ash(g)
+    if a[0]==3 and a[9]==i+1 {return join("Wears ",g[6][i][1],"'s seal")}
+    if not alive(g,i) {return "In exile"}
+    if a[0]==3 and a[62+i] {return "Pays tribute"}
+    if ashEmpire(g) and crown(g)==i {return "Keeps the seat"}
+    if a[0]==3 and a[14]==i+1 {return "Summoned"}
+    if a[0]==3 {return "Unbound"}
+    if a[0]==2 or a[0]==4 {return "No emperor"}
+    return wordAt("Seat Vassal March Tributary Independent",status(g,i))
+}
+fn azRollForecast(ctx,i,y) {
+    g=ctx[G] a=ash(g)
+    right(ctx,pen(1069,y,1),decimal(a[137+i]),BONE)
+    if a[62+i] {
+        if a[77+i]>season(g) {label(ctx,pen(1111,y,1),"Payment stayed",AZ_MINT)}
+        else {label(ctx,pen(1111,y,1),join(decimal(ashCollect(g,i))," silver, ",decimal((ashCollect(g,i)+1)/2)," rice"),HOT)}
+        right(ctx,pen(1381,y,1),decimal(683+a[62+i]),HOT)
+    } else if alive(g,i) and not ashMask(g,i) {
+        guard=ashWard(g,i) force=ashForce(g,i)
+        c=HOT if guard>=force {c=AZ_MINT}
+        label(ctx,pen(1111,y,1),join(decimal(guard),"    /    ",decimal(force)),c)
+        if a[77+i]>season(g) {right(ctx,pen(1381,y,1),"Safe",AZ_MINT)}
+        else {right(ctx,pen(1381,y,1),"-",HAZE)}
+    }
+}
+fn azRow(ctx,i) {
+    g=ctx[G] a=ash(g) r=g[1][i] y=247+37*i
+    c=BONE ink=WARM
+    if not alive(g,i) {c=HAZE}
+    if a[0]==3 and (a[62+i] or a[14]==i+1) {ink=HOT}
+    if i==us(g) {slab(ctx,rect(37,y-7,1366,35),0x244440) c=LIGHT}
+    else if i%2==0 {slab(ctx,rect(37,y-7,1366,35),0x12282f)}
+    gem(ctx,at(55,y+9),8,crownink(i))
+    label(ctx,pen(76,y,2),title(g,i),c)
+    if i==us(g) {label(ctx,pen(155,y+2,0),"YOU",AZ_MINT)}
+    label(ctx,pen(210,y,1),azStatus(g,i),ink)
+    s="-" if alive(g,i) {s=locale(g,r[CITY])}
+    nFit(ctx,rect(401,y,205,1),s,c)
+    right(ctx,pen(648,y,1),decimal(r[SIZE]),c)
+    right(ctx,pen(761,y,1),decimal(r[PEACE]),c)
+    right(ctx,pen(873,y,1),decimal(a[32+i]),AZ_MINT)
+    right(ctx,pen(969,y,1),decimal(a[47+i]),c)
+    if a[0]==3 {
+        azRollForecast(ctx,i,y)
+        return 0
+    }
+    right(ctx,pen(1069,y,1),decimal(a[92+i]),c)
+    if a[107+i] {nFit(ctx,rect(1111,y,174,1),locale(g,a[107+i]-1),WARM)}
+    else {label(ctx,pen(1111,y,1),"-",HAZE)}
+    right(ctx,pen(1381,y,1),decimal(a[137+i]),c)
+}
+fn azRoll(ctx) {
+    g=ctx[G] a=ash(g)
+    label(ctx,pen(37,158,4),"The roll of fifteen",AZ_PEARL)
+    s=join(ashSovereign(g),"     /     Imperial seat at ",locale(g,ashSeat(g)))
+    if a[0]==3 {s=join(ashStageName(g),"     /     ",decimal(ashCount(g))," under tribute")}
+    ddCost(ctx,rect(531,166,872,2),s,WARM)
+    label(ctx,pen(77,210,0),"HOUSE",HAZE)
+    label(ctx,pen(210,210,0),"STANDING",HAZE)
+    label(ctx,pen(400,210,0),"RESIDENCE",HAZE)
+    right(ctx,pen(648,210,0),"LAND",HAZE)
+    right(ctx,pen(761,210,0),"PEACE",HAZE)
+    right(ctx,pen(873,210,0),"RESOLVE",HAZE)
+    right(ctx,pen(969,210,0),"DEBT",HAZE)
+    if a[0]==3 {
+        right(ctx,pen(1069,210,0),"YRS PAID",HAZE)
+        label(ctx,pen(1111,210,0),"WARD / FORCE OR TAX",HAZE)
+        right(ctx,pen(1381,210,0),"BOUND IN",HAZE)
+    } else {
+        right(ctx,pen(1069,210,0),"SEALS",HAZE)
+        label(ctx,pen(1111,210,0),"PROPOSED SEAT",HAZE)
+        right(ctx,pen(1381,210,0),"YRS PAID",HAZE)
+    }
+    for i in 0 .. 15 {azRow(ctx,i)}
+}
+# One click inspects the state at the close of that winter, even after the
+# political record has rolled over. A zero slot in an older atlas meant Yun's
+# original seat at Red Stair. The colour always follows its holder that year.
+fn azRibbon(ctx) {
+    g=ctx[G] b=g[10] a=ash(g) t=ctx[AZ_RECEIPT]
+    if t>season(g) {t=season(g)}
+    q=120*t z=b[q+119] site=z&63
+    house_=g[6][b[q+site]][1]
+    flag="Empire" if z&64 {flag="No empire"}
+    if (z&128) and (not a[8] or t<a[8]) {house_="Nacre" flag="Dragon"}
+    year_="Start of 684" if t {year_=join("Winter ",decimal(t+683))}
+    nFit(ctx,rect(39,208,997,2),join(year_,"     /     ",locale(g,site),"     /     ",house_,"     /     ",flag,"     /     Authority ",decimal(b[q+117])),BONE)
+    button(ctx,rect(1130,197,119,41),2880,"<   Previous")
+    button(ctx,rect(1270,197,119,41),2881,"Next   >")
+    pane(ctx,rect(38,247,1364,38),BG,AZ_LINE)
+    for i in 0 .. season(g)+1 {
+        y=i*120 v=b[y+119]
+        c=crownink(b[y+(v&63)]) k=WARM
+        if v&64 {k=HAZE}
+        if (v&128) and (not a[8] or i<a[8]) {c=RUST k=HOT}
+        x=46+1348*i/201 w=46+1348*(i+1)/201-x
+        slab(ctx,rect(x,255,w,11),c)
+        slab(ctx,rect(x,269,w,8),k)
+    }
+    register(ctx,rect(38,247,1364,38),2882)
+    gem(ctx,at(49+1348*t/201,249),5,LIGHT)
+    edgeBox(ctx,rect(45+1348*t/201,253,9,27),BONE)
+    label(ctx,pen(39,295,0),"684      /     CLICK A YEAR",HAZE)
+    mid(ctx,pen(514,295,0),"HOLDER ABOVE",HAZE)
+    mid(ctx,pen(721,295,0),"EMPIRE",WARM)
+    mid(ctx,pen(868,295,0),"NO EMPIRE",HAZE)
+    mid(ctx,pen(1023,295,0),"NACRE",HOT)
+    right(ctx,pen(1400,295,0),"883",HAZE)
+}
+fn azTimeline(ctx) {
+    g=ctx[G] a=ash(g) start=ctx[AZ_SCROLL]*10
+    label(ctx,pen(37,157,4),"The surviving record",AZ_PEARL)
+    ddCost(ctx,rect(481,165,920,2),join(decimal(a[10])," transfers     /     ",decimal(a[5])," scars     /     ",ashPhase(g)),WARM)
+    azRibbon(ctx)
+    if not len(ashRecord(g,0)) {
+        azPlate(ctx,359)
+        label(ctx,pen(781,414,4),"The first sheet",LIGHT)
+        para(ctx,rect(781,479,557,2),"No change of rule has reached the archivists. The last forty events will survive here even when the throne is gone.",BONE)
+        return 0
+    }
+    for k in 0 .. 10 {
+        s=ashRecord(g,start+k)
+        if not len(s) {break}
+        y=331+k*42
+        if not (k%2) {slab(ctx,rect(37,y,1366,40),AZ_SEA)}
+        if k {slab(ctx,rect(64,y-22,1,42),COPPER)}
+        gem(ctx,at(64,y+20),5,WARM)
+        nFit(ctx,rect(95,y+10,1269,2),s,AZ_PEARL)
+    }
+    if start {button(ctx,rect(34,758,192,48),2870,"<   Newer")}
+    if start<30 and len(ashRecord(g,start+10)) {button(ctx,rect(1212,758,192,48),2871,"Older   >")}
+    mid(ctx,pen(718,774,1),join("Newest first      /      Leaf ",decimal(1+ctx[AZ_SCROLL])),WARM)
+}
+fn azMerit(ctx,k,n) {
+    y=383+47*k
+    nFit(ctx,rect(66,y,386,1),split("Replies under tribute    /    4 per reply|Customs kept    /    2 each fifth winter|Tribute    /    1 per two winters paid",124)[k],0x30251a)
+    cap=number(wordAt("48 24 18",k)) v=lo(cap,n)
+    slab(ctx,rect(455,y+6,139,7),0xc7a070)
+    if v {slab(ctx,rect(455,y+6,139*v/cap,7),0x28655c)}
+    right(ctx,pen(693,y,1),join(decimal(v)," / ",decimal(cap)),0x6a271e)
+}
+fn azGuide(ctx) {
+    g=ctx[G] a=ash(g)
+    azPaper(ctx,rect(38,162,690,415))
+    label(ctx,pen(64,188,4),"Winning under tribute",0x6a271e)
+    para(ctx,rect(66,239,631,2),ashSealGoal(g),0x30251a)
+    slab(ctx,rect(66,338,625,1),0xb9854f)
+    label(ctx,pen(66,348,0),"LEGACY FROM THE STREETS",0x6a271e)
+    azMerit(ctx,0,4*a[25]) azMerit(ctx,1,2*ashLife(g)[62]) azMerit(ctx,2,a[137+us(g)]/2)
+    slab(ctx,rect(66,517,625,1),0xb9854f)
+    line_="All changes from the Interregnum"
+    if not alive(g,us(g)) {line_="If your house returns to the land"}
+    label(ctx,pen(66,531,1),line_,0x6a271e)
+    right(ctx,pen(693,529,2),join(decimal(ashLegacy(g,us(g)))," Legacy"),0x6a271e)
+    s=join(decimal(ashLife(g)[62])," observances    /    ",decimal(rdSteps(g,5))," accords")
+    nFit(ctx,rect(37,599,685,3),s,LIGHT)
+    para(ctx,rect(39,655,678,2),"J opens the Five Roads. A completed road earns 3 Legacy and shelters a region from the tides. Two assemblies earn 4 each. Resolve adds to Legacy and debt cuts it.",BONE)
+    button(ctx,rect(38,761,315,48),2863,"Seals of the street    L")
+    button(ctx,rect(372,761,355,48),2802,"Meet the witnesses    W")
+    for k in 0 .. 4 {
+        y=168+k*164
+        azNumber(ctx,at(783,y+14),k+1,WARM)
+        label(ctx,pen(818,y+3,3),split("The court on wheels|Three witnesses|A tax with teeth|What comes after",124)[k],LIGHT)
+        para(ctx,rect(765,y+45,628,2),ashRules(g,k),AZ_PEARL)
+        if k<3 {slab(ctx,rect(764,y+147,638,1),AZ_LINE)}
+    }
+}
+fn ashDesk(ctx) {
+    azHead(ctx)
+    if not ctx[STAGE] {azChoose(ctx) return 0}
+    t=ctx[AZ_TAB]
+    if not t {azSeat(ctx)}
+    if t==1 {azWitness(ctx)}
+    if t==2 {azRoll(ctx)}
+    if t==3 {azTimeline(ctx)}
+    if t==4 {azGuide(ctx)}
+    azVein(ctx,at(38,825),1364)
+    s=ctx[AZ_NOTE] c=WARM
+    if not len(s) {
+        s=split("One order each winter. Select a district on the map before opening this desk.|Answer a witness with 1 or 2. The reply survives the winter.|Residence is a house's own capital. The seat of the empire can be elsewhere.|Up and down turn the leaves. Use [ and ] to move one winter.|The histories of all three openings continue in the ordinary campaign.",124)[t]
+        c=HAZE
+    }
+    if t==2 and ashGod(ctx[G]) {s="Green means the ward holds today. Changes before collection can alter the result."}
+    if not len(ctx[AZ_NOTE]) {
+        if not t and ashPath(ctx[G])==1 {s="Choose a residence for free with 1 or 2 before settling the court's fate with 3 to 6."}
+        if t==1 and ctx[AZ_RECEIPT] {s="The clerk will keep every reply. Press L to visit the Seals of the street."}
+        if t==1 and ctx[AZ_RECEIPT]==31 {s="Pick one custom with 1 to 3. Your fourth reply in each story determines which custom survives."}
+    }
+    nFit(ctx,rect(39,850,702,1),s,c)
+    button(ctx,rect(752,839,134,41),2997,"Tides    T")
+    button(ctx,rect(898,839,140,41),2999,"Roads    J")
+    button(ctx,rect(1050,839,134,41),2900,"Relics    I")
+    right(ctx,pen(1401,850,1),"Tab   /   Next      X   /   Close",WARM)
+}
+fn azToast(ctx,s) {
+    ctx[AZ_NOTE]=s ctx[TOAST]=s ctx[READY]=1
+}
+fn azStart(ctx,k) {
+    g=ashStart(ctx[10],ctx[AZ_HOUSE],ctx[PILL],k)
+    loaded(ctx,g)
+    ctx[TOAST]="Your capital has a visitor. Press X to open the register."
+    if not ctx[MODAL] {ashOpen(ctx)}
+    return 1
+}
+fn azTurn(ctx,k) {
+    g=ctx[G] p=ctx[PICK]
+    s=ashBlock(g,k,p)
+    if len(s) {azToast(ctx,s) return 0}
+    name_=ashLabel(g,k,p)
+    if not ashAct(g,k,p) {azToast(ctx,"The clerk returned the seal.") return 0}
+    azToast(ctx,join("Entered in the register    /    ",name_))
+    if ash(g)[8]==season(g) and ashLife(g)[68] {azToast(ctx,"Nacre falls. The Last Fang is yours. Open I.")}
+    if ashLife(g)[69] and ash(g)[8]==season(g) {azToast(ctx,"You won the First Hour and the Last Fang. Open I.")}
+    return 1
+}
+fn azAnswer(ctx,k) {
+    g=ctx[G]
+    if ashCase(g)>=30 {return 0}
+    s=ashBan(g,k)
+    if len(s) {azToast(ctx,s) return 0}
+    won_=ashCivic(g)
+    if not ashAnswer(g,k) {return 0}
+    azToast(ctx,"The reply is on the right, under Last Testimony.")
+    if ashLife(g)[67]==season(g)+1 {azToast(ctx,"The Widow's Shuttle is yours. Open I to weave a truce.")}
+    if ashLife(g)[68]==season(g)+1 {azToast(ctx,"Nacre falls. A relic awaits you at I.")}
+    if not won_ and ashCivic(g) {azToast(ctx,"Civic victory. You keep the Sixth Seal.")}
+    return 1
+}
+fn azKeep(ctx,k) {
+    g=ctx[G]
+    ban=ashSealBan(g,k)
+    if len(ban) {azToast(ctx,ban) return 0}
+    if not ashInstall(g,k) {return 0}
+    azToast(ctx,join("Kept in the almanac    /    ",ashSealName(g,k)))
+    return 1
+}
+fn ashControl(ctx,id) {
+    ctx[READY]=1
+    if id==2899 or id==4 {
+        back_=ctx[AZ_RETURN]
+        if ctx[STAGE] and pending(ctx[G]) {back_=60}
+        popup(ctx,back_)
+        return 1
+    }
+    if not ctx[STAGE] {
+        if id>=2811 and id<=2813 {return azStart(ctx,id-2810)}
+        if id==2820 or id==2821 {ctx[AZ_HOUSE]=(ctx[AZ_HOUSE]+14+2*(id==2821))%15}
+        if id>=2830 and id<2845 {ctx[AZ_HOUSE]=id-2830}
+        return 1
+    }
+    if id>=2801 and id<=2805 {
+        ctx[AZ_TAB]=id-2801 ctx[AZ_SCROLL]=0 ctx[AZ_NOTE]="" ctx[AZ_RECEIPT]=0
+        if id==2804 {ctx[AZ_RECEIPT]=season(ctx[G])}
+        return 1
+    }
+    if id==2863 {
+        ctx[AZ_TAB]=1 ctx[AZ_RECEIPT]=31 ctx[AZ_NOTE]=""
+        return 1
+    }
+    t=ctx[AZ_TAB]
+    if t==0 and id>=2850 and id<2856 {return azTurn(ctx,id-2850)}
+    if t==1 {
+        if id==2862 {ctx[AZ_RECEIPT]=ash(ctx[G])[19] ctx[AZ_NOTE]=""}
+        if ctx[AZ_RECEIPT]==31 {
+            if id>=2883 and id<2886 {return azKeep(ctx,id-2883)}
+            if id>=2886 and id<2889 {
+                j=15+4*(id-2886)
+                if ashLife(ctx[G])[j] {ctx[AZ_RECEIPT]=j+1 ctx[AZ_NOTE]=""}
+            }
+            return 1
+        }
+        if ctx[AZ_RECEIPT] {
+            if id==2870 or id==2871 {
+                r=azNeighbour(ctx[G],ctx[AZ_RECEIPT],2*(id==2871)-1)
+                if r {ctx[AZ_RECEIPT]=r}
+            }
+            return 1
+        }
+        if id==2860 or id==2861 {return azAnswer(ctx,id-2860)}
+    }
+    if t==3 {
+        if id==2880 and ctx[AZ_RECEIPT] {ctx[AZ_RECEIPT]-=1}
+        if id==2881 and ctx[AZ_RECEIPT]<season(ctx[G]) {ctx[AZ_RECEIPT]+=1}
+        if id==2882 {ctx[AZ_RECEIPT]=lim((ctx[MOUSEX]-286)*201/1348,0,season(ctx[G]))}
+        if id==2870 and ctx[AZ_SCROLL] {ctx[AZ_SCROLL]-=1}
+        if id==2871 and ctx[AZ_SCROLL]<3 and len(ashRecord(ctx[G],10*ctx[AZ_SCROLL]+10)) {ctx[AZ_SCROLL]+=1}
+    }
+    return 1
+}
+

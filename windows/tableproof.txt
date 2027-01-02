@@ -67,7 +67,7 @@ fn pRaftTest(ctx,d,m) {
     if pending(g) {testKey(ctx,d,49)}
     testKey(ctx,d,85)
     if m==43 {return previewWin(ctx)}
-    if exileSupport(g,1)!=72+8*(m!=37) {stop("No signature")}
+    if exileSupport(g,1)!=71+8*(m!=37) {stop("No signature")}
     testKey(ctx,d,52)
     if ctx[MODAL]!=75 or ctx[PICK]!=4 {stop("Wrong landing")}
     if m==35 {return previewWin(ctx)}
@@ -81,7 +81,7 @@ fn pRaftTest(ctx,d,m) {
         return previewWin(ctx)
     }
     winProof(ctx)
-    put("PASS Tao, 881 to Twin Rafts, 80 support and a district.\n")
+    put("PASS Tao, 881 to Twin Rafts, 79 support and a district.\n")
     return 0
 }
 fn pJobTest(ctx,d,m) {

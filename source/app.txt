@@ -44,7 +44,7 @@ fn selfTest(ctx,d) {
     for year in 1 .. 200 {
         if pending(ctx[G]) {action(ctx,600+(year%2))}
         if ctx[MODAL]==NDESK {action(ctx,4)}
-        if ctx[MODAL]==DDESK {action(ctx,4)}
+        if ctx[MODAL]==DDESK or ctx[MODAL]==FDESK {action(ctx,4)}
         if not stepYear(ctx) {stop("Calendar stopped")}
     }
     ctx[QUICK]=0
@@ -103,6 +103,12 @@ fn matTest(ctx,d) {
         repaint(ctx)
         if ctx[PAGE]!=10+i or not checkScreen(ctx) {stop("People, back room or items readback")}
     }
+    # Compare the same winter and route without the mat. A new dynasty
+    # can change Tao's starting support while the six signatures still add eight.
+    bare=unbind(ctx[10],bind(g))
+    if kind(bare)!=3 or not vSend(bare,0,1,1) {stop("Unsigned route")}
+    years(bare)
+    if pending(bare) {answer(bare,1,0)}
     matKey(ctx,d,112) matKey(ctx,d,51)
     if pState(g)[96]!=7 {stop("Mat missing from bag")}
     matKey(ctx,d,9) matKey(ctx,d,13)
@@ -110,7 +116,8 @@ fn matTest(ctx,d) {
     matKey(ctx,d,27) matKey(ctx,d,13)
     if pending(g) {matKey(ctx,d,49)}
     matKey(ctx,d,117)
-    if exileSupport(g,1)!=80 or bind(unbind(ctx[10],bind(g)))!=bind(g) {stop("Missing signatures")}
+    if exileSupport(bare,1)!=71 or exileSupport(g,1)!=exileSupport(bare,1)+8 {stop("Missing signatures")}
+    if bind(unbind(ctx[10],bind(g)))!=bind(g) {stop("Signed ledger mismatch")}
     matKey(ctx,d,52)
     if ctx[MODAL]!=75 or ctx[PICK]!=4 {stop("Wrong landing")}
     repaint(ctx)
@@ -118,7 +125,94 @@ fn matTest(ctx,d) {
     matKey(ctx,d,27) matKey(ctx,d,13)
     if pending(g) {matKey(ctx,d,49)}
     if g[2][4]!=1 or not intact(g) {stop("No landing at Twin Rafts")}
-    put("PASS The Common Table, wedding pot purchase, use and reload, People, back room and items frame readback, 80 support and a landing at Twin Rafts\n")
+    if not crownOrder(bare,1,1421,4) or not years(bare) {stop("Unsigned crossing")}
+    if bare[2][4]==1 or not intact(bare) {stop("The unsigned landing should fail")}
+    put("PASS The Common Table, wedding pot purchase, use and reload, People, back room and items frame readback, eight extra supporters and a landing at Twin Rafts\n")
+    return ashLinuxTest(ctx,d)
+}
+# Enter through the same menu and event queue used by the live game.
+# Only the dedicated self-test ledger is touched. Restore its 883 result.
+fn ashLinuxOpen(ctx,d,k) {
+    rest(ctx,35) ctx[PICK]=0 ctx[PILL]=684
+    matKey(ctx,d,'x')
+    if ctx[MODAL]!=ASHDESK or ctx[STAGE] {stop("Ash chapter picker")}
+    repaint(ctx)
+    if not checkScreen(ctx) {stop("Ash menu pixels")}
+    sendTest(0,669,829) events(ctx,d)
+    if ctx[AZ_HOUSE]!=8 {stop("Ash Dais marker")}
+    matKey(ctx,d,48+k)
+    g=ctx[G]
+    if us(g)!=8 or ash(g)[27]!=k or ctx[MODAL]!=ASHDESK {stop("Ash opening")}
+    repaint(ctx)
+    if not checkScreen(ctx) or not intact(g) {stop("Ash opening pixels or ledger")}
+    return g
+}
+fn ashLinuxTest(ctx,d) {
+    saved=fileRead(ctx[10],9)
+    if kind(saved)!=3 or season(saved)!=200 {stop("Need the winter 883 self-test ledger")}
+    g=ashLinuxOpen(ctx,d,1)
+    if ashEmpire(g) or ashGod(g) {stop("The vacant seat has a sovereign")}
+    matKey(ctx,d,27)
+    g=ashLinuxOpen(ctx,d,3)
+    if crown(g)!=8 or not ashEmpire(g) {stop("Dais did not inherit the palace")}
+    matKey(ctx,d,50)
+    if g[1][8][CITY]!=home(8) or ashSeat(g)!=0 {stop("The two seats should differ")}
+    matKey(ctx,d,51)
+    if not intact(g) or ash(g)[13]!=1 {stop("Dais did not protect the old dynasty")}
+    matKey(ctx,d,27)
+    g=ashLinuxOpen(ctx,d,2)
+    if not ashGod(g) or not ash(g)[70] {stop("No tributary register")}
+    t=ashCase(g)
+    if t!=12 {stop("No Chain Mouth witness")}
+    matKey(ctx,d,'w')
+    repaint(ctx)
+    if ctx[AZ_TAB]!=1 or not checkScreen(ctx) {stop("Testimony display")}
+    matKey(ctx,d,49)
+    if ashLife(g)[t]!=1 or ash(g)[19]!=t+1 {stop("No testimony on the record")}
+    matKey(ctx,d,'b')
+    if ctx[AZ_RECEIPT]!=t+1 {stop("Cannot read testimony")}
+    matKey(ctx,d,'s')
+    before=ash(g)[40]
+    matKey(ctx,d,50)
+    if ash(g)[40]<=before {stop("Hiding a household should build resolve")}
+    before=bind(g)
+    matKey(ctx,d,49)
+    if before!=bind(g) {stop("A second writ was accepted")}
+    # The three side desks must share one return point. Browsing
+    # the roll, relics, roads and weather spends no court resources.
+    matKey(ctx,d,'r')
+    repaint(ctx)
+    if ctx[AZ_TAB]!=2 or not checkScreen(ctx) {stop("Ash roll display")}
+    matKey(ctx,d,'i')
+    repaint(ctx)
+    if ctx[MODAL]!=ASHVAULT or not checkScreen(ctx) {stop("Ash relic display")}
+    matKey(ctx,d,'t')
+    repaint(ctx)
+    if ctx[MODAL]!=ASHSKY or not checkScreen(ctx) {stop("Ash weather display")}
+    matKey(ctx,d,'j')
+    repaint(ctx)
+    if ctx[MODAL]!=ROADDESK or not checkScreen(ctx) {stop("Ash roads display")}
+    matKey(ctx,d,27)
+    if ctx[MODAL]!=ASHDESK or ctx[AZ_TAB]!=2 or before!=bind(g) {stop("Ash desk return")}
+    matKey(ctx,d,'f')
+    repaint(ctx)
+    if ctx[AZ_TAB]!=4 or not checkScreen(ctx) {stop("Ash field notes")}
+    matKey(ctx,d,'h')
+    matKey(ctx,d,'[')
+    if ctx[AZ_TAB]!=3 or ctx[AZ_RECEIPT]!=0 {stop("Ash timeline rewind")}
+    matKey(ctx,d,']')
+    repaint(ctx)
+    if not checkScreen(ctx) or ctx[AZ_RECEIPT]!=1 {stop("Ash timeline display")}
+    matKey(ctx,d,27)
+    for y in 0 .. 2 {
+        matKey(ctx,d,13)
+        if pending(g) {matKey(ctx,d,49)}
+    }
+    if season(g)!=3 or not ashGod(g) or not fileSave(g,9) {stop("Ash ledger write")}
+    z=fileRead(ctx[10],9)
+    if kind(z)!=3 or bind(z)!=bind(g) or ashLife(z)[12]!=1 {stop("Ash ledger continuation")}
+    if not fileSave(saved,9) {stop("Restoring completed self-test ledger")}
+    put("PASS The Ash Interregnum, all three Dais openings, separate seats, regency, tribute, witness, one writ, roll, relics, weather, roads, field notes, timeline, two winters and disk reload\n")
     return 0
 }
 fn main() {

@@ -4,7 +4,8 @@ fn describe(g,i,id) {return note(g,i,id,0)}
 fn passage(g,e) {
     c=e[1] i=get2(e,2) j=get2(e,4) p=get2(e,6)
     a=title(g,i)
-    if c==104 {return join("The night census chose the ",vParty(j),". ",a," holds Red Stair.")}
+    if c>=130 and c<=160 {return ashNews(g,c-130,i,p)}
+    if c==104 {return join("The night census chose the ",vParty(j),". The warrants were recounted.")}
     if c==101 {return join("The night post delivered ",vCargo(j)," to ",locale(g,p),".    U    /    Read the receipt")}
     if c==102 {return join("A parcel for ",locale(g,p)," was lost.    U    /    Night post")}
     if c==103 {return join("The street assembly voted for ",a,".    U    /    The Empire Below")}
@@ -63,7 +64,8 @@ fn passage(g,e) {
     if c==23 {return join("Flood water reached ",locale(g,j),". The markets shut early.")}
     if c==24 {return join(title(g,j)," declined the embassy from ",a,".")}
     if c==30 {return supperLine(g,i,j,p)}
-    if c>=117 and c<=121 {return houseNews(g,i,vec3(c,j,p))}
+    if c>160 {return fallNews(g,e)}
+    if c>=117 {return houseNews(g,i,vec3(c,j,p))}
     return "The river runs."
 }
 fn houseNews(g,i,z) {
@@ -80,7 +82,7 @@ fn houseNews(g,i,z) {
 }
 fn significant(g,e) {
     i=us(g) c=e[1]
-    if c>=96 and c<=99 or c>=111 and c<=116 or c==118 or c==121 {return 1}
+    if c>=96 and c<=99 or c>=111 and c<=116 or c==118 or c>=121 {return 1}
     if c==15 and get2(e,2)!=i and e[9] {return 0}
     if c>=52 and c<=59 {return c==52 or c==54 or c==55 or get2(e,2)==i or get2(e,4)==i}
     if c>=31 and c<=49 {return i==get2(e,2) or i==get2(e,4) or c==40 or c==41 or c==45}
@@ -270,8 +272,8 @@ fn stats(ctx) {
     stampArt(ctx,at(47,42),29,LIGHT)
     register(ctx,rect(12,9,215,70),17)
     label(ctx,pen(92,12,4),upper(title(g,i)),BONE)
-    rank=lawName(status(g,i))
-    if formed(g,i) {rank=styleName(g,i)}
+    rank=ashRank(g,i)
+    if formed(g,i) and not ashGod(g) {rank=styleName(g,i)}
     if not alive(g,i) {rank="In exile"}
     f=1 if extent(ctx,rank,1)>131 {f=0}
     label(ctx,pen(93,49,f),rank,WARM)
@@ -294,7 +296,7 @@ fn readout(ctx) {
     p=ctx[HOTKEY]
     if p<1 or p>57 or ctx[MODAL] {return 0}
     p-=1 i=g[2][p]
-    s=join(locale(g,p),"   /   ",styleName(g,i),"   /   ",lawName(status(g,i)))
+    s=join(locale(g,p),"   /   ",styleName(g,i),"   /   ",ashRank(g,i))
     if ctx[STAGE] {
         s=join(s,"    /    ",custom(p),"    /    ",faith(p))
         j=occupiedBy(g,p)
@@ -366,7 +368,7 @@ fn scoreBoard(ctx) {
         if alive(g,i) {hot(ctx,rect(299,y,843,36),501+i,(i==us(g))*3)}
         gem(ctx,at(316,y+18),6,crownink(i))
         label(ctx,pen(332,y+9,1),title(g,i),c)
-        law=lawName(status(g,i))
+        law=ashRank(g,i)
         if not alive(g,i) {law="Exiled"}
         label(ctx,pen(456,y+10,0),law,c)
         right(ctx,pen(643,y+9,1),decimal(r[SIZE]),c)

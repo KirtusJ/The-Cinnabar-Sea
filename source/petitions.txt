@@ -85,7 +85,7 @@ fn counselLead(g,i) {
     if threats(g,i) {return vec3(1040,"Rally the guard","The road watchers have seen an army.")}
     if marching(g,i) {return vec3(1040,"Go to the columns","Scout, change the objective or run grain.")}
     if warCount(g,i) {return vec3(1300,"Go to the peace table","See what each court would sign.")}
-    if not len(electionLaw(g,i)) {return vec3(1405,"Take the oath at Red Stair","Your witnesses and silver are ready.")}
+    if not len(electionLaw(g,i)) {return vec3(1405,"Take the imperial oath","Your witnesses and silver are ready.")}
     if not len(foundLaw(g,i)) {return vec3(1400,join("A seal for ",annal(g,i,2)),"The stewards recognize the old claim.")}
     if not len(serviceRule(g,i)) {return vec3(1080+i,serviceText(g,i)[0],join(residentName(g,i)," will ask for 18 trust."))}
     if blocAge(g) {return vec3(1440,"Hear the rival petitions","An office can outlast a single ruler.")}
@@ -124,8 +124,10 @@ fn courtPage(ctx) {
         label(ctx,pen(1241,674,1),locale(g,r[TARGET]),BONE)
         label(ctx,pen(1241,697,0),join("Verdict ",decimal(r[DUE]+683)),HAZE)
     } else {
-        pairText(ctx,651,"Imperial authority",join(title(g,crown(g)),"    ",decimal(g[0][AUTH])))
-        meter(ctx,rect(1058,677,349,4),g[0][AUTH],WARM)
+        if ashGod(g) {pairText(ctx,651,"Nacre    /    X",join(decimal(ashCount(g))," under tribute"))}
+        else if not ashEmpire(g) {pairText(ctx,651,"No empire    /    X",locale(g,ashSeat(g)))}
+        else {pairText(ctx,651,"Imperial authority",join(title(g,crown(g)),"    ",decimal(g[0][AUTH])))}
+        meter(ctx,rect(1058,677,349,4),g[0][AUTH]+ash(g)[6],WARM)
         if r[DUTY]>0 and r[DUTY]<4 {
             pairText(ctx,688,"Our loyalty",decimal(r[LOYAL]))
             meter(ctx,rect(1058,712,349,4),r[LOYAL],JADE)
@@ -142,7 +144,7 @@ fn courtPage(ctx) {
 }
 fn provinceTop(ctx) {
     g=ctx[G] p=ctx[PICK] j=chosen(ctx) r=g[1][j]
-    lab=upper(lawName(r[DUTY]))
+    lab=upper(ashRank(g,j))
     if p==r[CITY] {lab=join(lab,"    /    CAPITAL")}
     if waterHouse(house(p)) and p==home(house(p)) {lab=join(lab,"    /    PORT")}
     label(ctx,pen(1058,92,0),lab,JADE)
@@ -255,7 +257,7 @@ fn treatyPage(ctx) {
             hot(ctx,rect(1057,y,352,34),501+k,accord(g,i,k)>0)
             label(ctx,pen(1069,y+8,1),title(g,k),BONE)
             if accord(g,i,k) {label(ctx,pen(1152,y+9,0),join("Ends ",decimal(stamp(g)+accord(g,i,k)-1)),WARM)}
-            else {label(ctx,pen(1152,y+9,0),lawName(status(g,k)),HAZE)}
+            else {label(ctx,pen(1152,y+9,0),ashRank(g,k),HAZE)}
             right(ctx,pen(1395,y+9,0),join(decimal(regard(g,i,k))," regard"),WARM)
             n+=1
         }
@@ -266,17 +268,17 @@ fn treatyPage(ctx) {
     pairText(ctx,254,"Regard",join(decimal(regard(g,i,j))," / 100"))
     if accord(g,i,j) {pairText(ctx,282,"Pact ends",join("Before winter ",decimal(stamp(g)+accord(g,i,j)-1)))}
     else {pairText(ctx,282,"Relations",join("No pact    ",decimal(truce(g,i,j))," yr truce"))}
-    if status(g,j)==4 {pairText(ctx,310,"Foreign policy","Independent")}
+    if status(g,j)==4 {pairText(ctx,310,"Foreign policy",ashRank(g,j))}
     else if j==crown(g) {pairText(ctx,310,"Imperial authority",decimal(g[0][AUTH]))}
     else {pairText(ctx,310,"Loyalty to seat",decimal(z[LOYAL]))}
     pairText(ctx,338,"Their strength",forceText(g,j))
     a=PACT
     if accord(g,i,j)>1 {a=REVOKE}
     pair(ctx,379,GIFTS,a)
-    if crown(g)==i {
+    if ashEmpire(g) and crown(g)==i {
         if z[DUTY]==4 {pair(ctx,463,WOO,EMBARGO)}
         else {pair(ctx,463,UNION,LIBERATE)}
-    } else if j==crown(g) {
+    } else if ashEmpire(g) and j==crown(g) {
         if status(g,i)==4 {pair(ctx,463,SUBMIT,EMBARGO)}
         else {pair(ctx,463,LEAVE,EMBARGO)}
     } else {pair(ctx,463,SCHEME,EMBARGO)}

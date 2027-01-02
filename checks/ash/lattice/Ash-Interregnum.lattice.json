@@ -1,0 +1,1649 @@
+{
+  "format": "lattice/v1",
+  "generation": 6,
+  "heads": {
+    "brief": 1,
+    "clock": 5,
+    "clock-plan": 1,
+    "clock-test": 1,
+    "landing": 4,
+    "landing-plan": 1,
+    "landing-test": 1,
+    "terror": 5,
+    "terror-plan": 1,
+    "terror-test": 1,
+    "throne": 2,
+    "throne-plan": 1,
+    "throne-test": 1,
+    "verdict": 6,
+    "witness": 4,
+    "witness-plan": 1,
+    "witness-test": 1
+  },
+  "locks": [
+    {
+      "created": "2027-01-01T18:47:10.676Z",
+      "heads": {
+        "brief": 1,
+        "clock": 1,
+        "clock-plan": 1,
+        "clock-test": 1,
+        "landing": 1,
+        "landing-plan": 1,
+        "landing-test": 1,
+        "terror": 1,
+        "terror-plan": 1,
+        "terror-test": 1,
+        "throne": 1,
+        "throne-plan": 1,
+        "throne-test": 1,
+        "verdict": 1,
+        "witness": 1,
+        "witness-plan": 1,
+        "witness-test": 1
+      },
+      "name": "Opening design",
+      "unsettled": []
+    }
+  ],
+  "name": "The Ash Interregnum",
+  "revisions": [
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Let the empire truly die, its capital travel, new dynasties emerge, and a rare Dragon timeline scar the continent forever. Nacre, Keeper of Arrears, presents a terrible bargain. Test the difference between a fall, a coup and a god's conquest. Base 8179377.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.675Z",
+      "facts": {},
+      "id": "brief",
+      "kind": "Brief",
+      "links": [],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "ACR Hackathon",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "A capital can move and can be captured. A keeper may protect the line, make it a puppet or abandon an unwanted claim.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.675Z",
+      "facts": {},
+      "id": "throne-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A court without an empire | Design",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Separate the territorial ruler from the institution. Exercise a transfer, exile, a vacancy and a return.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.675Z",
+      "facts": {},
+      "id": "throne-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "throne-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A court without an empire | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Open. No verification recorded yet.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.675Z",
+      "facts": {},
+      "id": "throne",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "throne-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "observations": [],
+        "status": "open"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A court without an empire",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Rare prolonged disintegration invites a new power. Terror, tribute and resistance can change outcomes.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "terror-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Nacre and the unclaimed throne | Design",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Test intact campaigns, subjugated governments, successful opposition and a surviving god.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "terror-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "terror-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Nacre and the unclaimed throne | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Open. No verification recorded yet.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "terror",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "terror-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "observations": [],
+        "status": "open"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Nacre and the unclaimed throne",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Life under tribute deepens through costly decisions and recurring witnesses.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "witness-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The debt behind the door | Design",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Inspect consequences, affordability, the cost of a quiet winter and what the world retains.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "witness-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "witness-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The debt behind the door | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Open. No verification recorded yet.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "witness",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "witness-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "observations": [],
+        "status": "open"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The debt behind the door",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "History, save continuation and existing campaigns must survive a new regime.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "clock-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The long record | Design",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Load a legacy save, replay two policies and test damage to new record fields.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "clock-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "clock-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The long record | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Open. No verification recorded yet.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "clock",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "clock-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "observations": [],
+        "status": "open"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The long record",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Deliver an integrated playable build with original Blender art and instructions.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "landing-plan",
+      "kind": "Design",
+      "links": [
+        {
+          "propagate": false,
+          "to": "brief",
+          "type": "interprets",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Seed",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum | Design",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Measure program size and exercise the shipped game, including a way to visit the rare timeline.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "landing-test",
+      "kind": "Test",
+      "links": [
+        {
+          "propagate": false,
+          "to": "landing-plan",
+          "type": "tests",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": null,
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum | Challenge",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Open. No verification recorded yet.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "landing",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "landing-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "observations": [],
+        "status": "open"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Review status — 5 open. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2027-01-01T18:47:10.676Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "throne",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "terror",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "witness",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "clock",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "landing",
+          "type": "assesses",
+          "version": 1
+        }
+      ],
+      "parent": null,
+      "payload": {
+        "open": [
+          "throne",
+          "terror",
+          "witness",
+          "clock",
+          "landing"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum | The Cinnabar Sea",
+      "version": 1
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Partial. User requested recheck of live main before building. Fast-forwarded seven commits to 8b6326d. The six mountain dragons occupy 14400..14879. Separate saved spaces 19840..19999, 14272..14391 and 14880..14999 plus the atlas spare byte replace our original plan. Test legacy G saves and simultaneous visitor state.",
+      "components": [],
+      "created": "2027-01-01T18:53:13.940Z",
+      "facts": {},
+      "id": "clock",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "clock-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "observations": [
+          {
+            "file": "Contract.md",
+            "sha256": "22a4b8128d231968d4d3edd5bfbcdda128495a7827ed2bc9fa8560ef37c3849c",
+            "status": "partial",
+            "text": "User requested recheck of live main before building. Fast-forwarded seven commits to 8b6326d. The six mountain dragons occupy 14400..14879. Separate saved spaces 19840..19999, 14272..14391 and 14880..14999 plus the atlas spare byte replace our original plan. Test legacy G saves and simultaneous visitor state."
+          }
+        ],
+        "status": "partial"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The long record",
+      "version": 2
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Review status — 4 open · 1 partial. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2027-01-01T18:53:13.941Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "throne",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "terror",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "witness",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "clock",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "landing",
+          "type": "assesses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "open": [
+          "throne",
+          "terror",
+          "witness",
+          "landing"
+        ],
+        "partial": [
+          "clock"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum | The Cinnabar Sea",
+      "version": 2
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Partial. Native Windows Ash suite, opening 2 Dais. X, pointer and arrow keys, order keys 1 through 6 compared against ashAct on exact clones, chronicle year click and stepping, field notes, exit to final verdict at winter 883. Uses a diagnostic build. Check the separately packaged application too.",
+      "components": [],
+      "created": "2027-01-01T19:16:18.554Z",
+      "facts": {},
+      "id": "landing",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "landing-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "observations": [
+          {
+            "file": "receipt.json",
+            "sha256": "c45e3fa70eb64e6b83cdec3b2c162d6cf8d8798249d31169e8d7e4fb745feeb7",
+            "status": "partial",
+            "text": "The Last Census was modeled and rendered in Blender 4.5.18 LTS using Cycles. Reopened the model with 19 meshes, 340,890 polygons and no linked images or libraries. Verified all 284,280 top-down opaque BGRA pixels in catalog/ash.bgra against the 690 by 412 PNG and the 1380 by 824 render. The archive passed CRC and byte-for-byte checks for the installed plate and generator. Scope is art only. Native game layout and package checks remain separate."
+          },
+          {
+            "file": "test.log",
+            "sha256": "fdbec1a4f5710ed1a77aa858f675450fb1e98eef790fd41823dfb9c392405059",
+            "status": "partial",
+            "text": "Native Windows Ash suite, opening 2 Dais. X, pointer and arrow keys, order keys 1 through 6 compared against ashAct on exact clones, chronicle year click and stepping, field notes, exit to final verdict at winter 883. Uses a diagnostic build. Check the separately packaged application too."
+          }
+        ],
+        "status": "partial"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum",
+      "version": 2
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Partial. Native Windows Ash suite. Test journey through 12 tribute episodes, earlier and later steps, custom provenance by mouse, switch, lockout and unbind after change. The final choice determined each unlocked custom. This drive checks one branch of each story.",
+      "components": [],
+      "created": "2027-01-01T19:16:18.592Z",
+      "facts": {},
+      "id": "witness",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "witness-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "observations": [
+          {
+            "file": "seals.png",
+            "sha256": "022db15800f45fc3c3602c93a0decf6acdba31059ee5572620488b68da228a19",
+            "status": "partial",
+            "text": "Native Windows Ash suite. Test journey through 12 tribute episodes, earlier and later steps, custom provenance by mouse, switch, lockout and unbind after change. The final choice determined each unlocked custom. This drive checks one branch of each story."
+          }
+        ],
+        "status": "partial"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The debt behind the door",
+      "version": 2
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Partial. Dais Last Witness collector play. In winter 709 the City of Teeth has 13 tributaries, four observances, 24 paid winters and 85 power. Previously all 21 Dais samples ended at the first flood. Rechecked play after the rule change in the Win32 drive. This is one played opening, not a balance estimate.",
+      "components": [],
+      "created": "2027-01-01T19:16:18.592Z",
+      "facts": {},
+      "id": "terror",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "terror-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "observations": [
+          {
+            "file": "court.png",
+            "sha256": "20a2a570ff0f9ac0f3dd914f63c58cd6b719a8c01e0b0dc460cb1ca0279c1c88",
+            "status": "partial",
+            "text": "Dais Last Witness collector play. In winter 709 the City of Teeth has 13 tributaries, four observances, 24 paid winters and 85 power. Previously all 21 Dais samples ended at the first flood. Rechecked play after the rule change in the Win32 drive. This is one played opening, not a balance estimate."
+          }
+        ],
+        "status": "partial"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Nacre and the unclaimed throne",
+      "version": 2
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Review status — 1 open · 4 partial. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2027-01-01T19:16:18.592Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "throne",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "terror",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "witness",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "clock",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "landing",
+          "type": "assesses",
+          "version": 2
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "open": [
+          "throne"
+        ],
+        "partial": [
+          "terror",
+          "witness",
+          "clock",
+          "landing"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum | The Cinnabar Sea",
+      "version": 3
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. With pre-relic tuning, Nacre arrived 6 times in 150 ordinary starts and ruled at the close in 5. In 15 matched Last Witness runs each, he lasted to 883 in nine with no Ash orders, all fifteen under collectors and none under direct resistance. Automated policies only.",
+      "components": [],
+      "created": "2027-01-01T19:19:10.379Z",
+      "facts": {},
+      "id": "terror",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "terror-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "court.png",
+            "sha256": "20a2a570ff0f9ac0f3dd914f63c58cd6b719a8c01e0b0dc460cb1ca0279c1c88",
+            "status": "partial",
+            "text": "Dais Last Witness collector play. In winter 709 the City of Teeth has 13 tributaries, four observances, 24 paid winters and 85 power. Previously all 21 Dais samples ended at the first flood. Rechecked play after the rule change in the Win32 drive. This is one played opening, not a balance estimate."
+          },
+          {
+            "file": "summary.csv",
+            "sha256": "f20a20a6455f96dac2b5b42fbf63273e29762b5a10f8875de13f3ed5f6e0f6d0",
+            "status": "checked",
+            "text": "With pre-relic tuning, Nacre arrived 6 times in 150 ordinary starts and ruled at the close in 5. In 15 matched Last Witness runs each, he lasted to 883 in nine with no Ash orders, all fifteen under collectors and none under direct resistance. Automated policies only."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Nacre and the unclaimed throne",
+      "version": 3
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. All 240 simulation campaigns reached winter 883. Atlas district, office, seat, scar and score checks ran at every close. Continued from 11498 byte-identical reopens. This census preceded the cabinet of trophies.",
+      "components": [],
+      "created": "2027-01-01T19:19:10.388Z",
+      "facts": {},
+      "id": "clock",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "clock-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "Contract.md",
+            "sha256": "22a4b8128d231968d4d3edd5bfbcdda128495a7827ed2bc9fa8560ef37c3849c",
+            "status": "partial",
+            "text": "User requested recheck of live main before building. Fast-forwarded seven commits to 8b6326d. The six mountain dragons occupy 14400..14879. Separate saved spaces 19840..19999, 14272..14391 and 14880..14999 plus the atlas spare byte replace our original plan. Test legacy G saves and simultaneous visitor state."
+          },
+          {
+            "file": "campaigns.csv",
+            "sha256": "f66b34e41e070d0cffe8eaca36eb39acc611bd7a09e82259d6c901322d938924",
+            "status": "checked",
+            "text": "All 240 simulation campaigns reached winter 883. Atlas district, office, seat, scar and score checks ran at every close. Continued from 11498 byte-identical reopens. This census preceded the cabinet of trophies."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The long record",
+      "version": 3
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Review status — 1 open · 2 partial · 2 checked. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2027-01-01T19:19:10.388Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "throne",
+          "type": "assesses",
+          "version": 1
+        },
+        {
+          "propagate": false,
+          "to": "terror",
+          "type": "assesses",
+          "version": 3
+        },
+        {
+          "propagate": false,
+          "to": "witness",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "clock",
+          "type": "assesses",
+          "version": 3
+        },
+        {
+          "propagate": false,
+          "to": "landing",
+          "type": "assesses",
+          "version": 2
+        }
+      ],
+      "parent": 3,
+      "payload": {
+        "checked": [
+          "terror",
+          "clock"
+        ],
+        "open": [
+          "throne"
+        ],
+        "partial": [
+          "witness",
+          "landing"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum | The Cinnabar Sea",
+      "version": 4
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. Lin served 199 paid winters, answered all twelve petitions and signed both road accords. The native verdict recognises the Sixth Seal while Nacre still rules and Kha leads the histories. The civic victory is separate from the territorial standings.",
+      "components": [],
+      "created": "2027-01-01T19:43:44.418Z",
+      "facts": {},
+      "id": "witness",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "witness-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "seals.png",
+            "sha256": "022db15800f45fc3c3602c93a0decf6acdba31059ee5572620488b68da228a19",
+            "status": "partial",
+            "text": "Native Windows Ash suite. Test journey through 12 tribute episodes, earlier and later steps, custom provenance by mouse, switch, lockout and unbind after change. The final choice determined each unlocked custom. This drive checks one branch of each story."
+          },
+          {
+            "file": "test.log",
+            "sha256": "b1d20fff0a36711c8bf0a48f18cddc590d271777c9d3fb34c274ad67e57431aa",
+            "status": "partial",
+            "text": "Five Roads. All 15 courts signed their own home letter in a normal start and could not proceed before Nacre arrived. A Last Witness run for each completed 22 letters, 40 tool uses, five rare tools and 23 legacy through the verdict. Every third winter the saved court reloaded. Tests include a false meeting count and impossible duplicate market or cabinet use. These directed trials establish reachability. Encounter frequency remains unmeasured here."
+          },
+          {
+            "file": "view26.png",
+            "sha256": "84d0414f78482fe885e835547fb2f1e71f69a9aefd32aa3e7747804d8e0e54e0",
+            "status": "checked",
+            "text": "In the collector’s winter of 699 eight states pay Nacre, pearl beds rise on the Sweetwater and a wake at Nine Bins and six mountain dragons remain on the globe. This is a single play path in the native test host."
+          },
+          {
+            "file": "testimony.json",
+            "sha256": "06734be4d8af9e0780c693e1685535a44cfbf5b92042b9c57fdcbff5be7f1a26",
+            "status": "checked",
+            "text": "Thirty petitions checked for eight effect columns and affordability. All sixteen routes in each of the three four-letter tributary stories had distinct effect totals within that story. The Five Roads trial exercised all houses over two hundred winters."
+          },
+          {
+            "file": "The-Sixth-Seal.png",
+            "sha256": "e0f224f481a037d696e6849b223214764fec96cdc96a907cc828786826717fbf",
+            "status": "checked",
+            "text": "Lin served 199 paid winters, answered all twelve petitions and signed both road accords. The native verdict recognises the Sixth Seal while Nacre still rules and Kha leads the histories. The civic victory is separate from the territorial standings."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The debt behind the door",
+      "version": 3
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. Desktop preview with a self-contained field guide and Blender scene. A Windows ZIP was compared with every staged source file and the Linux portable passed an independent dummy SDL boot. Tailorbird, installers and publication are outside the verified outputs.",
+      "components": [],
+      "created": "2027-01-01T19:43:44.420Z",
+      "facts": {},
+      "id": "landing",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "landing-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 2,
+      "payload": {
+        "observations": [
+          {
+            "file": "receipt.json",
+            "sha256": "c45e3fa70eb64e6b83cdec3b2c162d6cf8d8798249d31169e8d7e4fb745feeb7",
+            "status": "partial",
+            "text": "The Last Census was modeled and rendered in Blender 4.5.18 LTS using Cycles. Reopened the model with 19 meshes, 340,890 polygons and no linked images or libraries. Verified all 284,280 top-down opaque BGRA pixels in catalog/ash.bgra against the 690 by 412 PNG and the 1380 by 824 render. The archive passed CRC and byte-for-byte checks for the installed plate and generator. Scope is art only. Native game layout and package checks remain separate."
+          },
+          {
+            "file": "test.log",
+            "sha256": "fdbec1a4f5710ed1a77aa858f675450fb1e98eef790fd41823dfb9c392405059",
+            "status": "partial",
+            "text": "Native Windows Ash suite, opening 2 Dais. X, pointer and arrow keys, order keys 1 through 6 compared against ashAct on exact clones, chronicle year click and stepping, field notes, exit to final verdict at winter 883. Uses a diagnostic build. Check the separately packaged application too."
+          },
+          {
+            "file": "test.log",
+            "sha256": "d4c8622db659ba3d49766ed7caf842811452f21f9e0eb7d7cc10bfe645a82a4f",
+            "status": "partial",
+            "text": "Five Roads in a Windows diagnostic build. Mouse reply, keyboard tools, cooldown, all five roads, both assemblies, ledger round trips, J from the final winter and return to the verdict. The test begins at Dais in Last Witness."
+          },
+          {
+            "file": "linux.md",
+            "sha256": "5db13333d6a770785834a8a768d1b5942cc6bb6a6b20880bb30649ae6afbb2e4",
+            "status": "checked",
+            "text": "Native Linux x86-64 rebuild verified in an offline Debian 12 guest. The GNU-linked ELF matched twice. SDL2 dummy input traversed all three Dais openings, the relic cabinet, weather, roads, tributary testimony and a disk continuation. A live desktop was outside this check."
+          },
+          {
+            "file": "win-complete.txt",
+            "sha256": "5075bcf3cb39da5287aafe2b9e85e44b0943272045387266dbb65b2c1dace973",
+            "status": "checked",
+            "text": "Final native Windows proof covered three chimes, the Hour, working confirmation, repatriation, the twelve petitions and the year 883 return. The integrated run passed fifteen checks including the revised kitchen outcome where the old test expected a coronation."
+          },
+          {
+            "file": "Ash-Interregnum-Windows-x64.zip",
+            "sha256": "4ef8042211020e667b83690cfb662044cd34fdd6fc7a7aec2fe9aa191c6e2da0",
+            "status": "checked",
+            "text": "Desktop preview with a self-contained field guide and Blender scene. A Windows ZIP was compared with every staged source file and the Linux portable passed an independent dummy SDL boot. Tailorbird, installers and publication are outside the verified outputs."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum",
+      "version": 3
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. A prototype awarded the top trophy for a repeated attack pattern. Now it takes three different rare tools in the right tide, fifty personal damage and personal victory. Among fifteen deliberate attempts, thirteen earned the Hour and fifteen the Fang. Zero of thirty controls earned the Hour. Four exiled houses returned and 54 wars ended across winning uses.",
+      "components": [],
+      "created": "2027-01-01T19:43:44.420Z",
+      "facts": {},
+      "id": "terror",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "terror-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 3,
+      "payload": {
+        "observations": [
+          {
+            "file": "court.png",
+            "sha256": "20a2a570ff0f9ac0f3dd914f63c58cd6b719a8c01e0b0dc460cb1ca0279c1c88",
+            "status": "partial",
+            "text": "Dais Last Witness collector play. In winter 709 the City of Teeth has 13 tributaries, four observances, 24 paid winters and 85 power. Previously all 21 Dais samples ended at the first flood. Rechecked play after the rule change in the Win32 drive. This is one played opening, not a balance estimate."
+          },
+          {
+            "file": "summary.csv",
+            "sha256": "f20a20a6455f96dac2b5b42fbf63273e29762b5a10f8875de13f3ed5f6e0f6d0",
+            "status": "checked",
+            "text": "With pre-relic tuning, Nacre arrived 6 times in 150 ordinary starts and ruled at the close in 5. In 15 matched Last Witness runs each, he lasted to 883 in nine with no Ash orders, all fifteen under collectors and none under direct resistance. Automated policies only."
+          },
+          {
+            "file": "chime.png",
+            "sha256": "3230bdfb1b3b8b5e04c445ec818fe2bc8152ef75f54d09bda61afa1d3194c08f",
+            "status": "partial",
+            "text": "Dais, seed 1508. The Five Roads test triggered the ordeal after both assemblies and matched three different incoming tides with rare tools six winters apart. An accidental use at the wrong pitch left the ledger untouched at each attempt. The run ends at chime three in 739. Killing the god and claiming the top prize lie outside this test."
+          },
+          {
+            "file": "MapWeather.md",
+            "sha256": "5f1d7d9c9059f7f8036cab38cf620412dd6b54781d62e7b300ea92b8b49c54fd",
+            "status": "checked",
+            "text": "Native Win32 map test. Last Witness, Dais 684. The legend opened both the forecast and Five Roads on all five approaching fronts, stayed clear of the four other layer modes and left saves byte-identical. Both controls also opened after Nacre fell in a resistance run, displayed winter 693. This checks map state, coordinate lookup and action dispatch."
+          },
+          {
+            "file": "summary.csv",
+            "sha256": "c89a9afd27436e331513f0be6511cfe1d9b7521f00028ceb41285a421ad0321b",
+            "status": "checked",
+            "text": "Final scripted panel. Nacre appeared in three of 150 ordinary campaigns. In matched Last Witness groups, Nacre still ruled in 3/15 passive, 9/15 collector and 0/15 resistance runs. These policies do not approximate human prevalence."
+          },
+          {
+            "file": "ordeal.csv",
+            "sha256": "58fd376ec81c40b351635581c01eb2412c09f6d9c1adc99edc4c9bc129570f42",
+            "status": "checked",
+            "text": "A prototype awarded the top trophy for a repeated attack pattern. Now it takes three different rare tools in the right tide, fifty personal damage and personal victory. Among fifteen deliberate attempts, thirteen earned the Hour and fifteen the Fang. Zero of thirty controls earned the Hour. Four exiled houses returned and 54 wars ended across winning uses."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Nacre and the unclaimed throne",
+      "version": 4
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. The three separately reproduced gifts open through the release Windows ledger reader. The final Lin file has a usable Hour after a kill in 726.",
+      "components": [],
+      "created": "2027-01-01T19:43:44.420Z",
+      "facts": {},
+      "id": "clock",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "clock-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 3,
+      "payload": {
+        "observations": [
+          {
+            "file": "Contract.md",
+            "sha256": "22a4b8128d231968d4d3edd5bfbcdda128495a7827ed2bc9fa8560ef37c3849c",
+            "status": "partial",
+            "text": "User requested recheck of live main before building. Fast-forwarded seven commits to 8b6326d. The six mountain dragons occupy 14400..14879. Separate saved spaces 19840..19999, 14272..14391 and 14880..14999 plus the atlas spare byte replace our original plan. Test legacy G saves and simultaneous visitor state."
+          },
+          {
+            "file": "campaigns.csv",
+            "sha256": "f66b34e41e070d0cffe8eaca36eb39acc611bd7a09e82259d6c901322d938924",
+            "status": "checked",
+            "text": "All 240 simulation campaigns reached winter 883. Atlas district, office, seat, scar and score checks ran at every close. Continued from 11498 byte-identical reopens. This census preceded the cabinet of trophies."
+          },
+          {
+            "file": "rafts.csv",
+            "sha256": "1258eb339384e8523f5e9f01c6ee2b3dcdc6abd8880f9af5810f6138eab50ace",
+            "status": "checked",
+            "text": "The two Twin Rafts dispatches differ by a single payload byte. With 71 support the landing failed and Lin kept the district. With 79 support Tao gained the district and retained it through 883. Eleven ledgers replayed."
+          },
+          {
+            "file": "campaigns.csv",
+            "sha256": "61f16f489e98408f7f37f08a5a1ff9cc0c432c980e730cd06c5edf04c7160cf5",
+            "status": "checked",
+            "text": "The final census covers 240 campaigns, 48,000 closes and 11,029 byte-identical reloads. The prior Dais ledger remained playable. Tested rejection of ten malformed political ledgers and nine altered trophy or road ledgers."
+          },
+          {
+            "file": "continuations.txt",
+            "sha256": "10845f13f420bd6627bcaae6fb692ca48d36ca005380e26c2e6e87bb43b883f8",
+            "status": "checked",
+            "text": "The three separately reproduced gifts open through the release Windows ledger reader. The final Lin file has a usable Hour after a kill in 726."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The long record",
+      "version": 4
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. Both residence decisions and regencies, a move, a vacancy, two continuations per policy, and legacy Dais 790 through the last winter passed in the controls. 109 of 150 ordinary scripted games experienced a vacancy. The release campaign census supersedes tuning numbers.",
+      "components": [],
+      "created": "2027-01-01T19:43:44.420Z",
+      "facts": {},
+      "id": "throne",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "throne-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 1,
+      "payload": {
+        "observations": [
+          {
+            "file": "win-gameplay.txt",
+            "sha256": "eb5bb2e5ff768d7ea897ced4c3fff83a48c7b351f7273851f961df39b80c8d66",
+            "status": "checked",
+            "text": "Adversarial review found old Red Stair targets after a court move, potential intervention at an occupied divine seat and a broken title layout. Corrected palace aid, movement, assembly, return exclusions and allegiance legends. Exiled attackers keep personal credit when another house must inherit land."
+          },
+          {
+            "file": "trial-census.txt",
+            "sha256": "c5645a256053ab3ec316d066219d8a0ba59ca0551e0db10fe9cc7a02a766fcf6",
+            "status": "checked",
+            "text": "Both residence decisions and regencies, a move, a vacancy, two continuations per policy, and legacy Dais 790 through the last winter passed in the controls. 109 of 150 ordinary scripted games experienced a vacancy. The release campaign census supersedes tuning numbers."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "A court without an empire",
+      "version": 2
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Review status — 5 checked. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2027-01-01T19:43:44.420Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "throne",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "terror",
+          "type": "assesses",
+          "version": 4
+        },
+        {
+          "propagate": false,
+          "to": "witness",
+          "type": "assesses",
+          "version": 3
+        },
+        {
+          "propagate": false,
+          "to": "clock",
+          "type": "assesses",
+          "version": 4
+        },
+        {
+          "propagate": false,
+          "to": "landing",
+          "type": "assesses",
+          "version": 3
+        }
+      ],
+      "parent": 4,
+      "payload": {
+        "checked": [
+          "throne",
+          "terror",
+          "witness",
+          "clock",
+          "landing"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum | The Cinnabar Sea",
+      "version": 5
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. A Whole Sea ledger could fail after an immediate letter or tool. The fix opens the register on successful writes. Checked all 15 houses, 30 replies, 30 uses, six old High March letters, a seat transfer and an oath. Dais held the civic victory to 883. The 714 siege produced the supplied 727 ledger exactly.",
+      "components": [],
+      "created": "2027-01-01T20:04:36.518Z",
+      "facts": {},
+      "id": "clock",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "clock-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 4,
+      "payload": {
+        "observations": [
+          {
+            "file": "Contract.md",
+            "sha256": "22a4b8128d231968d4d3edd5bfbcdda128495a7827ed2bc9fa8560ef37c3849c",
+            "status": "partial",
+            "text": "User requested recheck of live main before building. Fast-forwarded seven commits to 8b6326d. The six mountain dragons occupy 14400..14879. Separate saved spaces 19840..19999, 14272..14391 and 14880..14999 plus the atlas spare byte replace our original plan. Test legacy G saves and simultaneous visitor state."
+          },
+          {
+            "file": "campaigns.csv",
+            "sha256": "f66b34e41e070d0cffe8eaca36eb39acc611bd7a09e82259d6c901322d938924",
+            "status": "checked",
+            "text": "All 240 simulation campaigns reached winter 883. Atlas district, office, seat, scar and score checks ran at every close. Continued from 11498 byte-identical reopens. This census preceded the cabinet of trophies."
+          },
+          {
+            "file": "rafts.csv",
+            "sha256": "1258eb339384e8523f5e9f01c6ee2b3dcdc6abd8880f9af5810f6138eab50ace",
+            "status": "checked",
+            "text": "The two Twin Rafts dispatches differ by a single payload byte. With 71 support the landing failed and Lin kept the district. With 79 support Tao gained the district and retained it through 883. Eleven ledgers replayed."
+          },
+          {
+            "file": "campaigns.csv",
+            "sha256": "61f16f489e98408f7f37f08a5a1ff9cc0c432c980e730cd06c5edf04c7160cf5",
+            "status": "checked",
+            "text": "The final census covers 240 campaigns, 48,000 closes and 11,029 byte-identical reloads. The prior Dais ledger remained playable. Tested rejection of ten malformed political ledgers and nine altered trophy or road ledgers."
+          },
+          {
+            "file": "continuations.txt",
+            "sha256": "10845f13f420bd6627bcaae6fb692ca48d36ca005380e26c2e6e87bb43b883f8",
+            "status": "checked",
+            "text": "The three separately reproduced gifts open through the release Windows ledger reader. The final Lin file has a usable Hour after a kill in 726."
+          },
+          {
+            "file": "trial-import.txt",
+            "sha256": "6730289113ddc325c5792a1d685d80cb889db7f65595da5f3fd817613cef7b2e",
+            "status": "checked",
+            "text": "A Whole Sea ledger could fail after an immediate letter or tool. The fix opens the register on successful writes. Checked all 15 houses, 30 replies, 30 uses, six old High March letters, a seat transfer and an oath. Dais held the civic victory to 883. The 714 siege produced the supplied 727 ledger exactly."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The long record",
+      "version": 5
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. A full rerun from the isolated edition reproduced all 240 campaign rows byte for byte. Three of the 150 ordinary trials visited Nacre. Fifteen paired Empty Granary runs saw Nacre on winter nine and fifteen ferry assemblies prevented him. The campaign counts describe scripted policies.",
+      "components": [],
+      "created": "2027-01-01T20:04:36.520Z",
+      "facts": {},
+      "id": "terror",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "terror-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 4,
+      "payload": {
+        "observations": [
+          {
+            "file": "court.png",
+            "sha256": "20a2a570ff0f9ac0f3dd914f63c58cd6b719a8c01e0b0dc460cb1ca0279c1c88",
+            "status": "partial",
+            "text": "Dais Last Witness collector play. In winter 709 the City of Teeth has 13 tributaries, four observances, 24 paid winters and 85 power. Previously all 21 Dais samples ended at the first flood. Rechecked play after the rule change in the Win32 drive. This is one played opening, not a balance estimate."
+          },
+          {
+            "file": "summary.csv",
+            "sha256": "f20a20a6455f96dac2b5b42fbf63273e29762b5a10f8875de13f3ed5f6e0f6d0",
+            "status": "checked",
+            "text": "With pre-relic tuning, Nacre arrived 6 times in 150 ordinary starts and ruled at the close in 5. In 15 matched Last Witness runs each, he lasted to 883 in nine with no Ash orders, all fifteen under collectors and none under direct resistance. Automated policies only."
+          },
+          {
+            "file": "chime.png",
+            "sha256": "3230bdfb1b3b8b5e04c445ec818fe2bc8152ef75f54d09bda61afa1d3194c08f",
+            "status": "partial",
+            "text": "Dais, seed 1508. The Five Roads test triggered the ordeal after both assemblies and matched three different incoming tides with rare tools six winters apart. An accidental use at the wrong pitch left the ledger untouched at each attempt. The run ends at chime three in 739. Killing the god and claiming the top prize lie outside this test."
+          },
+          {
+            "file": "MapWeather.md",
+            "sha256": "5f1d7d9c9059f7f8036cab38cf620412dd6b54781d62e7b300ea92b8b49c54fd",
+            "status": "checked",
+            "text": "Native Win32 map test. Last Witness, Dais 684. The legend opened both the forecast and Five Roads on all five approaching fronts, stayed clear of the four other layer modes and left saves byte-identical. Both controls also opened after Nacre fell in a resistance run, displayed winter 693. This checks map state, coordinate lookup and action dispatch."
+          },
+          {
+            "file": "summary.csv",
+            "sha256": "c89a9afd27436e331513f0be6511cfe1d9b7521f00028ceb41285a421ad0321b",
+            "status": "checked",
+            "text": "Final scripted panel. Nacre appeared in three of 150 ordinary campaigns. In matched Last Witness groups, Nacre still ruled in 3/15 passive, 9/15 collector and 0/15 resistance runs. These policies do not approximate human prevalence."
+          },
+          {
+            "file": "ordeal.csv",
+            "sha256": "58fd376ec81c40b351635581c01eb2412c09f6d9c1adc99edc4c9bc129570f42",
+            "status": "checked",
+            "text": "A prototype awarded the top trophy for a repeated attack pattern. Now it takes three different rare tools in the right tide, fifty personal damage and personal victory. Among fifteen deliberate attempts, thirteen earned the Hour and fifteen the Fang. Zero of thirty controls earned the Hour. Four exiled houses returned and 54 wars ended across winning uses."
+          },
+          {
+            "file": "trial-census.txt",
+            "sha256": "359dde26f96da3d4a430618c40e4f7afaef64fb8012a9fe312c53dc0dd39c700",
+            "status": "checked",
+            "text": "A full rerun from the isolated edition reproduced all 240 campaign rows byte for byte. Three of the 150 ordinary trials visited Nacre. Fifteen paired Empty Granary runs saw Nacre on winter nine and fifteen ferry assemblies prevented him. The campaign counts describe scripted policies."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "Nacre and the unclaimed throne",
+      "version": 5
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. The isolated raid replay matched all 45 campaign records. Thirteen directed journeys earned the Hour and zero controls earned it. Each supplied save was regenerated twice.",
+      "components": [],
+      "created": "2027-01-01T20:04:36.520Z",
+      "facts": {},
+      "id": "witness",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "witness-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 3,
+      "payload": {
+        "observations": [
+          {
+            "file": "seals.png",
+            "sha256": "022db15800f45fc3c3602c93a0decf6acdba31059ee5572620488b68da228a19",
+            "status": "partial",
+            "text": "Native Windows Ash suite. Test journey through 12 tribute episodes, earlier and later steps, custom provenance by mouse, switch, lockout and unbind after change. The final choice determined each unlocked custom. This drive checks one branch of each story."
+          },
+          {
+            "file": "test.log",
+            "sha256": "b1d20fff0a36711c8bf0a48f18cddc590d271777c9d3fb34c274ad67e57431aa",
+            "status": "partial",
+            "text": "Five Roads. All 15 courts signed their own home letter in a normal start and could not proceed before Nacre arrived. A Last Witness run for each completed 22 letters, 40 tool uses, five rare tools and 23 legacy through the verdict. Every third winter the saved court reloaded. Tests include a false meeting count and impossible duplicate market or cabinet use. These directed trials establish reachability. Encounter frequency remains unmeasured here."
+          },
+          {
+            "file": "view26.png",
+            "sha256": "84d0414f78482fe885e835547fb2f1e71f69a9aefd32aa3e7747804d8e0e54e0",
+            "status": "checked",
+            "text": "In the collector’s winter of 699 eight states pay Nacre, pearl beds rise on the Sweetwater and a wake at Nine Bins and six mountain dragons remain on the globe. This is a single play path in the native test host."
+          },
+          {
+            "file": "testimony.json",
+            "sha256": "06734be4d8af9e0780c693e1685535a44cfbf5b92042b9c57fdcbff5be7f1a26",
+            "status": "checked",
+            "text": "Thirty petitions checked for eight effect columns and affordability. All sixteen routes in each of the three four-letter tributary stories had distinct effect totals within that story. The Five Roads trial exercised all houses over two hundred winters."
+          },
+          {
+            "file": "The-Sixth-Seal.png",
+            "sha256": "e0f224f481a037d696e6849b223214764fec96cdc96a907cc828786826717fbf",
+            "status": "checked",
+            "text": "Lin served 199 paid winters, answered all twelve petitions and signed both road accords. The native verdict recognises the Sixth Seal while Nacre still rules and Kha leads the histories. The civic victory is separate from the territorial standings."
+          },
+          {
+            "file": "trial-ordeal.txt",
+            "sha256": "2a376e85712fce0f32e83e5a2091007aaabc1bf29730f547ee3cd98f60204850",
+            "status": "checked",
+            "text": "The isolated raid replay matched all 45 campaign records. Thirteen directed journeys earned the Hour and zero controls earned it. Each supplied save was regenerated twice."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The debt behind the door",
+      "version": 4
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Checked. Ash now has an isolated desktop build with its own source, game assets, guides and demonstrations. All 15 Windows tests passed after the import repair. The Windows final ledger matches Linux. This evidence covers the Ash edition only.",
+      "components": [],
+      "created": "2027-01-01T20:04:36.520Z",
+      "facts": {},
+      "id": "landing",
+      "kind": "Finding",
+      "links": [
+        {
+          "propagate": false,
+          "to": "landing-test",
+          "type": "addresses",
+          "version": 1
+        }
+      ],
+      "parent": 3,
+      "payload": {
+        "observations": [
+          {
+            "file": "receipt.json",
+            "sha256": "c45e3fa70eb64e6b83cdec3b2c162d6cf8d8798249d31169e8d7e4fb745feeb7",
+            "status": "partial",
+            "text": "The Last Census was modeled and rendered in Blender 4.5.18 LTS using Cycles. Reopened the model with 19 meshes, 340,890 polygons and no linked images or libraries. Verified all 284,280 top-down opaque BGRA pixels in catalog/ash.bgra against the 690 by 412 PNG and the 1380 by 824 render. The archive passed CRC and byte-for-byte checks for the installed plate and generator. Scope is art only. Native game layout and package checks remain separate."
+          },
+          {
+            "file": "test.log",
+            "sha256": "fdbec1a4f5710ed1a77aa858f675450fb1e98eef790fd41823dfb9c392405059",
+            "status": "partial",
+            "text": "Native Windows Ash suite, opening 2 Dais. X, pointer and arrow keys, order keys 1 through 6 compared against ashAct on exact clones, chronicle year click and stepping, field notes, exit to final verdict at winter 883. Uses a diagnostic build. Check the separately packaged application too."
+          },
+          {
+            "file": "test.log",
+            "sha256": "d4c8622db659ba3d49766ed7caf842811452f21f9e0eb7d7cc10bfe645a82a4f",
+            "status": "partial",
+            "text": "Five Roads in a Windows diagnostic build. Mouse reply, keyboard tools, cooldown, all five roads, both assemblies, ledger round trips, J from the final winter and return to the verdict. The test begins at Dais in Last Witness."
+          },
+          {
+            "file": "linux.md",
+            "sha256": "5db13333d6a770785834a8a768d1b5942cc6bb6a6b20880bb30649ae6afbb2e4",
+            "status": "checked",
+            "text": "Native Linux x86-64 rebuild verified in an offline Debian 12 guest. The GNU-linked ELF matched twice. SDL2 dummy input traversed all three Dais openings, the relic cabinet, weather, roads, tributary testimony and a disk continuation. A live desktop was outside this check."
+          },
+          {
+            "file": "win-complete.txt",
+            "sha256": "5075bcf3cb39da5287aafe2b9e85e44b0943272045387266dbb65b2c1dace973",
+            "status": "checked",
+            "text": "Final native Windows proof covered three chimes, the Hour, working confirmation, repatriation, the twelve petitions and the year 883 return. The integrated run passed fifteen checks including the revised kitchen outcome where the old test expected a coronation."
+          },
+          {
+            "file": "Ash-Interregnum-Windows-x64.zip",
+            "sha256": "4ef8042211020e667b83690cfb662044cd34fdd6fc7a7aec2fe9aa191c6e2da0",
+            "status": "checked",
+            "text": "Desktop preview with a self-contained field guide and Blender scene. A Windows ZIP was compared with every staged source file and the Linux portable passed an independent dummy SDL boot. Tailorbird, installers and publication are outside the verified outputs."
+          },
+          {
+            "file": "plate.json",
+            "sha256": "7311ab36caeebab9fd4e09f3cf9937175d62476995df58a5cf327c1161b7c793",
+            "status": "checked",
+            "text": "Publication removed local path metadata from the PNG and Blender model. The reopened model has 19 meshes and 340890 polygons. All 284280 game pixels were verified. This receipt supersedes the prototype file hashes."
+          },
+          {
+            "file": "linux-portable.txt",
+            "sha256": "fdb9cd1b202dfd55e6b01f46b3d52e2edb27a02098fc384d563e014ac46dd16a",
+            "status": "checked",
+            "text": "The extracted Linux package ran in an offline emulated Debian 12 guest with dummy video. All five checks passed. Live desktop input is outside this observation."
+          },
+          {
+            "file": "win-complete.txt",
+            "sha256": "46d3d82a9f35266effc00b34c081717e32364fe88f5594bbd8a1b965b4e06be0",
+            "status": "checked",
+            "text": "Ash now has an isolated desktop build with its own source, game assets, guides and demonstrations. All 15 Windows tests passed after the import repair. The Windows final ledger matches Linux. This evidence covers the Ash edition only."
+          }
+        ],
+        "status": "checked"
+      },
+      "role": "Active",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum",
+      "version": 4
+    },
+    {
+      "author": "The Ash Interregnum team",
+      "body": "Review status — 5 checked. Follow each area to its reported observations and original test questions. Checked is limited to the recorded checks. A valid Lattice packet verifies citations only.",
+      "components": [],
+      "created": "2027-01-01T20:04:36.521Z",
+      "facts": {},
+      "id": "verdict",
+      "kind": "Decision",
+      "links": [
+        {
+          "propagate": false,
+          "to": "throne",
+          "type": "assesses",
+          "version": 2
+        },
+        {
+          "propagate": false,
+          "to": "terror",
+          "type": "assesses",
+          "version": 5
+        },
+        {
+          "propagate": false,
+          "to": "witness",
+          "type": "assesses",
+          "version": 4
+        },
+        {
+          "propagate": false,
+          "to": "clock",
+          "type": "assesses",
+          "version": 5
+        },
+        {
+          "propagate": false,
+          "to": "landing",
+          "type": "assesses",
+          "version": 4
+        }
+      ],
+      "parent": 5,
+      "payload": {
+        "checked": [
+          "throne",
+          "terror",
+          "witness",
+          "clock",
+          "landing"
+        ]
+      },
+      "role": "Catalyst",
+      "rules": {
+        "avoid": [],
+        "use": []
+      },
+      "title": "The Ash Interregnum | The Cinnabar Sea",
+      "version": 6
+    }
+  ],
+  "unsettled": []
+}

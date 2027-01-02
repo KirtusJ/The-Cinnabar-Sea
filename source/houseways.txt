@@ -23,7 +23,7 @@ fn measure(g,i,c,n) {
     if c=='E' {return conquests(g,i)}
     if c=='Q' {return hi(0,season(g)-r[WARLAST])}
     if c=='O' {return g[2][n]==i}
-    if c=='K' {return i==crown(g)}
+    if c=='K' {return ashEmpire(g) and i==crown(g)}
     if c=='D' {return r[DUTY]==0 or r[DUTY]==4}
     if c=='!' {return r[LOST]>r[W_LOST]}
     if c=='?' {return season(g)>0 and r[LASTSAIL]==season(g)}

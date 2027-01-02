@@ -1,0 +1,55 @@
+use ninthdesk,chronicle,fallhook
+# What the second program wants to see drawn. A record has 20 bytes and its
+# text: what, 0, length of the text, a place of 8 bytes and two numbers.
+const FDESK=82
+fn fallShow(ctx,what,id) {
+    b=bytes(32) b[0]=what
+    set4(b,4,ctx[PAGE]) set4(b,8,ctx[HOVER]) set4(b,12,id) set4(b,16,ctx[PICK])
+    r=fallAsk(ctx[G],b) p=0
+    while p<len(r) {
+        q=p+20+get2(r,p+2)
+        fallDraw(ctx,vec3(r[p],get8(r,p+4),r[p+20:q]),get4(r,p+12),get4(r,p+16))
+        p=q
+    }
+}
+fn fallDraw(ctx,v,c,d) {
+    k=v[0] a=v[1] s=v[2]
+    if k==1 {label(ctx,a,s,c)}
+    if k==2 {mid(ctx,a,s,c)}
+    if k==3 {right(ctx,a,s,c)}
+    if k==4 {para(ctx,a,s,c)}
+    if k==5 {nFit(ctx,a,s,c)}
+    if k==6 {slab(ctx,a,c)}
+    if k==7 {tone(ctx,a,c,d)}
+    if k==8 {edgeBox(ctx,a,c)}
+    if k==9 {circle(ctx,a,a>>32,c)}
+    if k==10 {ring(ctx,a,a>>32,c)}
+    if k==11 {gem(ctx,a,a>>32,c)}
+    if k==12 {stroke(ctx,a,a>>32,c)}
+    if k==13 {bannerLink(ctx,a,c,s)}
+    if k==14 {button(ctx,a,c,s)}
+    if k==15 {register(ctx,a,c)}
+    if k==16 {
+        p=4*((yp(a)+ctx[73])*1920+xp(a)+ctx[72]) s=ctx[10][2][33+c]
+        for j in 0 .. len(s)/2760 {paste(ctx[0],p+7680*j,s[j*2760:(j+1)*2760])}
+    }
+    if k==17 {nBar(ctx,a,vec3(c&65535,c>>16,0),d)}
+    if k==18 {layer(ctx,a)}
+    if k==19 {tabWash(ctx,a,c,d)}
+    if k==20 {fallMark(ctx,a,ctx[10][2][43+c],d)}
+    if k==21 {ctx[TOAST]=s}
+    if k==23 {
+        s=ctx[10][2][49]
+        if len(s) {fallMark(ctx,a+at(48,48),s[36864*c:36864*c+36864],0)}
+    }
+    if k==22 {popup(ctx,FDESK) ctx[PAGE]=c}
+}
+# 96 by 96 pixels with an alpha byte, around a place or, with d, a district.
+fn fallMark(ctx,a,s,d) {
+    if d {a=projection(ctx,d-1)-at(0,34)}
+    for j in 0 .. len(s)/4 {
+        x=xp(a)-48+j%96 y=yp(a)-48+j/96 c=get4(s,j*4)
+        p=4*((y+ctx[73])*1920+x+ctx[72])
+        if c>>24 and p>=0 and p<AREA {dot(ctx,x,y,tint(get4(ctx[0],p),c,(c>>24)+1))}
+    }
+}

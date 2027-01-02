@@ -120,7 +120,7 @@ fn changeTerms(g,p,d) {
 # than a pass and a chest of silver. A home gate is never expendable.
 fn keyWorth(g,i,p) {
     r=g[1][i]
-    if house(p)==i or p==0 or p==r[CITY] {return 100}
+    if house(p)==i or p==ashSeat(g) or p==r[CITY] {return 100}
     v=4*wharf(p)+3*(customIndex(p)==customIndex(home(i)))+2*riteBonus(g,i,p)
     v+=3*(r[INTENT]==1)-3*(r[INTENT]==3)-warWear(g,i)/15
     v+=2*((g[3][p]&IRRIGATE)!=0)+2*((g[3][p]&BAZAAR)!=0)

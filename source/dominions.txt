@@ -79,8 +79,9 @@ fn sponsorsOfYun(g) {
     return n
 }
 fn electionLaw(g,i) {
-    if i!=crown(g) {return "Must hold Red Stair"}
-    if occupiedBy(g,0)!=NONE {return "Secure Red Stair in a treaty"}
+    if not ashEmpire(g) {return "The throne is vacant. Press X."}
+    if i!=crown(g) {return "Must hold the imperial seat"}
+    if occupiedBy(g,ashSeat(g))!=NONE {return "Secure the capital in a treaty"}
     b=throne(g,i) r=g[1][i]
     if restored(g,i) {return "The court has taken its oath"}
     if not i and not b[LOSTSEAT] {return "The old seal is unbroken"}
@@ -95,6 +96,7 @@ fn recrown(g,i) {
     if len(electionLaw(g,i)) {return 0}
     b=throne(g,i) r=g[1][i]
     b[CROWNED]=season(g)+1
+    if i {ashAnnounce(g,i)}
     r[VAULT]-=39 sway(g,14) moveBy(r,FAME,18)
     for j in 0 .. 15 {if bonds(g,j) {esteem(g[1][j],14)}}
     line(g,45,vec3(i,i,lostStair(g)))
@@ -177,7 +179,7 @@ fn checkMandates(g,i) {
 # spends public credit, shocks the court and sends copyists out for years.
 fn openDoorLaw(g,i) {
     b=throne(g,i) r=g[1][i]
-    if i!=crown(g) {return "Only the keeper of Red Stair"}
+    if not ashEmpire(g) or i!=crown(g) {return "Only a reigning court"}
     if g[0][AUTH]>=62 {return "The imperial seal is recognized"}
     if b[TRIBUNE]>season(g) {return join("Next inspection ",decimal(b[TRIBUNE]+684))}
     if r[FAME]<14 {return "Need 14 fame"}
@@ -301,7 +303,7 @@ fn betray(g,i,j) {
 # never another house's vote or its title.
 fn ambitionYear(g,i,w,k) {
     b=throne(g,i) r=g[1][i]
-    if i==crown(g) and r[PEACE]>=45 {
+    if ashEmpire(g) and i==crown(g) and r[PEACE]>=45 {
         if (g[0][AUTH]<49 or not restored(g,i) and b[LOSTSEAT]) and w<66 and crownOrder(g,i,1414,0) {return 1}
         if r[VAULT]>=39 and crownOrder(g,i,1413,0) {return 1}
         if not i and lostStair(g) and not restored(g,i) and w<51 {

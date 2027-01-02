@@ -1,0 +1,84 @@
+fn skyTale(k) {
+    if not k {return "The draw buckets come back heavy. At noon the youngest turns one over. A single oyster has grown around the rope."}
+    if k==1 {return "Snow peels off the eaves and creeps up the pass. The watch strings orange yarn between the soldiers' ankles."}
+    if k==2 {return "By dawn the bell founders can milk their moulds. A dealer buys the first cup. Everyone remembers who sold it."}
+    if k==3 {return "The pickers learn to pack in the dark. The god accepts every third basket unopened, even when it is full of leaves."}
+    return "The wave stands so still that a captain has time to walk inland and ask her sister to bring out their father's boat."
+}
+fn skyConsequence(k,s) {
+    if not k {return join("Lose ",decimal(3*s)," rice. Irrigation earns 4 rice instead.")}
+    if k==1 {return join("Lose ",decimal(2*s)," troops. A watch gains 5 resolve instead.")}
+    if k==2 {return join("Gain ",decimal(4*s)," silver. Without a tower lose ",decimal(2*s)," peace.")}
+    if k==3 {return join("Free courts lose ",decimal(2*s)," rice and gain 5 resolve. Tribute earns 7 rice.")}
+    return join("Lose ",decimal(3*s)," silver. A pact earns 9 instead.")
+}
+fn skySigil(ctx,k,p,c) {
+    x=xp(p) y=yp(p)
+    circle(ctx,p,38,INK) ring(ctx,p,38,c) ring(ctx,p,33,AZ_LINE)
+    if k==0 {
+        for i in 0 .. 4 {slab(ctx,rect(x-20+i*11,y-15,7,23),c)}
+        slab(ctx,rect(x-22,y-8,44,4),INK) slab(ctx,rect(x-15,y+14,30,2),LIGHT)
+    }
+    if k==1 {
+        for i in 0 .. 3 {
+            z=x-24+11*i
+            stroke(ctx,at(z,y+11),at(z+13,y-12),c) stroke(ctx,at(z+13,y-12),at(z+24,y+11),c)
+            gem(ctx,at(z+13,y-12),4,LIGHT)
+        }
+    }
+    if k==2 {
+        for i in 0 .. 15 {slab(ctx,rect(x-5-i,y-15+i*2,10+2*i,2),c)}
+        gem(ctx,at(x,y+17),5,LIGHT) ring(ctx,at(x,y-15),6,c)
+    }
+    if k==3 {
+        for i in 0 .. 6 {circle(ctx,at(x-14+i%3*14,y-7+i/3*14),6,c)}
+        stroke(ctx,at(x,y-16),at(x+12,y-24),LIGHT)
+    }
+    if k==4 {
+        ring(ctx,p,22,c) circle(ctx,at(x+5,y+4),18,c) circle(ctx,at(x-1,y-1),15,INK)
+        gem(ctx,at(x,y),5,LIGHT)
+    }
+}
+fn skyRow(ctx,k,n) {
+    g=ctx[G] a=ash(g) c=rColor(number(wordAt("1 5 4 3 2",k)))
+    y=186+n*116 safe=rdSteps(g,k)==4
+    tone(ctx,rect(38,y,1364,111),0x1a3137,0x11252b)
+    if not n and a[7] {edgeBox(ctx,rect(38,y,1364,111),c)}
+    skySigil(ctx,k,at(99,y+54),c)
+    d=join(decimal(n+1),"    /    ",rdRegion(k))
+    if a[7] and stamp(g)+n<=883 {d=join(decimal(lo(883,stamp(g)+n)),"    /    ",rdRegion(k))}
+    if a[7] and stamp(g)+n>883 {d=join("Beyond 883    /    ",rdRegion(k))}
+    nFit(ctx,rect(166,y+17,308,2),d,c)
+    nFit(ctx,rect(166,y+56,307,2),ashFloodName(k),BONE)
+    para(ctx,rect(491,y+17,415,1),skyTale(k),PAPER)
+    s=skyConsequence(k,hi(1,ashStage(g)))
+    if a[8] {s="Salt in the soil costs 2 rice. A finished road brings 3 peace instead."}
+    else if safe {s=split("Fresh wells bring 4 rice.|The high watch earns 5 resolve.|Foundries sell pearl without losing peace.|Uncounted stores bring 7 rice.|Convoys earn 9 silver.",124)[k]}
+    para(ctx,rect(931,y+16,445,1),s,AZ_PEARL)
+    z=""
+    for j in 0 .. 15 {
+        if alive(g,j) and not ashMask(g,j) and rdHome(house(g[1][j][CITY]))==k {z=join(z,title(g,j),"   ")}
+    }
+    if not len(z) {z="No resident court"}
+    if safe {z=join("Road kept    /    ",z)}
+    nFit(ctx,rect(931,y+80,445,1),z,c)
+}
+fn skyDesk(ctx) {
+    g=ctx[G] a=ash(g)
+    layer(ctx,rect(0,0,1440,900))
+    azSign(ctx,at(66,51))
+    label(ctx,pen(113,27,5),"The weather of a god",AZ_PEARL)
+    button(ctx,rect(916,30,161,42),2999,"Five Roads    J")
+    button(ctx,rect(1088,30,153,42),2900,"Relics    I")
+    button(ctx,rect(1252,30,146,42),2998,"Close    Esc")
+    azVein(ctx,at(38,98),1364)
+    s="If the empire leaves its seat empty, Nacre can bring five seasons of unnatural weather to the basin."
+    if a[7] {s="Next five winters at current strength. The tide follows each court's residence. A finished road protects the entire region."}
+    if a[8] {s="The god is dead. The tide still visits the districts. A finished road turns a bad harvest into a day of remembrance."}
+    nFit(ctx,rect(40,119,1351,2),s,WARM)
+    n=ashFront(g,season(g)+1)
+    for j in 0 .. 5 {skyRow(ctx,(n+j)%5,j)}
+    azVein(ctx,at(38,788),1364)
+    label(ctx,pen(40,815,2),"The people who moved away",WARM)
+    para(ctx,rect(460,814,905,1),"An exiled court on its old road gains 3 support when the tide reaches home, or 8 if that road is complete. The road remembers its people even when the land changes hands.",BONE)
+}

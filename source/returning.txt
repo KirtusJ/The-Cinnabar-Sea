@@ -8,7 +8,7 @@ fn safeHaven(g,i,j) {
     if i!=us(g) and j==us(g) and exileHost(g,i)!=j {return 0}
     k=g[2][home(i)]
     if accord(g,j,k) and regard(g,j,k)>=68 {return 0}
-    return regard(g,i,j)>=42 or atWar(g,j,k) or foe(g,j)==k or j==crown(g) and i>0
+    return regard(g,i,j)>=42 or atWar(g,j,k) or foe(g,j)==k or ashEmpire(g) and j==crown(g) and i>0
 }
 fn haven(g,i) {
     best=NONE score=-100 j_=g[2][home(i)]
@@ -51,7 +51,7 @@ fn groundSupport(g,i,p) {
     if z[WARD] {n-=11}
     if g[3][p]&TOWER {n-=8}
     if z[CITY]==p {n-=14}
-    if p==0 {n-=g[0][AUTH]/5}
+    if p==ashSeat(g) {n-=g[0][AUTH]/5 if ashGod(g) {n-=ash(g)[6]}}
     for k in 0 .. 3 {
         u=army(g,j,k)
         if u[TARGET]==NONE and staff(g,j,k)[CO_SEAT]==p {n-=lo(34,u[HOST]/3)}
@@ -100,7 +100,7 @@ fn investExile(g,i,p) {
     army_[CO_ROLL]=r[HOST] army_[CO_RICE]=58
     r[REQUEST]=0 r[REBUFF]=season(g)+2
     if h!=NONE and alive(g,h) and h!=i {
-        if h==crown(g) {r[DUTY]=officeFor(i) r[LOYAL]=71}
+        if ashEmpire(g) and h==crown(g) {r[DUTY]=officeFor(i) r[LOYAL]=71}
         else if allyCount(g,h)<3 and allyCount(g,i)<3 and not truce(g,i,h) {signPact(g,i,h)}
     }
     restoreBench(g,i,p)

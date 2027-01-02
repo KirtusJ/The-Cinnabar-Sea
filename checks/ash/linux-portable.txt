@@ -1,0 +1,22 @@
+Linux (none) 6.1.0-50-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+PORTABLE-MANIFEST
+Checks.md: OK
+Cinnabar: OK
+README.md: OK
+notices/Canary-MIT.txt: OK
+notices/Cinzel-OFL.txt: OK
+notices/Game.md: OK
+notices/Humboldt-MIT.txt: OK
+notices/Lato-OFL.txt: OK
+notices/Origin.md: OK
+rebuild.sh: OK
+PORTABLE-GAME
+PASS Linux SDL2 mouse and key queue, 3 x 1920x1080 frame readback, pending decision on disk, annual account
+PASS 200 closes, final ledger on disk, private letters, winter 883 atlas readback
+PASS The Empire Below, SDL relay map, delivery, letter receipt, save restore
+PASS The Common Table, wedding pot purchase, use and reload, People, back room and items frame readback, eight extra supporters and a landing at Twin Rafts
+PASS The Ash Interregnum, all three Dais openings, separate seats, regency, tribute, witness, one writ, roll, relics, weather, roads, field notes, timeline, two winters and disk reload
+2841cc24da7c5e06105117a2f6ef1fd8f9780592e4940db993cb8498e60eef54  cinnabar-selftest.sav
+PORTABLE-SUCCESS
+GUEST EXIT 0
+[   67.451196] reboot: Power down

@@ -1,4 +1,4 @@
-use dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper,trucepage,workshops,inscription,ninthtrials,veindesk,dragondesk,housebook
+use views,dispatch,folio,ships,showcase,earlier,papers,counsel,field,roads,contact,supper,trucepage,workshops,inscription,ninthtrials,veindesk,dragondesk,housebook,fallboard,ashdesk,ashvault,ashroadsdesk,ashsky
 # Dispatch user input against the same rectangular targets we draw.
 # 1..99 chrome, 101..157 land, 201..215 banners, 301..324 orders,
 # 400..403 books, 501..515 courts, 600..650+ decisions and ledgers.
@@ -32,31 +32,6 @@ fn loaded(ctx,z) {
     overview(ctx) popup(ctx,0)
     if pending(z) {popup(ctx,60)}
     if season(z)==200 {popup(ctx,61)}
-}
-fn views(ctx,which) {
-    if which==VDESK {vDesk(ctx)}
-    else if which==DDESK {ddDesk(ctx)}
-    else if which==NDESK {nDesk(ctx)}
-    else if which==NTRIALS {nTrials(ctx)}
-    else if which==74 {trucePage(ctx)}
-    else if which==75 {crownPage(ctx)}
-    else if which==76 {waterPage(ctx)}
-    else if which==70 {supperPage(ctx)}
-    else if which==ROADS {roadPage(ctx)}
-    else if which==REPORTS {returns(ctx)}
-    else if which==WAR {warPage(ctx)}
-    else if which==CASES {recordPage(ctx)}
-    else if which==STUDIO {museum(ctx)}
-    else if which==5 {storage(ctx)}
-    else if which==6 {how(ctx)}
-    else if which==7 {gameMenu(ctx)}
-    else if which==12 {bookPage(ctx)}
-    else if which==13 {scoreBoard(ctx)}
-    else if which==14 {houseBook(ctx)}
-    else if which==19 {industryPage(ctx)}
-    else if which==60 {decision(ctx)}
-    else if which==61 {ending(ctx)}
-    else if which==62 {ask(ctx)}
 }
 const DRIFT=86
 const SAVEHITS=87
@@ -102,12 +77,15 @@ fn ddArrive(ctx) {
         over=k==5 and b[0]==5 and b[9]==season(g)
         if woke or over {popup(ctx,DDESK) ctx[PAGE]=k ctx[SPEED]=0}
     }
+    # So does the water. The second program names the page.
+    if g[12][11279] and not ctx[MODAL] {fallShow(ctx,3,0)}
 }
 fn stepYear(ctx) {
     ctx[DRIFT]=0
     g=ctx[G] i=us(g)
     if not ctx[STAGE] or ctx[MODAL] {return 0}
     if season(g)>=200 {popup(ctx,61) return 0}
+    won_=ashCivic(g)
     door=openReturn(g,i)
     benches=flotilla(g,i)[3]
     standing=alive(g,i) before=crown(g) rival=blocAge(g)
@@ -139,6 +117,25 @@ fn stepYear(ctx) {
     }
     if not rival and blocAge(g) {ctx[SPEED]=0 ctx[TOAST]="Three petitions challenge the court. Open Mandate and choose Claimants."}
     if vState(g)[0] {vNotice(ctx)}
+    a_=ash(g)
+    if a_[3]==season(g) or a_[11] and before!=crown(g) or a_[62+i]==season(g) or a_[14]==i+1 and a_[15]==season(g)+2 {
+        ctx[SPEED]=0
+        ctx[TOAST]=join(ashPhase(g)," at ",locale(g,a_[1]),". Press X for the court and witnesses.")
+        if a_[11] {ctx[TOAST]="The palace is yours. Press X to decide where to sleep and whose name will stand."}
+        if a_[14]==i+1 {ctx[TOAST]="Nacre calls for your house in two winters. Press X to prepare."}
+        if a_[62+i]==season(g) {ctx[TOAST]="The assessors have your keys. Press X and hear the people in the queues."}
+    }
+    if a_[7] {
+        if season(g)==a_[7] {ctx[TOAST]="Fresh water tastes of salt. Open the Five Roads with J. The court waits at X."}
+        if a_[8]==season(g) {
+            ctx[TOAST]="Nacre has fallen. The roads remember. Open J for the provinces."
+            if ashLife(g)[68] {ctx[TOAST]="The Last Fang has come to you. Open your cabinet with I."}
+            if ashLife(g)[69] {ctx[TOAST]="The First Hour and the Last Fang. You have both. Press I to hear the dawn."}
+        }
+    }
+    if not won_ and ashCivic(g) {
+        ctx[TOAST]="Civic victory. The five roads have sent you the Sixth Seal. Your place in the histories is secure."
+    }
     if pending(g) {popup(ctx,60)}
     if season(g)==200 {popup(ctx,61)}
     else {nArrive(ctx) ddArrive(ctx)}
@@ -282,6 +279,13 @@ fn bindChoice(ctx,id) {
 }
 fn action(ctx,id) {
     ctx[111]=0 ctx[DRIFT]=0 g=ctx[G] ctx[READY]=1
+    if ctx[STAGE] and (id==2900 or id==2999 or id==2997 or id==2998) {return ashVisit(ctx,id)}
+    if ctx[MODAL]==ASHVAULT {return vaultControl(ctx,id)}
+    if ctx[MODAL]==ROADDESK {return roadsControl(ctx,id)}
+    if ctx[MODAL]==ASHSKY {return 0}
+    if ctx[MODAL]==ASHDESK {return ashControl(ctx,id)}
+    if id==2800 and ctx[STAGE] and fallWet(g) {popup(ctx,FDESK) return 1}
+    if id==2800 and (not ctx[MODAL] or ctx[MODAL]==61) {ashOpen(ctx) return 1}
     if ctx[MODAL]==VDESK {return vControl(ctx,id)}
     if id==2292 and ctx[MODAL]==61 and vState(g)[0] {vOpen(ctx) ctx[PAGE]=9 return 1}
     if id==2291 and ctx[STAGE] and not ctx[MODAL] and vState(g)[0] {vShowWorld(ctx) return 1}
@@ -293,6 +297,11 @@ fn action(ctx,id) {
     if id==2290 and not ctx[MODAL] {vOpen(ctx) return 1}
     if ctx[MODAL]==NDESK {return nControl(ctx,id)}
     if ctx[MODAL]==DDESK {return ddControl(ctx,id)}
+    if ctx[MODAL]==FDESK {
+        if id==4 {popup(ctx,0)} else {fallShow(ctx,3,id)}
+        return 1
+    }
+    if id==2700 and ctx[STAGE] and not ctx[MODAL] {popup(ctx,FDESK) return 1}
     if id==2600 and ctx[STAGE] and not ctx[MODAL] and not dAsleep(g) {popup(ctx,DDESK) ctx[PAGE]=hi(0,ddAwake(g)) return 1}
     if ctx[MODAL]==NTRIALS {
         if id==4 {popup(ctx,0)}
@@ -369,7 +378,7 @@ fn action(ctx,id) {
 fn mapArea(x,y) {return x>=0 and x<1506 and y>=126 and y<994}
 fn tap(ctx,x,y) {
     id=hit(ctx,x,y)
-    if id {if id==745 {ctx[MOUSEX]=x} action(ctx,id) return id}
+    if id {if id==745 or id==2882 {ctx[MOUSEX]=x} action(ctx,id) return id}
     if ctx[MODAL]==ATLAS and x>=0 and x<1506 and y>=96 and y<882 {
         p=mapPick(ctx,x,y)
         if p>=0 {dateAction(ctx,101+p) return 101+p}
@@ -395,12 +404,24 @@ fn track(ctx,x,y) {
 }
 fn commandKey(ctx,k) {
     if k==1073741892 {ctx[QUICK]=37 return 0}
+    if ctx[STAGE] and ashVisitKey(ctx,k) {return 0}
+    if ctx[MODAL]==ASHDESK {ashKey(ctx,k) return 0}
+    if k=='x' and (not ctx[MODAL] or ctx[MODAL]==61) {action(ctx,2800) return 0}
     if ctx[MODAL]==VDESK {vKey(ctx,k) return 0}
     if ctx[MODAL]==61 and k==117 and vState(ctx[G])[0] {action(ctx,2292) return 0}
     if not ctx[MODAL] and k==118 and ctx[STAGE] and vState(ctx[G])[0] {action(ctx,2291) return 0}
     if not ctx[MODAL] and k==117 {action(ctx,2290) return 0}
     if ctx[MODAL]==NDESK {nKey(ctx,k) return 0}
     if ctx[MODAL]==DDESK {ddKey(ctx,k) return 0}
+    if ctx[MODAL]==FDESK {
+        p=ctx[PAGE]&255
+        if k==27 or k==13 or k=='f' {popup(ctx,0)}
+        if k>48 and k<53 {fallShow(ctx,3,k-48)}
+        if k==9 or k==1073741903 {action(ctx,2701+(p+1)%7)}
+        if k==1073741904 {action(ctx,2701+(p+6)%7)}
+        return 0
+    }
+    if not ctx[MODAL] and k=='f' {action(ctx,2700) return 0}
     if not ctx[MODAL] and ctx[STAGE] and k=='d' {action(ctx,2600) return 0}
     if ctx[MODAL]==NTRIALS {
         if k>=49 and k<=52 {action(ctx,2256+k-49)}

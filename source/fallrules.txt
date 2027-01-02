@@ -1,0 +1,800 @@
+use council,falltext,findrules
+# THE WATER SITS DOWN. Binding design: design/Water.md.
+# State is 1024 zero bytes at g[12][11264:12288]. This module belongs to
+# the second program. Nothing in the ordinary campaign calls it directly.
+# Beyond the design: head 60 winter the lent soldiers go home, 61 how many,
+# 62 the free audience is used, 63 the verdict is written. Court byte 11
+# holds the offices that court carried home, as bits.
+const FALL=11264
+const FALL_LINGER=12
+fn fell(g) {return g[12][FALL:FALL+1024]}
+fn fCourt(g,i) {n=FALL+64+16*i return g[12][n:n+16]}
+fn fGround(g,p) {return g[12][FALL+304+p]}
+fn fMark(g,p,bit) {g[12][FALL+304+p]|=bit}
+fn fTalk(g,n) {p=FALL+368+12*n return g[12][p:p+12]}
+fn fGod(g) {
+    z=fell(g)
+    if not z[4] {return NONE}
+    return z[4]-1
+}
+fn fDigit(n) {return lo(250,hi(0,n))}
+fn fBits(v) {
+    n=0
+    for k in 0 .. 8 {n+=(v>>k)&1}
+    return n
+}
+fn fPlayer(g) {return us(g)<15 and us(g)!=fGod(g)}
+fn fKneels(g,i) {return fCourt(g,i)[0]==3 and alive(g,i)}
+# One thing may be waiting on the desk. The later matter wins.
+fn fPop(g,n) {
+    z=fell(g)
+    if us(g)>=15 {return 0}
+    if "016435721"[n]>="016435721"[z[15]] {z[15]=n}
+}
+# News 167 shut, 168 relit, 169 he sits, 170 at a door, 171 kneels,
+# 172 stalls, 173 inland, 174 refuses, 175 Thing, 176 ended, 177 the chair.
+# Water follows the roads, one step in two winters. It takes the valley
+# seat of a mountain people and never climbs to their upper villages.
+fn fPeak(p) {return biome(house(p))==2 and p!=home(house(p))}
+fn fSteps(g) {
+    d=bytes(57)
+    for p in 1 .. 57 {d[p]=99}
+    for n in 1 .. 15 {
+        for p in 1 .. 57 {
+            if d[p]<99 or fPeak(p) {continue}
+            for a in 0 .. len(g[5][p]) {if d[g[5][p][a]]==n-1 {d[p]=n break}}
+            if d[p]<99 or n<3 or p!=home(house(p)) or not waterHouse(house(p)) {continue}
+            for j in 0 .. 15 {if waterHouse(j) and d[home(j)]==n-2 {d[p]=n break}}
+        }
+    }
+    return d
+}
+fn fFlood(g) {
+    z=fell(g) d=fSteps(g) n=(season(g)-z[5])/2
+    for p in 0 .. 57 {if d[p]<=n {fMark(g,p,1)}}
+}
+fn fWet(g,i) {
+    n=0
+    for p in 0 .. 57 {if g[2][p]==i and fGround(g,p)&1 {n+=1}}
+    return n
+}
+# The best dry place left: the home valley first, then whatever is high.
+fn fDry(g,i) {
+    best=NONE s=-1
+    for p in 0 .. 57 {
+        if g[2][p]!=i or fGround(g,p)&3 or occupiedBy(g,p)!=NONE {continue}
+        v=10*fPeak(p)+4*(house(p)==i)+3*(g[3][p]>0)
+        if v>s {s=v best=p}
+    }
+    return best
+}
+fn fNear(g,p,skip) {
+    best=NONE s=0
+    for q in 0 .. 57 {
+        j=g[2][q]
+        if j==skip or not alive(g,j) {continue}
+        d=d2(g[9][p][0]-g[9][q][0],g[9][p][1]-g[9][q][1])
+        if best==NONE or d<s {best=j s=d}
+    }
+    return best
+}
+fn fLog(g) {c=bytes(2048) paste(c,0,g[0]) return c}
+fn fUnlog(g,c) {
+    paste(g[0],64,c[64:1984]) g[0][HEAD]=c[HEAD] g[0][ROWS]=c[ROWS]
+}
+
+# 1. THE OFFICES
+fn fEmbargoes(g) {
+    n=0
+    for j in 0 .. 15 {if g[12][SHUT+2*j] and g[12][SHUT+2*j+1]>season(g) {n+=1}}
+    return n
+}
+fn fNewKeeper(g) {
+    for n in 1 .. 5 {
+        if season(g)<n {break}
+        if g[10][(season(g)-n)*120+ashSeat(g)]!=crown(g) {return 1}
+    }
+    return 0
+}
+fn fCause(g,k) {
+    c=crown(g)
+    if not k {
+        n=0
+        for i in 0 .. 15 {n+=warCount(g,i)}
+        return n>=6
+    }
+    if k==1 {return g[1][c][RICE]<20}
+    if k==2 {return fEmbargoes(g)>0}
+    if k==3 {return fNewKeeper(g)}
+    if k==4 {return investiture(g,c)<3}
+    return 1
+}
+# It goes to whoever lives near and owes the throne least.
+fn fCarrier(g) {
+    best=NONE s=0 z=fell(g)
+    for j in 0 .. 15 {
+        if j==crown(g) or j==us(g) or not alive(g,j) {continue}
+        a=g[9][g[1][j][CITY]]
+        d=d2(a[0],a[1]-15)/1000+300*bonds(g,j)
+        for k in 0 .. 6 {if z[48+k]==j+1 {d+=500}}
+        if best==NONE or d<s {best=j s=d}
+    }
+    return best
+}
+fn fShut(g,k,i,cause) {
+    z=fell(g)
+    z[0]|=1<<k z[2]=season(g)+1 z[40+k]=season(g)+1 z[48+k]=0
+    if i!=NONE {z[48+k]=i+1 moveBy(g[1][i],VAULT,25) b=fCourt(g,i) b[11]|=1<<k}
+    line(g,167,vec3(i,k,cause))
+    fPop(g,1)
+}
+fn fLight(g,k,i) {
+    z=fell(g)
+    if z[48+k] {b=fCourt(g,z[48+k]-1) b[11]&=63-(1<<k)}
+    z[0]&=63-(1<<k) z[40+k]=0 z[48+k]=0
+    line(g,168,vec3(i,k,0))
+}
+fn fOfficeYear(g) {
+    z=fell(g)
+    if ashEmpire(g) and g[0][AUTH]>=60 {z[1]=fDigit(z[1]+1)} else {z[1]=0}
+    if z[1]>=10 and z[0] {
+        last=0
+        for k in 0 .. 6 {if z[40+k]>z[40+last] {last=k}}
+        z[1]=0 fLight(g,last,crown(g))
+    }
+    if g[0][AUTH]>=10 or z[0]==63 or z[2] and season(g)+1<z[2]+2 {return 0}
+    for k in 0 .. 6 {
+        if z[0]&(1<<k) or not fCause(g,k) {continue}
+        fShut(g,k,fCarrier(g),1)
+        return 1
+    }
+    for k in 0 .. 6 {if not (z[0]&(1<<k)) {fShut(g,k,fCarrier(g),0) return 1}}
+}
+fn fAble(g,i) {
+    r=g[1][i]
+    return alive(g,i) and r[VAULT]>=120 and r[PEACE]>=60 and r[FAME]>=40
+}
+fn fTakeChair(g,i) {
+    z=fell(g)
+    a=ash(g) empty=not ashEmpire(g)
+    if empty {a[0]=0 a[15]=0 a[154]=0}
+    if crown(g)!=i {annex(g,i,ashSeat(g))}
+    g[1][i][DUTY]=0 g[1][i][LOYAL]=100
+    g[1][i][CITY]=ashSeat(g) z[24]=1 z[25]=i+1
+    a[11]=0 a[13]=0 a[4]=lo(50,a[4])
+    # Nobody was Emperor. Whoever said "I am" begins a calendar.
+    if empty {ashAnnounce(g,i)}
+    g[1][i][VAULT]-=lo(120,g[1][i][VAULT])
+    g[0][AUTH]=40 z[3]=0 z[1]=0
+    for k in 0 .. 3 {
+        last=NONE
+        for n in 0 .. 6 {if z[0]&(1<<n) and (last==NONE or z[40+n]<z[40+last]) {last=n}}
+        if last!=NONE {fLight(g,last,i)}
+    }
+    fSettle(g)
+    line(g,177,vec3(i,9,0))
+}
+fn fChair(g) {
+    z=fell(g)
+    if z[3]==1 {return fSit(g)}
+    if z[0]!=63 or season(g)<40 or season(g)>150 {return 0}
+    # A vacant seat is offered to Nacre first. He is the one who waited.
+    if not ashEmpire(g) {
+        if ash(g)[15] {return 0}
+        # After that a claimant may still come home before the water does.
+        if not (fPlayer(g) and fAble(g,us(g))) and roll(g,0,11267)%FALL_LINGER {return 0}
+    }
+    if fPlayer(g) and fAble(g,us(g)) {z[3]=1 fPop(g,2) return 1}
+    o=roll(g,0,11265)%15
+    for n in 0 .. 15 {
+        i=(o+n)%15
+        if i!=us(g) and fAble(g,i) and roll(g,i,11266)%8==0 {fTakeChair(g,i) return 1}
+    }
+    return fSit(g)
+}
+
+# 2. HE SITS. An empty house lends him its chair. The ledger needs a
+# holder for every district, and a holder who never issues an order.
+fn fSeatFor(g) {
+    if us(g)!=0 {return 0}
+    for i in 1 .. 15 {if not alive(g,i) {return i}}
+    best=1
+    for i in 2 .. 15 {if g[1][i][SIZE]<g[1][best][SIZE] {best=i}}
+    return best
+}
+fn fLeave(g,i,p) {
+    j=house(p)
+    if j==i or not alive(g,j) or j==fGod(g) {j=fNear(g,p,i)}
+    if j!=NONE {annex(g,j,p)}
+}
+fn fSit(g) {
+    z=fell(g) c=crown(g) s=fSeatFor(g) lived=alive(g,c)
+    z[4]=s+1
+    note_=fLog(g)
+    # Wherever the last court carried the seal, he sits down at Red Stair.
+    ashRelease(g) a=ash(g) a[0]=0 a[1]=0 a[2]=0 a[15]=0 a[154]=0
+    for p in 1 .. 57 {if g[2][p]==s {fLeave(g,s,p)}}
+    r=g[1][s] b=throne(g,s)
+    if crown(g)!=s {
+        r[CITY]=0 r[DUTY]=4 r[LOYAL]=100
+        annex(g,s,0)
+        restoreBench(g,s,0)
+    }
+    b[REFUGE]=NONE b[FRIENDS]=0 b[ORDERED]=0 b[TRUSTEE]=NONE b[GATHER]=0 b[RETURNING]=0
+    fUnlog(g,note_)
+    withdrawWars(g,s) checkPatrons(g,s) warReturn(g,s)
+    z[3]=2 z[5]=season(g) z[7]=1 z[10]=0
+    line(g,169,vec3(c,0,0))
+    if lived and c!=s and not alive(g,c) {line(g,7,vec3(c,0,0))}
+    fMark(g,0,1)
+    fHush(g) fPop(g,3)
+    return 1
+}
+# Nobody petitions a river. The delegates roll up their papers.
+fn fNoDelegates(g) {
+    q=stools(g)
+    if not q[0] {return 0}
+    paste(q,0,bytes(7)) q[12]=0 q[13]=0
+    for i in 0 .. 15 {b=throne(g,i) b[40]=0}
+}
+fn fPeace(g,i,j,n) {
+    if atWar(g,i,j) {clearWar(g,i,j)}
+    breakCamp(g,i,j) breakCamp(g,j,i)
+    if truce(g,i,j)<n {doubleEntry(g,i,j,(450<<8)+season(g)+n)}
+}
+# The rules of his house, kept every winter, also after he has gone:
+# the chair does not act, nobody marches on it, and no crown exists.
+fn fHush(g) {
+    s=fGod(g) r=g[1][s]
+    if crown(g)!=s {note_=fLog(g) annex(g,s,0) fUnlog(g,note_)}
+    for p in 1 .. 57 {if g[2][p]==s {fLeave(g,s,p)}}
+    for i in 0 .. 15 {
+        q=g[1][i]
+        if i==s {continue}
+        if q[DUTY]!=4 {q[DUTY]=4 q[LOYAL]=34}
+        if accord(g,s,i) {doubleEntry(g,s,i,225<<8)}
+        fPeace(g,s,i,3)
+    }
+    for k in 0 .. 3 {u=army(g,s,k) u[HOST]=0 u[TARGET]=NONE}
+    r[DUTY]=0 r[CITY]=0 r[LOYAL]=100 r[PEACE]=100 r[INBOX]=0 r[REQUEST]=0
+    r[VOYAGE]=0 r[RICE]=150 r[VAULT]=100
+    b=levyBook(g,s) b[0]=0 b[2]=0 b[5]=season(g)+1
+    fNoDelegates(g)
+    g[0][AUTH]=0
+}
+# A letter may have been on the desk when the world it speaks of ended:
+# a petition for the stair, a patent from the throne, a call to a war that
+# is over. Nobody could answer it, so the courier takes it back.
+fn fPost(g) {
+    i=us(g)
+    if i>=15 {return 0}
+    r=g[1][i] id=r[INBOX] stale=blocLetter(id) or id==58
+    if id>=81 and not stale and not firingLetter(id) and not pilotLetter(id) {
+        for n in 0 .. 2 {if redDocket(g,i,id,n)[1]=='!' and not canRaiseWar(g,i,shrine(g,i)[7]) {stale=1}}
+    }
+    if stale {r[INBOX]=0 r[REQUEST]=0}
+}
+# Everyone on their knees is at peace with everyone else on theirs.
+fn fConcord(g) {
+    for i in 0 .. 15 {
+        if not fKneels(g,i) {continue}
+        for j in 0 .. i {if fKneels(g,j) {fPeace(g,i,j,2)}}
+    }
+}
+fn fKneel(g,i) {
+    b=fCourt(g,i) z=fell(g)
+    b[0]=3 b[1]=season(g)+1 b[7]=season(g)+5
+    line(g,171,vec3(i,0,0))
+    if i==us(g) {z[10]=season(g)+1}
+    fConcord(g)
+    return 1
+}
+fn fStall(g,i) {
+    b=fCourt(g,i)
+    b[0]=2 b[1]=season(g)+1 b[8]+=1
+    moveBy(g[1][i],RICE,-20)
+    line(g,172,vec3(i,b[8],0))
+    return 1
+}
+fn fInland(g,i) {
+    b=fCourt(g,i) r=g[1][i] p=fDry(g,i)
+    b[0]=5 b[1]=season(g)+1
+    r[CITY]=p calm(r,-15)
+    checkPatrons(g,i)
+    line(g,173,vec3(i,0,p))
+    return 1
+}
+fn fScale(g,i,top,bot) {
+    for k in 0 .. 3 {
+        u=army(g,i,k)
+        if u[HOST] {u[HOST]=hi(1,lo(250,u[HOST]*top/bot))}
+    }
+    settleRoll(g,i)
+}
+fn fSink(g,p) {
+    fMark(g,p,3) g[3][p]=0 g[8][p]=season(g)+4
+}
+fn fRefuse(g,i) {
+    b=fCourt(g,i) r=g[1][i] best=NONE s=-1
+    for p in 0 .. 57 {
+        if g[2][p]!=i or not (fGround(g,p)&1) or fGround(g,p)&2 {continue}
+        v=20*(p!=r[CITY])+3*(house(p)!=i)+roll(g,p,11270)%3
+        if v>s {s=v best=p}
+    }
+    b[0]=4 b[1]=season(g)+1 b[9]+=1
+    if b[9]>=2 {b[0]=6}
+    fScale(g,i,2,3) moveBy(r,FAME,8)
+    if best!=NONE {fSink(g,best)}
+    line(g,174,vec3(i,b[9],best))
+    return 1
+}
+fn fNeighbours(g,i) {
+    # Courts across a road, and those of them on their knees.
+    seen=bytes(15) n=0 k=0
+    for p in 0 .. 57 {
+        if g[2][p]!=i {continue}
+        for a in 0 .. len(g[5][p]) {
+            j=g[2][g[5][p][a]]
+            if j==i or j==fGod(g) or seen[j] {continue}
+            seen[j]=1 n+=1 k+=fKneels(g,j)
+        }
+    }
+    return vec3(n,k,0)
+}
+fn fAnswer(g,i,busy) {
+    # A court answers by what it is. The dice only decide between friends
+    # of the same answer. Returns 1 if it knelt.
+    b=fCourt(g,i) r=g[1][i] w=roll(g,i,11280)%100 n=fNeighbours(g,i)
+    # Strong, settled courts refuse one time in three. Anybody may, on the day.
+    proud=w<7+27*(r[HOST]>=45 and r[PEACE]>=70)
+    if n[0] and n[1]*2>=n[0] and w>=10 {proud=0}
+    if b[9] and w<40 {proud=1}
+    if proud and totalHost(g,i)>=40 {fRefuse(g,i) return 0}
+    if r[PEACE]>=45 and fDry(g,i)!=NONE and w>=78 {fInland(g,i) return 0}
+    if r[RICE]>=50 and b[8]<2 and w>=55 {fStall(g,i) return 0}
+    if busy {return 0}
+    return fKneel(g,i)
+}
+fn fAsk(g,i) {
+    b=fCourt(g,i) b[0]=1 b[1]=season(g)+1
+    line(g,170,vec3(i,0,g[1][i][CITY]))
+    if i==us(g) {fPop(g,4)}
+}
+fn fDoorYear(g) {
+    o=roll(g,0,11290)%15 taken=0
+    for n in 0 .. 15 {
+        i=(o+n)%15 b=fCourt(g,i) r=g[1][i]
+        if i==fGod(g) {continue}
+        if not alive(g,i) {if b[0]!=6 {b[0]=0 b[1]=0} continue}
+        since=season(g)+1-b[1]
+        if b[0]==3 or b[0]==6 {continue}
+        if b[0]==1 {
+            if i!=us(g) {taken+=fAnswer(g,i,taken)}
+            # He believes you. Three winters of silence is a yes.
+            else if since>=3 {if not taken {taken=fKneel(g,i)}} else {fPop(g,4)}
+            continue
+        }
+        if b[0]==2 and since<3 or b[0]==4 and since<12 {continue}
+        if b[0]==5 {
+            if not (fGround(g,r[CITY])&1) {continue}
+            p=fDry(g,i)
+            if p!=NONE {r[CITY]=p checkPatrons(g,i) continue}
+        }
+        if b[0]==4 or fGround(g,r[CITY])&1 {fAsk(g,i)}
+    }
+}
+fn fGive(g,i,k) {
+    b=fCourt(g,i) z=fell(g)
+    b[2]|=1<<k b[4]=fDigit(b[4]+12)
+    if i!=us(g) {return 0}
+    for n in 0 .. 16 {
+        p=944+4*n
+        if not z[p] {z[p]=season(g)+1 z[p+1]=k z[p+2]=i+1 break}
+    }
+    line(g,175,vec3(i,k,0))
+}
+fn fSalt(g) {
+    for p in 1 .. 57 {
+        if not (fGround(g,p)&2) {continue}
+        g[3][p]=0 g[8][p]=season(g)+4
+        moveBy(g[1][g[2][p]],RICE,-2)
+    }
+}
+fn fTribute(g) {
+    fSalt(g)
+    for i in 0 .. 15 {
+        b=fCourt(g,i) r=g[1][i]
+        if i==fGod(g) or not alive(g,i) {continue}
+        # The years themselves count: every second one on our knees, every one
+        # off them. At most 48, half of what the eight Things cost.
+        if b[12]<48 and (b[0]>3 or b[0]==3 and (season(g)+i)%2) {b[12]+=1 b[3]=fDigit(b[3]+1)}
+        if b[0]==5 {moveBy(r,RICE,-4*fWet(g,i))}
+        # People who stand together.
+        if b[0]>3 {calm(r,1)}
+        if b[0]!=3 {continue}
+        if r[RICE]<150 {moveBy(r,RICE,10)}
+        calm(r,1)
+        if b[7]>season(g) or b[2]==255 {continue}
+        # The right to say no is the last thing he asks for.
+        o=roll(g,i,11300)%7 k=7
+        for n in 0 .. 7 {if not (b[2]&(1<<((o+n)%7))) {k=(o+n)%7 break}}
+        b[7]=season(g)+5 fGive(g,i,k)
+    }
+}
+fn fCount(g) {
+    z=fell(g) n=0
+    for i in 0 .. 15 {n+=fKneels(g,i)}
+    z[6]=n z[7]=1+(n>=1)+(n>=4)+(n>=8)+(n>=12)
+}
+
+# 3. THE AUDIENCE
+fn fCuts(g,i) {
+    n=0
+    for p in 0 .. 57 {if g[2][p]==i and fGround(g,p)&4 {n+=1}}
+    return n
+}
+fn fBroken(g,i) {
+    n=0
+    for j in 0 .. 15 {if j!=i and affront(g,j,i) {n+=1}}
+    return n
+}
+fn fTruth(g,q) {
+    i=us(g)
+    if q==1 {return g[1][i][RICE]}
+    if q==2 {return totalHost(g,i)}
+    if q==3 {return fCuts(g,i)}
+    if q==4 {return fBits(fCourt(g,i)[11])}
+    if q==5 {return fBroken(g,i)}
+    if q==6 {return dYours(g)}
+    if q==7 {return season(g)+1}
+    return 0
+}
+fn fQuestion(g) {
+    z=fell(g) n=z[14]
+    if not n {return 1}
+    last=fTalk(g,lo(47,n-1))[1]
+    if n%4==3 and last!=8 {return 8}
+    o=roll(g,us(g),11310)%7
+    for a in 0 .. 7 {
+        q=1+(o+a)%7
+        if q==last or (q==4 or q==5) and not fTruth(g,q) {continue}
+        # Nobody is asked the same small thing twice in six winters.
+        if n>1 and q>2 and fTalk(g,lo(47,n-2))[1]==q {continue}
+        return q
+    }
+    return 1+(last==1)
+}
+# The child program plays fallDry when it sees popup 5.
+fn fOpen(g,q) {
+    z=fell(g) z[11]=q set2(z,12,fTruth(g,q))
+    fPop(g,5)
+    return 1
+}
+fn fFill(g,n) {
+    z=fell(g) m=0
+    for p in 0 .. 57 {
+        if m<n and g[2][p]==us(g) and fGround(g,p)&4 {
+            g[12][FALL+304+p]&=251 z[18]-=(z[18]>0) m+=1
+        }
+    }
+    return m
+}
+fn fBecomes(g,q,v,k) {
+    # What was said is now so. Gives back how much had to be moved.
+    i=us(g) r=g[1][i] z=fell(g) t=get2(z,12)
+    if k==1 and q!=3 or q==8 or q>3 and v==t {return 0}
+    if q==1 {
+        t=r[RICE] r[RICE]=lo(250,v) n=mag(r[RICE]-t)
+        if k==3 {z[26]=lo(200,season(g)+5) z[27]=fDigit(z[27]+n*3/2)}
+        return n
+    }
+    if q==2 {
+        t=totalHost(g,i) fScale(g,i,v,hi(1,t))
+        n=mag(totalHost(g,i)-t)
+        if k==3 {z[60]=lo(200,season(g)+5) z[61]=fDigit(z[61]+n*3/2)}
+        return n
+    }
+    if q==3 {
+        if k==1 {return fFill(g,3)}
+        # More, you said. In the spring there are more.
+        if k==3 {n=0 for a in t .. v {n+=fCut(g,i)} return n}
+        return 0
+    }
+    if q==4 {
+        if k==2 {moveBy(r,VAULT,-25)} else {moveBy(r,VAULT,25) calm(r,-6)}
+        return 25
+    }
+    if q==5 {
+        for j in 0 .. 15 {if j!=i and j!=fGod(g) {warm(g,i,j,8-16*(k==3))}}
+        return 8
+    }
+    if q==6 {calm(r,-6) return 6}
+    # Less, and he waits for her. More, and he is in a hurry.
+    if k==2 {z[10]=lo(200,z[10]+3)} else {b=fCourt(g,i) b[7]=season(g)+1}
+    return 0
+}
+fn fReply(g,k) {
+    z=fell(g) q=z[11] i=us(g) t=get2(z,12) v=fwTold(q,t,k)
+    n=lo(47,z[14]) a=fTalk(g,n) seen=0
+    for j in 0 .. n {if fTalk(g,j)[1]==q {seen=j+1}}
+    paste(a,0,bytes(12))
+    a[0]=season(g)+1 a[1]=q set2(a,2,t) set2(a,4,v) a[6]=k a[8]=seen
+    z[10]=lo(200,season(g)+3) z[11]=0 z[14]=lo(250,z[14]+1)
+    a[7]=fDigit(fBecomes(g,q,v,k))
+    b=fCourt(g,i)
+    if k==1 or v==t and q!=8 {z[17]=fDigit(z[17]+1)}
+    # An opinion is not a lie. "I was not there" is.
+    else if q!=8 or k==2 {z[16]=fDigit(z[16]+1)}
+    if q==8 {b[10]=k==3}
+    if z[15]==5 {z[15]=0}
+    return 1
+}
+fn fHonest(g) {
+    z=fell(g)
+    if not z[14] {return 0}
+    a=fTalk(g,lo(47,z[14]-1))
+    return a[6]==1 or a[1]!=8 and get2(a,2)==get2(a,4)
+}
+fn fLoans(g) {
+    z=fell(g) i=us(g)
+    if not fPlayer(g) {return 0}
+    if z[26] and season(g)>=z[26] {settle(g[1][i],RICE,-z[27]) z[26]=0 z[27]=0}
+    if z[60] and season(g)>=z[60] {
+        t=totalHost(g,i)
+        if t {fScale(g,i,hi(1,t-z[61]),t)}
+        z[60]=0 z[61]=0
+    }
+}
+fn fAudience(g) {
+    z=fell(g)
+    if not fPlayer(g) or not alive(g,us(g)) {z[11]=0 if z[15]==5 or z[15]==4 {z[15]=0} return 0}
+    if z[11] {fPop(g,5) return 0}
+    if not fKneels(g,us(g)) or season(g)<z[10] {return 0}
+    return fOpen(g,fQuestion(g))
+}
+# TEN WINTERS WITHOUT HIM. A true run on a copy, the computer in your chair.
+fn fCopy(a) {b=bytes(len(a)) paste(b,0,a) return b}
+fn fTwin(g) {
+    h=list(len(g))
+    for k in 0 .. len(g) {h[k]=g[k]}
+    h[1]=list(15)
+    for i in 0 .. 15 {h[1][i]=fCopy(g[1][i])}
+    h[0]=fCopy(g[0]) h[2]=fCopy(g[2]) h[3]=fCopy(g[3]) h[4]=fCopy(g[4]) h[8]=fCopy(g[8])
+    h[10]=fCopy(g[10]) h[11]=fCopy(g[11]) h[12]=fCopy(g[12]) h[44]=fCopy(g[44])
+    h[26]=h[12][15900:16380] h[29]=h[12][20000:20480]
+    return h
+}
+fn fallDry(g) {
+    i=us(g) z=fell(g)
+    if i>=15 {return 0}
+    h=fTwin(g)
+    h[0][PERSON]=15 h[1][i][INBOX]=0
+    paste(h[12],FALL,bytes(1024))
+    if fGod(g)!=NONE {b=levyBook(h,fGod(g)) b[5]=0}
+    lost=0
+    for y in 0 .. 10 {
+        if not years(h) {break}
+        for p in 0 .. 57 {if not lost and g[2][p]==i and h[2][p]!=i {lost=p+1}}
+    }
+    took=bytes(15) best=0
+    for p in 0 .. 57 {if g[2][p]==i and h[2][p]!=i {took[h[2][p]]+=1}}
+    for j in 1 .. 15 {if took[j]>took[best] {best=j}}
+    z[30]=2-alive(h,i) z[31]=h[1][i][SIZE] z[32]=0
+    if took[best] {z[32]=best+1}
+    z[33]=warCount(h,i) z[34]=lost z[35]=h[1][i][VAULT] z[36]=season(g)+1
+    return 1
+}
+
+# 4. HOW IT ENDS
+fn fCut(g,i) {
+    best=NONE s=-1 z=fell(g)
+    for p in 1 .. 57 {
+        if g[2][p]!=i or (fGround(g,p)&5)!=1 {continue}
+        v=3*wharf(p)+2*(house(p)==i)+(p==g[1][i][CITY])
+        if v>s {s=v best=p}
+    }
+    if best==NONE {return 0}
+    fMark(g,best,4) z[18]=fDigit(z[18]+1)
+    b=fCourt(g,i) b[5]=fDigit(b[5]+1)
+    return 1
+}
+fn fDigPrice(g,i) {return 8+12*((fCourt(g,i)[2]>>5)&1)}
+fn fDigYear(g) {
+    # The computer's courts give up after four. The rest wants a player.
+    n=0
+    for i in 0 .. 15 {if i!=us(g) {n+=fCourt(g,i)[5]}}
+    if n>=4 {return 0}
+    for i in 0 .. 15 {
+        b=fCourt(g,i) r=g[1][i]
+        if i==us(g) or i==fGod(g) or not alive(g,i) or b[0]<4 {continue}
+        if roll(g,i,11320)%25 or r[VAULT]<30 {continue}
+        if fCut(g,i) {r[VAULT]-=fDigPrice(g,i) return 1}
+    }
+}
+fn fNoes(g) {
+    # Those who refused say it every winter. The rest listen for company.
+    z=fell(g) n=0 lead=fPlayer(g) and fCourt(g,us(g))[6]
+    for i in 0 .. 15 {
+        b=fCourt(g,i)
+        if i==fGod(g) or not alive(g,i) {b[6]=0 continue}
+        if i!=us(g) {
+            b[6]=b[0]==4 or b[0]==6
+            if b[0]==3 and not (b[2]&128) {
+                v=fBits(b[2])
+                if lead {v+=6*v+regard(g,i,us(g))/3}
+                b[6]=roll(g,i,11330)%100<v
+            }
+        }
+        n+=b[6]
+    }
+    z[19]=n
+    return n
+}
+fn fAgree(g) {
+    z=fell(g)
+    if (season(g)-z[5])%3 {return 0}
+    all=1
+    for i in 0 .. 15 {
+        b=fCourt(g,i)
+        if not fKneels(g,i) {continue}
+        if i!=us(g) and not b[10] {b[10]=roll(g,i,11340)%100<55}
+        if not b[10] {all=0}
+    }
+    if all and z[6]>=12 {z[28]=fDigit(z[28]+1)} else {z[28]=0}
+    return z[28]>=3
+}
+fn fEnd(g,e) {
+    z=fell(g)
+    if e==3 and z[16] and roll(g,0,11350)%2 {
+        z[20]=1
+        for p in 1 .. 57 {if fGround(g,p)&1 {fSink(g,p)}}
+    }
+    for i in 0 .. 15 {
+        b=fCourt(g,i) v=0
+        if i==fGod(g) {continue}
+        if e==1 and i==us(g) {v=90}
+        if e==2 and b[5] {v=60}
+        if e==3 and b[6] {v=40}
+        if e==4 and fKneels(g,i) {v=20}
+        # His things go to whoever had a hand in it.
+        if v and i==us(g) {fiGive(g,17+e)}
+        b[3]=fDigit(b[3]+v)
+    }
+    if e!=4 {for p in 1 .. 57 {g[12][FALL+304+p]&=254}}
+    fSink(g,0)
+    z[3]=3 z[7]=6 z[8]=e z[9]=season(g) z[11]=0
+    line(g,176,vec3(us(g)%15,e,0))
+    z[15]=0 fPop(g,6)
+    return 1
+}
+fn fVerdict(g) {
+    z=fell(g) z[63]=1
+    if z[3]==2 {
+        # Seeing it through is an ending too, on our knees or off them.
+        for i in 0 .. 15 {b=fCourt(g,i) if i!=fGod(g) and alive(g,i) {b[3]=fDigit(b[3]+50)}}
+        z[8]=6-(dEnd(g)==4) z[9]=season(g) z[11]=0
+        if us(g)<15 and fKneels(g,us(g)) {fiGive(g,17+z[8])}
+        line(g,176,vec3(us(g)%15,z[8],0))
+        z[15]=0 fPop(g,6)
+    }
+}
+fn fReignYear(g) {
+    z=fell(g)
+    fFlood(g) fDoorYear(g) fTribute(g) fLoans(g)
+    fHush(g) fConcord(g) fCount(g)
+    if season(g)>=200 {return 0}
+    fDigYear(g)
+    if z[18]>=9 {return fEnd(g,2)}
+    if fNoes(g)>=8 {return fEnd(g,3)}
+    for i in 0 .. 15 {b=fCourt(g,i) b[6]=0}
+    if fAgree(g) {return fEnd(g,4)}
+    return fAudience(g)
+}
+
+# THE YEAR, THE ORDERS, THE ACCOUNT
+# Keys, bonds and seats have moved. Companies whose sponsor is gone go home.
+fn fSettle(g) {
+    for i in 0 .. 15 {if alive(g,i) {checkPatrons(g,i)}}
+    if fell(g)[3]>1 {fPost(g)}
+    return 1
+}
+fn fallYear(g) {
+    z=fell(g)
+    if dAsleep(g) {return 0}
+    if fallRests(g) {
+        # No office, or another tenant. What came loose is still found.
+        if z[3]<2 {z[3]=0 if z[15]==1 or z[15]==2 {z[15]=0}}
+    } else if z[3]<2 {
+        if season(g)>=200 {return 1}
+        fOfficeYear(g) fChair(g)
+    } else if z[3]==2 {fReignYear(g)}
+    else {fSalt(g) fHush(g) fLoans(g)}
+    if season(g)==200 and z[3]>1 and not z[63] {fVerdict(g)}
+    if z[3]>1 {fSettle(g)}
+    fiYear(g)
+    return 1
+}
+fn fallCan(g,a,k) {
+    i=us(g) z=fell(g)
+    if a==10 {return 1}
+    if i>=15 or season(g)>=200 {return 0}
+    if a==12 or a==13 {return fiCan(g,a,k)}
+    r=g[1][i] b=fCourt(g,i) here=alive(g,i)
+    if a==1 or a==2 {
+        if k<0 or k>5 or not here or z[3] or fallRests(g) or z[22]==season(g)+1 {return 0}
+        dark=(z[0]>>k)&1
+        if a==1 {return dark and r[VAULT]>=20 and r[RICE]>=12}
+        return not dark and g[0][AUTH]<25
+    }
+    if a==3 {return z[3]==1 and not fallRests(g) and (k==2 or k==1 and here and r[VAULT]>=120)}
+    if z[3]!=2 or not here {return 0}
+    if a==4 {
+        # Anybody may walk down and kneel. The other answers need a question.
+        if k==1 {return b[0]!=3}
+        if b[0]!=1 {return 0}
+        if k==2 {return r[RICE]>=20 and b[8]<2}
+        if k==3 {return fDry(g,i)!=NONE}
+        return k==4
+    }
+    if a==5 {return z[11]>0 and k>0 and k<4}
+    if a==6 {
+        if z[29]==season(g)+1 or r[VAULT]<fDigPrice(g,i) {return 0}
+        for p in 1 .. 57 {if g[2][p]==i and (fGround(g,p)&5)==1 {return 1}}
+        return 0
+    }
+    if a==7 {return (dLeaves(g,4)==3 or dLeaves(g,5)==3) and z[17]>=3 and fHonest(g)}
+    if a==8 {return not b[6] and not (b[2]&128)}
+    # Once, a free court may come and ask to be heard.
+    if a==11 {return b[0]!=3 and not z[62] and not z[11]}
+    return 0
+}
+fn fallDo(g,a,k) {
+    if not fallCan(g,a,k) {return 0}
+    i=us(g) z=fell(g)
+    if a==10 {z[15]=0 return 1}
+    if a==12 or a==13 {return fiDo(g,a,k)}
+    r=g[1][i] b=fCourt(g,i)
+    if a==1 {r[VAULT]-=20 r[RICE]-=12 z[22]=season(g)+1 fLight(g,k,i) sway(g,4)}
+    if a==2 {z[22]=season(g)+1 fShut(g,k,i,1) sway(g,-6) z[15]=0}
+    if a==3 {z[15]=0 if k==1 {fTakeChair(g,i)} else {fSit(g)}}
+    if a==4 {
+        if k==1 {fKneel(g,i) fCount(g)}
+        if k==2 {fStall(g,i)}
+        if k==3 {fInland(g,i)}
+        if k==4 {fRefuse(g,i)}
+        if z[15]==4 {z[15]=0}
+    }
+    if a==5 {return fReply(g,k)}
+    if a==6 {r[VAULT]-=fDigPrice(g,i) z[29]=season(g)+1 fCut(g,i)}
+    if a==7 {z[21]=season(g)+1 fEnd(g,1)}
+    if a==8 {b[6]=1}
+    if a==11 {z[62]=1 fOpen(g,8)}
+    if z[3]>1 {fSettle(g)}
+    return 1
+}
+fn fallLegacy(g,i) {
+    z=fell(g) b=fCourt(g,i)
+    if z[3]>1 and i==fGod(g) {return -9999}
+    v=b[3]-b[4]
+    return v
+}
+fn fallValid(g) {
+    z=fell(g) y=season(g)
+    if z[0]>63 or z[3]>3 or z[4]>15 or z[5]>y or z[6]>15 or z[7]>6 or z[8]>6 or z[9]>y or z[11]>8 or z[15]>8 or z[24]>4 or z[25]>15 or z[30]>2 or z[34]>57 or z[32]>15 {return 0}
+    if (z[3]>1)!=(z[4]>0) or z[3]==3 and not z[8] {return 0}
+    if z[3]>1 and (crown(g)!=fGod(g) or g[0][AUTH] or us(g)==fGod(g)) {return 0}
+    for k in 0 .. 6 {
+        if z[40+k]>y+1 or z[48+k]>15 or (z[40+k]>0)!=((z[0]>>k)&1) {return 0}
+    }
+    for i in 0 .. 15 {
+        b=fCourt(g,i)
+        if b[0]>6 or b[1]>y+1 or b[8]>2 or b[6]>1 or b[10]>1 or b[11]>63 {return 0}
+        if z[3]<2 and b[0] {return 0}
+    }
+    for p in 0 .. 57 {if fGround(g,p)>7 {return 0}}
+    for n in 0 .. 48 {
+        a=fTalk(g,n)
+        if a[0]>y+1 or a[1]>8 or a[6]>3 or a[8]>n or (a[0]>0)!=(n<z[14]) {return 0}
+    }
+    return fiValid(g)
+}

@@ -73,7 +73,7 @@ fn checkLedger(ctx,d) {
     if pending(g) {
         testKey(ctx,d,50)
         if ctx[MODAL]==NDESK {action(ctx,4)}
-        if ctx[MODAL]==DDESK {action(ctx,4)}
+        if ctx[MODAL]==DDESK or ctx[MODAL]==FDESK {action(ctx,4)}
         if ctx[MODAL] {stop("Second ruling failed")}
         winProof(ctx)
         a=g[1][us(g)]
@@ -111,7 +111,7 @@ fn winTest(ctx,d) {
     for year in 1 .. 200 {
         if pending(ctx[G]) {action(ctx,600+year%2)}
         if ctx[MODAL]==NDESK {action(ctx,4)}
-        if ctx[MODAL]==DDESK {action(ctx,4)}
+        if ctx[MODAL]==DDESK or ctx[MODAL]==FDESK {action(ctx,4)}
         if not stepYear(ctx) {stop("Calendar stopped")}
         ctx[QUICK]=0
     }

@@ -152,6 +152,7 @@ fn permits(g,i,a,p) {
     if not r[SIZE] {return "Court in exile"}
     if i==us(g) and g[0][SEALS]==0 {return "No seals left this year"}
     if r[INBOX] {return "Read the dispatch first"}
+    if not ashEmpire(g) and (a==SEAL or a==SUBMIT or a==WOO or a==UNION or a==LIBERATE) {return "There is no imperial court. Press X."}
     if a<=0 or a>24 or p<0 or p>=57 {return "Unknown order"}
     if (a==SELL or a==LEVY) and r[VAULT]>=250 {return "Treasury full"}
     if a==FEED and tableLaid(g,i) {return "Only one feast per year"}
@@ -214,8 +215,8 @@ fn policy(g,i,a,p) {
     j=g[2][p] r=g[1][i] z=g[1][j]
     if a==GIFTS {
         warm(g,i,j,giftWarmth(g,i)) moveBy(z,VAULT,5)
-        if i==crown(g) {esteem(z,10)}
-        if j==crown(g) {esteem(r,7)}
+        if ashEmpire(g) and i==crown(g) {esteem(z,10)}
+        if ashEmpire(g) and j==crown(g) {esteem(r,7)}
     } else if a==PACT {if j==us(g) {draft(g,57,i,j)} else {signPact(g,i,j)}}
     else if a==REVOKE {doubleEntry(g,i,j,225<<8) warm(g,i,j,-30) betray(g,i,j)}
     else if a==INVASION {

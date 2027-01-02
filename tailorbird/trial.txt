@@ -58,11 +58,67 @@ fn trialTable(ctx) {
     repaint(ctx) trialNeed(flip(ctx),"the seventh pot")
     log("CINNABAR PASS Common Table, hidden job, Root Market and saved answer\n")
 }
+# The second program, in the reign of ledger water.sav: pages, map and winters.
+fn trialAsk(g,what,page) {
+    b=bytes(32) b[0]=what b[4]=page t=counter() r=fallAsk(g,b) t=(counter()-t)*1000/hz()
+    log("CINNABAR water ") log(decimal(what)) log(" page ") log(decimal(page)) log(", ") log(decimal(len(r))) log(" bytes in ") log(decimal(t)) log(" ms\n")
+    return len(r)
+}
+fn trialWater(ctx) {
+    s=host(5,12,"water.sav",0) if kind(s)!=2 {return 0}
+    g=unbind(ctx[10],s) trialNeed(kind(g)==3 and g[12][11267]>1,"ledger of the water")
+    loaded(ctx,g)
+    for k in 0 .. 7 {if k!=5 {trialNeed(trialAsk(g,2,k)>200,"page of the water")}}
+    trialNeed(trialAsk(g,4,0)>0,"water on the map")
+    trialNeed(trialAsk(g,6,0)>200,"almanac")
+    popup(ctx,FDESK) ctx[PAGE]=0 repaint(ctx) trialNeed(flip(ctx),"Red Stair")
+    log("CINNABAR PASS the pages of the water\n")
+    delay(8000)
+    ctx[PAGE]=6 repaint(ctx) trialNeed(flip(ctx),"the shelf") delay(5000)
+    popup(ctx,0) overview(ctx) repaint(ctx) trialNeed(flip(ctx),"the flooded map") delay(5000)
+    for n in 0 .. 6 {
+        g=ctx[G] if pending(g) {answer(g,us(g),0)}
+        trialNeed(years(g),"winter under water") loaded(ctx,trialRound(ctx))
+    }
+    log("CINNABAR PASS six winters under water, saved and reloaded\n")
+    return 1
+}
+# The third program, in the interregnum of ledger ash.sav: every page it draws,
+# an order through it, and the same order taken without it.
+fn trialPage(ctx,m,k,name) {
+    popup(ctx,m) ctx[PAGE]=k%16 if m==ASHDESK {ctx[AZ_TAB]=k ctx[AZ_NOTE]="" ctx[AZ_RECEIPT]=0}
+    ctx[TOAST]="" t=counter() repaint(ctx) t=(counter()-t)*1000/hz()
+    trialNeed(not len(ctx[TOAST]) and ctx[NHITS]>1 and flip(ctx),name)
+    log("CINNABAR page ") log(name) log(" ") log(decimal(k)) log(" in ") log(decimal(t)) log(" ms\n")
+    delay(4000)
+}
+fn trialAsh(ctx) {
+    s=host(5,12,"ash.sav",0) if kind(s)!=2 {return 0}
+    g=unbind(ctx[10],s) trialNeed(kind(g)==3 and not ashEmpire(g),"ledger of the Ash")
+    loaded(ctx,g)
+    for k in 0 .. 5 {trialPage(ctx,ASHDESK,k,"register")}
+    trialPage(ctx,ROADDESK,0,"roads") trialPage(ctx,ASHVAULT,0,"relics") trialPage(ctx,ASHSKY,0,"tides")
+    trialPage(ctx,VDESK,0,"post") trialPage(ctx,VDESK,2,"post") trialPage(ctx,VDESK,10,"post")
+    trialPage(ctx,DDESK,0,"dragons") trialPage(ctx,75,0,"crown") trialPage(ctx,76,0,"guide")
+    for k in 0 .. 6 {
+        if len(ashBlock(ctx[G],k,ctx[PICK])) {continue}
+        h=unbind(ctx[10],bind(ctx[G])) trialNeed(ashAct(h,k,ctx[PICK]),"order here")
+        popup(ctx,ASHDESK) ctx[AZ_TAB]=0 action(ctx,2850+k)
+        trialNeed(bind(ctx[G])==bind(h) and len(ctx[AZ_NOTE]),"order through the third program")
+        log("CINNABAR PASS order ") log(decimal(k)) log(" gives the same ledger\n") break
+    }
+    popup(ctx,0) ctx[STAGE]=0 ctx[PICK]=home(0) ashOpen(ctx) action(ctx,2811)
+    trialNeed(ctx[STAGE]==1 and ash(ctx[G])[27],"authored opening")
+    repaint(ctx) trialNeed(flip(ctx),"opening")
+    log("CINNABAR PASS the pages and the openings of the Ash\n")
+    return 1
+}
 fn main() {
     ctx=initialize(unfold(host(5,12,"sea.pack",0)))
     trialNeed(birdOpen(ctx),"window")
     ctx[PILL]=684
     repaint(ctx) trialNeed(flip(ctx),"title")
+    trialNeed(trialAsk(ctx[G],6,0)>200,"second program")
     d=inputRecord()
     e=d[0] set4(e,0,768) set4(e,20,13)
     trialNeed(dispatch(ctx,d,e) and ctx[MODAL]==60,"opening dispatch")
@@ -78,6 +134,7 @@ fn main() {
         if pending(ctx[G]) {action(ctx,600+t%2)}
         if ctx[MODAL]==NDESK {action(ctx,4)}
         if ctx[MODAL]==DDESK {action(ctx,4)}
+        if ctx[MODAL]==FDESK {action(ctx,4)}
         trialNeed(stepYear(ctx),"winter")
         ctx[QUICK]=0
         if (t+1)%50==0 {log("CINNABAR winter ") log(decimal(t+1)) log("\n")}
@@ -105,7 +162,7 @@ fn main() {
     trialNeed(stepYear(ctx) and crown(ctx[G])==12 and nSeal(ctx[G],1)[0]==1,"Suy succession")
     repaint(ctx) trialNeed(flip(ctx),"settlement")
     log("CINNABAR PASS Iro, Suy and the ninth bell\n")
-    trialPost(ctx) trialTable(ctx)
+    trialPost(ctx) trialTable(ctx) trialWater(ctx) trialAsh(ctx)
     delay(2000)
     birdScreen(5,ctx[82][0],nil,nil)
     return 0

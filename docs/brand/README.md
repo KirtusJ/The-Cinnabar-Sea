@@ -20,8 +20,9 @@ The seal is the one the game already uses, a gate standing on a stair. That is R
 | [LinkPreview.png](LinkPreview.png) | The picture a shared link shows, 1280 × 640. It has to be uploaded by hand under the repository's Settings, Social preview |
 | [Planet.webp](Planet.webp) · [PlanetStill.webp](PlanetStill.webp) | The turning planet, and a still for readers who ask for less motion |
 | [Sea.svg](Sea.svg) | A strip of waves between chapters |
+| [Falls.webp](Falls.webp) | Both gods and one chair, 1760 × 760. For anything about v1.5.0 |
 | [courts](courts) | Fifteen cards, one for each court |
-| [packs](packs) | Six cards, the game and its five packs |
+| [packs](packs) | Eight cards, the game and its seven packs |
 
 Leave the seal its own red. Keep a quarter of its width clear on every side. Do not put the title across the planet.
 
@@ -42,7 +43,7 @@ The colors come from [source/paper.txt](../../source/paper.txt). The last column
 
 Cinnabar is too dark for words on Night. Put Bone on top of it instead, which reads at 5.9. A court card takes the house color that the game paints on the map, from `crownink` in [source/land.txt](../../source/land.txt).
 
-Titles are set in [Cinzel](../../fonts/Cinzel-OFL.txt), the same letters as in the game. The words inside the game are [Lato](../../fonts/Lato-OFL.txt). Names are written The Cinnabar Sea, Courts of Smoke, House Books, The Mountains Are Counting, The Ninth Mouth, The Empire Below and The Common Table.
+Titles are set in [Cinzel](../../fonts/Cinzel-OFL.txt), the same letters as in the game. The words inside the game are [Lato](../../fonts/Lato-OFL.txt). Names are written The Cinnabar Sea, Courts of Smoke, House Books, The Ash Interregnum, The Water Sits Down, The Mountains Are Counting, The Ninth Mouth, The Empire Below and The Common Table.
 
 The waves are an old pattern, rows of overlapping scales called *seigaiha*. The ring round the sun has two hundred marks for the winters and fifteen beads for the courts. The waves hide some of each.
 
@@ -67,6 +68,12 @@ All of these are the Windows build of the current source at 1920 × 1080, unless
 | [Treaty868](../shots/Treaty868.webp) | The peace table at Four Reels | Crown.sav, P |
 | [RootMarket883](../shots/RootMarket883.webp) | Four title deeds | A Hei campaign played by Claude, Y, click Root Market |
 | [TwoGates883](../shots/TwoGates883.webp) | The verdict on Hei | The same campaign, last winter |
+| [AshOpenings](../shots/AshOpenings.webp) | Three openings with Nacre | X at the title. v1.5.0, as are all below |
+| [AshVacancy684](../shots/AshVacancy684.webp) · [AshMap685](../shots/AshMap685.webp) · [AshTeeth697](../shots/AshTeeth697.webp) | The empty seat, the first winter of tribute, and the seat after twelve | The `-Suite ash` build with `--ash-vacancy`, `--ash-map` and `--ash-teeth` |
+| [FallOffices731](../shots/FallOffices731.webp) | Five offices dark | Save 1 of [timelines/water](../../timelines/water/README.md#meet-him), F |
+| [FallOffered724](../shots/FallOffered724.webp) · [FallMap724](../shots/FallMap724.webp) | The chair is offered to Dais | Save 1 of [Three-Winters.zip](../falls/Three-Winters.zip), F, and the map |
+| [FallDoor733](../shots/FallDoor733.webp) | The water at White Bowl | Save 2, F |
+| [FallReign744](../shots/FallReign744.webp) · [FallAudience744](../shots/FallAudience744.webp) · [FallFind744](../shots/FallFind744.webp) · [FallMap744](../shots/FallMap744.webp) | Lamps under water, a question about rice, one stirrup, the map | Save 3, F |
 | [KhaHome767](../shots/KhaHome767.webp) · [PelCrown867](../shots/PelCrown867.webp) | Two endings of the later hunts | Older pictures from before the new planet, cut to the page itself |
 
 ## The older plates
@@ -85,5 +92,6 @@ You need Blender, Python with Pillow, NumPy and fontTools, and any browser that 
 | Guards, capitals and the junk | `blender -b art/pandas.blend --factory-startup -P art/brand/figure.py -- OUT 460 32 162 6 P00=ab2f28`. Use `art/cities.blend`, `420 32 -25 14` and `C00` for the capitals. `C15` is the junk |
 | Banner and link preview | `python art/brand/hero.py PLANET.png JUNK.png OUT` |
 | Cards | `python art/brand/cards.py GUARDS CAPITALS PLANET.png OUT` |
+| Both falls | `python art/brand/falls.py HERO.png OUT.html`, with the picture of [art/fall/banner.py](../../art/fall/README.md) |
 
-The last two write web pages. Save each one as a picture at its own size. The pictures on the pack cards are the packs' own plates.
+The last three write web pages. Save each one as a picture at its own size. The pictures on the pack cards are the packs' own plates.

@@ -1,21 +1,44 @@
 # Building The Cinnabar Sea
 
+This is the source of **v1.5.0**, with [both ways the Empire can end](docs/TheFall.md). The packages on the release page are v1.4.0.
+
+## The short way
+
+You need PowerShell 7.2 or later on Windows, and [Humboldt at 32e42db](https://github.com/KirtusJ/Humboldt/tree/32e42db79d6a222f8ee434e8cf417022855d6b6c) in a folder beside this one.
+
+~~~powershell
+git clone https://github.com/KirtusJ/Humboldt.git ../Humboldt
+git -C ../Humboldt checkout --detach 32e42db79d6a222f8ee434e8cf417022855d6b6c
+./windows/build.ps1 -Humboldt ../Humboldt -Out ../Sea
+~~~
+
+Open **The Cinnabar Sea.exe** in `../Sea/Play`. It keeps its saves beside itself, so copy the folder somewhere you can write. The examples are under `Examples` and do not touch your slots. For Linux see [below](#native-assembly-and-check), for Tailorbird OS [the guest build](tailorbird/README.md#build-from-source).
+
+## Two programs in one file
+
+One Humboldt program holds at most 262,144 bytes. The joined game is longer, so it uses two means at once.
+
+- The main program is compiled with larger tables, up to 384 KiB. [ashbuild.ps1](engine/ashbuild.ps1) makes them from pinned copies of Humboldt's own two compilers. The installed Humboldt is not changed.
+- **The Water Sits Down** is a second program of ordinary size, [fall.txt](source/fall.txt). The game starts it through [fallgate.txt](engine/fallgate.txt).
+
+Both are checked by Humboldt's original receiver before they are linked. Tailorbird OS keeps the ordinary limit, so there the game is [three programs](design/Two-falls.md#the-programs).
+
 ## The Common Table
 
-The source includes The Ninth Mouth, The Empire Below, The Common Table, The Mountains Are Counting and the house books. The book contains ten 690 by 412 plates of the whale and the dragons, eight 600 by 400 postal illustrations and fifteen 128 by 128 inventory plates. Use the same Humboldt checkout as below. Run in PowerShell 7 from this source root.
+The source includes all seven packs. The book contains ten 690 by 412 plates of the whale and the dragons, eight 600 by 400 postal illustrations and fifteen 128 by 128 inventory plates. Use the same Humboldt checkout as below. Run in PowerShell 7 from this source root.
 
 ~~~powershell
 ./windows/build.ps1 -Humboldt ../Humboldt -Out ../Common
 ./windows/verify.ps1 -Folder ../Common/Play -Scratch ../Smoke
 ~~~
 
-HB03 limits the application to 262144 bytes. It calls the first 256 functions of a program in three or four bytes and later ones in five, so **source/busiest.txt** puts the functions that are called most at the front. It also leaves out functions that nothing calls and packs pens and rectangles whose numbers are fixed. The rules stay the same, [which was checked](checks/Whole.md). Without that step this source does not fit. The full set of test drives does not fit beside the game either, so the Windows harness has separate diagnostic builds. These use the same gameplay, book, renderer and Win32 input. Only the automated drives and frame recording switches differ. The default portable build includes the normal game, save checker, preview and campaign test. Use the indicated builds for the additional switches.
+**source/busiest.txt** puts the functions that are called most at the front, where a call is shorter. It also leaves out functions that nothing calls and packs pens and rectangles whose numbers are fixed. The rules stay the same, [which was checked](checks/Whole.md). The Windows harness has separate diagnostic builds. These use the same gameplay, book, renderer and Win32 input. Only the automated drives and frame recording switches differ. The default portable build includes the normal game, save checker, preview and campaign test. Use the indicated builds for the additional switches.
 
 ~~~powershell
-foreach($s in 'table','post','mouth'){
+foreach($s in 'table','post','mouth','fall','ash'){
     ./windows/build.ps1 -Humboldt ../Humboldt -Out "../Check-$s" -Suite $s
 }
-./windows/verify.ps1 -Folder ../Common/Play -Scratch ../AllChecks -Post ../Check-post/Play -Mouth ../Check-mouth/Play -Table ../Check-table/Play
+./windows/verify.ps1 -Folder ../Common/Play -Scratch ../AllChecks -Post ../Check-post/Play -Mouth ../Check-mouth/Play -Table ../Check-table/Play -Ash ../Check-ash/Play
 ./checks/people/check.ps1 -Book ../Common/book -Out ../Families
 ./checks/people/examples.ps1 -Book ../Common/book -Out ../Families
 python -B checks/people/verify.py ../Families
@@ -37,7 +60,7 @@ Choose a target for **Courts of Smoke**. The ports share the simulation, art and
 
 ## The Empire Below
 
-The four postal openings ship together. Follow [the build steps above](#the-common-table) for the desired platform. The updated game book includes the correspondence, the household stories and all eight postal plates. The new native game pack SHA-256 is **036E666ACDA9E05824568E78F6D6D60739D7C2FDB47D14C80A8BEE47AAE4EAAE**. The v1.4.0 packages are built from this source.
+The four postal openings ship together. Follow [the build steps above](#the-common-table) for the desired platform. The updated game book includes the correspondence, the household stories and all eight postal plates. The native game pack of v1.5.0 has SHA-256 **6DFC9F56269757C27F72DE20DF4C04E99312D8BDD381592BDF0341D2C8334763**. v1.4.0 had 036E666ACDA9E05824568E78F6D6D60739D7C2FDB47D14C80A8BEE47AAE4EAAE.
 
 For [gameplay](docs/EmpireBelow.md) press **U** at the title. Run the [matched campaign checks](checks/below/README.md) to compare ruler policies and the [census checks](checks/Below.md) for all four hearings. Original game assets for the new post are part of this source snapshot. Blender is only needed to rerender them.
 
@@ -84,45 +107,21 @@ cd The-Cinnabar-Sea
 
 ## Native assembly and check
 
-Use a new build directory for fresh outputs. The test writes only `build/cinnabar-selftest.sav`. All game code is Humboldt. The renderer extends [Heliograph](https://github.com/KirtusJ/Heliograph/tree/9f23e957115ab62ccad3d6a9b1d0d10e38eb2e33) in Canary. Humboldt generates the bindings for its desktop gate. The assembler and linker package that upstream gate. There is no custom assembly game logic.
+One script does the whole Linux build. Give it the Humboldt checkout and a folder that does not exist yet.
 
 ~~~sh
-set -eu
-H=../Humboldt
-HB=$H/humboldt
-B=build
-mkdir -p "$B"
-LIMITS="--memory 1000000000 --steps 15000000000"
-
-"$HB" run source/glaze.txt --output "$B/dyes" $LIMITS
-"$HB" run source/atlas.txt art/earth.hg art/cities.hg art/pandas.hg "$B/dyes" --read art --output "$B/models" $LIMITS
-"$HB" run source/library.txt catalog/basin.txt catalog/spine.txt catalog/tide.txt catalog/accounts.txt --read catalog --output "$B/book"
-"$HB" run source/bundle.txt "$B/models" art/compass.bin art/letters.pack "$B/book" --output "$B/game.pack" $LIMITS
-
-"$HB" run source/weave.txt =app --read source --output "$B/woven.txt"
-"$HB" run source/pressbanks.txt "$B/woven.txt" =source --output "$B/pressed.txt" $LIMITS
-"$HB" run source/busiest.txt "$B/pressed.txt" --output "$B/app.txt" $LIMITS
-"$HB" make "$B/app.txt" --output "$B/app.hb"
-"$HB" code "$B/app.hb" "$B/app.eh"
-test "$("$HB" run "$H/src/eh02.hb" "$B/app.eh")" = 1
-"$HB" run engine/archive.txt "$B/app.eh" "$B/app.hb" "$B/game.pack" --read art --allow programs --output "$B/base.arc" $LIMITS
-"$HB" run source/pressbanks.txt "$B/woven.txt" "$B/base.arc" --output "$B/app.arc" $LIMITS
-"$HB" run engine/prep.txt "$H/src/gate.s" =gate --output "$B/gate.s"
-"$HB" run engine/bindings.txt engine/calls.map =linux --output "$B/bindings.s"
-cp "$H/src/linux.s" "$B/"
-(
-    cd "$B"
-    as -I . --64 gate.s -o gate.o
-    ld -z noexecstack -z relro -z now -pie -e _start --dynamic-linker /lib64/ld-linux-x86-64.so.2 gate.o -l:libSDL2-2.0.so.0 -o Cinnabar
-    SDL_VIDEODRIVER=dummy ./Cinnabar --self-test
-)
+sh checks/below/linux.sh ../Humboldt build
+cd build
+./Cinnabar
 ~~~
 
-Run `cd build` then `./Cinnabar`. A writable working directory holds your saves. On a 1920 × 1080 display, `./Cinnabar --camera-test` runs two timed zoom and pan sweeps. `./Cinnabar --wheel-test` injects changing pointer positions and wheel reversals through SDL. Run them in separate processes. Both finish without saving a campaign.
+It makes the art and the book and checks their digest. It compiles [two programs](#two-programs-in-one-file), has both checked, links them with `as` and `ld` and runs `--self-test` with SDL's dummy video driver. The test writes only `cinnabar-selftest.sav` in the new folder. All game code is Humboldt. The renderer extends [Heliograph](https://github.com/KirtusJ/Heliograph/tree/9f23e957115ab62ccad3d6a9b1d0d10e38eb2e33) in Canary. Humboldt generates the bindings for its desktop gate, and the assembler and linker package that upstream gate. There is no custom assembly game logic.
+
+A writable working directory holds your saves. On a 1920 × 1080 display, `./Cinnabar --camera-test` runs two timed zoom and pan sweeps. `./Cinnabar --wheel-test` injects changing pointer positions and wheel reversals through SDL. Run them in separate processes. Both finish without saving a campaign.
 
 ## Rebuilding the Heliograph extension
 
-The stock Heliograph command lacks the optics and compositing functions needed by this game. [Upstream build notes](https://github.com/KirtusJ/Heliograph/blob/9f23e957115ab62ccad3d6a9b1d0d10e38eb2e33/BUILD.md) give the renderer and compiler lineage. The renderer sources, checked module, table extractor and SDL adapters are all in [engine](engine). Keep the values of `HB` and `B` from above. Run from the game root.
+The stock Heliograph command lacks the optics and compositing functions needed by this game. [Upstream build notes](https://github.com/KirtusJ/Heliograph/blob/9f23e957115ab62ccad3d6a9b1d0d10e38eb2e33/BUILD.md) give the renderer and compiler lineage. The renderer sources, checked module, table extractor and SDL adapters are all in [engine](engine). Run from the game root, after the Linux build above into `build`. Set `H=../Humboldt`, `HB=$H/humboldt` and `B=build` first.
 
 ~~~sh
 git clone --branch compiled https://github.com/KirtusJ/Canary ../Canary

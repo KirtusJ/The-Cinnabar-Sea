@@ -1,6 +1,6 @@
 <p align="center"><a href="#play-courts-of-smoke"><img src="docs/brand/Banner.webp" width="100%" alt="The Cinnabar Sea. Fifteen courts, two hundred winters, two warrants for one harvest. A painted planet rises out of a red sea and two junks sail past."></a></p>
 
-<p align="center"><b><a href="#play-courts-of-smoke">Play</a></b> · <a href="PLAY.md">How to play</a> · <a href="docs/Courts.md">Fifteen courts</a> · <a href="#everything-in-one-game">Five packs</a> · <a href="docs/Collection.md">Pictures</a> · <a href="BUILD.md">Build</a> · <a href="docs/Releases.md">Releases</a></p>
+<p align="center"><b><a href="#play-courts-of-smoke">Play</a></b> · <a href="PLAY.md">How to play</a> · <a href="docs/Courts.md">Fifteen courts</a> · <a href="docs/TheFall.md">When the Empire ends</a> · <a href="#everything-in-one-game">Seven packs</a> · <a href="docs/Collection.md">Pictures</a> · <a href="BUILD.md">Build</a> · <a href="docs/Releases.md">Releases</a></p>
 
 # The Cinnabar Sea · Courts of Smoke
 
@@ -19,6 +19,16 @@ Choose a court and carry its seal from spring 684 through winter 883. Exactly tw
 <p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/brand/PlanetStill.webp"><img src="docs/brand/Planet.webp" width="420" alt="The planet turning slowly from the western coast to the eastern islands. A pillar with a red dragon wound round it stands in the north."></picture></p>
 
 Fifty-seven districts, each with a landmark of its own. A dragon is wound round the pillar in the north. Another has wrapped itself round a peak in the eastern islands. In the game you drag to turn it and scroll to come down and look. [Open the planet in Blender](art/earth.blend).
+
+## New in v1.5.0: the Empire can end
+
+[![One empty chair. On the left Nacre of The Ash Interregnum, a dragon with pearls who keeps the books. On the right Gonggong of The Water Sits Down, who asks and believes whatever you say](docs/brand/Falls.webp)](docs/TheFall.md)
+
+The throne at Red Stair can fall empty. Then somebody may come for it. **Nacre** knows what your grandmother owed. **Gonggong** asks you how much rice you have, and whatever you answer becomes so. At most one of them comes in a campaign, and in most campaigns neither does. You can drive them out, or live under them for a hundred and fifty years and win that way.
+
+Press **X** at the title for three openings with Nacre, or load [three winters with Gonggong](docs/falls/Three-Winters.zip). [When the Empire ends](docs/TheFall.md)
+
+This part is in the source and not in a download yet. [Build it in three commands](BUILD.md#the-short-way).
 
 ## The fifteen courts
 
@@ -47,25 +57,28 @@ Click a card for the ruler, the rival and the ideas. Each one also has a [house 
 ## Everything in one game
 
 <p align="center">
-<a href="PLAY.md"><img src="docs/brand/packs/CourtsOfSmoke.webp" width="266" alt="Courts of Smoke, the game itself. Fifteen courts, 684 to 883. Press Enter."></a>
+<a href="docs/AshInterregnum.md"><img src="docs/brand/packs/AshInterregnum.webp" width="300" alt="The Ash Interregnum. Nobody is emperor, and the debt is due. Press X."></a>
+<a href="docs/Water.md"><img src="docs/brand/packs/WaterSitsDown.webp" width="300" alt="The Water Sits Down. The throne was empty, so he asked. Press F."></a><br>
 <a href="docs/HouseBooks.md"><img src="docs/brand/packs/HouseBooks.webp" width="266" alt="House Books. A tradition, a rite and three roads each. Press M."></a>
 <a href="docs/Dragons.md"><img src="docs/brand/packs/MountainsAreCounting.webp" width="266" alt="The Mountains Are Counting. Five dragons, six mountains. Press D."></a>
-<a href="docs/Ninth.md"><img src="docs/brand/packs/NinthMouth.webp" width="266" alt="The Ninth Mouth. A whale with a city on its back. Press N."></a>
+<a href="docs/Ninth.md"><img src="docs/brand/packs/NinthMouth.webp" width="266" alt="The Ninth Mouth. A whale with a city on its back. Press N."></a><br>
 <a href="docs/EmpireBelow.md"><img src="docs/brand/packs/EmpireBelow.webp" width="266" alt="The Empire Below. The night post and its routes. Press U."></a>
 <a href="docs/CommonTable.md"><img src="docs/brand/packs/CommonTable.webp" width="266" alt="The Common Table. Households, back rooms, fifteen items. Press U, then P."></a>
 </p>
 
 | Pack | What it brings | Key |
 | --- | --- | --- |
+| [The Ash Interregnum](docs/AshInterregnum.md) **new** | A vacant throne, rival calendars, a keeper of debts, and five roads that bring letters from home | X, J, I |
+| [The Water Sits Down](docs/Water.md) **new** | Six offices close one by one. Then an old god asks if the chair is being used, and believes what you tell him | F |
 | [House Books](docs/HouseBooks.md) | A tradition, a keepsake, a rite, eight ways and three roads for each of the fifteen courts | M |
 | [The Mountains Are Counting](docs/Dragons.md) | Most of the basin calls them gods. You ask for rain, it costs nothing. On the sixth mountain a small voice is saying numbers | D |
 | [The Ninth Mouth](docs/Ninth.md) | Three hunts for a whale with a city on its back. One crew can decide who keeps the throne | N, or J at the title |
 | [The Empire Below](docs/EmpireBelow.md) | A night post under the capital. Carry freight, sell letters, call a street assembly, even in exile | U, V |
 | [The Common Table](docs/CommonTable.md) | Twelve households, twelve back room jobs and fifteen items | U, then P, B or I |
 
-All of them share one campaign, one save file and one planet. [How that was checked](checks/Whole.md).
+All of them share one campaign, one save file and one planet. How that was checked: [the first five](checks/Whole.md), [all seven](checks/TheFall.md).
 
-**All five packs and the new planet are in the v1.4.0 downloads below.** To look around without installing anything, try the [reading room](docs/table/README.md) or the whale's [offline atlas](docs/atlas/README.md).
+**The downloads below are still v1.4.0. They have the planet and the other five packs, but not the two new ones.** v1.5.0 is the source you are looking at, and it [builds](BUILD.md) for all three systems. To look around without installing anything, try the [reading room](docs/table/README.md) or the whale's [offline atlas](docs/atlas/README.md).
 
 ## Play Courts of Smoke
 
@@ -81,7 +94,7 @@ Choose an installer or extract a portable archive to a writable folder. Both Win
 
 [MSI checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/The-Cinnabar-Sea-windows-x64.msi.sha256) · [DEB checksum](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/the-cinnabar-sea_1.4.0-1_amd64.deb.sha256) · [Archive checksums](https://github.com/KirtusJ/The-Cinnabar-Sea/releases/download/v1.4.0/SHA256SUMS)
 
-Coming from v1.3.0? Back up your saves, then save into a new slot. [Save locations and upgrades](PLAY.md#keeping-a-game) · [Platform tests](DesktopPorts.md) · [Build from source](BUILD.md)
+Coming from v1.3.0 or v1.4.0? Back up your saves, then save into a new slot. [Save locations and upgrades](PLAY.md#keeping-a-game) · [Platform tests](DesktopPorts.md) · [Build from source](BUILD.md)
 
 Click a banner and press **Enter** to take its seal. **Space** runs or pauses, **Enter** closes a year, **S** opens the strongbox and **F11** fills the screen. You can save with a ruling still on the table. At speed two allow about an hour and a half with time to think, or roughly 45 minutes at the fastest setting with brisk decisions. [How we estimated that](checks/SmokeReview.md#time-at-the-desk).
 
@@ -89,7 +102,7 @@ Click a banner and press **Enter** to take its seal. **Space** runs or pauses, *
 
 ## A few winters
 
-These pictures come from the game you can download above. [Where each one was taken](docs/brand/README.md#screenshots).
+The pictures below come from v1.4.0. [Where each one was taken](docs/brand/README.md#screenshots).
 
 ### Two warrants, one harvest
 
@@ -138,6 +151,7 @@ One campaign as Iro, all two hundred winters, told from the kitchen at Keel Bowl
 <details>
 <summary>Every guide, source file and trial</summary>
 
+- [Two falls, one chair](design/Two-falls.md) · [Trials of the joined game](checks/TheFall.md) · [Both first editions](timelines/README.md)
 - [Campaign review](checks/SmokeReview.md) · [Linux build](BUILD.md#native-assembly-and-check) · [Windows build](DesktopPorts.md#reproduce) · [Tailorbird build](tailorbird/README.md#build-from-source)
 - [Mark, colors and every picture](docs/brand/README.md) · [The four ages in pictures](docs/Collection.md) · [Rulers, ideas and missions](docs/Courts.md) · [Almanac](design/Almanac.md) · [Legal compact](design/Covenant.md)
 - [Basin](design/basin-roads.md) · [Western spine](design/spine-roads.md) · [Eastern tide](design/tide-roads.md) · [Portraits and tools](design/People.md)

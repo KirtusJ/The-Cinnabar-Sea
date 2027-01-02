@@ -1,0 +1,38 @@
+use fallbook,measure,plates
+# What the desks of the Ash expect around them, for the third program. The
+# names and numbers are those of paper.txt, vitrine.txt and interface.txt.
+const STAGE=12
+const PICK=13
+const MODAL=16
+const TOAST=21
+const PILL=22
+const READY=28
+const MOUSEX=38
+const PAPER=0xf6e4bd
+const RUST=0xa1392b
+const LAC=0x143139
+const STILL=0x1d3a3d
+const BIGINK=0x102329
+fn chosen(ctx) {return ctx[G][2][ctx[PICK]]}
+fn popup(ctx,k) {ctx[MODAL]=k ctx[PAGE]=0 ctx[HOVER]=0 ctx[READY]=1}
+fn action(ctx,id) {return 0}
+# The game opens the new ledger itself. Here only its first page matters.
+fn loaded(ctx,z) {
+    ctx[G]=z ctx[STAGE]=1 ctx[PICK]=z[1][us(z)][CITY]
+    popup(ctx,60*(pending(z)>0))
+}
+fn hot(ctx,b,id,on) {
+    tabWash(ctx,b,id,on)
+    if on {gem(ctx,at(xp(b)+5,yp(b)+tall(b)/2),3,WARM)}
+}
+fn hair(ctx,p,w,c) {slab(ctx,rect(xp(p),yp(p),w,1),c)}
+fn dot(ctx,x,y,c) {slab(ctx,rect(x,y,1,1),c)}
+fn nInk(k) {
+    if k==1 {return 0xff9471}
+    if k==2 {return 0x71dfc3}
+    if k==3 {return 0xffcb69}
+    if k==4 {return 0xee7766}
+    return HAZE
+}
+# A page of the water inside a page here. The game asks the second program.
+fn fallShow(ctx,what,id) {stampOp(ctx,31,id,what)}

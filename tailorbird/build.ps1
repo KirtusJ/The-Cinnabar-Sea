@@ -7,6 +7,8 @@ param(
     [Parameter(Mandatory)][string]$Out,
     [string]$Modules,
     [string]$TrialLedger,
+    [string]$TrialWater,
+    [string]$TrialAsh,
     [switch]$Trial
 )
 # Host orchestration only. No original checkout is modified.
@@ -24,6 +26,16 @@ if($TrialLedger){
     if(!$Trial){throw 'A comparison ledger is only for the diagnostic image.'}
     $TrialLedger=(Resolve-Path -LiteralPath $TrialLedger).Path
     if((Get-Item -LiteralPath $TrialLedger).Length -ne 57344){throw 'Expected a 56 KiB test ledger.'}
+}
+if($TrialWater){
+    if(!$Trial){throw 'A ledger of the water is only for the diagnostic image.'}
+    $TrialWater=(Resolve-Path -LiteralPath $TrialWater).Path
+    if((Get-Item -LiteralPath $TrialWater).Length -ne 57344){throw 'Expected a 56 KiB ledger of the water.'}
+}
+if($TrialAsh){
+    if(!$Trial){throw 'A ledger of the Ash is only for the diagnostic image.'}
+    $TrialAsh=(Resolve-Path -LiteralPath $TrialAsh).Path
+    if((Get-Item -LiteralPath $TrialAsh).Length -ne 57344){throw 'Expected a 56 KiB ledger of the Ash.'}
 }
 if(Test-Path -LiteralPath $Out){throw 'Use a fresh output directory.'}
 $dest=(New-Item -ItemType Directory -Path $Out).FullName
@@ -75,7 +87,7 @@ try {
     Invoke-BirdTool $hb run source/atlas.txt art/earth.hg art/cities.hg art/pandas.hg "$dest/dyes" --read art --output "$dest/models" @limits
     Invoke-BirdTool $hb run source/library.txt catalog/basin.txt catalog/spine.txt catalog/tide.txt catalog/accounts.txt --read catalog --output "$dest/book"
     Invoke-BirdTool $hb run source/bundle.txt "$dest/models" art/compass.bin art/letters.pack "$dest/book" --output "$dest/game.pack" @limits
-    if((Get-FileHash "$dest/game.pack").Hash -ne '036E666ACDA9E05824568E78F6D6D60739D7C2FDB47D14C80A8BEE47AAE4EAAE'){throw 'Unexpected main asset pack'}
+    if((Get-FileHash "$dest/game.pack").Hash -ne '6DFC9F56269757C27F72DE20DF4C04E99312D8BDD381592BDF0341D2C8334763'){throw 'Unexpected main asset pack'}
     # The whole pack is larger than the startup partition. The game unfolds it.
     Invoke-BirdTool $hb run source/squeeze.txt "$dest/game.pack" --output "$tree/sea.pack" @limits
     Copy-Item source/*.txt $src
@@ -102,17 +114,44 @@ try {
     Invoke-BirdTool $hb code "$dest/cinnabar.hb" "$dest/cinnabar.eh"
     $ok=Invoke-BirdTool $hb run "$homeHB/src/eh02.hb" "$dest/cinnabar.eh"
     if($ok -ne '1'){throw 'Emperor refused game code'}
+    # The second program, source/fall.txt. The system compiles and keeps it as a part of its own.
+    Invoke-BirdTool $hb run source/weave.txt =fall --read source --output "$dest/fall.woven" @limits
+    Invoke-BirdTool $hb run source/busiest.txt "$dest/fall.woven" --output "$tree/programs/seafall.txt" @limits
+    Invoke-BirdTool $hb make "$tree/programs/seafall.txt" --output "$dest/fall.hb"
+    Invoke-BirdTool $hb code "$dest/fall.hb" "$dest/fall.eh"
+    $ok=Invoke-BirdTool $hb run "$homeHB/src/eh02.hb" "$dest/fall.eh"
+    if($ok -ne '1'){throw 'Emperor refused the code of the second program'}
+    # The third program, tailorbird/pages/seaash.txt: pages the first has no room for.
+    $pages=(New-Item -ItemType Directory -Path "$dest/pages").FullName
+    Copy-Item source/*.txt $pages
+    Copy-Item "$PSScriptRoot/pages/*.txt" $pages -Force
+    Invoke-BirdTool $hb run source/weave.txt =seaash --read $pages --output "$dest/ash.woven" @limits
+    Invoke-BirdTool $hb run source/busiest.txt "$dest/ash.woven" --output "$tree/programs/seaash.txt" @limits
+    Invoke-BirdTool $hb make "$tree/programs/seaash.txt" --output "$dest/ash.hb"
+    Invoke-BirdTool $hb code "$dest/ash.hb" "$dest/ash.eh"
+    $ok=Invoke-BirdTool $hb run "$homeHB/src/eh02.hb" "$dest/ash.eh"
+    if($ok -ne '1'){throw 'Emperor refused the code of the third program'}
     Copy-Item "$PSScriptRoot/cinnabar.icon" "$tree/assets/icons/"
     Add-BirdLines 'system.txt' @"
 program cinnabar programs/cinnabar.txt
+program seafall programs/seafall.txt
+program seaash programs/seaash.txt
 file cinnabar.icon assets/icons/cinnabar.icon
 file sea.pack sea.pack
 file programs/cinnabar.txt programs/cinnabar.txt
 "@
-    Add-BirdLines 'assets/apps.txt' 'cinnabar|The Cinnabar Sea|Grand strategy. Lead one of fifteen courts through two hundred harvests|files single|512'
+    Add-BirdLines 'assets/apps.txt' 'cinnabar|The Cinnabar Sea|Grand strategy. Lead one of fifteen courts through two hundred harvests|files single programs|768'
     if($TrialLedger){
         Copy-Item -LiteralPath $TrialLedger -Destination "$tree/compare.sav"
         Add-BirdLines 'system.txt' 'file compare.sav compare.sav'
+    }
+    if($TrialWater){
+        Copy-Item -LiteralPath $TrialWater -Destination "$tree/water.sav"
+        Add-BirdLines 'system.txt' 'file water.sav water.sav'
+    }
+    if($TrialAsh){
+        Copy-Item -LiteralPath $TrialAsh -Destination "$tree/ash.sav"
+        Add-BirdLines 'system.txt' 'file ash.sav ash.sav'
     }
     Set-Location $tree
     if($Modules){

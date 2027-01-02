@@ -153,7 +153,7 @@ fn nVote(g) {
 fn nAward(g,i,p) {
     if i==NONE or not alive(g,i) or i==g[2][p] {return 0}
     prev=g[2][p] annex(g,i,p) line(g,100,vec3(i,prev,p))
-    if p and status(g,i)>0 and status(g,i)<4 {releaseBond(g,i)}
+    if p!=ashSeat(g) and status(g,i)>0 and status(g,i)<4 {releaseBond(g,i)}
     return 1
 }
 fn nReturn(g) {
@@ -163,7 +163,7 @@ fn nReturn(g) {
         i=(us(g)+k)%15
         if alive(g,i) {continue}
         p=home(i) j=g[2][p]
-        if not p or g[1][j][SIZE]<2 {continue}
+        if p==ashSeat(g) or g[1][j][SIZE]<2 {continue}
         t=throne(g,i) t[ORDERED]=0 investExile(g,i,p)
         return i+1
     }
@@ -175,7 +175,7 @@ fn nEnd(g,out) {
     # Transfer the actual lock, not just prestige. Investiture releases
     # old dependencies, displaces the former court and updates the atlas.
     if out==1 {
-        nAward(g,h,0)
+        if ashEmpire(g) {nAward(g,h,ashSeat(g))}
         sway(g,18)
     } else if out==2 {
         b[79]=nReturn(g)
@@ -184,19 +184,19 @@ fn nEnd(g,out) {
                 releaseBond(g,i) shifts+=1
             }
         }
-        g[0][AUTH]=18
+        if ashEmpire(g) {g[0][AUTH]=18}
     } else if out==3 {
         for i in 0 .. 15 {
-            if not alive(g,i) or i==old or not b[62+i] or atWar(g,old,i) {continue}
+            if not ashEmpire(g) or not alive(g,i) or i==old or not b[62+i] or atWar(g,old,i) {continue}
             if status(g,i)!=3 {shifts+=1}
             g[1][i][DUTY]=3 g[1][i][LOYAL]=74 warm(g,i,old,12)
         }
-        g[0][AUTH]=85
+        if ashEmpire(g) {g[0][AUTH]=85}
     } else {
         # If the last wave already moved the throne there is no second
         # abdication. A blocked surge alone does not save a lost campaign.
-        if nReceipt(g,nScene(g))[7]==old {nAward(g,nRank(g,old,0),0)}
-        g[0][AUTH]=12
+        if ashEmpire(g) and nReceipt(g,nScene(g))[7]==old {nAward(g,nRank(g,old,0),ashSeat(g))}
+        if ashEmpire(g) {g[0][AUTH]=12}
     }
     for i in 0 .. 15 {
         r=g[1][i]
@@ -232,7 +232,11 @@ fn nResolve(g) {
         j=nRank(g,i,0)
         b[15]+=1 calm(g[1][i],-6) moveBy(g[1][i],RICE,-10)
         g[12][SACKED+p]=season(g)+3
-        nAward(g,j,p)
+        # Nacre's submerged wards can absorb a breach at the divine seat.
+        # The local population still suffers the recorded flood.
+        if ashGod(g) and p==ashSeat(g) and ash(g)[6]>21 {
+            ashShift(ash(g),6,-21) ashNote(g,29,i,p)
+        } else {nAward(g,j,p)}
         line(g,98,vec3(i,g[2][p],p)) a[10]=1
     } else {
         calm(g[1][i],4)
@@ -256,9 +260,10 @@ fn ninthYear(g) {
 }
 fn nNews(g,e) {
     i=get2(e,2) j=get2(e,4) p=get2(e,6)
-    if e[1]==99 {return join("The Ninth Mouth / ",nName(j),". ",title(g,i)," holds Red Stair. Press N.")}
+    if e[1]==99 {return join("The Ninth Mouth / ",nName(j),". ",title(g,i)," held the seat at settlement. Press N.")}
     if e[1]==96 {return join("The Ninth Mouth / ",nTell(j)," at ",locale(g,p),". Press N to answer.")}
     if e[1]==97 {return join(locale(g,p)," held against the wave. The bells fall silent.")}
+    if i==j and ashGod(g) and p==ashSeat(g) {return "A tooth breaks off the palace. The whale takes 21 power from Nacre."}
     if i==j {return join(locale(g,p)," flooded. No rival could claim the district.")}
     return join(locale(g,p)," flooded. ",title(g,i)," yielded the quay to ",title(g,j),".")
 }

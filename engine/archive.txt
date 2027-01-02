@@ -6,16 +6,19 @@ fn field(d) {
     set4(size,0,len(d))
     put(size,d)
 }
-fn main(code,program,pack) {
+fn main(code,program,pack,second) {
     render=read("render.table")
     if kind(render)!=2 or len(render)<4 {stop("missing Heliograph table")}
-    if program[0:4] != "HB03" or len(code) == 0 or pack[0:4] != "HG01" {
+    if program[0:4] != "HB03" or len(code) == 0 or pack[0:4] != "HG01" or kind(second) != 2 {
         stop("unexpected lab payload")
     }
-    put("\x07\0\0\0")
+    put("\x09\0\0\0")
     field(host(6,13,0)) field(host(6,13,1))
     field(code) field(program) field(pack)
     field(render)
+    # Parts 6 and 7: the second program, from engine/pair.txt. The gate starts
+    # code only at an even number below eight.
+    put(second)
     icons = read("signet.bgra")
     if kind(icons) != 2 or len(icons) != 16384 { stop("invalid desktop icons") }
     field(icons)
